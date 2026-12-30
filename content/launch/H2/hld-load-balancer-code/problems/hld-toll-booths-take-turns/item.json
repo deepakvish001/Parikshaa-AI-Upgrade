@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-toll-booths-take-turns",
+  "version": 1,
+  "title": "Toll Booths Take Turns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "system-design",
+      "load-balancing",
+      "lists"
+    ],
+    "patterns": [
+      "round-robin",
+      "circular-index"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules and tests; the well-known idea of round robin over a changing list.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "A load balancer in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each of them is `open <name>`, `close <name>` or `car`.",
+  "output_format": "For each `car`, a line with the name of its booth, or `wait` when `send()` returned `None`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- a name has 1 to 8 lower-case letters and digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is no `car`, nothing is printed.",
+    "no_answer": "A car that finds no open booth gets `wait`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-index-not-shifted.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the index alone when an earlier booth closes, so the booth whose turn it was is skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-queue-of-booths.py"
+      },
+      "expect": "WA",
+      "why": "Moves the served booth to the back of the list, so a booth that opens later stands behind the last served one and not at the end of the row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turn-starts-again.py"
+      },
+      "expect": "WA",
+      "why": "Sends the turn back to the first booth after every close, so the first booths get more cars whenever a booth closes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wraps-too-late.py"
+      },
+      "expect": "WA",
+      "why": "Lets the index stand past the end until the next car, so a booth that opens just then jumps ahead of the first one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nopen a\nopen b\nopen c\ncar\ncar\nclose a\ncar\ncar\ncar\n",
+          "expected": "a\nb\nc\nb\nc\n",
+          "explanation": "After 2 cars the turn stands at `c`. Booth `a` closes, and the turn stays at `c`. The row is now `b c`, so `b` comes after `c`."
+        },
+        {
+          "input": "11\ncar\nopen a\nopen b\ncar\ncar\nopen c\ncar\nclose b\ncar\ncar\ncar\n",
+          "expected": "wait\na\nb\na\nc\na\nc\n",
+          "explanation": "The first car finds no booth. After `b` the turn is at `a`, so the new booth `c` waits behind `a` and `b`. When `b` closes at its own turn, the turn goes to `c`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncar\n",
+          "note": "one car and no booth"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nopen a\nopen b\nopen c\ncar\ncar\nclose c\ncar\ncar\n",
+          "note": "the last booth of the row closes at its own turn"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\nopen a\nopen b\ncar\nopen a\nclose z\ncar\ncar\nclose z\nopen b\ncar\ncar\n",
+          "note": "opening an open booth and closing a closed one change nothing"
+        },
+        {
+          "input": "7\nopen a\nopen b\ncar\ncar\nopen c\ncar\ncar\n",
+          "note": "a booth that opens when the turn has just come round goes to the end"
+        },
+        {
+          "input": "10\nopen a\nopen b\nopen c\nclose a\nopen a\ncar\ncar\ncar\ncar\ncar\n",
+          "note": "close and open again: now at the end of the row"
+        },
+        {
+          "input": "11\nopen a\nopen b\ncar\nclose b\nclose a\ncar\nopen c\nopen d\ncar\ncar\ncar\n",
+          "note": "the row gets empty and fills again"
+        },
+        {
+          "input": "9\nopen a\nopen b\nopen c\nopen d\ncar\ncar\nclose b\ncar\ncar\n",
+          "note": "the booth just before the turn closes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "storm"
+        ],
+        [
+          4,
+          60,
+          6,
+          "calm"
+        ],
+        [
+          5,
+          60,
+          6,
+          "storm"
+        ],
+        [
+          6,
+          60,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          60,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          400,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          8,
+          "storm"
+        ],
+        [
+          10,
+          1500,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the row on paper with an arrow at the turn. What happens to the arrow when a booth before it closes?",
+    "Keep a list and the index of the turn. Closing a booth shifts all booths behind it by one place.",
+    "After `close`, look at two cases: the closed booth stood before the turn, or the turn now points past the end of the list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per close, O(1) otherwise",
+      "space": "O(n)",
+      "summary": "Let every booth remember the booth after it, in a ring. The turn is then a name, and no index can go wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per car, O(n) per open or close",
+      "space": "O(n)",
+      "summary": "A list and the index of the turn. When a booth before the turn closes the index goes down by one, and an index past the end becomes 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In round robin, which 2 things can go wrong with the index when a server leaves the list?",
+    "back": "The servers behind the one that left shift by one place, so an index past it must go down by 1. An index that now points past the end must go to 0."
+  },
+  "related": [
+    "hld-gas-booking-weighted-turns",
+    "hld-video-server-least-watched",
+    "hld-bus-pass-servers-health"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Toll booth baari baari se",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line `open <name>`, `close <name>` ya `car` hai.",
+      "output_format": "Har `car` ke liye ek line: uske booth ka naam, ya `wait` jab `send()` ne `None` lautaya.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- naam me 1 se 8 chhote letters aur digits hote hain",
+      "statement_rules": {
+        "output_when_empty": "Koi `car` na ho to kuch print nahi hota.",
+        "no_answer": "Jis car ko koi khula booth nahi milta use `wait` milta hai."
+      },
+      "hints": [
+        "Row ko kaagaz par likho aur baari par teer lagao. Teer se pehle wala booth band ho to teer ka kya hota hai?",
+        "Ek list rakho aur baari ka index. Booth band hone par uske peeche ke saare booth ek jagah khisakte hain.",
+        "`close` ke baad do cases dekho: band hua booth baari se pehle tha, ya baari ab list ke end se bahar hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har booth ko uske baad wala booth yaad rakhne do, ek ring me. Tab baari ek naam hai, aur koi index galat nahi ho sakta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek list aur baari ka index. Baari se pehle ka booth band ho to index ek kam hota hai, aur end se bahar ka index 0 ban jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 cars ke baad baari `c` par hai. Booth `a` band hota hai, aur baari `c` par hi rehti hai. Row ab `b c` hai, isliye `c` ke baad `b` aata hai."
+            },
+            {
+              "explanation": "Pehli car ko koi booth nahi milta. `b` ke baad baari `a` par hai, isliye naya booth `c`, `a` aur `b` ke peeche lagta hai. `b` apni hi baari par band hota hai, to baari `c` par jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Round robin me server list se nikle to index me kaunsi 2 galtiyan ho sakti hain?",
+        "back": "Nikle hue server ke peeche wale ek jagah khisakte hain, isliye uske aage ka index 1 kam hona chahiye. Jo index ab end se bahar hai use 0 hona chahiye."
+      }
+    }
+  }
+}

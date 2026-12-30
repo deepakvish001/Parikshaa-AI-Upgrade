@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-answer-sheet-pipeline",
+  "version": 1,
+  "title": "Three Stages for the Answer Sheets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "pipelines",
+      "capacity"
+    ],
+    "patterns": [
+      "pipeline-balancing",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common question of balancing a pipeline whose slowest stage changes during the day.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Queues and workers",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 6`\n- `2 ≤` slots in `sheets` `≤ 20`, `0 ≤ sheets[t] ≤ 5000`; `rates` has as many rows, each rate 1 to 1000\n- `1 ≤ noon`, and `noon` is at most the number of the last slot\n- `0 ≤ room ≤ 100000`, `0 ≤ move_price ≤ 1000`, each of the `prices` 1 to 1000\n- `1 ≤ budget ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 6,
+      "note": "cases"
+    },
+    {
+      "name": "noon",
+      "type": "int",
+      "min": 1,
+      "max": 19
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "move_price",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nobody-moves.py"
+      },
+      "expect": "WA",
+      "why": "Gives each stage enough people for its own worst hours; half of them stand idle while the slow stage is somewhere else."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-disk-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the evening; fast scanners fill the disk while the readers are still the slow stage."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plenty-of-scanners.py"
+      },
+      "expect": "WA",
+      "why": "Hires so many scanners that no paper ever waits; the sheets then pile up on the disk, where room is short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-of-the-day.py"
+      },
+      "expect": "WA",
+      "why": "Plans with the mean rate of each stage, so the hours in which a stage is slow do not show up in the plan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"sheets\": [60, 60, 60, 0, 0, 0], \"rates\": [[30, 10, 30], [30, 10, 30], [30, 10, 30], [30, 30, 10], [30, 30, 10], [30, 30, 10]], \"noon\": 3, \"room\": 120, \"prices\": [300, 300, 300], \"move_price\": 50, \"budget\": 3100}\n{\"sheets\": [60, 60, 60, 0, 0, 0], \"rates\": [[30, 10, 30], [30, 10, 30], [30, 10, 30], [30, 30, 10], [30, 30, 10], [30, 30, 10]], \"noon\": 3, \"room\": 120, \"prices\": [300, 300, 300], \"move_price\": 400, \"budget\": 3600}\n",
+          "expected": "{\"scan\": 2, \"read\": 6, \"upload\": 2, \"move\": 2}\nstaff:ok disk:ok evening:ok cost:ok\n{\"scan\": 2, \"read\": 6, \"upload\": 4, \"move\": 0}\nstaff:ok disk:ok evening:ok cost:ok\n",
+          "explanation": "60 sheets a slot need 6 readers in the morning. In the afternoon reading is quick and upload is slow, so 2 readers move there. The disk holds 60, 120, 120, 80, 40 and 0 sheets, and the price is 3100. In case 2 a move costs 400, and 2 more uploaders for the whole day are cheaper, 3600."
+        },
+        {
+          "input": "1\n{\"sheets\": [60, 60, 60, 0, 0, 0], \"rates\": [[30, 10, 30], [30, 10, 30], [30, 10, 30], [30, 30, 10], [30, 30, 10], [30, 30, 10]], \"noon\": 3, \"room\": 70, \"prices\": [300, 300, 300], \"move_price\": 50, \"budget\": 5000}\n",
+          "expected": "null\nno design\n",
+          "explanation": "The disk has room for only 70 sheets. All 180 must be scanned by slot 3, so 2 scanners are needed. They put 60 sheets on the disk in slot 0 and 60 in slot 1, and no sheet can leave before slot 2. That is 120 after slot 1, whatever the budget."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sheets\": [0, 0], \"rates\": [[1, 1, 1], [1, 1, 1]], \"noon\": 1, \"room\": 0, \"prices\": [1, 1, 1], \"move_price\": 0, \"budget\": 3}\n",
+          "note": "no sheet comes at all in two slots"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sheets\": [10, 0, 0], \"rates\": [[10, 10, 10], [10, 10, 10], [10, 10, 10]], \"noon\": 1, \"room\": 10, \"prices\": [100, 200, 300], \"move_price\": 5, \"budget\": 600}\n",
+          "note": "three slots are just enough for one sheet, the disk is full to the last place and the budget is met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"sheets\": [1, 0], \"rates\": [[1000, 1000, 1000], [1000, 1000, 1000]], \"noon\": 1, \"room\": 100, \"prices\": [1, 1, 1], \"move_price\": 0, \"budget\": 100000}\n",
+          "note": "two slots are too few for three stages"
+        },
+        {
+          "input": "1\n{\"sheets\": [90, 0, 0, 0, 0, 0], \"rates\": [[30, 30, 30], [30, 30, 30], [30, 30, 30], [30, 30, 30], [30, 30, 30], [30, 30, 30]], \"noon\": 3, \"room\": 60, \"prices\": [10, 100, 100], \"move_price\": 10, \"budget\": 210}\n",
+          "note": "the disk has room for one slot of scanning only: fewer scanners are the answer"
+        },
+        {
+          "input": "1\n{\"sheets\": [40, 40, 40, 40, 40, 0, 0, 0], \"rates\": [[40, 40, 10], [40, 40, 10], [40, 40, 10], [40, 40, 10], [40, 10, 40], [40, 10, 40], [40, 10, 40], [40, 10, 40]], \"noon\": 4, \"room\": 90, \"prices\": [300, 300, 300], \"move_price\": 20, \"budget\": 1880}\n",
+          "note": "upload is slow in the morning and read in the afternoon: the move is negative"
+        },
+        {
+          "input": "1\n{\"sheets\": [40, 40, 40, 0, 0, 0], \"rates\": [[40, 10, 20], [40, 10, 20], [40, 10, 20], [40, 20, 10], [40, 20, 10], [40, 20, 10]], \"noon\": 3, \"room\": 100, \"prices\": [50, 50, 50], \"move_price\": 1000, \"budget\": 450}\n",
+          "note": "moving is dearer than hiring"
+        },
+        {
+          "input": "1\n{\"sheets\": [5000, 0, 0, 0], \"rates\": [[1000, 100, 100], [1000, 100, 100], [1000, 100, 100], [1000, 100, 100]], \"noon\": 2, \"room\": 100000, \"prices\": [1, 1, 1], \"move_price\": 0, \"budget\": 100000}\n",
+          "note": "no staff is large enough: a single slot brings more than 15 people can read in the time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "small",
+          "read"
+        ],
+        [
+          3,
+          6,
+          "small",
+          "upload"
+        ],
+        [
+          4,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          6,
+          "small",
+          "read"
+        ],
+        [
+          6,
+          6,
+          "small",
+          "upload"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          6,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          6,
+          "large",
+          "read"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          6,
+          "large",
+          "upload"
+        ],
+        [
+          10,
+          6,
+          "large",
+          "read"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which stage is the slowest in the morning, and which in the afternoon? What happens on the disk when the scanners are faster than both?",
+    "What a stage hands on depends only on itself and the stages before it. So the scanners' output can be worked out once for each `scan`, the readers' once for each `scan`, `read` and `move`.",
+    "For fixed `scan`, `read` and `move`, one more uploader only empties the disk sooner. So the fewest uploaders that hold can be found by halving."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(scan · read · upload · move · slots)",
+      "space": "O(1)",
+      "summary": "Play the day with every design that the budget can pay. At the real limits that is up to 97,875 designs for a case."
+    },
+    {
+      "name": "optimal",
+      "time": "O(scan · read · move · slots · log(upload))",
+      "space": "O(slots)",
+      "summary": "Work out each stage's output once and reuse it for the next stage. For fixed scan, read and move find the fewest uploaders by halving, and keep the cheapest design of all."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You doubled the first stage of a pipeline and nothing got faster. Where did the work go?",
+    "back": "Into the pile before the slowest stage. Only more hands at the slowest stage help, and that stage can change during the day."
+  },
+  "related": [
+    "hld-urgent-and-bulk-reports",
+    "hld-passport-photo-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Answer sheets ke liye teen stages",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 6`\n- `2 ≤` `sheets` ke slots `≤ 20`, `0 ≤ sheets[t] ≤ 5000`; `rates` me utni hi rows hain, har rate 1 se 1000\n- `1 ≤ noon`, aur `noon` zyada se zyada aakhri slot ka number hai\n- `0 ≤ room ≤ 100000`, `0 ≤ move_price ≤ 1000`, `prices` me har ek 1 se 1000\n- `1 ≤ budget ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Subah kaun si stage sabse dheemi hai aur dopahar me kaun si? Scanners dono se tez hon to disk par kya hota hai?",
+        "Koi stage aage kya deti hai ye sirf us par aur usse pehle ki stages par nirbhar hai. Isliye scanners ka output har `scan` ke liye ek baar nikalta hai, readers ka har `scan`, `read` aur `move` ke liye ek baar.",
+        "`scan`, `read` aur `move` tay hon to ek aur uploader disk ko sirf jaldi khaali karta hai. Isliye sabse kam uploaders jo tikte hain wo aadha-aadha karke mil jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har us design ke saath din chalao jise budget utha sake. Asli limits par ek case me 97,875 tak design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stage ka output ek baar nikaalo aur agli stage ke liye use phir se lo. Tay scan, read aur move ke liye aadha-aadha karke sabse kam uploaders dhoondo, aur sabme sabse sasta design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har slot ki 60 sheets ko subah 6 readers chahiye. Dopahar me read tez hai aur upload dheema, isliye 2 readers wahan chale jaate hain. Disk par 60, 120, 120, 80, 40 aur 0 sheets hoti hain, aur daam 3100 hai. Case 2 me ek move 400 ka hai, isliye poore din ke liye 2 uploaders aur rakhna sasta padta hai: kul 3600."
+            },
+            {
+              "explanation": "Disk par sirf 70 sheets ki jagah hai. Saari 180 sheets slot 3 tak scan honi chahiye, isliye 2 scanners chahiye. Wo slot 0 me 60 aur slot 1 me 60 sheets disk par daalte hain, aur slot 2 se pehle koi sheet nikal nahi sakti. Yaani slot 1 ke baad disk par 120 sheets hongi hi, budget kitna bhi ho."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Pipeline ki pehli stage dugni kar di, phir bhi kuch tez nahi hua. Kaam gaya kahan?",
+        "back": "Sabse dheemi stage ke pehle wale dher me. Sirf wahin zyada haath kaam aate hain, aur wo stage din me badal sakti hai."
+      }
+    }
+  }
+}

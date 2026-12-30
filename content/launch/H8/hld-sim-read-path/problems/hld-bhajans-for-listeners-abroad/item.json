@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-bhajans-for-listeners-abroad",
+  "version": 1,
+  "title": "A Bhajan Archive for Listeners Abroad",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "cdn",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice of how much traffic of each region to put on a content delivery network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "The read path",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 15`\n- in `near` and in `far`: `1 ≤ rps ≤ 20000`, `1 ≤ edge_ms < origin_ms ≤ 500`, `1 ≤ cdn_price ≤ 1000`\n- `1 ≤ hit_percent ≤ 99`\n- `50 ≤ server_rps ≤ 5000`, `1 ≤ serve_ms ≤ 200`\n- `1 ≤ near_limit_ms ≤ 2000`, `1 ≤ far_limit_ms ≤ 2000`\n- `1 ≤ server_price ≤ 1000`, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 15,
+      "note": "cases"
+    },
+    {
+      "name": "hit_percent",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    },
+    {
+      "name": "server_rps",
+      "type": "int",
+      "min": 50,
+      "max": 5000
+    },
+    {
+      "name": "near_limit_ms",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "far_limit_ms",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-share-for-everybody.py"
+      },
+      "expect": "WA",
+      "why": "Uses the same CDN share in both regions, so it pays for near listeners who were fine or leaves far ones waiting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-average-for-all-listeners.py"
+      },
+      "expect": "WA",
+      "why": "Checks the mean over all listeners together; the many quick near ones hide the few far ones who wait."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-edge-misses.py"
+      },
+      "expect": "WA",
+      "why": "Believes that a request through the CDN never comes to the origin; the misses at the edge still travel all the way and load the servers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"near\": {\"rps\": 800, \"origin_ms\": 40, \"edge_ms\": 10, \"cdn_price\": 60}, \"far\": {\"rps\": 200, \"origin_ms\": 260, \"edge_ms\": 30, \"cdn_price\": 300}, \"hit_percent\": 90, \"server_rps\": 300, \"serve_ms\": 30, \"near_limit_ms\": 120, \"far_limit_ms\": 150, \"server_price\": 40, \"budget\": 130}\n{\"near\": {\"rps\": 800, \"origin_ms\": 40, \"edge_ms\": 10, \"cdn_price\": 200}, \"far\": {\"rps\": 200, \"origin_ms\": 260, \"edge_ms\": 30, \"cdn_price\": 300}, \"hit_percent\": 90, \"server_rps\": 300, \"serve_ms\": 30, \"near_limit_ms\": 120, \"far_limit_ms\": 150, \"server_price\": 40, \"budget\": 222}\n",
+          "expected": "{\"near_cdn\": 10, \"far_cdn\": 7, \"servers\": 1}\norigin:ok near_time:ok far_time:ok cost:ok\n{\"near_cdn\": 3, \"far_cdn\": 9, \"servers\": 3}\norigin:ok near_time:ok far_time:ok cost:ok\n",
+          "explanation": "All 800 near requests go through the CDN and 80 of them come on to the origin. Of the 200 far ones, 60 come straight and 14 of the other 140 come on: 154 in all, 51.3% busy on 1 server. The far mean is about 140 ms, and the bill is 40 + 48 + 42 = 130. In the second case the CDN is dearer for near listeners, so 3 servers and a small near share cost less: 120 + 48 + 54 = 222."
+        },
+        {
+          "input": "1\n{\"near\": {\"rps\": 800, \"origin_ms\": 40, \"edge_ms\": 10, \"cdn_price\": 60}, \"far\": {\"rps\": 200, \"origin_ms\": 260, \"edge_ms\": 30, \"cdn_price\": 300}, \"hit_percent\": 90, \"server_rps\": 300, \"serve_ms\": 30, \"near_limit_ms\": 120, \"far_limit_ms\": 55, \"server_price\": 40, \"budget\": 9000}\n",
+          "expected": "null\nno design\n",
+          "explanation": "Even with all far requests on the CDN, 10% go on to India. The mean is above 30 + 0.1 * (260 + 30) = 59 ms with any number of servers, so the limit of 55 ms can never be held."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"near\": {\"rps\": 1, \"origin_ms\": 2, \"edge_ms\": 1, \"cdn_price\": 1}, \"far\": {\"rps\": 1, \"origin_ms\": 100, \"edge_ms\": 1, \"cdn_price\": 1}, \"hit_percent\": 50, \"server_rps\": 50, \"serve_ms\": 1, \"near_limit_ms\": 10, \"far_limit_ms\": 110, \"server_price\": 1, \"budget\": 1}\n",
+          "note": "one listener in each region, no CDN needed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"near\": {\"rps\": 500, \"origin_ms\": 40, \"edge_ms\": 39, \"cdn_price\": 1000}, \"far\": {\"rps\": 200, \"origin_ms\": 200, \"edge_ms\": 199, \"cdn_price\": 1000}, \"hit_percent\": 1, \"server_rps\": 1000, \"serve_ms\": 30, \"near_limit_ms\": 140, \"far_limit_ms\": 300, \"server_price\": 50, \"budget\": 50}\n",
+          "note": "straight to the origin: exactly 70% busy, both times and the budget met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"near\": {\"rps\": 600, \"origin_ms\": 30, \"edge_ms\": 10, \"cdn_price\": 900}, \"far\": {\"rps\": 100, \"origin_ms\": 300, \"edge_ms\": 20, \"cdn_price\": 100}, \"hit_percent\": 95, \"server_rps\": 500, \"serve_ms\": 20, \"near_limit_ms\": 200, \"far_limit_ms\": 100, \"server_price\": 50, \"budget\": 109}\n",
+          "note": "the far limit alone decides the far share"
+        },
+        {
+          "input": "1\n{\"near\": {\"rps\": 1000, \"origin_ms\": 60, \"edge_ms\": 8, \"cdn_price\": 100}, \"far\": {\"rps\": 100, \"origin_ms\": 250, \"edge_ms\": 25, \"cdn_price\": 250}, \"hit_percent\": 90, \"server_rps\": 300, \"serve_ms\": 20, \"near_limit_ms\": 40, \"far_limit_ms\": 400, \"server_price\": 45, \"budget\": 147}\n",
+          "note": "a near limit below the way to the origin: near listeners need the edge as well"
+        },
+        {
+          "input": "1\n{\"near\": {\"rps\": 400, \"origin_ms\": 30, \"edge_ms\": 15, \"cdn_price\": 50}, \"far\": {\"rps\": 400, \"origin_ms\": 200, \"edge_ms\": 100, \"cdn_price\": 50}, \"hit_percent\": 10, \"server_rps\": 400, \"serve_ms\": 20, \"near_limit_ms\": 100, \"far_limit_ms\": 215, \"server_price\": 40, \"budget\": 2000}\n",
+          "note": "a CDN that finds little at the edge makes the way longer for most requests"
+        },
+        {
+          "input": "1\n{\"near\": {\"rps\": 5000, \"origin_ms\": 50, \"edge_ms\": 10, \"cdn_price\": 10}, \"far\": {\"rps\": 5000, \"origin_ms\": 250, \"edge_ms\": 30, \"cdn_price\": 12}, \"hit_percent\": 95, \"server_rps\": 400, \"serve_ms\": 25, \"near_limit_ms\": 100, \"far_limit_ms\": 100, \"server_price\": 60, \"budget\": 230}\n",
+          "note": "a cheap CDN in both regions: take all of it"
+        },
+        {
+          "input": "1\n{\"near\": {\"rps\": 500, \"origin_ms\": 30, \"edge_ms\": 10, \"cdn_price\": 50}, \"far\": {\"rps\": 50, \"origin_ms\": 200, \"edge_ms\": 90, \"cdn_price\": 50}, \"hit_percent\": 99, \"server_rps\": 500, \"serve_ms\": 10, \"near_limit_ms\": 100, \"far_limit_ms\": 90, \"server_price\": 40, \"budget\": 100000}\n",
+          "note": "nothing helps: the mean of far listeners cannot come under their own edge"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "small",
+          "far"
+        ],
+        [
+          3,
+          3,
+          "small",
+          "near"
+        ],
+        [
+          4,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          3,
+          "small",
+          "far"
+        ],
+        [
+          6,
+          3,
+          "small",
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          15,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          15,
+          "large",
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          15,
+          "large",
+          "far"
+        ],
+        [
+          10,
+          15,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are only 121 pairs of shares. For one pair, what do more servers change, and what do they never make worse?",
+    "For a pair, more servers lower `busy` and so both times. Only the bill grows. So look for the fewest servers that hold.",
+    "You need not try them one by one: when a number of servers holds the first three needs, every larger one does too, so halve the range."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(121 · servers)",
+      "space": "O(1)",
+      "summary": "Try every pair of shares with every number of servers that the budget allows, and return the first design that the simulator accepts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(121 · log servers)",
+      "space": "O(1)",
+      "summary": "For each pair of shares, find the fewest servers that hold the load and both times by halving the range, and keep the design with the smallest bill."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a CDN give near listeners, and what far ones?",
+    "back": "Far ones get a short way. For near ones it mostly takes load off the origin, so compare its price with servers."
+  },
+  "related": [
+    "hld-pages-for-readers-and-members",
+    "hld-cache-or-replicas",
+    "hld-servers-and-a-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Videsh ke shrotaon ke liye bhajan archive",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 15`\n- `near` me aur `far` me: `1 ≤ rps ≤ 20000`, `1 ≤ edge_ms < origin_ms ≤ 500`, `1 ≤ cdn_price ≤ 1000`\n- `1 ≤ hit_percent ≤ 99`\n- `50 ≤ server_rps ≤ 5000`, `1 ≤ serve_ms ≤ 200`\n- `1 ≤ near_limit_ms ≤ 2000`, `1 ≤ far_limit_ms ≤ 2000`\n- `1 ≤ server_price ≤ 1000`, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Hisson ki sirf 121 jodiyan hain. Ek jodi ke liye zyada servers kya badalte hain, aur kya kabhi kharab nahi karte?",
+        "Ek jodi ke liye zyada servers `busy` ghatate hain aur isliye dono samay bhi. Sirf bill badhta hai. To sabse kam servers dhoondo jo tik jaayein.",
+        "Ek ek karke aazmana zaroori nahi: servers ki koi ginti pehli teen zarooratein poori kare to har badi ginti bhi karti hai, isliye range ko aadha karte jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hisson ki har jodi ko budget me aane wali servers ki har ginti ke saath aazmao, aur pehla design lautao jise simulator maan le."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hisson ki har jodi ke liye range ko aadha karke sabse kam servers dhoondo jo load aur dono samay tika dein, aur sabse chhote bill wala design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saari 800 near requests CDN se jaati hain aur unme se 80 origin tak aati hain. 200 far requests me se 60 seedhe aati hain aur baaki 140 me se 14 aage aati hain: kul 154, 1 server par 51.3% busy. Far ka ausat lagbhag 140 ms hai, aur bill 40 + 48 + 42 = 130. Doosre case me near shrotaon ke liye CDN mehenga hai, isliye 3 servers lena aur near ka kam hissa CDN se bhejna sasta padta hai: 120 + 48 + 54 = 222."
+            },
+            {
+              "explanation": "Saari far requests CDN par hon tab bhi 10% India tak jaati hain. Servers kitne bhi hon, ausat 30 + 0.1 * (260 + 30) = 59 ms se upar rehta hai, isliye 55 ms ki limit kabhi poori nahi ho sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "CDN near shrotaon ko kya deta hai, aur far walon ko kya?",
+        "back": "Far walon ko chhota raasta. Near walon ke liye wo zyadatar origin ka load ghatata hai, isliye uska daam servers se milao."
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-support-desk-open-tickets-key",
+  "version": 1,
+  "title": "Open tickets of a shop, newest first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-round-regional-chat-support",
+  "tags": {
+    "topics": [
+      "system-design",
+      "databases",
+      "indexing"
+    ],
+    "patterns": [
+      "index-design",
+      "access-pattern"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Round 1: a customer support desk",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-shop-support-desk",
+    "title": "The support desk for 40,000 shops",
+    "text": "A company sells a billing app to 40,000 shops in one country. For help, a shopkeeper opens the chat screen and talks to an agent.\n\n- **Shops.** The app is connected only while the chat screen is open. In the busiest hour, 12,000 shops open it once each, for 15 minutes on average.\n- **Agents.** 900, in shifts; 500 work in the busiest hour. Each has a laptop with one connection for all her chats.\n- **Heartbeat.** Every connected app and laptop sends a small \"I am here\" every 20 seconds.\n- **Tickets.** Every chat belongs to a ticket, open or closed. A shop has at most 40 open tickets; the biggest chain has 12,000 closed ones.\n- **History.** 1,500,000 messages a day, 500 bytes each, are kept for 3 years. One database server holds 2 TB.\n\n**Promises**\n\n1. A message shown as \"sent\" is never lost.\n2. When both sides are connected, a message is on the other screen within 1 second.\n3. Only the agent who holds a ticket now may write to its shop. If her laptop goes silent, another agent has the ticket within 2 minutes.\n4. Photos of up to 10 MB do not slow the chats."
+  },
+  "stem": "Now the list \"all open tickets of this shop, newest first\", sorted by `opened_at`. The country has 25,000 open tickets. For any shop, one load may read at most 100 entries of an index. A ticket opened or closed a moment ago must already be right in the next load. Tickets are rows of one table in the database. From where, and by which key, do you read the list?",
+  "options": [
+    "The ticket table, index `(shop_id, opened_at, status)`, read backwards while skipping the closed entries",
+    "The ticket table, index `(status, opened_at, shop_id)`, read backwards while keeping only this shop's entries",
+    "The ticket table, index `(shop_id, status, opened_at)`, read backwards inside one shop's open part",
+    "A search index keyed by `shop_id`, holding only open tickets, filled from the table's changes every 5 seconds"
+  ],
+  "correct": 2,
+  "explanation": "An index is a sorted list. Put first what the question fixes (`shop_id`, then `status`), and last what it sorts by (`opened_at`). The answer is then one unbroken run, already in order: at most 40 entries for any shop.\n\n**Status last** looks harmless, because the shop is still first. But open and closed tickets are then mixed by time. The read cannot stop early either: it never knows whether one more old ticket is still open.\n\n**Status first, then time** puts all 25,000 open tickets of the country in one run, with this shop's 40 or fewer spread through it.\n\n**The search index** reads little, but it runs up to 5 seconds behind. The index of the table changes in the same transaction as the ticket, so it is right at once. The price is small: closing a ticket moves one index entry.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "an open ticket may be older than thousands of closed ones, so for the biggest chain the read has to pass up to 12,000 closed entries"
+    },
+    {
+      "option": 1,
+      "mistake": "the open tickets of all shops lie mixed by time, so one shop's list walks through 25,000 entries"
+    },
+    {
+      "option": 3,
+      "mistake": "it reads few entries, but for up to 5 seconds a new ticket is missing and a closed one is still there"
+    }
+  ],
+  "time_target_sec": 180,
+  "revision_card": {
+    "front": "In which order do the columns of an index go for \"these fixed values, sorted by time\"?",
+    "back": "First the columns with fixed values, last the one that sorts."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ke open tickets, naye sabse upar",
+      "stem": "Ab ye list banani hai: \"is dukaan ke saare open tickets, naye sabse upar\". Ye `opened_at` se sort hoti hai. Desh me 25,000 open tickets hain. Kisi bhi dukaan ke liye ek load index ki zyada se zyada 100 entries padh sakta hai. Abhi-abhi open ya close hua ticket agle load me sahi dikhna chahiye. Tickets database ki ek table ki rows hain. List kahan se aur kis key se padhoge?",
+      "passage": {
+        "id": "hld-shop-support-desk",
+        "title": "40,000 dukaanon ka support desk",
+        "text": "Ek company ek desh ki 40,000 dukaanon ko billing app bechti hai. Jis dukaandaar ko madad chahiye, wo chat screen kholta hai aur ek agent se baat karta hai.\n\n- **Dukaanein.** App sirf tab tak connected rehta hai jab tak chat screen khuli hai. Sabse busy ghante me 12,000 dukaanein chat screen ek-ek baar kholti hain, aur wo average 15 minute khuli rehti hai.\n- **Agents.** Kul 900 hain, shifts me; sabse busy ghante me 500 kaam par hote hain. Har ek ke paas laptop hai, jisme uski saari chats ke liye ek hi connection hai.\n- **Heartbeat.** Har connected app aur laptop har 20 second me ek chhota \"main yahan hoon\" bhejta hai.\n- **Tickets.** Har chat ek ticket ki hoti hai, jo open ya closed hai. Ek dukaan ke zyada se zyada 40 open tickets hote hain; sabse badi chain ke 12,000 closed hain.\n- **History.** Roz 1,500,000 messages, har ek 500 bytes ka, 3 saal tak rakhe jaate hain. Ek database server me 2 TB tak data aata hai.\n\n**Vaade**\n\n1. Jis message par \"sent\" dikh gaya, wo kabhi nahi khota.\n2. Dono log connected hon, to message 1 second ke andar doosri screen par pahunch jaata hai.\n3. Ticket abhi jis agent ke paas hai, us ticket ki dukaan ko sirf wahi agent message bhej sakti hai. Uske laptop se heartbeat aana band ho jaaye, to 2 minute ke andar ticket kisi aur agent ko mil jaata hai.\n4. 10 MB tak ki photos se chats dheemi nahi hoti."
+      },
+      "options": [
+        "Ticket table, index `(shop_id, opened_at, status)`, closed entries ko chhodte hue end se ulta padhna",
+        "Ticket table, index `(status, opened_at, shop_id)`, sirf us dukaan ki entries lete hue end se ulta padhna",
+        "Ticket table, index `(shop_id, status, opened_at)`, sirf us dukaan ki open entries ko end se ulta padhna",
+        "`shop_id` key wala search index, jisme sirf open tickets hain, aur jo table ke changes se har 5 second me update hota hai"
+      ],
+      "explanation": "Index ek sorted list hai. Pehle wo rakho jo sawaal fix karta hai (`shop_id`, phir `status`), aur aakhir me wo jisse sort karna hai (`opened_at`). Tab saari zaroori entries index me ek saath, pehle se sahi order me milti hain: kisi bhi dukaan ke liye zyada se zyada 40 entries.\n\n**Status aakhir me** rakhna theek lagta hai, kyunki dukaan ab bhi pehle hai. Par tab open aur closed tickets time ke hisaab se mil jaate hain. Read jaldi ruk bhi nahi sakta: use pata hi nahi ki koi aur purana ticket abhi open hai ya nahi.\n\n**Status pehle, phir time** rakho to desh ke saare 25,000 open tickets ek saath aate hain, aur is dukaan ke 40 ya kam unke beech bikhre rehte hain.\n\n**Search index** kam padhta hai, par 5 second tak purana data dikha sakta hai. Table ka index ticket ke saath ek hi transaction me badalta hai, isliye turant sahi hota hai. Iska kharcha chhota hai: ticket close karne par sirf ek index entry apni jagah badalti hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "open ticket hazaron closed se purana ho sakta hai, isliye sabse badi chain ke liye 12,000 tak closed entries padhni padti hain"
+        },
+        {
+          "option": 1,
+          "mistake": "saari dukaanon ke open tickets time ke hisaab se mile hue hain, isliye ek dukaan ki list ke liye 25,000 entries padhni padti hain"
+        },
+        {
+          "option": 3,
+          "mistake": "entries kam padhta hai, par 5 second tak naya ticket gayab rehta hai aur closed ticket dikhta rehta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "\"Ye values fix, time se sort\" ke liye index ke columns kis order me?",
+        "back": "Pehle fix values wale columns, aakhir me sort wala."
+      }
+    }
+  }
+}

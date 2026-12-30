@@ -1,0 +1,60 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-phones-asking-for-nothing",
+  "version": 1,
+  "title": "Phones that ask and hear nothing new",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-live-connections",
+  "tags": {
+    "topics": [
+      "system-design",
+      "real-time-updates",
+      "estimation"
+    ],
+    "patterns": [
+      "polling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Polling, long polling, streams and sockets",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "stem": "Work out how many **empty** answers a server gives each second, on average.\n\n6,000 patients follow their OPD queue on their phones. Each phone asks the server every 4 seconds, all day, and the asks are spread evenly over time. The queue of each phone moves once every 2 minutes. The first ask after a move gets the new number; every other ask gets an empty answer, \"no change\".",
+  "answer": 1450,
+  "tolerance": 1,
+  "unit": "empty answers per second",
+  "explanation": "**All requests.** One phone asks once in 4 seconds, so 6,000 phones make 6,000 ÷ 4 = 1,500 requests a second.\n\n**Answers with news.** One phone gets a new number once in 2 minutes, which is 120 seconds. For all phones: 6,000 ÷ 120 = 50 a second.\n\n**Empty ones.** 1,500 − 50 = **1,450** a second.\n\nCheck with one phone: in 120 seconds it asks 30 times and 29 of them are empty. 29 of 30 of 1,500 is again 1,450.\n\nSo about 97% of the work brings nothing. This is the price of polling: the load depends on the number of phones and the gap, not on how often something happens.\n\n**If you got another number**\n\n- 1,500: counted all requests; the 50 a second that bring a new number are not empty\n- 50: gave the answers with a new number, which is the other part\n- 23,950: multiplied by 4 seconds; a phone that asks every 4 seconds makes a quarter of a request each second\n- 29: found the empty asks of one phone in 2 minutes, not of all phones in a second",
+  "time_target_sec": 120,
+  "solver": "import json\nphones, gap, move = 6000, 4, 120\nempty = 0\nfor p in range(phones):\n    moved = p % move\n    last = None\n    for t in range(p % gap, 2 * move, gap):\n        seen = (t - moved) // move\n        if t >= move and seen == last:\n            empty += 1\n        last = seen\nprint(json.dumps({\"answer\": empty / move}))\n",
+  "revision_card": {
+    "front": "How many polling requests a second do N clients make?",
+    "back": "N divided by the gap in seconds, whether or not anything has changed."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Phones poochte hain, naya kuch nahi",
+      "stem": "Nikalo ki server har second average kitne **khaali** jawab deta hai.\n\n6,000 mareez phone par apni OPD queue dekh rahe hain. Har phone din bhar har 4 second me server se poochta hai, aur ye requests time par barabar bati hui hain. Har phone ki queue har 2 minute me ek baar aage badhti hai. Badhne ke baad ki pehli request ko naya number milta hai; baaki har request ko khaali jawab milta hai, \"no change\".",
+      "unit": "khaali jawab per second",
+      "explanation": "**Saari requests.** Ek phone 4 second me ek baar poochta hai, to 6,000 phones ek second me 6,000 ÷ 4 = 1,500 requests karte hain.\n\n**Khabar wale jawab.** Ek phone ko 2 minute, yaani 120 second, me ek baar naya number milta hai. Saare phones ke liye: 6,000 ÷ 120 = 50 per second.\n\n**Khaali wale.** 1,500 − 50 = **1,450** per second.\n\nEk phone se jaanch lo: 120 second me wo 30 baar poochta hai aur unme se 29 khaali jaate hain. 1,500 ka 30 me se 29 hissa phir 1,450 hai.\n\nYaani kareeb 97% kaam kuch naya nahi laata. Polling ki yahi keemat hai: load phones ki ginti aur gap se banta hai, is se nahi ki kuch kitni baar badla.\n\n**Agar tumhara number alag aaya**\n\n- 1,500: saari requests gin li; jin 50 per second me naya number aata hai wo khaali nahi hain\n- 50: naye number wale jawab bata diye, jo doosra hissa hai\n- 23,950: 4 second se guna kar diya; har 4 second me poochne wala phone ek second me chauthai request karta hai\n- 29: ek phone ki 2 minute ki khaali requests nikali, saare phones ki ek second ki nahi",
+      "revision_card": {
+        "front": "N clients polling se ek second me kitni requests karte hain?",
+        "back": "N ko second wale gap se divide karo, chahe kuch badla ho ya nahi."
+      }
+    }
+  }
+}

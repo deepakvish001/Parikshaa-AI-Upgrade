@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-parcel-number-in-a-label",
+  "version": 1,
+  "title": "The metrics store that filled in 2 days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-metrics-store",
+  "tags": {
+    "topics": [
+      "system-design",
+      "monitoring",
+      "capacity"
+    ],
+    "patterns": [
+      "label-cardinality"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Metrics and alerts",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-metrics-store-brief",
+    "title": "Metrics of a courier company",
+    "text": "A courier company watches its servers with one metrics store.\n\n- **Series.** A metric's name together with its label values is one series. The store keeps an entry of 4,000 bytes in memory for each different series seen since Monday 00:00, and clears them all on the next Monday. The machine has 16 GB of memory.\n- **Servers.** Last week there were 250. Each server sends 120 series, one point for each every 10 seconds. One of the 120 is `scan_ms`, the time taken by a scan.\n- **Parcels.** 600,000 new parcels are booked each day. A parcel is scanned at 4 hubs, by a different server at each.\n- **Alarm.** It rings when scans on a server are slow.\n- **Logs.** The servers also write log lines. These are kept on disk for 30 days and can be searched.\n\nThree things changed on Monday:\n\n- 50 more servers of the same kind came.\n- `scan_ms`, which had only the label `server`, also got the label `parcel` with the parcel's number.\n- The help desk began to look up all 4 scan times of a parcel that a customer asks about, a few times a day.\n\nOn Tuesday evening the store ran out of memory."
+  },
+  "stem": "The change is made at a restart, which clears the entries in memory once. Which change then keeps the store within its memory through a whole week, while the alarm and the help desk still get what they need? Take 1 GB = 1,000,000,000 bytes.",
+  "options": [
+    "Take `parcel` off `scan_ms`, and keep a daily list of the 1,000 slowest scans at each hub",
+    "Split the series over 2 such machines, and keep `parcel` on `scan_ms` for both readers",
+    "Give the work of the 50 new servers to the old ones, and keep `parcel` on `scan_ms`",
+    "Take `parcel` off `scan_ms`, and write each parcel's scan time as a log line"
+  ],
+  "correct": 3,
+  "explanation": "**From servers:** 300 × 120 = 36,000 series, about 0.14 GB. The 50 new servers hardly show.\n\n**From parcels:** 600,000 × 4 = 2.4 million new series a day, 9.6 GB. After two days that is 19.2 GB, more than the 16 GB. A whole week would need about 67 GB.\n\nSo the values of one label decide the size, not the servers. Parcel numbers never end, and each makes series that get a few points and are then dead weight.\n\nWithout the label the alarm still works, because it asks about a server. One parcel's history is a search for single events, and logs are made for that. A second machine, or fewer points from each series, does not touch the cause.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "memory is saved, but a customer may ask about any parcel, and most parcels are in no list of the slowest"
+    },
+    {
+      "option": 1,
+      "mistake": "a week brings 16.8 million parcel series, about 67 GB, and 2 machines have 32 GB"
+    },
+    {
+      "option": 2,
+      "mistake": "those servers bring 6,000 series, about 24 MB, while parcels bring 2.4 million a day"
+    }
+  ],
+  "time_target_sec": 150,
+  "revision_card": {
+    "front": "What must never be a metric label?",
+    "back": "A value without an end, like a user id or an order number: each new value is a new series. Put it in logs."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "2 din me bhar gaya metrics store",
+      "stem": "Badlaav ek restart ke saath hota hai, jo memory ki entries ek baar saaf kar deta hai. Uske baad kis badlaav se store poore hafte apni memory me chal jaayega, aur alarm aur help desk ko bhi unki zaroorat ki cheez milegi? 1 GB = 1,000,000,000 bytes lo.",
+      "passage": {
+        "id": "hld-metrics-store-brief",
+        "title": "Ek courier company ke metrics",
+        "text": "Ek courier company apne servers par ek metrics store se nazar rakhti hai.\n\n- **Series.** Metric ka naam aur uske label values milakar ek series hoti hai. Monday 00:00 ke baad dikhi har alag series ke liye store memory me 4,000 bytes ki entry rakhta hai, aur agle Monday ko sab saaf karta hai. Machine me 16 GB memory hai.\n- **Servers.** Pichhle hafte 250 the. Har server 120 series bhejta hai, har ek ka ek point har 10 seconds me. In 120 me se ek `scan_ms` hai, yaani ek scan me laga samay.\n- **Parcels.** Har din 600,000 naye parcels book hote hain. Ek parcel 4 hubs par scan hota hai, har hub par alag server se.\n- **Alarm.** Kisi server par scans dheeme hon to ye bajta hai.\n- **Logs.** Servers log lines bhi likhte hain. Ye disk par 30 din rehti hain aur inme search ho sakta hai.\n\nMonday ko teen cheezein badli:\n\n- Usi tarah ke 50 aur servers aaye.\n- `scan_ms` par pehle sirf `server` label tha, ab `parcel` label bhi laga, jisme parcel ka number hai.\n- Customer jis parcel ke baare me pooche, help desk uske saare 4 scans ka samay dekhne laga, din me kuch baar.\n\nTuesday shaam ko store ki memory khatam ho gayi."
+      },
+      "options": [
+        "`scan_ms` se `parcel` hatao, aur har hub ke 1,000 sabse dheeme scans ki roz ek list rakho",
+        "Series ko aisi 2 machines par baanto, aur dono ke liye `scan_ms` par `parcel` rehne do",
+        "50 naye servers ka kaam purane servers ko do, aur `scan_ms` par `parcel` rehne do",
+        "`scan_ms` se `parcel` hatao, aur har parcel ke scan ka samay ek log line me likho"
+      ],
+      "explanation": "**Servers se:** 300 × 120 = 36,000 series, lagbhag 0.14 GB. 50 naye servers ka asar dikhta bhi nahi.\n\n**Parcels se:** 600,000 × 4 = 2.4 million nayi series har din, 9.6 GB. Do din me 19.2 GB, yaani 16 GB se zyada. Poore hafte ko lagbhag 67 GB chahiye.\n\nYaani size ek label ke values tay karte hain, servers nahi. Parcel numbers kabhi khatam nahi hote, aur har number aisi series banata hai jisme thode se points aate hain aur phir wo bas bojh hai.\n\nLabel ke bina bhi alarm chalta hai, kyunki wo server ke baare me poochta hai. Ek parcel ki history akele events ki khoj hai, aur logs isi ke liye hote hain. Doosri machine, ya har series se kam points, asli wajah ko nahi chhoote.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "memory bachti hai, par customer kisi bhi parcel ke baare me pooch sakta hai, aur zyadatar parcels sabse dheeme walon ki list me nahi hote"
+        },
+        {
+          "option": 1,
+          "mistake": "ek hafte me 16.8 million parcel series aati hain, lagbhag 67 GB, aur 2 machines me 32 GB hai"
+        },
+        {
+          "option": 2,
+          "mistake": "un servers se 6,000 series aati hain, lagbhag 24 MB, jabki parcels se har din 2.4 million"
+        }
+      ],
+      "revision_card": {
+        "front": "Metric ka label kya kabhi nahi hona chahiye?",
+        "back": "Aisa value jiska ant nahi, jaise user id ya order number: har naya value ek nayi series hai. Use logs me rakho."
+      }
+    }
+  }
+}

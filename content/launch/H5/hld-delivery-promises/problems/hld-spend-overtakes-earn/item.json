@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-spend-overtakes-earn",
+  "version": 1,
+  "title": "The spend that overtook the earn",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-delivery-promises",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "ordering"
+    ],
+    "patterns": [
+      "partition-key",
+      "ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Delivery promises",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-sweet-shop-points",
+    "title": "Points on every bill",
+    "text": "A chain of 140 sweet shops keeps a points balance for every customer card.\n\n- Each bill puts 1 message on a queue: `bill_id` (never used for another bill), `customer_id` (1 for each card), `shop_id` and `change`, such as `+40` or `-200`.\n- 12 workers read the queue, and the next message goes to any free worker. The worker commits the change to the balance in the points database, then acknowledges the message. It keeps nothing on its own disk.\n- The queue deletes a message when it is acknowledged. If no acknowledgement comes within 30 seconds, it gives the message out again. It gives out a message at most 5 times; what happens after the 5th failure is not decided yet.\n- At the evening peak 300 messages arrive each second. One worker finishes 40 messages a second.\n- A family shares one card, so 2 shops may bill the same card in the same minute.\n- The chain promises that every bill counts exactly once in the balance. A delay of a few minutes is fine. Nothing compares bills with balances later, and most customers never check their points."
+  },
+  "stem": "A card gets `+250` at one shop, then `-200` at another. Two workers took the messages, `-200` ran first, and it was refused because a balance may not go below 0.\n\nThe queue can be split into lanes. Messages with the same key go to the same lane. A lane gives them in order of arrival, the next only after the one before is acknowledged. A worker may serve many lanes; keys spread evenly.\n\nWhich setup keeps every card's order and keeps up at the peak?",
+  "options": [
+    "Key `shop_id`, with 140 lanes shared by the 12 workers",
+    "Key `bill_id`, with 48 lanes shared by the 12 workers",
+    "The same key for every message, with 1 lane served by 1 worker",
+    "Key `customer_id`, with 48 lanes shared by the 12 workers"
+  ],
+  "correct": 3,
+  "explanation": "**What must stay in order?** Only the messages of one card. Two different cards never touch the same balance, so they can run side by side. The key should name exactly the thing whose order matters: `customer_id`.\n\n**Does it keep up?** The keys spread evenly, so all 12 workers have work: 12 × 40 = 480 messages a second, more than the 300 of the peak.\n\nThe others fail one of the two tests:\n\n- By `shop_id`, the bills of 2 shops go to different lanes, and this is just the case that failed.\n- By `bill_id`, each bill is on its own: a good spread, no order.\n- One lane keeps the order of everything, far more than is needed, and stops at 40 a second.\n\nThe price: a message that fails holds up the other cards of its lane until it is moved aside. More lanes make that group smaller.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the 2 bills came from 2 shops, so they sit in different lanes and can still overtake each other"
+    },
+    {
+      "option": 1,
+      "mistake": "every bill has its own id, so 2 bills of one card usually land in different lanes"
+    },
+    {
+      "option": 2,
+      "mistake": "the order is right, but 1 worker finishes 40 messages a second and 300 arrive"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nbills = [{\"customer_id\": 1, \"shop_id\": 1, \"bill_id\": 1, \"all\": 0}, {\"customer_id\": 1, \"shop_id\": 2, \"bill_id\": 2, \"all\": 0}]\nsetups = [\n    (\"Key `customer_id`, with 48 lanes shared by the 12 workers\", \"customer_id\", 48, 12),\n    (\"Key `shop_id`, with 140 lanes shared by the 12 workers\", \"shop_id\", 140, 12),\n    (\"Key `bill_id`, with 48 lanes shared by the 12 workers\", \"bill_id\", 48, 12),\n    (\"The same key for every message, with 1 lane served by 1 worker\", \"all\", 1, 1),\n]\ngood = [name for name, key, lanes, workers in setups\n        if bills[0][key] % lanes == bills[1][key] % lanes and min(lanes, workers) * 40 >= 300]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Which key keeps order and still lets many run at once?",
+    "back": "The id of the thing whose order matters, such as the customer: same id, same lane."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharch jo kamaai se aage nikal gaya",
+      "stem": "Ek card ko ek dukaan par `+250` milte hain, phir doosri par `-200`. Do workers ne messages liye, `-200` pehle process hua aur reject ho gaya, kyunki balance 0 se neeche nahi ja sakta.\n\nQueue ko lanes me baanta ja sakta hai. Same key wale messages same lane me jaate hain. Lane unhe aane ke kram me deti hai, agla tabhi jab pichhla acknowledge ho jaaye. Ek worker kai lanes sambhal sakta hai; keys lanes me lagbhag barabar bant jaati hain.\n\nKaunsa setup har card ka kram rakhta hai aur peak par bhi saath deta hai?",
+      "passage": {
+        "id": "hld-sweet-shop-points",
+        "title": "Har bill par points",
+        "text": "140 mithai ki dukaanon ki ek chain har customer card ka points balance rakhti hai.\n\n- Har bill queue me 1 message daalta hai: `bill_id` (doosre bill ko kabhi nahi milta), `customer_id` (har card ka 1), `shop_id` aur `change`, jaise `+40` ya `-200`.\n- 12 workers queue padhte hain, aur agla message kisi bhi khaali worker ko jaata hai. Worker points database me balance ka badlav commit karta hai, phir message ko acknowledge karta hai. Wo apni disk par kuch nahi rakhta.\n- Acknowledge hote hi queue message delete kar deti hai. 30 seconds me acknowledgement na aaye to wo message phir se deti hai. Ek message zyada se zyada 5 baar diya jaata hai; 5th failure ke baad kya hoga, ye abhi tay nahi hai.\n- Shaam ke peak par har second 300 messages aate hain. Ek worker ek second me 40 messages poore karta hai.\n- Ek poora parivaar ek hi card use karta hai, isliye 2 dukaanein ek hi minute me us par bill bana sakti hain.\n- Chain ka vaada hai ki har bill balance me theek ek baar gina jaaye. Kuch minute ki deri chalegi. Baad me bills aur balance ka milaan koi nahi karta, aur zyadatar customers points kabhi nahi dekhte."
+      },
+      "options": [
+        "Key `shop_id`, 140 lanes, jo 12 workers me bantti hain",
+        "Key `bill_id`, 48 lanes, jo 12 workers me bantti hain",
+        "Har message ki same key, 1 lane, jise 1 worker sambhalta hai",
+        "Key `customer_id`, 48 lanes, jo 12 workers me bantti hain"
+      ],
+      "explanation": "**Kram kiska rakhna hai?** Sirf ek card ke messages ka. Do alag cards kabhi ek hi balance ko nahi chhoote, isliye wo saath saath chal sakte hain. Key theek usi cheez ka naam ho jiska kram maayne rakhta hai: `customer_id`.\n\n**Kya wo saath dega?** Keys barabar bantti hain, isliye saare 12 workers ke paas kaam hai: 12 × 40 = 480 messages har second, peak ke 300 se zyada.\n\nBaaki dono me se ek jaanch me fail hote hain:\n\n- `shop_id` se 2 dukaanon ke bill alag lanes me jaate hain, aur yahi to case tha jo bigda.\n- `bill_id` se har bill akela hai: achha bantta hai, par kram nahi.\n- Ek lane sabka kram rakhti hai, zaroorat se kahin zyada, aur har second 40 par ruk jaati hai.\n\nKeemat: jo message fail hota hai, wo apni lane ke baaki cards ko rok kar rakhta hai jab tak use hata na diya jaaye. Lanes zyada hon to wo group chhota hota hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dono bill 2 dukaanon se aaye, isliye alag lanes me hain aur ab bhi ek doosre se aage nikal sakte hain"
+        },
+        {
+          "option": 1,
+          "mistake": "har bill ki apni id hai, isliye ek card ke 2 bill aksar alag lanes me jaate hain"
+        },
+        {
+          "option": 2,
+          "mistake": "kram sahi hai, par 1 worker ek second me 40 messages poore karta hai aur 300 aate hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsi key kram rakhti hai aur bahuton ko saath chalne deti hai?",
+        "back": "Us cheez ki id jiska kram maayne rakhta hai, jaise customer: same id, same lane."
+      }
+    }
+  }
+}

@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-darshan-slots-one-load",
+  "version": 1,
+  "title": "One Question for a Crowd of Pilgrims",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "concurrency"
+    ],
+    "patterns": [
+      "single-flight",
+      "request-coalescing",
+      "cache-expiry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of one load shared by all who wait for the same key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Cache pieces in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `keep`. Every other line is one of:\n\n- `ask <now> <caller> <day>`\n- `answer <now> <load> <slots>` or `fail <now> <load>`: the database's reply to a load. Loads are numbered 1, 2, 3, … in the order you start them.\n- `booked <now> <day>`",
+  "output_format": "For each load you start, a line `load <number> <day>`. For each `ask`, a line with the caller and the number of slots, or the caller and `waits`. For each reply, a line for every caller you return: the caller and the number, or the caller and `sorry`. A reply to a load that was not started, or already has a reply, is skipped by the program.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ keep ≤ 1000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ slots ≤ 5000`, `1 ≤ load ≤ 2000`\n- each caller asks only once",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "slots",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "load",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after `keep`; if no line asks, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-booking-keeps-the-load-open.py"
+      },
+      "expect": "WA",
+      "why": "A booking only throws the kept number away, so new callers join a load that may have read the old number, and that number is kept."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-answer-is-kept.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every answer that comes, also one that started before the booking, so the old number is shown to everybody after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-load-closes-the-new-one.py"
+      },
+      "expect": "WA",
+      "why": "Any answer for a day closes the day's open load, so after a booking a second load starts beside the one already on its way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failure-stays.py"
+      },
+      "expect": "WA",
+      "why": "After a failure the load stays the open one, so later callers wait for an answer that has already come and never comes again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Takes 0 free slots for \"not known\", so the fullest days, which most people ask about, go to the database every time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n10\nask 0 anu mon\nask 1 bala mon\nask 2 chitra tue\nanswer 3 1 40\nask 4 dev mon\nfail 5 2\nask 6 esha tue\nask 13 farid mon\n",
+          "expected": "load 1 mon\nanu waits\nbala waits\nload 2 tue\nchitra waits\nanu 40\nbala 40\ndev 40\nchitra sorry\nload 3 tue\nesha waits\nload 4 mon\nfarid waits\n",
+          "explanation": "`anu` and `bala` share load 1. Its 40 came at 3, so it may be used up to 12, and at 13 `farid` needs a new load. The failure of load 2 goes to `chitra` alone; `esha` starts again."
+        },
+        {
+          "input": "11\n20\nask 0 anu sun\nbooked 1 sun\nask 2 bala sun\nanswer 3 2 8\nanswer 5 1 9\nask 6 chitra sun\nbooked 7 sun\nask 7 dev sun\nanswer 8 3 0\nask 9 esha sun\n",
+          "expected": "load 1 sun\nanu waits\nload 2 sun\nbala waits\nbala 8\nanu 9\nchitra 8\nload 3 sun\ndev waits\ndev 0\nesha 0\n",
+          "explanation": "The booking at 1 closes load 1 to new callers, so `bala` starts load 2. The late 9 goes to `anu` but is not kept: `chitra` gets 8. The booking at 7 throws the 8 away. A kept 0 is an answer like any other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\nask 0 a d1\n",
+          "note": "one caller, no answer yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n4\nask 0 a d1\nanswer 2 1 7\nask 5 b d1\nask 6 c d1\nanswer 9 2 3\n",
+          "note": "the last second a kept number may be used, and the first it may not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n5\nask 0 a d1\nanswer 50 1 7\nask 51 b d1\nask 54 c d1\nask 55 d d1\n",
+          "note": "the kept time counts from the answer, not from the question"
+        },
+        {
+          "input": "9\n9\nask 0 a d1\nbooked 1 d1\nask 1 b d1\nanswer 2 1 5\nask 3 c d1\nanswer 4 2 4\nask 5 d d1\nask 6 e d1\n",
+          "note": "the old load answers after the booking, while the new one is on its way"
+        },
+        {
+          "input": "8\n9\nask 0 a d1\nbooked 1 d1\nask 1 b d1\nfail 2 1\nask 3 c d1\nanswer 4 2 4\nask 5 d d1\n",
+          "note": "the old load fails after the booking: only its own callers hear of it"
+        },
+        {
+          "input": "9\n9\nask 0 a d1\nask 0 b d1\nask 0 c d1\nfail 1 1\nask 1 d d1\nask 2 e d1\nanswer 3 2 0\nask 4 f d1\n",
+          "note": "a failure for many, then a new start, which succeeds"
+        },
+        {
+          "input": "9\n9\nask 0 a d1\nbooked 1 d1\nbooked 1 d1\nanswer 2 1 6\nask 3 b d1\nfail 4 7\nanswer 4 2 5\nanswer 5 2 1\n",
+          "note": "booked twice, nobody asked between, and an answer to a day booked but not asked again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          1,
+          "booking"
+        ],
+        [
+          3,
+          40,
+          6,
+          3,
+          "sick"
+        ],
+        [
+          4,
+          60,
+          8,
+          2,
+          "booking"
+        ],
+        [
+          5,
+          60,
+          5,
+          2,
+          "crowd"
+        ],
+        [
+          6,
+          60,
+          2,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          30,
+          12,
+          "crowd"
+        ],
+        [
+          8,
+          2000,
+          1000,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          25,
+          4,
+          "booking"
+        ],
+        [
+          10,
+          1500,
+          15,
+          6,
+          "sick"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 2, write down who waits for load 1 and who for load 2. Is the list of waiting callers a thing of the day, or of the load?",
+    "Keep three things apart: the callers of each load, the open load of each day, and the kept number of each day.",
+    "`booked` touches the open load and the kept number, never the callers. In `loaded`, ask first if this load is still the open one of its day."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep a table of all loads and all bookings with the step they happened in, and search it for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call, and one step for each caller answered",
+      "space": "O(d + w) for d days and w waiting callers",
+      "summary": "The callers belong to the load; the day only points to its open load. A booking cuts that pointer and leaves the callers alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A key changes while a load of it is on its way. What happens to the load's callers, its value and new callers?",
+    "back": "Those who asked before the change get the answer; the value is not kept; new callers start another load."
+  },
+  "related": [
+    "hld-metro-balance-expiry",
+    "hld-seed-stock-late-delete"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yatriyon ki bheed ke liye ek hi sawaal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `keep` hai. Baaki har line inme se ek hai:\n\n- `ask <now> <caller> <day>`\n- `answer <now> <load> <slots>` ya `fail <now> <load>`: ek load par database ka jawab. Loads ke number 1, 2, 3, … hain, jis kram me tum unhe start karte ho.\n- `booked <now> <day>`",
+      "output_format": "Tumhare start kiye har load ke liye line `load <number> <day>`. Har `ask` ke liye ek line: caller aur slots ki ginti, ya caller aur `waits`. Har reply ke liye tumhare lautaye har caller ki ek line: caller aur number, ya caller aur `sorry`. Jo load start nahi hua, ya jise reply mil chuka hai, uska reply program chhod deta hai.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ keep ≤ 1000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ slots ≤ 5000`, `1 ≤ load ≤ 2000`\n- har caller sirf ek baar poochta hai",
+      "statement_rules": {
+        "output_when_empty": "`keep` ke baad kam se kam ek line hamesha hoti hai; koi line ask na ho to kuch print nahi hota.",
+        "ties": "Kai lines ka samay same ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Sample 2 me likho ki load 1 ka intezaar kaun karta hai aur load 2 ka kaun. Intezaar karne walon ki list din ki cheez hai ya load ki?",
+        "Teen cheezein alag rakho: har load ke callers, har din ka open load, aur har din ka rakha hua number.",
+        "`booked` open load aur rakhe hue number ko chhoota hai, callers ko kabhi nahi. `loaded` me pehle poocho ki kya ye load abhi bhi apne din ka open load hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare loads aur bookings ki table rakho, har ek ke step ke saath, aur har sawaal par use poora dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Callers load ke hain; din sirf apne open load ki taraf ishaara karta hai. Booking wo ishaara kaat deti hai aur callers ko nahi chhooti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`anu` aur `bala` load 1 baantte hain. Uska jawab 40 second 3 par aaya, isliye wo second 12 tak use ho sakta hai, aur second 13 par `farid` ko naya load chahiye. Load 2 ka failure sirf `chitra` ko milta hai; `esha` naye sire se start karti hai."
+            },
+            {
+              "explanation": "1 par hui booking load 1 ko naye callers ke liye band karti hai, isliye `bala` load 2 start karti hai. Der se aaya 9 `anu` ko milta hai par rakha nahi jaata: `chitra` ko 8 milta hai. Second 7 ki booking rakhe hue number 8 ko hata deti hai. Rakha hua 0 bhi ek asli jawab hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Key badal jaati hai jab uska load raaste me hai. Load ke callers, uski value aur naye callers ka kya hota hai?",
+        "back": "Badlaav se pehle poochne walon ko jawab milta hai; value rakhi nahi jaati; naye callers doosra load start karte hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-short-links-never-reused",
+  "version": 1,
+  "title": "A Bill Code Is Never Given Twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "unique-ids",
+      "expiry"
+    ],
+    "patterns": [
+      "unique-check",
+      "idempotent-create"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a short link service with random codes, custom names and expiry.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Short links",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `seed size length`: the start of the random source, how many characters its alphabet has, and the first length. Every other line is one of these:\n\n- `new <now> <request> <target> <life>`: `create` with `name` as `None`\n- `name <now> <request> <target> <life> <name>`: `create` with a name\n- `open <now> <typed>`",
+  "output_format": "One line for each line after the second: the code or `taken` (for `None`) after a `create`, and the returned text after an `open`.",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `0 ≤ seed ≤ 10^6`, `2 ≤ size ≤ 33`, `1 ≤ length ≤ 6`\n- `0 ≤ now ≤ 10^6`, `1 ≤ life ≤ 10^6`\n- `request`, `name` and `typed` have 1 to 12 letters and digits; a target is `b` and a number",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "seed",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 2,
+      "max": 33
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the second.",
+    "ties": "Several lines may have the same time; they happen in the order given.",
+    "case": "Small and capital letters mean the same code."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-frees-old-names.py"
+      },
+      "expect": "WA",
+      "why": "Lets a name be taken again once its link is over, so an old paper bill opens a stranger's bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-new-length.py"
+      },
+      "expect": "WA",
+      "why": "Grows the length only inside one create, so every later create starts again in the full space."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeat-after-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Remembers a request only while its link is open, so a late repeat of the billing job prints a second code for one bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-kept-apart.py"
+      },
+      "expect": "WA",
+      "why": "Checks a drawn code only against drawn codes, so a draw can take over a code that somebody chose as a name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n6 3 1\nnew 0 r1 b1 10\nnew 0 r1 b1 10\nname 1 r2 b2 5 Roll\nname 1 r3 b3 5 r0LL\nnew 1 r4 b4 20\nopen 2 roll\nopen 10 2\nnew 10 r5 b5 5\nopen 12 i\nopen 12 3\n",
+          "expected": "2\n2\nR011\ntaken\n0\nb2\ngone\n1\nb5\nunknown\n",
+          "explanation": "The source draws `2`, `0`, `2`, `0`, `1`. The second line repeats `r1`, so nothing is drawn. `Roll` and `r0LL` have one clean form, `R011`. At 10 the first link is over, but its code `2` was given, so `r5` draws on until `1`."
+        },
+        {
+          "input": "8\n1 2 1\nnew 0 a b1 5\nname 1 b b2 5 L\nnew 2 c b3 5\nnew 3 d b4 5\nname 7 e b5 5 l\nname 8 e b5 5 zz\nopen 8 01\n",
+          "expected": "0\n1\n11\n01\ntaken\ntaken\ngone\n",
+          "explanation": "`L` is the code `1`. For `c` the source draws `0`, `1`, `1`: 3 failed draws, so the length becomes 2 and it draws `11`. The length stays 2 for `d`. Request `e` was refused, and its repeat gets the same answer although `zz` is free. The link of `d` opens until just before 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 33 4\nopen 0 bill\n",
+          "note": "one open, nothing was ever given"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n9 33 5\nname 4 r1 b1 3 Dues\nopen 6 dues\nopen 7 dues\nopen 7 due5\n",
+          "note": "the last open second and the first one after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n3 33 3\nname 0 r1 b1 2 holi\nname 5 r2 b2 9 HOL1\nopen 5 h0li\nopen 6 HOLI\n",
+          "note": "a name whose link is over is still taken"
+        },
+        {
+          "input": "7\n11 33 2\nnew 0 r1 b1 3\nnew 3 r1 b1 3\nnew 4 r1 b9 50\nnew 4 r2 b2 3\nnew 5 r1 b1 3\nname 6 r1 b7 3 mela\n",
+          "note": "a repeat after the end returns the old code and opens nothing"
+        },
+        {
+          "input": "7\n21 33 3\nname 0 r1 b1 5 gali\nname 1 r2 b2 5 GAL1\nname 2 r2 b2 5 nagar\nopen 2 nagar\nname 3 r3 b3 5 nagar\nopen 3 NAGAR\n",
+          "note": "a refused request stays refused, even with another name"
+        },
+        {
+          "input": "8\n1 2 1\nname 0 r1 b1 1 o\nname 0 r2 b2 1 i\nnew 0 r3 b3 9\nnew 5 r4 b4 9\nnew 5 r5 b5 9\nopen 5 O\nopen 5 1\n",
+          "note": "names fill the space of short codes, so the first draw must go longer"
+        },
+        {
+          "input": "11\n17 2 1\nnew 0 r1 b1 1\nnew 1 r2 b2 1\nnew 2 r3 b3 1\nnew 3 r4 b4 1\nnew 4 r5 b5 1\nnew 5 r6 b6 1\nnew 6 r7 b7 1\nnew 7 r8 b8 1\nnew 8 r9 b9 1\nopen 9 0\n",
+          "note": "the length stays grown for every later create"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          14,
+          2,
+          1,
+          "short"
+        ],
+        [
+          2,
+          20,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          3,
+          30,
+          2,
+          1,
+          "long"
+        ],
+        [
+          4,
+          40,
+          4,
+          1,
+          "short"
+        ],
+        [
+          5,
+          40,
+          12,
+          1,
+          "mix"
+        ],
+        [
+          6,
+          40,
+          33,
+          1,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          33,
+          2,
+          "mix"
+        ],
+        [
+          8,
+          3000,
+          2,
+          4,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2500,
+          5,
+          1,
+          "short"
+        ],
+        [
+          10,
+          3000,
+          20,
+          1,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 1 follow the code `2` from the first line to the last. What must the class still know about it after its time is over?",
+    "Drawn codes and names live in one space. One record of all codes ever given serves both, and `open` too.",
+    "Keep two dicts: code to target and end, never emptied, and request to its first answer. Look into the second one before anything else."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Write every create into one long list and walk through the list for each question. Right, but each call gets slower as the list grows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) dict steps per call, plus the failed draws",
+      "space": "O(q)",
+      "summary": "One dict holds every code ever given with its target and end, and another holds the first answer to each request. Expiry only compares times; it deletes nothing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must a short link service remember codes whose links are over?",
+    "back": "Old copies of the code still exist, on paper or in messages. If the code is given again, they open somebody else's page."
+  },
+  "related": [
+    "hld-shared-notes-that-expire",
+    "hld-photo-feed-pushed-and-pulled"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill ka code dobara kabhi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `seed size length` hai: random source ki shuruaat, uske alphabet me kitne characters hain, aur pehli lambai. Baaki har line inme se ek hai:\n\n- `new <now> <request> <target> <life>`: `create`, jisme `name` `None` hai\n- `name <now> <request> <target> <life> <name>`: `create`, ek naam ke saath\n- `open <now> <typed>`",
+      "output_format": "Doosri line ke baad ki har line ke liye ek line: `create` ke baad code ya `taken` (`None` ke liye), aur `open` ke baad lautaya hua text.",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `0 ≤ seed ≤ 10^6`, `2 ≤ size ≤ 33`, `1 ≤ length ≤ 6`\n- `0 ≤ now ≤ 10^6`, `1 ≤ life ≤ 10^6`\n- `request`, `name` aur `typed` me 1 se 12 letters aur digits hain; target `b` aur ek number hai",
+      "statement_rules": {
+        "output_when_empty": "Doosri line ke baad kam se kam ek line hamesha hoti hai.",
+        "ties": "Kai lines ka samay ek hi ho sakta hai; unhe usi order me chalao jisme wo di gayi hain.",
+        "case": "Code chhote letters me likho ya capital me, wo ek hi code hai."
+      },
+      "hints": [
+        "Sample 1 me code `2` ko pehli line se aakhri tak dekho. Uska samay khatam hone ke baad bhi class ko uske baare me kya pata hona chahiye?",
+        "Draw kiye codes aur naam ek hi jagah rehte hain. Ab tak diye saare codes ka ek record dono ke kaam aata hai, aur `open` ke bhi.",
+        "Do dicts rakho: code se target aur expiry, jo kabhi khaali nahi hota, aur request se uska pehla jawab. Sabse pehle doosre me dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har create ko ek lambi list me likho aur har sawaal par poori list dekho. Sahi hai, par list badhne ke saath har call dheemi hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek dict me ab tak diya har code apne target aur expiry ke saath hai, aur doosre me har request ka pehla jawab. Expiry sirf samay milati hai; kuch delete nahi karti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Source `2`, `0`, `2`, `0`, `1` nikaalta hai. Doosri line `r1` ko dohrati hai, isliye kuch draw nahi hota. `Roll` aur `r0LL` ka saaf roop ek hai, `R011`. 10 par pehla link khatam hai, par uska code `2` diya ja chuka hai, isliye `r5` `1` milne tak draw karta hai."
+            },
+            {
+              "explanation": "`L` ka code `1` hai. `c` ke liye source `0`, `1`, `1` nikaalta hai: 3 fail draws, isliye lambai 2 hoti hai aur `11` nikalta hai. `d` ke liye bhi lambai 2 rehti hai. Request `e` mana hui thi, aur `zz` khaali hone par bhi uske repeat ko wahi jawab milta hai. `d` ka link 8 se theek pehle tak khulta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Short link service ko khatam ho chuke links ke codes kyun yaad rakhne chahiye?",
+        "back": "Code ki purani copies kaagaz par ya messages me abhi bhi hain. Code dobara diya to wo kisi aur ka page kholengi."
+      }
+    }
+  }
+}

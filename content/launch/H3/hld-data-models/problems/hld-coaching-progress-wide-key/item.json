@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-coaching-progress-wide-key",
+  "version": 1,
+  "title": "One key for two progress screens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-data-models",
+  "tags": {
+    "topics": [
+      "system-design",
+      "data-modelling",
+      "wide-column-stores"
+    ],
+    "patterns": [
+      "partition-key",
+      "sort-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Models from the questions asked",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-coaching-course-site",
+    "title": "The course site of a coaching institute",
+    "text": "A coaching institute has 40,000 learners.\n\n- Each learner is registered at one branch. Each course has one teacher. Each lesson belongs to one course.\n- A learner can join up to 6 courses. The biggest course has 9,000 learners and 60 lessons.\n- A lesson has a title, its minutes, and notes of up to 40 KB.\n- The course page, open to everyone, shows every lesson's title and minutes and how many learners have joined. Notes open one lesson at a time.\n- A learner who joins must see the new count at once. It must never differ from the list of joined learners.\n- Learners can pause a course. A clerk enters each pause and restart up to 10 days late, with the day it really began.\n- Bills are made on the 1st of each month. Up to a year later, the accounts office asks: on which days was the course really paused, and what did our records say when the bill was made?\n\nAt the peak, in one second:\n\n- course pages opened: 1,500 (biggest course: 1,000)\n- joins: 3\n- lessons marked done: 200\n\nLesson titles change 10 times a day."
+  },
+  "stem": "Finished lessons go to one wide-column table. Rows with the same partition key lie together, sorted by the sort columns, first column first. Each query must be one read of neighbouring rows in one partition, with no extra rows and no sorting later.\n\n- Query 1: one learner, one course: the 10 lessons finished last, newest first.\n- Query 2: one learner: all finished lessons of all courses, each course's rows together.\n\nWhich key serves both?",
+  "options": [
+    "Partition `learner_id`, `course_id`; sort `done_at` newest first, `lesson_id`",
+    "Partition `learner_id`; sort `done_at` newest first, `course_id`, `lesson_id`",
+    "Partition `learner_id`; sort `course_id`, `done_at` newest first, `lesson_id`",
+    "Partition `learner_id`; sort `course_id`, `lesson_id`, `done_at` newest first"
+  ],
+  "correct": 2,
+  "explanation": "Build the key from the queries, left to right.\n\n1. **Partition.** Query 2 knows only the learner and may read one partition. So the partition is `learner_id` alone. With `course_id` added, one learner's rows are spread over up to 6 partitions.\n2. **First sort column.** Both queries want a course's rows together. So `course_id` comes first. With `done_at` first, a lesson of one course can lie between two lessons of another.\n3. **Second sort column.** Query 1 wants the newest 10 inside one course. So `done_at`, newest first, comes next: the first 10 rows of the course are the answer. With `lesson_id` here, the whole course must be read and sorted.\n4. **Last.** `lesson_id` keeps two lessons finished at the same moment as two rows.\n\nThe partition stays small too: 6 courses of at most 60 lessons are at most 360 rows.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "query 1 works, but a learner's 6 courses lie in 6 partitions, and query 2 may read only one"
+    },
+    {
+      "option": 1,
+      "mistake": "the courses are mixed by time, so query 1 meets rows of other courses and query 2 does not get each course together"
+    },
+    {
+      "option": 3,
+      "mistake": "query 2 works, but inside a course the rows follow `lesson_id`, so the last 10 finished are not neighbours"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\n# rows of one learner: (course, lesson, done_at); 3 courses of 15 lessons, finished in a mixed order\nrows = [(c, l, (7 * (15 * c + l)) % 45) for c in range(3) for l in range(15)]\nkeys = {\n    \"Partition `learner_id`; sort `course_id`, `done_at` newest first, `lesson_id`\": (lambda r: 0, lambda r: (r[0], -r[2], r[1])),\n    \"Partition `learner_id`, `course_id`; sort `done_at` newest first, `lesson_id`\": (lambda r: r[0], lambda r: (-r[2], r[1])),\n    \"Partition `learner_id`; sort `done_at` newest first, `course_id`, `lesson_id`\": (lambda r: 0, lambda r: (-r[2], r[0], r[1])),\n    \"Partition `learner_id`; sort `course_id`, `lesson_id`, `done_at` newest first\": (lambda r: 0, lambda r: (r[0], r[1], -r[2])),\n}\ndef serves(part, sort):\n    parts = {}\n    for r in rows:\n        parts.setdefault(part(r), []).append(r)\n    for p in parts.values():\n        p.sort(key=sort)\n    for c in range(3):\n        want = sorted((r for r in rows if r[0] == c), key=lambda r: -r[2])[:10]\n        if not any(p[i:i + 10] == want for p in parts.values() for i in range(len(p))):\n            return False\n    if len(parts) != 1:\n        return False\n    order = [r[0] for r in parts[0]]\n    return sum(a != b for a, b in zip(order, order[1:])) == 2\ngood = [name for name, (p, s) in keys.items() if serves(p, s)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "How do you build a wide-column key from queries?",
+    "back": "Partition: what every query knows. Then sort columns: first what is fixed or grouped, then what gives the order."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do progress screens, ek key",
+      "stem": "Poore kiye lessons ek wide-column table me jaate hain. Ek hi partition key wali rows saath rehti hain, sort columns se sorted, pehla column pehle. Har query ek hi read me poori honi chahiye: ek partition ki lagataar rows, koi extra row nahi, aur baad me koi sorting nahi.\n\n- Query 1: ek learner, ek course: sabse baad me poore hue 10 lessons, naya pehle.\n- Query 2: ek learner: saare courses ke saare poore lessons, har course ki rows saath.\n\nKaunsi key dono ke kaam aati hai?",
+      "passage": {
+        "id": "hld-coaching-course-site",
+        "title": "Ek coaching institute ki course site",
+        "text": "Ek coaching institute ke 40,000 learners hain.\n\n- Har learner ek branch me registered hai. Har course ka ek teacher hai. Har lesson ek course ka hai.\n- Ek learner zyada se zyada 6 courses join kar sakta hai. Sabse bade course me 9,000 learners aur 60 lessons hain.\n- Lesson ka ek title hota hai, uske minutes, aur zyada se zyada 40 KB ke notes.\n- Course page sabke liye khula hai. Wo har lesson ka title aur minutes dikhata hai, aur ye ki kitne learners ne join kiya hai. Notes ek baar me ek lesson ke khulte hain.\n- Join karne wale learner ko naya count turant dikhna chahiye. Count joined learners ki list se kabhi alag nahi hona chahiye.\n- Learner course ko pause kar sakta hai. Clerk har pause aur restart zyada se zyada 10 din der se likhta hai, us din ke saath jab wo sach me shuru hua.\n- Bill har mahine ki 1 tareekh ko bante hain. Ek saal baad tak accounts office poochta hai: course sach me kin dino me pause tha, aur bill bante waqt hamare records kya keh rahe the?\n\nPeak par, ek second me:\n\n- course page khule: 1,500 (sabse bada course: 1,000)\n- joins: 3\n- lessons done mark hue: 200\n\nLessons ke title din me 10 baar badalte hain."
+      },
+      "options": [
+        "Partition `learner_id`, `course_id`; sort `done_at` naya pehle, `lesson_id`",
+        "Partition `learner_id`; sort `done_at` naya pehle, `course_id`, `lesson_id`",
+        "Partition `learner_id`; sort `course_id`, `done_at` naya pehle, `lesson_id`",
+        "Partition `learner_id`; sort `course_id`, `lesson_id`, `done_at` naya pehle"
+      ],
+      "explanation": "Key ko queries se banao, baayein se daayein.\n\n1. **Partition.** Query 2 ko sirf learner pata hai aur wo ek hi partition padh sakti hai. Isliye partition akela `learner_id` hai. `course_id` jodne par ek learner ki rows 6 partitions tak me bikhar jaati hain.\n2. **Pehla sort column.** Dono queries ko ek course ki rows saath chahiye. Isliye `course_id` pehle. `done_at` pehle ho to ek course ka lesson doosre course ke do lessons ke beech aa sakta hai.\n3. **Doosra sort column.** Query 1 ko ek course ke andar sabse naye 10 chahiye. Isliye agla `done_at`, naya pehle: course ki pehli 10 rows hi jawab hain. Yahan `lesson_id` ho to poora course padhkar sort karna padega.\n4. **Aakhir me.** `lesson_id` ek hi pal me poore hue do lessons ko do rows rakhta hai.\n\nPartition chhota bhi rehta hai: 6 courses, har ek me zyada se zyada 60 lessons, yaani zyada se zyada 360 rows.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "query 1 chalti hai, par learner ke 6 courses 6 partitions me hain, aur query 2 sirf ek padh sakti hai"
+        },
+        {
+          "option": 1,
+          "mistake": "courses time ke hisaab se mil jaate hain, isliye query 1 ko doosre courses ki rows milti hain aur query 2 ko har course saath nahi milta"
+        },
+        {
+          "option": 3,
+          "mistake": "query 2 chalti hai, par course ke andar rows `lesson_id` ke kram me hain, isliye aakhri 10 poore lessons lagataar nahi hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Queries se wide-column key kaise banate hain?",
+        "back": "Partition: jo har query ko pata ho. Phir sort columns: pehle jo fixed ya grouped ho, phir jo kram deta ho."
+      }
+    }
+  }
+}

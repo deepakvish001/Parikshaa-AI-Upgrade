@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-metro-balance-expiry",
+  "version": 1,
+  "title": "Metro Balances That Expire Apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "expiry"
+    ],
+    "patterns": [
+      "cache-expiry",
+      "jitter",
+      "lazy-deletion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a time to live with a little jitter by key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Cache pieces in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `life spread`. Every other line is `put <now> <card> <balance>`, `get <now> <card>` or `sweep <now>`.",
+  "output_format": "For each `get`, a line with the card and its balance, or the card and `miss`. For each `sweep`, a line with `swept` and the cards in order, or `swept nothing`. A `put` prints nothing.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ life ≤ 1000`, `0 ≤ spread ≤ 300`\n- `0 ≤ now ≤ 10^6`, `0 ≤ balance ≤ 5000`\n- `1 ≤ len(card) ≤ 8`\n- a card's name has only small letters and digits; alphabetical order is Python's string order",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "spread",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "card",
+      "type": "string",
+      "min": 1,
+      "max": 8,
+      "note": "small letters and digits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-alive-at-the-end-second.py"
+      },
+      "expect": "WA",
+      "why": "Still gives the balance out at the second of its end, one second longer than promised."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-read-renews.py"
+      },
+      "expect": "WA",
+      "why": "Every read moves the end, so the balance of a busy card is never fetched again and stays wrong all day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sweeps-by-old-end.py"
+      },
+      "expect": "WA",
+      "why": "Trusts every pair in the heap, so the old end of a card throws away the balance that was put again since."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-end-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the jitter out, so everything stored in one second dies in one second and the database gets the whole wave."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n10 4\nput 0 a1 250\nput 0 b2 40\nget 10 a1\nget 12 b2\nget 13 b2\nsweep 13\nput 13 a1 90\nsweep 40\n",
+          "expected": "a1 miss\nb2 40\nb2 miss\nswept a1 b2\nswept a1\n",
+          "explanation": "The jitter of `a1` is (1 × 97 + 2 × 49) mod 5 = 0, so its end is 10. The jitter of `b2` is (1 × 98 + 2 × 50) mod 5 = 3, so its end is 13. At 13 both are dead, `a1` first. Put again at 13, `a1` ends at 23."
+        },
+        {
+          "input": "9\n5 0\nput 3 m4 0\nget 7 m4\nget 8 m4\nput 9 m4 15\nsweep 10\nput 10 c9 60\nget 13 m4\nsweep 15\n",
+          "expected": "m4 0\nm4 miss\nswept nothing\nm4 15\nswept m4 c9\n",
+          "explanation": "With `spread` 0 there is no jitter. The balance 0 is given at 7 and is dead at 8. The new `put` at 9 took its place, so the `sweep` at 10 finds nothing dead. At 15 both are dead: `m4` ended at 14, `c9` at 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 0\nget 0 k\n",
+          "note": "nothing was ever put"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n7 0\nput 1 k5 300\nget 7 k5\nsweep 7\nget 8 k5\nsweep 8\n",
+          "note": "one second before the end, and exactly at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n5 0\nput 0 a 10\nget 4 a\nget 5 a\nsweep 6\n",
+          "note": "a read just before the end must not make the life longer"
+        },
+        {
+          "input": "8\n5 0\nput 0 a 10\nput 3 a 20\nsweep 5\nget 5 a\nget 7 a\nget 8 a\nsweep 8\n",
+          "note": "put again while alive: the old end must not sweep it"
+        },
+        {
+          "input": "8\n4 0\nput 0 z 1\nput 0 b 2\nput 0 m 3\nput 1 a 4\nsweep 3\nsweep 5\nsweep 6\n",
+          "note": "same end, different order of putting: alphabetical"
+        },
+        {
+          "input": "7\n3 0\nput 0 r 8\nget 9 r\nget 9 r\nsweep 9\nsweep 9\nget 9 r\n",
+          "note": "a dead balance met by a read is still listed, and only once"
+        },
+        {
+          "input": "7\n3 6\nput 2 q7 8\nput 2 q7 0\nget 4 q7\nget 5 q7\nsweep 20\nsweep 21\n",
+          "note": "put twice in one second: the later balance, listed once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          0,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          6,
+          9,
+          5,
+          "wave"
+        ],
+        [
+          4,
+          60,
+          8,
+          5,
+          6,
+          "calm"
+        ],
+        [
+          5,
+          60,
+          5,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          2,
+          2,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          300,
+          300,
+          400,
+          "wave"
+        ],
+        [
+          8,
+          2000,
+          1000,
+          60,
+          150,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          40,
+          20,
+          60,
+          "mix"
+        ],
+        [
+          10,
+          1500,
+          12,
+          0,
+          30,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For sample 1, write the end of each card beside it. What has to be kept for a card besides its balance?",
+    "`get` needs only one comparison. The question is how `sweep` finds the dead and makes no mistake with a card whose balance was replaced by a new `put`.",
+    "Keep `(end, card)` pairs in a heap. When a pair comes out, compare its end with the end the card has today."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep the log of all puts and sweeps, and look back through it for every answer. Right, but each question reads the whole day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) per call, spread over the calls",
+      "space": "O(p) for p puts not yet swept",
+      "summary": "A dictionary has the balance and its end; a heap has the ends in order. A pair from the heap counts only if it is still the card's present end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a cache add a little jitter to the life of each key?",
+    "back": "So that keys stored together do not expire together; the reads that must go to the database are spread over time."
+  },
+  "related": [
+    "hld-report-pdf-bytes",
+    "hld-darshan-slots-one-load"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Metro balance alag alag samay par khatam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `life spread` hai. Baaki har line `put <now> <card> <balance>`, `get <now> <card>` ya `sweep <now>` hai.",
+      "output_format": "Har `get` ke liye ek line: card aur uska balance, ya card aur `miss`. Har `sweep` ke liye ek line: `swept` aur cards kram se, ya `swept nothing`. `put` kuch print nahi karta.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ life ≤ 1000`, `0 ≤ spread ≤ 300`\n- `0 ≤ now ≤ 10^6`, `0 ≤ balance ≤ 5000`\n- `1 ≤ len(card) ≤ 8`\n- card ke naam me sirf chhote letters aur digits hote hain; alphabetical order Python ka string order hai",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai.",
+        "ties": "Kai lines ka samay same ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Sample 1 me har card ke paas uska end likho. Balance ke alawa card ke liye kya rakhna padega?",
+        "`get` ko sirf ek comparison chahiye. Sawaal ye hai ki `sweep` mare hue kaise dhoondhe aur phir se `put` hue card par galti na kare.",
+        "`(end, card)` ke pairs ek heap me rakho. Pair bahar aaye to uske end ko card ke aaj ke end se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare puts aur sweeps ka log rakho aur har jawab ke liye use peeche tak padho. Sahi hai, par har sawaal poora din padhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dictionary me balance aur uska end hai; heap me ends kram se hain. Heap ka pair tabhi ginta hai jab wo card ka abhi ka end ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a1` ka jitter (1 × 97 + 2 × 49) mod 5 = 0 hai, to end 10. `b2` ka jitter (1 × 98 + 2 × 50) mod 5 = 3 hai, to end 13. 13 par dono mare hue hain, `a1` pehle. 13 par phir `put` hone se `a1` ka naya end 23 hai."
+            },
+            {
+              "explanation": "`spread` 0 hai, to jitter nahi. 0 ka balance 7 par milta hai aur 8 par mar chuka hai. 9 par naye `put` ne uski jagah li, isliye 10 par `sweep` ko kuch mara nahi milta. 15 par dono mare hue hain: `m4` ka end 14 tha, `c9` ka 15."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cache har key ki life me thoda jitter kyun jodta hai?",
+        "back": "Taaki saath rakhi keys saath expire na hon; jo reads database tak jaane hain, wo samay me phail jaate hain."
+      }
+    }
+  }
+}

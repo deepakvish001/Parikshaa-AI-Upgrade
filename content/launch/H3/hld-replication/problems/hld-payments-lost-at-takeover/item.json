@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-payments-lost-at-takeover",
+  "version": 1,
+  "title": "Payments lost when the primary dies",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-replication",
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "durability"
+    ],
+    "patterns": [
+      "replication-lag",
+      "failover"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies of the data",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "Count the lost payments. A fee portal's primary confirms each payment before its replicas have it. It confirmed 40 payments a second, but 70 a second in the last 2 s before it died for good. Replica `R1` was exactly 5 s behind and `R2` 7 s: each has every payment confirmed before that point and none after. `R1` takes over 30 s later; until then nobody can pay. How many confirmed payments are missing on `R1`?",
+  "answer": 260,
+  "tolerance": 0,
+  "unit": "payments",
+  "explanation": "What is lost is what the primary confirmed and the new primary never got: the last 5 s before the death.\n\nCut those 5 s at the change of rate:\n\n- the last 2 s: 2 × 70 = 140\n- the 3 s before them: 3 × 40 = 120\n\nTogether 140 + 120 = **260** payments.\n\nThe 30 s without a primary hurt in another way: students were turned away. They know that they have not paid. The 260 are worse, because each of those students saw a confirmation.\n\nLoss is the lag times the write rate **at that moment**, and a rush raises the rate just when it hurts. And promoting the replica with the smaller lag matters: `R2` would have lost 80 more.\n\n**If you got another number**\n\n- 200: used 40 a second for all 5 s and missed the rush at the end\n- 350: used 70 a second for all 5 s, but the rush lasted only 2 s\n- 340: took the 7 s of `R2`, which is not the replica that takes over\n- 1,460: added 30 s of payments at 40 a second, but in that time no payment was confirmed, so none could be lost",
+  "time_target_sec": 150,
+  "solver": "import json\n# every confirmed payment as its time in ms before the crash\ntimes = [i * 25 + 2000 for i in range(40 * 60)] + [i * 2000 / 140 for i in range(140)]\nprint(json.dumps({\"answer\": sum(1 for t in times if t < 5000)}))\n",
+  "revision_card": {
+    "front": "How much does an asynchronous failover lose?",
+    "back": "The new primary's lag × the write rate in those last seconds."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Primary marne par khoye payments",
+      "stem": "Khoye hue payments gino. Ek fee portal ka primary har payment ko replicas tak pahunchne se pehle hi confirm kar deta hai. Wo har second 40 payments confirm karta tha, par aakhri 2 s me har second 70, phir wo hamesha ke liye band ho gaya. Us waqt replica `R1` theek 5 s peeche tha aur `R2` 7 s: yaani har ek ke paas primary ke band hone se utne second pehle tak ke saare confirmed payments hain, uske baad ka ek bhi nahi. `R1` 30 s baad jagah leta hai; tab tak koi pay nahi kar sakta. `R1` par kitne confirmed payments gayab hain?",
+      "unit": "payments",
+      "explanation": "Khoya wo hai jo primary ne confirm kiya aur naye primary tak kabhi nahi pahuncha: marne se pehle ke aakhri 5 s.\n\nUn 5 s ko wahan kaato jahan rate badla:\n\n- aakhri 2 s: 2 × 70 = 140\n- unse pehle ke 3 s: 3 × 40 = 120\n\nMilakar 140 + 120 = **260** payments.\n\nBina primary ke 30 s ka nuksaan alag hai: students ko lautna pada. Unhe pata hai ki unhone pay nahi kiya. Ye 260 zyada bure hain, kyunki unme se har student ko confirmation dikha tha.\n\nNuksaan lag guna **us waqt ka** write rate hai, aur bheed rate ko theek tab badhati hai jab sabse zyada chubhta hai. Aur kam lag wale replica ko primary banana maayne rakhta hai: `R2` se 80 aur khote.\n\n**Agar tumhara number alag aaya**\n\n- 200: poore 5 s ke liye har second 40 liya aur aakhir ki bheed chhod di\n- 350: poore 5 s ke liye har second 70 liya, par bheed sirf 2 s ki thi\n- 340: `R2` ke 7 s le liye, jabki jagah wo nahi leta\n- 1,460: 30 s ke payments har second 40 se jod diye, par us time koi payment confirm hi nahi hua, to khoya bhi nahi",
+      "revision_card": {
+        "front": "Asynchronous failover me kitna khota hai?",
+        "back": "Naye primary ka lag × un aakhri seconds ka write rate."
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-news-origin-behind-cdn",
+  "version": 1,
+  "title": "What the CDN leaves for the origin",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-bandwidth-sums",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "caching",
+      "networking"
+    ],
+    "patterns": [
+      "bandwidth",
+      "cdn"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "Bandwidth",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "Find the outgoing bandwidth, in Gbps, that a news site's own servers (the origin) need at the peak behind a CDN. At the peak, readers ask each second for:\n\n- 40,000 icons and scripts of 25 KB; the CDN serves 99%\n- 10,000 photos of 300 KB; the CDN serves 85%\n- 500 video clips of 4 MB; the CDN serves 55%\n\nThe origin sends all the remaining files, each in full. The CDN's report says \"96% of requests served\".\n\nUse 1 KB = 1,000 bytes, 1 MB = 1,000 KB, 1 byte = 8 bits, 1 Gbps = 1,000,000,000 bits per second. Round to 1 decimal place.",
+  "answer": 10.9,
+  "tolerance": 0.327,
+  "unit": "Gbps",
+  "explanation": "Count what the CDN does **not** serve, kind by kind.\n\n1. **Icons and scripts:** 1% of 40,000 = 400 a second × 25 KB = 10 MB.\n2. **Photos:** 15% of 10,000 = 1,500 × 300 KB = 450 MB.\n3. **Clips:** 45% of 500 = 225 × 4 MB = 900 MB.\n4. **Origin:** 10 + 450 + 900 = 1,360 MB per second, × 8 = 10,880 Mbps, about **10.9 Gbps**.\n\nThe report is true and still misleads. Of 50,500 requests only 2,125 reach the origin, about 4%. But they are mostly the heavy files. In bytes, readers take 1,000 + 3,000 + 2,000 = 6,000 MB per second, and the origin sends 1,360 of it, about 23%.\n\nSo ask a CDN for its share of **bytes** when you size the origin's link. The share of requests helps when you count the requests its servers must answer.\n\n**If you got another number**\n\n- 1.92: took 4% of all bytes, using the report's share of requests as if every file had the same size\n- 9.76: averaged 99, 85 and 55 without weights and used that share for all the bytes\n- 1.36: found the origin's bytes rightly but gave gigabytes per second, not gigabits\n- 37.1: gave the traffic that the CDN sends, not what is left for the origin",
+  "time_target_sec": 240,
+  "solver": "import json\nkinds = [(40000, 25, 99), (10000, 300, 85), (500, 4000, 55)]\nasked = sum(n * kb for n, kb, hit in kinds)\nserved = sum(n * hit // 100 * kb for n, kb, hit in kinds)\nprint(json.dumps({\"answer\": (asked - served) * 1000 * 8 / 10**9}))\n",
+  "revision_card": {
+    "front": "A CDN serves 96% of requests. Why can the origin still send far more than 4% of the bytes?",
+    "back": "Small files are served by the CDN most often; the misses are mostly large files. Count bytes for each kind."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "CDN ke baad origin par kya bacha",
+      "stem": "Ek news site CDN ke peeche hai. Peak par uske apne servers (origin) ko kitni outgoing bandwidth chahiye, Gbps me nikaalo. Peak par readers har second ye maangte hain:\n\n- 25 KB ke 40,000 icons aur scripts; CDN 99% deta hai\n- 300 KB ki 10,000 photos; CDN 85% deta hai\n- 4 MB ke 500 video clips; CDN 55% deta hai\n\nBaaki saari files origin khud bhejta hai, aur har file poori bhejta hai. CDN ki report kehti hai \"96% requests served\".\n\nMaano 1 KB = 1,000 bytes, 1 MB = 1,000 KB, 1 byte = 8 bits, 1 Gbps = 1,000,000,000 bits per second. Jawab 1 decimal place tak round karo.",
+      "unit": "Gbps",
+      "explanation": "Har kism ke liye wo gino jo CDN **nahi** deta.\n\n1. **Icons aur scripts:** 40,000 ka 1% = 400 har second × 25 KB = 10 MB.\n2. **Photos:** 10,000 ka 15% = 1,500 × 300 KB = 450 MB.\n3. **Clips:** 500 ka 45% = 225 × 4 MB = 900 MB.\n4. **Origin:** 10 + 450 + 900 = 1,360 MB per second, × 8 = 10,880 Mbps, lagbhag **10.9 Gbps**.\n\nReport sach hai, phir bhi dhokha deti hai. 50,500 requests me se sirf 2,125 origin tak pahunchti hain, lagbhag 4%. Par unme zyada bhaari files hain. Bytes me dekho: readers har second 1,000 + 3,000 + 2,000 = 6,000 MB lete hain, aur usme se 1,360 origin bhejta hai, lagbhag 23%.\n\nIsliye origin ka link tay karte waqt CDN se **bytes** ka hissa poochho. Requests ka hissa tab kaam aata hai jab ginna ho ki uske servers ko kitni requests ka jawab dena hai.\n\n**Agar tumhara number alag aaya**\n\n- 1.92: saari bytes ka 4% liya, jaise har file barabar size ki ho aur requests ka hissa bytes par bhi chale\n- 9.76: 99, 85 aur 55 ka bina vazan average liya aur wahi hissa saari bytes par laga diya\n- 1.36: origin ki bytes sahi nikaali par gigabits ki jagah gigabytes per second bata diya\n- 37.1: wo traffic bata diya jo CDN bhejta hai, origin par bacha hua nahi",
+      "revision_card": {
+        "front": "CDN 96% requests deta hai. Phir bhi origin 4% se kahin zyada bytes kyun bhej sakta hai?",
+        "back": "Chhoti files CDN se sabse zyada milti hain; jo CDN se nahi milti unme zyada badi files hain. Har kism ki bytes gino."
+      }
+    }
+  }
+}

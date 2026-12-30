@@ -1,0 +1,70 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-milk-jobs-six-in-the-morning",
+  "version": 1,
+  "title": "Worker machines for six in the morning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-case-job-scheduler",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation"
+    ],
+    "patterns": [
+      "estimation",
+      "littles-law"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A job scheduler",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-job-scheduler-brief",
+    "title": "Timed jobs of a milk union",
+    "text": "A milk union runs timed jobs for its village collection centres. All jobs are rows of one `jobs` table.\n\n```text\nkind of job       jobs     runs at\nfarmer payments   30,000   06:00 every day\nstock counts       4,800   every hour, at :00\ncooler checks      1,200   every 10 minutes, from :00\n```\n\n- **5 scheduler machines** read the table and hand due jobs to workers. One machine can hand out at most **300 jobs a second**. The database can take 5,000 single-row updates a second.\n- A job takes 20 seconds. A claim or lock on its row covers the whole job, from the hand-out to the result.\n- **Promise 1:** every due job starts within **60 seconds**, even when one scheduler machine is lost.\n- **Promise 2:** a job may be started twice, but an old start that comes back late must not spoil the result of the newer one.\n- Any machine can freeze for up to 3 minutes. It then goes on from the very next line of its code, as if no time had passed. Machines are also switched off without warning."
+  },
+  "stem": "Size the workers for 06:00. The schedulers hand out all jobs due at that moment at an even rate, so that the last one starts exactly 60 seconds later. A worker machine runs at most 8 jobs at the same time. The worker machines stand in 4 equal groups, and the plan must hold while one whole group is down. How many worker machines are needed in all, at least?",
+  "answer": 2000,
+  "tolerance": 0,
+  "unit": "machines",
+  "explanation": "**Due at 06:00.** All three kinds meet: 30,000 + 4,800 + 1,200 = 36,000 jobs.\n\n**Rate.** 36,000 ÷ 60 s = 600 jobs a second.\n\n**Running together.** A job stays for 20 s, so at any later moment those started in the last 20 s are running: 600 × 20 = 12,000 jobs.\n\n**Machines that must be up.** 12,000 ÷ 8 = 1,500.\n\n**With one group down.** The 3 groups that are left must hold these 1,500, so a group has 500 machines, and 4 groups have **2,000**.\n\nAdding 25% to 1,500 is the usual slip. The loss is a quarter of the bigger number, so divide by 3/4 instead of multiplying by 5/4.\n\n**If you got another number**\n\n- 1,500: enough only while all 4 groups are up\n- 1,875: added a quarter to 1,500, but a quarter of 1,875 is then lost and only 1,406 are left\n- 1,667: counted only the 30,000 payments and forgot the hourly jobs and those of every 10 minutes\n- 16,000: gave the places for jobs, not the machines that hold 8 of them",
+  "time_target_sec": 240,
+  "solver": "import json\njobs = sum(n for n, every in [(30000, 1440), (4800, 60), (1200, 10)] if 6 * 60 % every in (0, 360))\nrate = jobs // 60\nrunning, peak = 0, 0\nfor second in range(60):\n    running += rate - (rate if second >= 20 else 0)\n    peak = max(peak, running)\ngroup = 0\nwhile 3 * group * 8 < peak:\n    group += 1\nprint(json.dumps({\"answer\": 4 * group}))\n",
+  "revision_card": {
+    "front": "How many workers for a burst of due jobs?",
+    "back": "Jobs ÷ seconds allowed = starts a second; times the seconds a job takes = jobs running together; then add room for a lost group."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah chhah baje ke liye worker machines",
+      "stem": "06:00 ke liye workers ka hisaab lagao. Us pal jitne bhi jobs due hain, schedulers un sabko ek jaisi raftaar se dete hain, taaki aakhri job theek 60 seconds baad shuru ho. Ek worker machine ek samay par zyada se zyada 8 jobs chalati hai. Worker machines 4 barabar groups me hain, aur ek poora group band ho tab bhi plan chalna chahiye. Kul milakar kam se kam kitni worker machines chahiye?",
+      "passage": {
+        "id": "hld-job-scheduler-brief",
+        "title": "Milk union ke timed jobs",
+        "text": "Ek milk union apne gaon ke collection centres ke liye timed jobs chalati hai. Saare jobs ek `jobs` table ki rows hain.\n\n```text\nkind of job       jobs     runs at\nfarmer payments   30,000   06:00 every day\nstock counts       4,800   every hour, at :00\ncooler checks      1,200   every 10 minutes, from :00\n```\n\n- **5 scheduler machines** table padhti hain aur due jobs workers ko deti hain. Ek machine har second zyada se zyada **300 jobs** de sakti hai. Database har second 5,000 single-row updates le sakta hai.\n- Ek job 20 seconds leta hai. Row par claim ya lock poore job ke liye hota hai, dene se result tak.\n- **Vaada 1:** har due job **60 seconds** ke andar shuru hota hai, chahe ek scheduler machine band ho jaaye.\n- **Vaada 2:** ek job do baar shuru ho sakta hai, par der se laut kar aayi purani shuruaat naye wale ka result kharab na kare.\n- Koi bhi machine 3 minutes tak jam sakti hai. Phir wo apne code ki theek agli line se chalne lagti hai, jaise beech me samay beeta hi na ho. Machines bina bataaye band bhi kar di jaati hain."
+      },
+      "unit": "machines",
+      "explanation": "**06:00 par due.** Teeno type ek saath aate hain: 30,000 + 4,800 + 1,200 = 36,000 jobs.\n\n**Raftaar.** 36,000 ÷ 60 s = 600 jobs har second.\n\n**Ek saath chalte hue.** Ek job 20 s rehta hai, isliye baad ke kisi bhi pal wo jobs chal rahe hote hain jo pichhle 20 s me shuru hue: 600 × 20 = 12,000 jobs.\n\n**Jo machines chalu honi chahiye.** 12,000 ÷ 8 = 1,500.\n\n**Ek group band ho to.** Bache hue 3 groups me ye 1,500 honi chahiye, isliye ek group me 500 machines, aur 4 groups me **2,000**.\n\n1,500 me 25% jodna aam galti hai. Nuksaan bade number ki ek chauthai ka hota hai, isliye 5/4 se guna mat karo, 3/4 se bhaag do.\n\n**Agar tumhara number alag aaya**\n\n- 1,500: tabhi kaafi hai jab saare 4 groups chal rahe hon\n- 1,875: 1,500 me ek chauthai jod diya, par phir 1,875 ki ek chauthai jaati hai aur sirf 1,406 bachti hain\n- 1,667: sirf 30,000 payments gine, har ghante wale aur har 10 minutes wale jobs bhool gaye\n- 16,000: jobs ki jagah bata di, 8 jagah wali machines nahi",
+      "revision_card": {
+        "front": "Ek saath due jobs ke liye kitne workers?",
+        "back": "Jobs ÷ mile hue seconds = har second ki shuruaat; guna ek job ke seconds = saath chalte jobs; phir ek group jaane ki jagah rakho."
+      }
+    }
+  }
+}

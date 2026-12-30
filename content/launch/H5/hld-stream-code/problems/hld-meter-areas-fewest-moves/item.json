@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-meter-areas-fewest-moves",
+  "version": 1,
+  "title": "Share Meter Areas with Fewest Moves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "consumer-groups",
+      "rebalancing"
+    ],
+    "patterns": [
+      "sticky-assignment",
+      "greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a sticky assignment of partitions to consumers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Stream pieces in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each of those lines is one separate question: the names in `workers`, a `|`, and then `old`, one word for each partition, with `-` for `None`. All are split by single spaces.",
+  "output_format": "For each question one line: `moves <m> counts <c1> <c2> ...`, with the counts of the workers from largest to smallest. If the returned list has a wrong length or a name that is not in `workers`, the line is `not a sharing`.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- 1 to 50 workers and 1 to 300 partitions in a question\n- a name: 1 to 8 lower-case letters or digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "lines after the first"
+    },
+    {
+      "name": "workers",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "in one question"
+    },
+    {
+      "name": "partitions",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "in one question"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question.",
+    "ties": "Any balanced list with the fewest moves is right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deals-all-again.py"
+      },
+      "expect": "WA",
+      "why": "Deals all partitions out in turn, as if nobody had any, so nearly every worker loads new readings after each change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-larger-count-by-name.py"
+      },
+      "expect": "WA",
+      "why": "Gives the larger counts to the first names, so a worker that already holds one more has to give it away for nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-homeless-move.py"
+      },
+      "expect": "WA",
+      "why": "Moves only partitions that lost their worker, so a worker that has just joined stays idle beside full ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nasha bilal | asha bilal chitra asha bilal chitra\nasha bilal devi | asha bilal bilal asha bilal asha\n",
+          "expected": "moves 2 counts 3 3\nmoves 2 counts 2 2 2\n",
+          "explanation": "In the first question `chitra` has left, and her 2 partitions go to the other two. In the second `devi` has joined, and `asha` and `bilal` each give her 1."
+        },
+        {
+          "input": "3\nasha bilal devi | bilal asha bilal asha bilal\nasha bilal | - asha asha asha asha\nasha bilal chitra | bilal bilal\n",
+          "expected": "moves 1 counts 2 2 1\nmoves 2 counts 3 2\nmoves 1 counts 1 1 0\n",
+          "explanation": "First, `bilal` gives 1 partition to `devi`. Second, the partition of nobody goes to `bilal`, and so does 1 of the 4 of `asha`. Third, there are fewer partitions than workers: one of `asha` and `chitra` gets 1, the other 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nasha | -\n",
+          "note": "one worker, one partition that nobody had"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nasha bilal chitra | chitra asha bilal chitra asha chitra bilal\n",
+          "note": "nothing has changed and the sharing is balanced: no move at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nasha bilal chitra | chitra asha bilal chitra\nasha bilal chitra devi | devi chitra devi asha chitra bilal\n",
+          "note": "the worker that holds one more is the last by name"
+        },
+        {
+          "input": "2\nesha farhan | asha bilal asha bilal asha\nesha | asha asha asha\n",
+          "note": "everybody has left, others have come"
+        },
+        {
+          "input": "2\nasha bilal chitra | chitra chitra chitra chitra chitra chitra chitra\nasha bilal chitra | chitra chitra chitra chitra chitra bilal bilal bilal\n",
+          "note": "very uneven before"
+        },
+        {
+          "input": "2\nasha bilal chitra devi esha | esha esha devi\na b c d | - -\n",
+          "note": "more workers than partitions"
+        },
+        {
+          "input": "2\nasha chitra devi | asha bilal chitra asha bilal chitra bilal\nasha chitra devi | bilal bilal chitra bilal bilal chitra asha chitra\n",
+          "note": "one leaves while another joins"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          3,
+          7,
+          "even"
+        ],
+        [
+          2,
+          12,
+          3,
+          8,
+          "uneven"
+        ],
+        [
+          3,
+          10,
+          4,
+          6,
+          "uneven"
+        ],
+        [
+          4,
+          12,
+          3,
+          7,
+          "uneven"
+        ],
+        [
+          5,
+          8,
+          4,
+          6,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          200,
+          50,
+          300,
+          "full"
+        ],
+        [
+          7,
+          200,
+          50,
+          300,
+          "uneven"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          200,
+          7,
+          50,
+          "even"
+        ],
+        [
+          9,
+          200,
+          30,
+          100,
+          "uneven"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With 11 partitions and 4 workers, which counts are possible at all? Write them down before you move anything.",
+    "A worker keeps at most as many as its new count allows. Which workers should be given the larger count, so that the most partitions stay where they are?",
+    "Go through `old` once and let each worker keep its partitions up to its new count. Then hand the rest to those with room."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w^p) for one question, with w workers and p partitions",
+      "space": "O(p)",
+      "summary": "Build every possible list and keep the balanced one with the fewest moves. It is right by definition, and only good for a handful of partitions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + w log w)",
+      "space": "O(p + w)",
+      "summary": "Fix the counts first and give the larger ones to the workers that hold the most now. Everybody keeps partitions up to the count, and only the rest moves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you share partitions again with the fewest moves?",
+    "back": "Fix the balanced counts first, give the larger counts to those who hold the most, let all keep up to their count, and move only the rest."
+  },
+  "related": [
+    "hld-parcel-scans-two-readers",
+    "hld-coupons-once-after-crash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam se kam badlaav me meter areas baanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Unme se har line ek alag sawaal hai: `workers` ke naam, ek `|`, aur phir `old`, har partition ka ek word, `None` ke liye `-`. Sabke beech ek space hai.",
+      "output_format": "Har sawaal ke liye ek line: `moves <m> counts <c1> <c2> ...`, jisme workers ki ginti badi se chhoti ke kram me hai. Agar lautayi list ki lambai galat hai ya usme aisa naam hai jo `workers` me nahi, to line `not a sharing` hai.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- ek sawaal me 1 se 50 workers aur 1 se 300 partitions\n- naam: 1 se 8 chhote letters ya digits",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai.",
+        "ties": "Sabse kam moves wali koi bhi balanced list sahi hai."
+      },
+      "hints": [
+        "11 partitions aur 4 workers hon, to kaunsi ginti mumkin hai? Kuch bhi move karne se pehle use likho.",
+        "Worker zyada se zyada utne partitions rakh sakta hai jitni uski nayi ginti hai. Badi ginti kin workers ko do, taaki sabse zyada partitions apni jagah rahein?",
+        "`old` par ek baar chalo aur har worker ko uski nayi ginti tak apne partitions rakhne do. Phir baaki unhe do jinke paas jagah hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mumkin list banao aur sabse kam moves wali balanced list rakho. Ye seedhe definition se sahi hai, par sirf thode se partitions ke liye chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle ginti tay karo aur badi ginti unhe do jinke paas abhi sabse zyada hai. Har koi apni ginti tak partitions rakhta hai, aur sirf baaki move hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle sawaal me `chitra` ja chuki hai, aur uske 2 partitions baaki do ko milte hain. Doosre me `devi` aayi hai, aur `asha` aur `bilal` me se har ek use 1 deta hai."
+            },
+            {
+              "explanation": "Pehle me `bilal` 1 partition `devi` ko deta hai. Doosre me bina worker wala partition `bilal` ko jaata hai, aur `asha` ke 4 me se 1 bhi. Teesre me partitions workers se kam hain: `asha` aur `chitra` me se ek ko 1 milta hai, doosre ko 0."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Partitions ko kam se kam moves me phir se kaise baantte hain?",
+        "back": "Pehle balanced ginti tay karo, badi ginti unhe do jinke paas sabse zyada hai, sab apni ginti tak rakhein, aur sirf baaki ko move karo."
+      }
+    }
+  }
+}

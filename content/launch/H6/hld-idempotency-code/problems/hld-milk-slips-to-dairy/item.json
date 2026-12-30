@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-milk-slips-to-dairy",
+  "version": 1,
+  "title": "Every Milk Slip Counts Once at the Dairy",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "messaging",
+      "idempotency"
+    ],
+    "patterns": [
+      "transactional-outbox",
+      "inbox",
+      "at-least-once-delivery"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of an outbox at the sender and an inbox at the receiver.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "The same request twice",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each is one of these:\n\n- `milk <slip> <farmer> <litres>`: a call of `record`.\n- `crash <side> <when> <k>`: `side` is `centre` or `office`, `when` is `before` or `after`. The crash comes in the `k`-th call from now of that side's `record`, `receipt` or `receive`. A new line for a side replaces its crash that has not come yet.\n- `round <fates>`: first the late copies of the last round arrive. Then the program asks `waiting()` and sends each slip of that list. The `i`-th slip has the `i`-th letter of `fates` as its fate; after the last letter it starts again from the first.\n- `show <farmer>`: asks both totals.\n\nThe fates: `x` the slip is lost; `1` it arrives; `2` it arrives twice, one after the other; `r` it arrives, but its receipt is lost; `l` it arrives, and a late copy arrives at the start of the next `round`. Every other receipt reaches the centre at once.",
+  "output_format": "For each `round`, the word `waiting` and the number of slips that wait after it. For each `show`, the farmer, the total of the centre and the total of the office.",
+  "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ litres ≤ 100`, `1 ≤ k ≤ 50`\n- `fates` has 1 to 20 letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600,
+      "note": "lines after the first"
+    },
+    {
+      "name": "litres",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a `round` or a `show`, nothing is printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centre-saves-twice.py"
+      },
+      "expect": "WA",
+      "why": "Saves the total first and the waiting slip after it, so a crash in between leaves milk that the office never hears of."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-office-remembers-in-memory.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the slips it has seen only in the object, so after a crash a repeated slip is paid a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-office-notes-first.py"
+      },
+      "expect": "WA",
+      "why": "Saves \"seen\" before the total, so a crash in between makes the repeat look counted and the farmer loses the milk."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sent-is-done.py"
+      },
+      "expect": "WA",
+      "why": "Empties the list as soon as it is handed out, so a slip that the line loses is never sent again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-after-receipt.py"
+      },
+      "expect": "WA",
+      "why": "Looks for a repeated slip only among those that wait, so a slip entered again after its receipt is counted again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nmilk s1 ramu 5\nmilk s2 geeta 8\nmilk s3 ramu 4\nround 1xr\nshow ramu\nround 2\nshow ramu\n",
+          "expected": "waiting 2\nramu 9 9\nwaiting 0\nramu 9 9\n",
+          "explanation": "In the first round `s1` arrives, `s2` is lost, and `s3` arrives but its receipt is lost. So `s2` and `s3` wait, though the office has counted `s3` already. In the next round both arrive twice, and only `s2` is new."
+        },
+        {
+          "input": "10\ncrash centre after 1\nmilk s1 ramu 6\ncrash office after 1\nround 1\nshow ramu\ncrash office before 1\nround 1\nround l\nround 1\nshow ramu\n",
+          "expected": "waiting 1\nramu 6 6\nwaiting 1\nwaiting 0\nwaiting 0\nramu 6 6\n",
+          "explanation": "The centre dies after its save; the clerk enters `s1` again and nothing is doubled. The office counts `s1` and dies before the receipt, then dies once more on the repeat. The third round brings the receipt, and its late copy changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow ramu\n",
+          "note": "nothing recorded"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nmilk s1 ramu 1\nmilk s2 ramu 2\nmilk s3 ramu 4\nmilk s4 ramu 8\nround 1x\nshow ramu\n",
+          "note": "more slips than letters, so the fates start again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nmilk s1 ramu 5\nround 1\nmilk s1 ramu 5\nshow ramu\nround 1\nshow ramu\n",
+          "note": "the clerk enters a slip again long after its receipt"
+        },
+        {
+          "input": "7\ncrash centre before 1\nmilk s1 ramu 5\ncrash centre after 1\nmilk s2 ramu 3\nshow ramu\nround 1\nshow ramu\n",
+          "note": "the centre dies before its save, then after it"
+        },
+        {
+          "input": "6\nmilk s1 geeta 7\ncrash office before 1\nround 1\nshow geeta\nround 1\nshow geeta\n",
+          "note": "the office dies before it has counted"
+        },
+        {
+          "input": "7\nmilk s1 geeta 7\ncrash centre before 1\nround 1\ncrash centre after 1\nround 1\nshow geeta\nround 1\n",
+          "note": "the centre dies while it takes a receipt"
+        },
+        {
+          "input": "8\nmilk s1 salim 9\nround l\nmilk s2 salim 2\ncrash office after 2\nround 1\nshow salim\nround 1\nshow salim\n",
+          "note": "a late copy meets an office that has crashed since"
+        },
+        {
+          "input": "7\nmilk s9 salim 1\nmilk s2 salim 2\nmilk s5 salim 4\nround x1\nshow salim\nround 1\nshow salim\n",
+          "note": "slips that arrive out of the order of their numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          "lossy"
+        ],
+        [
+          4,
+          50,
+          "echo"
+        ],
+        [
+          5,
+          60,
+          "lossy"
+        ],
+        [
+          6,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          600,
+          "mix"
+        ],
+        [
+          8,
+          600,
+          "lossy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          500,
+          "echo"
+        ],
+        [
+          10,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each method, ask: if the server dies right after this `save`, what does the other side still get to know?",
+    "At the centre, the total and the waiting slip belong together. At the office, the total and the note \"slip seen\" belong together.",
+    "One `save` can take several names. A name of its own for each seen slip keeps every save small."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per question",
+      "space": "O(q)",
+      "summary": "Play the events in one program with plain sets of slips: which are recorded, which have reached the office, which have a receipt. It shows the right totals but has no disks to lose."
+    },
+    {
+      "name": "optimal",
+      "time": "O(w) per call for w waiting slips",
+      "space": "O(q)",
+      "summary": "Each side makes its change and the note about it in one save. The centre repeats until a receipt comes, and the office forgives every repeat."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "The line loses and repeats messages. How does each event still take effect exactly once?",
+    "back": "The sender saves the change and the outgoing message together and repeats until a receipt comes. The receiver saves the effect and the message's id together and skips known ids."
+  },
+  "related": [
+    "hld-uniform-shop-order-key",
+    "hld-savings-group-ledger",
+    "hld-wedding-bookings-undone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dairy me doodh ki har slip ek hi baar gini jaaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line inme se ek hai:\n\n- `milk <slip> <farmer> <litres>`: `record` ki ek call.\n- `crash <side> <when> <k>`: `side` `centre` ya `office` hai, `when` `before` ya `after`. Crash ab se us side ki `record`, `receipt` ya `receive` ki `k`-vi call me aata hai. Kisi side ka pichhla crash abhi aaya na ho aur uski nayi line aa jaaye, to nayi line uski jagah le leti hai.\n- `round <fates>`: pehle pichhle round ki late copies pahunchti hain. Phir program `waiting()` poochta hai aur us list ki har slip bhejta hai. `i`-vi slip ka haal `fates` ka `i`-va letter hai; letters khatam ho jaayein to phir pehle letter se shuru hota hai.\n- `show <farmer>`: dono totals poochta hai.\n\nHaal: `x` slip kho jaati hai; `1` wo pahunchti hai; `2` wo do baar pahunchti hai, ek ke baad ek; `r` wo pahunchti hai, par uski receipt kho jaati hai; `l` wo pahunchti hai, aur ek late copy agle `round` ke shuru me pahunchti hai. Baaki har receipt centre tak turant pahunchti hai.",
+      "output_format": "Har `round` ke liye `waiting` shabd aur round poora hone ke baad kitni slips abhi bhi bina receipt ke hain. Har `show` ke liye farmer, centre ka total aur office ka total.",
+      "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ litres ≤ 100`, `1 ≤ k ≤ 50`\n- `fates` me 1 se 20 letters hain",
+      "statement_rules": {
+        "output_when_empty": "`round` ya `show` na ho, to kuch print nahi hota."
+      },
+      "hints": [
+        "Har method ke liye poocho: server is `save` ke theek baad band ho jaaye, to doosri taraf ko kya pata chal paayega?",
+        "Centre par total aur ruki hui slip saath hain. Office par total aur \"slip dekhi\" ka note saath hain.",
+        "Ek `save` me kai naam aa sakte hain. Har dekhi hui slip ka apna naam ho, to har save chhota rehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Events ko ek hi program me slips ke saade sets ke saath chalao: kaun record hui, kaun office pahunchi, kiski receipt aayi. Isse sahi totals dikhte hain, par iske paas khone ke liye disks nahi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har taraf apna badlaav aur uska note ek hi save me karti hai. Centre receipt aane tak dohraata hai, aur office har repeat ko maaf kar deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle round me `s1` pahunchti hai, `s2` kho jaati hai, aur `s3` pahunchti hai par uski receipt kho jaati hai. Isliye `s2` aur `s3` ruki hain, jabki office `s3` ko gin chuka hai. Agle round me dono do baar pahunchti hain, aur sirf `s2` nayi hai."
+            },
+            {
+              "explanation": "Centre apne save ke baad band hota hai; clerk `s1` phir enter karta hai aur kuch double nahi hota. Office `s1` ko gin leta hai par receipt se pehle band hota hai. `s1` dobara aane par office ek baar aur band hota hai, par `s1` dobara nahi gini jaati. Teesra round receipt laata hai, aur uski late copy kuch nahi badalti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Line messages khoti aur dohraati hai. Phir bhi har event ka asar theek ek baar kaise hota hai?",
+        "back": "Bhejne wala badlaav aur message saath save karta hai aur receipt aane tak dohraata hai. Paane wala asar aur message ki id saath save karta hai aur jaani hui ids chhod deta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-milk-orders-find-server",
+  "version": 1,
+  "title": "Which Server Holds This Milk Order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "hashing",
+      "partitions"
+    ],
+    "patterns": [
+      "consistent-hashing",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a consistent hash ring with virtual nodes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Spreading keys in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size n`. The next `n` lines are `<name> <points>`, one for each server. Every other line is `find <key>` or `share <name>`.",
+  "output_format": "For `find`, the key and the name that `owner` returned. For `share`, the name of the server, the word `holds` and the number.",
+  "constraints": "- `3 ≤ q ≤ 2001`, `1 ≤ n ≤ 20`\n- `size` is `101`, `503` or `1013`\n- `1 ≤ points ≤ 40`\n- All server names are different. A name or a key has 1 to 8 lowercase letters or digits.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 101,
+      "max": 1013
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one server and at least one question.",
+    "ties": "Among points on one position, the server whose name is first in alphabetical order owns it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-point-goes-on.py"
+      },
+      "expect": "WA",
+      "why": "A key that falls exactly on a point is given to the next point, so servers that use the two rules disagree about such keys."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-way-round.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the circle closes: a key after the last point stays with the last server instead of the first one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-come-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "When two points share a position, the server that comes later in the list wins, so two programs with differently ordered lists disagree."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-piece-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Measures only the pieces between points and drops the piece that goes over the end of the circle, so the shares do not add up to the size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\n101 3\nkamal 2\ngulab 1\nchampa 2\nfind m1\nfind m7\nfind m16\nshare champa\nshare gulab\nshare kamal\n",
+          "expected": "m1 kamal\nm7 gulab\nm16 champa\nchampa holds 72\ngulab holds 2\nkamal holds 27\n",
+          "explanation": "The points are `champa` 21 and 67, `gulab` 69, `kamal` 90 and 96. `m1` is at 78 and meets 90. `m7` is exactly at 69. `m16` is at 97, past the last point, and comes round to 21. `champa` holds 97 to 100, 0 to 21 and 22 to 67: 4 + 22 + 46 = 72."
+        },
+        {
+          "input": "10\n101 3\nrajni 2\nketki 1\nbela 1\nfind m11\nfind m25\nfind m18\nshare rajni\nshare ketki\nshare bela\n",
+          "expected": "m11 ketki\nm25 bela\nm18 rajni\nrajni holds 39\nketki holds 14\nbela holds 48\n",
+          "explanation": "`rajni` stands at 10 and 97, `ketki` at 10, `bela` at 58. On 10 the name `ketki` comes first, so `m11` at 2 belongs to `ketki`, and `rajni` holds only 59 to 97."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n101 1\nkamal 1\nfind m1\nshare kamal\n",
+          "note": "one server with one point holds everything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n101 2\ngulab 1\njuhi 1\nfind m7\nfind m8\nfind m3\nfind m26\nfind m11\n",
+          "note": "a key exactly on a point, one between two points, and keys after the last point"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n101 2\nrajni 1\nketki 1\nshare rajni\nshare ketki\nfind m25\n",
+          "note": "a server whose only point is lost in a tie holds nothing"
+        },
+        {
+          "input": "6\n101 2\nketki 1\nrajni 1\nshare rajni\nshare ketki\nfind m25\n",
+          "note": "the same servers in the other order give the same answer"
+        },
+        {
+          "input": "7\n101 2\njuhi 40\nbela 40\nshare juhi\nshare bela\nfind m16\nfind m20\n",
+          "note": "two points of one server on one position"
+        },
+        {
+          "input": "7\n503 2\ngenda 40\nmogra 1\nshare genda\nshare mogra\nfind a\nfind b\n",
+          "note": "the only point of the weak server is hidden by a point of the strong one"
+        },
+        {
+          "input": "7\n1013 2\nkamal 1\ngulab 1\nshare kamal\nshare gulab\nfind m2\nfind m5\n",
+          "note": "the piece over the end of the circle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          15,
+          101,
+          2,
+          2
+        ],
+        [
+          2,
+          25,
+          101,
+          4,
+          3
+        ],
+        [
+          3,
+          30,
+          101,
+          8,
+          6
+        ],
+        [
+          4,
+          30,
+          503,
+          5,
+          4
+        ],
+        [
+          5,
+          40,
+          101,
+          12,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          1900,
+          1013,
+          20,
+          40
+        ],
+        [
+          7,
+          1900,
+          503,
+          15,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          101,
+          20,
+          5
+        ],
+        [
+          9,
+          1500,
+          1013,
+          3,
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the points of sample 1 in a row from small to large. Which point does position 97 meet first?",
+    "Sort all points once. The owner of a position is then the first point that is not smaller, or the first point of all when there is none.",
+    "A point owns every position after the point before it, up to itself. The lengths of these pieces add up to `size`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size) per question",
+      "space": "O(size)",
+      "summary": "Stand on the position and take one step at a time until a point is met; for a share, do so from every position. Right, but slow on a real circle of billions of positions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log p) per key, for p points",
+      "space": "O(p)",
+      "summary": "One sorted list of points and a second list with their servers. Binary search finds the first point that is not smaller; past the end it is the first one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Who owns a key on a consistent hash ring, and why does a server get many points?",
+    "back": "The first point at or after the key's position, going round at the end. Many points cut the circle into many small pieces, so the shares come closer to each other."
+  },
+  "related": [
+    "hld-fee-receipts-change-partition",
+    "hld-khata-accounts-that-move",
+    "hld-bus-trackers-fair-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye milk order kis server par hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size n` hai. Agli `n` lines `<name> <points>` hain, har server ke liye ek. Baaki har line `find <key>` ya `share <name>` hai.",
+      "output_format": "`find` ke liye key aur wo naam jo `owner` ne lautaya. `share` ke liye server ka naam, shabd `holds` aur number.",
+      "constraints": "- `3 ≤ q ≤ 2001`, `1 ≤ n ≤ 20`\n- `size` `101`, `503` ya `1013` hai\n- `1 ≤ points ≤ 40`\n- Saare server names alag hain. Name ya key me 1 se 8 lowercase letters ya digits hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek server aur ek sawaal hamesha hota hai.",
+        "ties": "Ek hi position ke points me se wo server owner hai jiska naam alphabetical order me pehle hai."
+      },
+      "hints": [
+        "Sample 1 ke points chhote se bade ek line me likho. Position 97 ko sabse pehle kaunsa point milta hai?",
+        "Saare points ek baar sort karo. Tab position ka owner wo pehla point hai jo usse chhota nahi hai, aur aisa koi na ho to sabse pehla point.",
+        "Ek point apne se pehle wale point ke baad ki har position ka owner hai, khud apni position tak. In tukdon ki lambai jodo to `size` banta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Position par khade ho aur ek ek kadam chalo jab tak point na mile; share ke liye har position se aisa karo. Sahi hai, par arbon positions wale asli circle par bahut dheema."
+        },
+        {
+          "name": "optimal",
+          "summary": "Points ki ek sorted list aur unke servers ki doosri list. Binary search pehla point dhoondhta hai jo chhota nahi hai; ant ke baad wo pehla point hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Points hain `champa` 21 aur 67, `gulab` 69, `kamal` 90 aur 96. `m1` 78 par hai aur use 90 milta hai. `m7` theek 69 par hai. `m16` 97 par hai, aakhri point ke baad, aur ghoom kar 21 par aata hai. `champa` ke paas 97 se 100, 0 se 21 aur 22 se 67 hain: 4 + 22 + 46 = 72."
+            },
+            {
+              "explanation": "`rajni` 10 aur 97 par khada hai, `ketki` 10 par, `bela` 58 par. 10 par naam `ketki` pehle aata hai, isliye 2 par pada `m11` `ketki` ka hai, aur `rajni` ke paas sirf 59 se 97 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Consistent hash ring par key kiski hoti hai, aur server ko kai points kyun milte hain?",
+        "back": "Key ki position par ya uske baad ka pehla point, ant me ghoom kar. Kai points circle ke bahut chhote tukde karte hain, isliye hisse ek doosre ke kareeb aate hain."
+      }
+    }
+  }
+}

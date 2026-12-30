@@ -1,0 +1,58 @@
+import json
+
+
+from fractions import Fraction
+
+
+def bad_design(design, limits):
+    """Why this is no design at all, or None: every name of `limits` with a whole number in its range, and no other name."""
+    if not isinstance(design, dict) or set(design) != set(limits):
+        return "a design has exactly these names: " + ", ".join(limits)
+    for name, (low, high) in limits.items():
+        if type(design[name]) is not int or not low <= design[name] <= high:
+            return f"{name} is a whole number from {low} to {high}"
+    return None
+
+
+def simulate(need, design):
+    """One second of the catalogue at its peak. The numbers are exact fractions."""
+    room = design["cache_gb"] * need["titles_per_gb"]  # titles that still fit in the cache
+    hits, reads_all = Fraction(0), 0
+    for titles, reads in need["shelves"]:
+        cached = min(room, titles)
+        hits += Fraction(reads * cached, titles)
+        room -= cached
+        reads_all += reads
+    misses = reads_all - hits
+    work_ms = hits * need["hit_ms"] + misses * need["miss_ms"]
+    busy = work_ms / (design["servers"] * 4000)
+    cost = design["servers"] * need["server_price"] + design["cache_gb"] * need["gb_price"]
+    return {"hits": hits, "misses": misses, "work_ms": work_ms, "busy": busy, "cost": cost}
+
+
+def report(need, design):
+    """Each need with True when this design holds it."""
+    if bad_design(design, {"servers": (1, 200), "cache_gb": (0, 256)}):
+        return [("design", False)]
+    m = simulate(need, design)
+    return [
+        ("servers", m["busy"] <= Fraction(70, 100)),
+        ("database", m["misses"] <= need["db_limit"]),
+        ("cost", m["cost"] <= need["budget"]),
+    ]
+
+
+def first(need):
+    for servers in range(1, min(200, need["budget"] // need["server_price"]) + 1):
+        left = need["budget"] - servers * need["server_price"]
+        for gb in range(min(256, left // need["gb_price"]) + 1):
+            design = {"servers": servers, "cache_gb": gb}
+            if all(ok for _, ok in report(need, design)):
+                return design
+    return None
+
+
+for _ in range(int(input())):
+    design = first(json.loads(input()))
+    print(json.dumps(design))
+    print("no design" if design is None else "-")

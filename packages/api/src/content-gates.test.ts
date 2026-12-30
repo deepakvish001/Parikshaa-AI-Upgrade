@@ -7,6 +7,7 @@ import { filesBundle } from "./content-bundle.js";
 import { NOT_CHECKED, overRunnerLimit, runGates } from "./content-gates.js";
 import { cells } from "./content-markdown.js";
 import { lessonBody, pipesEscaped, project, projectionProblems, stripVizMarkers, TEXT_FORMATS, visualText } from "./content-publish.js";
+import { ruleProblems } from "./content-rules.js";
 import type { DsaItem, LessonItem } from "./content/types.js";
 import { ADD, dsaItem, FAKE_PROGRAMS, fakeRunner, HELLO, lessonItem, mcqItem, ORDERS, SOLVER, sqlItem, SUM } from "./testing/content-fixtures.js";
 
@@ -138,11 +139,18 @@ describe("an MCQ's gates", () => {
     expect(projected.kind === "problem" && projected.problem.question).toMatchObject({ kind: "mcq", stem: expect.stringContaining("12 mangoes"), options: ["42", "43", "41", "360"], correctIndex: 0 });
     // Section, then topic, lead: Learn's aptitude screen groups by them (K2-8).
     expect(projected.kind === "problem" && projected.problem.tags).toEqual(["aptitude-quant", "arithmetic"]);
-    // A choice question of FDE or LLD Problems is listed on its page by its topics: its section is none.
-    for (const slug of ["fde-mangoes", "lld-mangoes"]) {
+    // A choice question of FDE, LLD or HLD Problems is listed on its page by its topics: its section is none.
+    for (const slug of ["fde-mangoes", "lld-mangoes", "hld-mangoes"]) {
       const own = project("mcq", mcqItem({ slug }), out.built);
       expect(own.kind === "problem" && own.problem.tags, slug).not.toContain("aptitude-quant");
     }
+    // A number of HLD Problems: its case, its unit in both languages, its answer in the key alone.
+    const number = { options: undefined, correct: undefined, distractors: undefined, variants: undefined, kind: "numeric", slug: "hld-peak-reads", section: "sd-hld", stem: "How many reads a second?", answer: 1200, tolerance: 120, unit: "reads per second", passage: { id: "canteen", title: "The menu", text: "14,400 students, 12 seconds." }, explanation: "People over seconds." };
+    const numeric = project("mcq", mcqItem(number), {});
+    expect(numeric.kind === "problem" && numeric.problem.question).toMatchObject({ kind: "numeric", stem: "How many reads a second?\n\nGive the answer in reads per second.", expected: 1200, tolerance: 120, passage: { title: "The menu", text: "14,400 students, 12 seconds." } });
+    expect(numeric.kind === "problem" && numeric.problem.tags).not.toContain("sd-hld");
+    expect(ruleProblems("mcq", mcqItem(number)).errors).toEqual([]);
+    expect(ruleProblems("mcq", mcqItem({ ...number, unit: undefined, tolerance: undefined, solver: undefined })).errors).toEqual(["unit", "tolerance", "solver"].map((x) => `${x}: an HLD number question needs it`));
     // The shortcut is filled like the rest: a variant's parameter from the default set, a derived value from the solver.
     const short = project("mcq", mcqItem({ shortcut: "Add {{a}} and {{b}}: {{s}}." }), out.built);
     expect(short.kind === "problem" && short.problem.editorial).toMatch(/> \*\*Shortcut:\*\* Add 12 and 30: 42\.$/);

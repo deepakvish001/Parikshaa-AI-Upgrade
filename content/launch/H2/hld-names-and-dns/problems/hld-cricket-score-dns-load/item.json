@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-cricket-score-dns-load",
+  "version": 1,
+  "title": "DNS questions on a match day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-names-and-dns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "dns",
+      "estimation"
+    ],
+    "patterns": [
+      "dns",
+      "estimation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Names and DNS",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A cricket score site has one DNS record with a TTL of 60 s. Phones keep no DNS answer; they ask resolvers 900,000 times a minute in all.\n\n- 9,000 busy resolvers: each asks the authority (the DNS server holding the record) again the moment its kept answer runs out.\n- 3,000 quiet resolvers: each gets one phone's question every 10 minutes and asks the authority only then, if it has no live answer.\n\nOn average, how many queries per second reach the authority?",
+  "answer": 155,
+  "tolerance": 0,
+  "unit": "queries per second",
+  "explanation": "Count what each resolver asks, not what the phones ask.\n\n1. **Busy:** each asks once every 60 s. 9,000 ÷ 60 = 150 queries per second.\n2. **Quiet:** the next phone comes after 10 minutes = 600 s. The kept answer lived only 60 s, so each phone's question leads to one query. 3,000 ÷ 600 = 5 queries per second.\n3. Together: 150 + 5 = **155**.\n\nThe phones ask 900,000 ÷ 60 = 15,000 times a second, but the authority sees about 1% of that. If twice as many phones used the busy resolvers, the authority would feel nothing. Halving the TTL to 30 s would double the busy part to 300. A short TTL makes changes quick, and this is its price.\n\n**If you got another number**\n\n- 200: let all 12,000 resolvers ask every 60 s; a quiet one asks only when a phone asks it, every 600 s\n- 150: left out the quiet resolvers, which still add 5 a second\n- 15,000: counted the phones' questions; almost all of them are answered from what resolvers keep",
+  "time_target_sec": 90,
+  "solver": "import json\nTTL, SPAN = 60, 6000\ndef asks(gap):\n    n, live_until, t = 0, 0, 0\n    while t < SPAN:\n        if t >= live_until:\n            n += 1\n            live_until = t + TTL\n        t += gap\n    return n\ntotal = 9000 * asks(1) + 3000 * asks(600)\nassert total % SPAN == 0\nprint(json.dumps({\"answer\": total // SPAN}))\n",
+  "revision_card": {
+    "front": "What sets the DNS load at the authority?",
+    "back": "Busy resolvers divided by the TTL; the number of visitors behind them hardly matters."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Match ke din DNS ke sawaal",
+      "stem": "Ek cricket score site ka ek DNS record hai, jiska TTL 60 s hai. Phones DNS ka jawab apne paas nahi rakhte; wo resolvers se kul 900,000 baar har minute poochte hain.\n\n- 9,000 busy resolvers: rakha hua jawab khatam hote hi har ek authority (record rakhne wala DNS server) se dobara poochta hai.\n- 3,000 shaant resolvers: har ek ko har 10 minute me phone se ek sawaal milta hai, aur wo authority se tabhi poochta hai jab uske paas aisa jawab na ho jiska TTL abhi bacha ho.\n\nAverage me authority tak kitni queries per second pahunchti hain?",
+      "unit": "queries per second",
+      "explanation": "Ye gino ki har resolver kitna poochta hai, phones kitna poochte hain wo nahi.\n\n1. **Busy:** har ek 60 s me ek baar poochta hai. 9,000 ÷ 60 = 150 queries per second.\n2. **Shaant:** agla phone 10 minute = 600 s baad aata hai. Rakha hua jawab sirf 60 s chala, isliye phone ke har sawaal par ek query jaati hai. 3,000 ÷ 600 = 5 queries per second.\n3. Milakar: 150 + 5 = **155**.\n\nPhones har second 900,000 ÷ 60 = 15,000 baar poochte hain, par authority ko uska lagbhag 1% hi dikhta hai. Busy resolvers par phones dugne ho jaayein, to bhi authority ko kuch pata nahi chalega. TTL aadha, yaani 30 s, karne se busy hissa dugna hokar 300 ho jaata. Chhote TTL se badlav jaldi phailta hai, aur yahi uski keemat hai.\n\n**Agar tumhara number alag aaya**\n\n- 200: saare 12,000 resolvers se har 60 s me puchhwa diya; shaant wala tabhi poochta hai jab phone pooche, yaani har 600 s me\n- 150: shaant resolvers chhod diye, jo phir bhi har second 5 jodte hain\n- 15,000: phones ke sawaal gin liye; unme se lagbhag sabka jawab resolvers ke rakhe hue jawab se mil jaata hai",
+      "revision_card": {
+        "front": "Authority par DNS ka load kisse tay hota hai?",
+        "back": "Busy resolvers ko TTL se bhaag do; unke peeche kitne visitors hain, isse lagbhag fark nahi padta."
+      }
+    }
+  }
+}

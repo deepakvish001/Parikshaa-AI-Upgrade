@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-tiffin-fleet-by-hour",
+  "version": 1,
+  "title": "A Server Plan for the Tiffin Day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "capacity",
+      "scaling"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "scheduled-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common practice of planning a fleet by the clock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Peaks and scaling",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your list as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the list is judged: the judge runs it again. The expected output shows one plan of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `0 ≤ orders[h] ≤ 200000`, `100 ≤ server_rps ≤ 5000`\n- `1 ≤ delay ≤ 3`, `1 ≤ most_new ≤ 500`, `1 ≤ most ≤ 500`\n- `1 ≤ price ≤ 1000`, `1 ≤ budget ≤ 10^7`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "orders",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "server_rps",
+      "type": "int",
+      "min": 100,
+      "max": 5000
+    },
+    {
+      "name": "delay",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "most_new",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no plan holds all four needs.",
+    "multiple_answers": "Any plan that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-in-the-hour-itself.py"
+      },
+      "expect": "WA",
+      "why": "Rents the servers in the hour of the rush, but they are still loading menus when the orders come."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-ends-at-midnight.py"
+      },
+      "expect": "WA",
+      "why": "Treats hour 23 as the end, so the servers for the orders after midnight are never started in the evening."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Plans one big jump before the rush, though only a few new servers can be started in an hour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-peak-all-day.py"
+      },
+      "expect": "WA",
+      "why": "Rents the fleet of the lunch rush for all 24 hours: never short, and paid for all night."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"orders\": [20, 0, 0, 0, 0, 0, 100, 300, 600, 300, 200, 500, 2000, 1900, 400, 200, 200, 300, 700, 1500, 1400, 600, 200, 80], \"server_rps\": 200, \"delay\": 1, \"most_new\": 6, \"most\": 20, \"price\": 10, \"budget\": 1300}\n{\"orders\": [20, 0, 0, 0, 0, 0, 100, 300, 600, 300, 200, 500, 2000, 1900, 400, 200, 200, 300, 700, 1500, 1400, 600, 200, 80], \"server_rps\": 200, \"delay\": 1, \"most_new\": 6, \"most\": 14, \"price\": 10, \"budget\": 5000}\n",
+          "expected": "[1, 1, 1, 1, 1, 1, 3, 5, 5, 3, 9, 15, 15, 14, 3, 2, 3, 5, 11, 11, 10, 5, 2, 1]\nload:ok starts:ok most:ok cost:ok\nnull\nno design\n",
+          "explanation": "A server carries 140 requests a second at 70%. Hour 12 needs 15 ready servers, so all 15 are rented from hour 11. Only 6 may start in an hour, so hour 10 has 9. With `most` 14 no plan carries hour 12, whatever the budget."
+        },
+        {
+          "input": "1\n{\"orders\": [1300, 900, 100, 0, 0, 0, 0, 100, 200, 200, 200, 400, 700, 600, 200, 100, 100, 200, 300, 500, 500, 400, 400, 600], \"server_rps\": 200, \"delay\": 2, \"most_new\": 3, \"most\": 12, \"price\": 5, \"budget\": 510}\n",
+          "expected": "[10, 7, 1, 1, 1, 1, 2, 2, 2, 3, 5, 5, 5, 5, 2, 2, 3, 4, 4, 4, 4, 7, 10, 10]\nload:ok starts:ok most:ok cost:ok\n",
+          "explanation": "The rush comes just after midnight. Hour 0 needs 10 ready servers, and with `delay` 2 they are rented from hour 22 of the evening before. Only 3 new servers can start in an hour, so the climb begins even earlier."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"orders\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"server_rps\": 100, \"delay\": 1, \"most_new\": 1, \"most\": 1, \"price\": 1, \"budget\": 24}\n",
+          "note": "nobody orders: still 1 server an hour"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"orders\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 210, 0, 0, 0, 0, 0, 0, 0, 211, 0, 0, 0], \"server_rps\": 100, \"delay\": 1, \"most_new\": 3, \"most\": 4, \"price\": 1, \"budget\": 34}\n",
+          "note": "exactly 70% in hour 12, 1 request too many for 3 servers in hour 20, and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"orders\": [0, 0, 0, 0, 0, 700, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"server_rps\": 100, \"delay\": 1, \"most_new\": 1, \"most\": 10, \"price\": 1, \"budget\": 78}\n",
+          "note": "the climb of 1 an hour goes back past midnight"
+        },
+        {
+          "input": "1\n{\"orders\": [0, 0, 0, 0, 0, 700, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"server_rps\": 100, \"delay\": 1, \"most_new\": 1, \"most\": 10, \"price\": 1, \"budget\": 77}\n",
+          "note": "the same day, 1 rupee less: nothing holds"
+        },
+        {
+          "input": "1\n{\"orders\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 0, 0, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"server_rps\": 100, \"delay\": 3, \"most_new\": 500, \"most\": 4, \"price\": 7, \"budget\": 266}\n",
+          "note": "two rushes closer than the delay: the servers between them stay"
+        },
+        {
+          "input": "1\n{\"orders\": [900, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"server_rps\": 300, \"delay\": 1, \"most_new\": 5, \"most\": 5, \"price\": 20, \"budget\": 640}\n",
+          "note": "the rush is in hour 0 itself"
+        },
+        {
+          "input": "1\n{\"orders\": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], \"server_rps\": 100, \"delay\": 1, \"most_new\": 500, \"most\": 17, \"price\": 1, \"budget\": 10000000}\n",
+          "note": "the peak needs more servers than the provider has"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "midnight"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "jump"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "midnight"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "jump"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "jump"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          50,
+          "large",
+          "midnight"
+        ],
+        [
+          10,
+          50,
+          "large",
+          "jump"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For a moment forget the delay. How many ready servers does each hour need?",
+    "A server that is wanted at hour 12 must already be rented `delay` hours earlier. So each hour's fleet has to look ahead.",
+    "If the next hour needs far more than `most_new` extra, this hour has to climb already. Walk backwards through the hours, and round the clock past hour 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(24 · most^(2 · delay + 1))",
+      "space": "O(most^delay)",
+      "summary": "Go through the day hour by hour and keep the cheapest bill for every possible fleet of the last hours, once for every way the day can end. Right for a handful of servers, hopeless for hundreds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(24 · delay)",
+      "space": "O(24)",
+      "summary": "Each hour gets the largest number wanted in itself and the next `delay` hours. Then one walk backwards, twice round the clock, lifts every hour that is more than `most_new` below the next."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Lunch orders peak at 12:00 and a server needs an hour to get ready. When is it rented?",
+    "back": "From 11:00 at the latest, and earlier still when only a few new servers can start in an hour."
+  },
+  "related": [
+    "hld-metro-recharge-scaling-rule",
+    "hld-crop-board-server-mix"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin app ke din bhar ke servers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhari list JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf list ki hoti hai: judge use phir se chalata hai. Expected output kai sahi plans me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `0 ≤ orders[h] ≤ 200000`, `100 ≤ server_rps ≤ 5000`\n- `1 ≤ delay ≤ 3`, `1 ≤ most_new ≤ 500`, `1 ≤ most ≤ 500`\n- `1 ≤ price ≤ 1000`, `1 ≤ budget ≤ 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi plan aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi plan chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Thodi der ke liye delay bhool jao. Har ghante ko kitne ready servers chahiye?",
+        "Jo server ghante 12 par chahiye wo `delay` ghante pehle se kiraye par hona chahiye. Isliye har ghante ki fleet ko aage dekhna padta hai.",
+        "Agar agle ghante ko `most_new` se bahut zyada naye servers chahiye, to is ghante se hi badhna hoga. Ghanton me ulta chalo, aur ghante 0 ke paar bhi ghoomo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Din me ghante dar ghante chalo aur pichhle ghanton ki har sambhav fleet ke liye sabse kam bill rakho, din ke har sambhav ant ke liye ek baar. Thode servers par sahi, saikdon par bekaar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har ghante ko apne aur agle `delay` ghanton ki sabse badi zaroorat milti hai. Phir ghadi ke do chakkar ulta chalkar har wo ghanta uthao jo agle se `most_new` se zyada neeche hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "70% par ek server har second 140 requests uthata hai. Ghante 12 ko 15 ready servers chahiye, isliye ghante 11 se hi saare 15 kiraye par hain. Ek ghante me sirf 6 shuru ho sakte hain, isliye ghante 10 me 9 hain. `most` 14 ho to koi plan ghante 12 ka load nahi utha sakta, budget kuch bhi ho."
+            },
+            {
+              "explanation": "Bheed aadhi raat ke theek baad aati hai. Ghante 0 ko 10 ready servers chahiye, aur `delay` 2 ke saath wo pichhli shaam ke ghante 22 se kiraye par hain. Ek ghante me sirf 3 naye servers aa sakte hain, isliye unhe badhana usse bhi pehle shuru karna padta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Lunch ke orders 12:00 par sabse zyada hain aur server ko ready hone me ek ghanta lagta hai. Use kab kiraye par lein?",
+        "back": "Zyada se zyada 11:00 tak, aur usse bhi pehle jab ek ghante me thode hi naye servers shuru ho sakte hon."
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { splitMarkers } from "@parikshaa/core/markers";
 import { ApiError } from "../api.ts";
 import type { Difficulty, Problem, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
+import { RightAnswer } from "./choice.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { Failed, Loading, Offline, SoonTag, useProblem, useSettings, useTrack, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, CodeXml, icon, Lightbulb, ListChecks, Lock, Sparkles } from "./icons.tsx";

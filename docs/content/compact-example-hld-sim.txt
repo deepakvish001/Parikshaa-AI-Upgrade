@@ -1,0 +1,411 @@
+=== meta
+n: 3
+slug: hld-cache-or-replicas
+title: Cache or Replicas for a Timetable Site
+title_hg: Timetable site ke liye cache ya replicas
+level: L1
+rating: 1300
+topics: system-design, caching, capacity
+patterns: capacity-planning, cost-search
+fn: plan
+related: hld-servers-for-the-morning, hld-servers-and-a-cache
+origin: Our own story, simulator, numbers and tests; the common choice between a cache and more read copies.
+
+=== statement.en
+**Design the read path of a college timetable site: return how many app servers, how much cache and how many database replicas to rent.** Write `plan(need)`. It returns `{"servers": s, "cache_gb": g, "replicas": r}`, or `None` when no design holds every need.
+
+`need` is a dict: at the peak there are `reads` and `writes` a second. The simulator works like this:
+
+- **App servers.** All requests, `reads + writes`, are shared equally by `servers`. One server can take `server_rps` requests a second.
+- **Cache.** `hits` is a list of `[gb, percent]`, sizes rising. Take the last row whose `gb` is not above `g`: a cache of `g` GB answers that percent of the reads. The first row is `[0, 0]`.
+- **Database.** The other reads go to the replicas, shared equally. **Every replica also takes all writes.** With `0` replicas the one primary takes the writes and these reads. One database machine can take `db_rps` a second. It is `busy = load / db_rps`.
+- **Read time.** A read from the cache takes `2` ms. A read from the database takes `2 + db_ms / (1 - busy)` ms.
+
+A design holds when all four are true:
+
+- `servers`: no app server is loaded above 70% of `server_rps`;
+- `database`: `busy` is at most 80%;
+- `read_time`: the mean time over all reads, from cache and database, is at most `limit_ms`; it fails when `busy` is 1 or more;
+- `cost`: `servers * server_price + g * gb_price + replicas * replica_price` is at most `budget`.
+
+Ranges: `servers` 1 to 500, `cache_gb` 0 to 512, `replicas` 0 to 50, whole numbers. Nothing is rounded. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+=== statement.hg
+**College ki timetable site ka read path design karo: batao kitne app servers, kitna cache aur kitni database replicas kiraye par leni hain.** `plan(need)` likho. Wo `{"servers": s, "cache_gb": g, "replicas": r}` lautata hai. Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to `None` lautao.
+
+`need` ek dict hai: peak par har second `reads` aur `writes` aate hain. Simulator aise chalta hai:
+
+- **App servers.** Saari requests, `reads + writes`, sabhi `servers` me barabar bantti hain. Ek server har second `server_rps` requests le sakta hai.
+- **Cache.** `hits` ek list hai, `[gb, percent]`, sizes badhte kram me. Wo aakhri row dekho jiska `gb`, `g` se zyada nahi hai: `g` GB ka cache utne percent reads ka jawab deta hai. Pehli row `[0, 0]` hai.
+- **Database.** Baaki reads replicas ke paas jaate hain, barabar bant kar. **Har replica saare writes bhi leti hai.** `0` replicas hon to akela primary hi writes aur ye reads, dono leta hai. Ek database machine har second `db_rps` le sakti hai. Uska `busy = load / db_rps` hai.
+- **Read time.** Cache se read `2` ms leta hai. Database se read `2 + db_ms / (1 - busy)` ms leta hai.
+
+Design tab tikta hai jab ye chaaron sach hon:
+
+- `servers`: kisi app server par `server_rps` ke 70% se zyada load na ho;
+- `database`: `busy` zyada se zyada 80% ho;
+- `read_time`: saare reads (cache aur database dono wale) ka ausat samay zyada se zyada `limit_ms` ho; `busy` 1 ya zyada ho to ye fail hai;
+- `cost`: `servers * server_price + g * gb_price + replicas * replica_price` zyada se zyada `budget` ho.
+
+Ranges: `servers` 1 se 500, `cache_gb` 0 se 512, `replicas` 0 se 50, poore number. Kuch bhi round nahi hota. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+=== input.en
+The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.
+
+=== input.hg
+Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.
+
+=== output.en
+Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.
+
+=== output.hg
+Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.
+
+=== constraints
+- `1 ≤ t ≤ 50`
+- `1 ≤ reads ≤ 200000`, `0 ≤ writes ≤ 5000`
+- `100 ≤ server_rps ≤ 5000`, `500 ≤ db_rps ≤ 20000`
+- `1 ≤ db_ms ≤ 50`, `3 ≤ limit_ms ≤ 200`
+- `1 ≤` rows of `hits` `≤ 8`, `gb` at most 512, `percent` at most 99, both rising
+- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`
+
+=== constraints.hg
+- `1 ≤ t ≤ 50`
+- `1 ≤ reads ≤ 200000`, `0 ≤ writes ≤ 5000`
+- `100 ≤ server_rps ≤ 5000`, `500 ≤ db_rps ≤ 20000`
+- `1 ≤ db_ms ≤ 50`, `3 ≤ limit_ms ≤ 200`
+- `1 ≤` `hits` ki rows `≤ 8`, `gb` zyada se zyada 512, `percent` zyada se zyada 99, dono badhte hue
+- prices 1 se 1000, `1 ≤ budget ≤ 10^6`
+
+=== vars
+t int 1 50 # cases
+reads int 1 200000
+writes int 0 5000
+limit_ms int 3 200
+budget int 1 1000000
+
+=== rules.en
+output_when_empty: There is always at least one case.
+no_answer: Return None when no design holds all four needs.
+multiple_answers: Any design that holds all four needs is accepted.
+
+=== rules.hg
+output_when_empty: Kam se kam ek case hamesha hota hai.
+no_answer: Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.
+multiple_answers: Jo bhi design chaaron zarooratein poori kare wo maana jaata hai.
+
+=== hints.en
+- The number of app servers does not depend on the cache or on the replicas. Work it out first, on its own.
+- A cache size between two rows of `hits` costs more and answers nothing more. So only a few sizes are worth a look.
+- For each size in `hits`, raise the replicas from 0 until `database` and `read_time` hold, then compare the costs.
+
+=== hints.hg
+- App servers ki ginti cache ya replicas par nirbhar nahi hai. Use pehle, alag se nikaalo.
+- `hits` ki do rows ke beech ka cache size zyada mehenga hai aur kuch zyada jawab nahi deta. Isliye thode hi sizes dekhne layak hain.
+- `hits` ke har size ke liye replicas 0 se badhate jao jab tak `database` aur `read_time` tik na jaayein, phir cost milao.
+
+=== brute
+time: O(servers · gb · replicas)
+space: O(1)
+en: Try every design in the ranges and keep the first that holds. Fine for a small site, but there are over 13 million designs in all.
+hg: Ranges ka har design aazmao aur pehla jo tike use rakho. Chhoti site ke liye theek hai, par kul 1 crore 30 lakh se zyada design hain.
+code:
+import json
+
+
+#@ sim
+
+
+def first(need):
+    top = min(500, need["budget"] // need["server_price"])
+    for servers in range(1, top + 1):
+        if not report(need, {"servers": servers, "cache_gb": 0, "replicas": 0})[0][1]:
+            continue
+        for gb in range(0, 65):
+            for replicas in range(0, 13):
+                design = {"servers": servers, "cache_gb": gb, "replicas": replicas}
+                if all(ok for _, ok in report(need, design)):
+                    return design
+        return None
+    return None
+
+
+for _ in range(int(input())):
+    design = first(json.loads(input()))
+    print(json.dumps(design))
+    print("no design" if design is None else "-")
+
+=== optimal
+time: O(rows of hits · replicas)
+space: O(1)
+en: Take the fewest servers that stay under 70%. Then, for each cache size of the table, take the fewest replicas that hold, and keep the cheapest of these few designs.
+hg: Sabse kam servers lo jo 70% ke andar rahein. Phir table ke har cache size ke liye sabse kam replicas lo jo tik jaayein, aur in thode se designs me sabse sasta rakho.
+
+=== sim
+def simulate(need, design):
+    """What the site does at its peak with this design. The numbers are exact fractions."""
+    servers, gb, replicas = design["servers"], design["cache_gb"], design["replicas"]
+    hit = max(percent for size, percent in need["hits"] if size <= gb)
+    from_cache = Fraction(need["reads"] * hit, 100)
+    from_db = need["reads"] - from_cache
+    server_busy = Fraction(need["reads"] + need["writes"], servers * need["server_rps"])
+    db_busy = (from_db / max(1, replicas) + need["writes"]) / need["db_rps"]
+    read_ms = None  # the database cannot keep up
+    if db_busy < 1:
+        read_ms = 2 + from_db * need["db_ms"] / (1 - db_busy) / need["reads"]
+    cost = servers * need["server_price"] + gb * need["gb_price"] + replicas * need["replica_price"]
+    return {"server_busy": server_busy, "db_busy": db_busy, "read_ms": read_ms, "cost": cost}
+
+
+def report(need, design):
+    """Each need with True when this design holds it."""
+    if bad_design(design, {"servers": (1, 500), "cache_gb": (0, 512), "replicas": (0, 50)}):
+        return [("design", False)]
+    m = simulate(need, design)
+    return [
+        ("servers", m["server_busy"] <= Fraction(70, 100)),
+        ("database", m["db_busy"] <= Fraction(80, 100)),
+        ("read_time", m["read_ms"] is not None and m["read_ms"] <= need["limit_ms"]),
+        ("cost", m["cost"] <= need["budget"]),
+    ]
+
+=== py
+import json
+
+
+def plan(need):
+    #> # TODO: work the design out from need ~ return {"servers": 1, "cache_gb": 0, "replicas": 0}
+    load = need["reads"] + need["writes"]
+    servers = -(-load * 100 // (70 * need["server_rps"]))
+    best = None
+    for gb, _ in need["hits"]:
+        for replicas in range(51):
+            design = {"servers": servers, "cache_gb": gb, "replicas": replicas}
+            held = dict(report(need, design))
+            if held.get("database") and held["read_time"]:
+                cost = simulate(need, design)["cost"]
+                if best is None or cost < best[0]:
+                    best = (cost, design)
+                break
+    if best is None or best[0] > need["budget"]:
+        return None
+    return best[1]
+    #<
+
+
+# ---- The simulator. The judge runs your design in the same one. ----
+#@ sim
+
+
+def main():
+    for _ in range(int(input())):
+        need = json.loads(input())
+        design = plan(need)
+        print(json.dumps(design))
+        if design is None:
+            print("no design")
+        else:
+            print(*[f"{name}:{'ok' if ok else 'fail'}" for name, ok in report(need, design)])
+
+
+main()
+
+=== wrong writes-only-on-the-primary py WA
+why: Counts only the reads on a replica; each replica takes all writes too, so adding copies helps less than this design thinks.
+<<<
+            held = dict(report(need, design))
+---
+            held = dict(report({**need, "writes": 0}, design))
+>>>
+
+=== wrong servers-filled-to-the-top py WA
+why: Fills every app server to 100% of its tested speed, which leaves no room at the peak.
+<<<
+    servers = -(-load * 100 // (70 * need["server_rps"]))
+---
+    servers = -(-load // need["server_rps"])
+>>>
+
+=== wrong biggest-cache-always py WA
+why: Takes the biggest cache because more hits must be better; the last few percent cost more than a replica.
+<<<
+    for gb, _ in need["hits"]:
+---
+    for gb, _ in need["hits"][-1:]:
+>>>
+
+=== gen
+import json
+
+
+#@ sim
+
+
+def cheapest(need):
+    load = need["reads"] + need["writes"]
+    servers = max(1, -(-load * 100 // (70 * need["server_rps"])))
+    costs = []
+    for gb, _ in need["hits"]:
+        for replicas in range(51):
+            design = {"servers": servers, "cache_gb": gb, "replicas": replicas}
+            r = report({**need, "budget": 10**9}, design)
+            if all(ok for _, ok in r):
+                costs.append(simulate(need, design)["cost"])
+                break
+    return min(costs) if costs and servers <= 500 else None
+
+
+seed, t, size, kind = A[0], A[1], A[2], A[3]
+print(t)
+made = 0
+while made < t:
+    small = size == "small"
+    db = rng.choice([500, 800, 1000, 2000] if small else [2000, 5000, 8000, 20000])
+    rows, gb, pc = [[0, 0]], rng.choice([1, 2, 4]) if small else rng.choice([4, 8, 16]), rng.randint(35, 60)
+    for _ in range(rng.randint(2, 5) if small else rng.randint(3, 6)):
+        rows.append([gb, pc])
+        gb, pc = gb * 2, pc + max(1, (97 - pc) // 2)
+        if gb > (64 if small else 512) or pc > 99:
+            break
+    need = {
+        "reads": rng.randint(200, 6000) if small else rng.randint(20000, 200000),
+        "writes": min(5000, rng.randint(db // 4, db // 2) if kind == "writes" else rng.randint(0, db // 5)),
+        "server_rps": rng.choice([400, 500, 900] if small else [1000, 2500, 4000]),
+        "db_rps": db,
+        "db_ms": rng.choice([4, 8, 10, 15]),
+        "limit_ms": rng.choice([5, 8, 12, 20, 40]),
+        "hits": rows,
+        "server_price": rng.randint(2, 40),
+        "gb_price": rng.randint(20, 90) if kind == "dear" else rng.randint(1, 12),
+        "replica_price": rng.randint(30, 90),
+        "budget": 1,
+    }
+    low = cheapest(need)
+    if low is None:
+        if rng.random() < 0.9:
+            continue
+        need["budget"] = 5000
+    else:
+        none = kind == "mix" and rng.random() < 0.2 and low > 1
+        need["budget"] = low - 1 if none else low + low * rng.choice([0, 0, 2, 5]) // 100
+    print(json.dumps(need))
+    made += 1
+
+=== valid
+import json
+t = ints(1, 1, 50)[0]
+names = {"reads": (1, 200000), "writes": (0, 5000), "server_rps": (100, 5000), "db_rps": (500, 20000), "db_ms": (1, 50), "limit_ms": (3, 200), "server_price": (1, 1000), "gb_price": (1, 1000), "replica_price": (1, 1000), "budget": (1, 10**6)}
+for _ in range(t):
+    c = json.loads(line())
+    need(set(c) == set(names) | {"hits"}, "the names of a need")
+    for k, (lo, hi) in names.items():
+        need(type(c[k]) is int and lo <= c[k] <= hi, f"{k} out of range")
+    h = c["hits"]
+    need(1 <= len(h) <= 8 and h[0] == [0, 0], "hits starts with 0, 0 and has at most 8 rows")
+    need(all(a[0] < b[0] and a[1] < b[1] for a, b in zip(h, h[1:])) and h[-1][0] <= 512 and h[-1][1] <= 99, "hits rises, to at most 512 GB and 99 percent")
+
+=== sample
+2
+{"reads": 6000, "writes": 100, "server_rps": 1000, "db_rps": 1000, "db_ms": 10, "limit_ms": 12, "hits": [[0, 0], [4, 60], [8, 80], [16, 90]], "server_price": 10, "gb_price": 5, "replica_price": 60, "budget": 260}
+{"reads": 6000, "writes": 100, "server_rps": 1000, "db_rps": 1000, "db_ms": 10, "limit_ms": 12, "hits": [[0, 0], [4, 60], [8, 80], [16, 90]], "server_price": 10, "gb_price": 5, "replica_price": 60, "budget": 150}
+->
+{"servers": 9, "cache_gb": 16, "replicas": 0}
+servers:ok database:ok read_time:ok cost:ok
+null
+no design
+en: 6100 requests need 9 servers. With 16 GB, 600 reads and 100 writes a second reach the primary: 70% busy, mean read time about 5.3 ms, price 170. With 8 GB, two replicas are needed: also right within 260, at 250. For 150 nothing holds.
+hg: 6100 requests ko 9 servers chahiye. 16 GB ke saath har second 600 reads aur 100 writes primary tak jaate hain: 70% busy, ausat read time lagbhag 5.3 ms, daam 170. 8 GB ke saath 2 replicas chahiye: 260 ke andar wo bhi sahi hai, daam 250. 150 me kuch nahi tikta.
+
+=== sample
+1
+{"reads": 6000, "writes": 100, "server_rps": 1000, "db_rps": 1000, "db_ms": 10, "limit_ms": 12, "hits": [[0, 0], [4, 60], [8, 80], [16, 90]], "server_price": 10, "gb_price": 50, "replica_price": 60, "budget": 600}
+->
+{"servers": 9, "cache_gb": 4, "replicas": 5}
+servers:ok database:ok read_time:ok cost:ok
+en: Now a GB costs 50. 4 GB leave 2400 reads for the replicas. With 4 replicas the database holds at 70% busy, but the mean read time is 15.3 ms. With 5 it is 11.5 ms, and the price is 590.
+hg: Ab ek GB 50 ka hai. 4 GB ke cache ke baad 2400 reads replicas ke paas bachte hain. 4 replicas ho to har ek 70% busy hai, jo theek hai, par ausat read time 15.3 ms hai. 5 replicas par wo 11.5 ms hai, aur daam 590.
+
+=== tests minimal
+# one read a second, no writes
+1
+{"reads": 1, "writes": 0, "server_rps": 100, "db_rps": 500, "db_ms": 1, "limit_ms": 4, "hits": [[0, 0]], "server_price": 1, "gb_price": 1, "replica_price": 1, "budget": 1}
+
+=== tests boundary
+# exactly 70% on the servers, exactly 80% on the database, and the budget met to the last rupee
+1
+{"reads": 700, "writes": 0, "server_rps": 1000, "db_rps": 875, "db_ms": 2, "limit_ms": 12, "hits": [[0, 0]], "server_price": 7, "gb_price": 1, "replica_price": 9, "budget": 7}
+
+=== tests edge
+# the database keeps up, but the read time does not hold until the cache is there
+1
+{"reads": 1000, "writes": 0, "server_rps": 1000, "db_rps": 2000, "db_ms": 20, "limit_ms": 10, "hits": [[0, 0], [2, 70]], "server_price": 5, "gb_price": 5, "replica_price": 5, "budget": 30}
+---
+# writes alone keep every copy busy: more replicas never help enough
+1
+{"reads": 5000, "writes": 850, "server_rps": 1000, "db_rps": 1000, "db_ms": 5, "limit_ms": 50, "hits": [[0, 0], [8, 90]], "server_price": 5, "gb_price": 1, "replica_price": 1, "budget": 100000}
+---
+# half of the writes' room is gone on each replica
+1
+{"reads": 4000, "writes": 400, "server_rps": 2000, "db_rps": 1000, "db_ms": 5, "limit_ms": 40, "hits": [[0, 0]], "server_price": 5, "gb_price": 5, "replica_price": 20, "budget": 220}
+---
+# the biggest cache is a waste
+1
+{"reads": 3000, "writes": 50, "server_rps": 1000, "db_rps": 2000, "db_ms": 4, "limit_ms": 12, "hits": [[0, 0], [4, 50], [64, 60], [256, 65]], "server_price": 10, "gb_price": 10, "replica_price": 50, "budget": 100}
+---
+# no cache is on offer
+1
+{"reads": 9000, "writes": 100, "server_rps": 1300, "db_rps": 2000, "db_ms": 4, "limit_ms": 20, "hits": [[0, 0]], "server_price": 10, "gb_price": 10, "replica_price": 50, "budget": 400}
+
+=== args random_small
+1 4 small mix
+2 4 small mix
+3 4 small writes
+4 4 small dear
+5 4 small mix
+6 4 small writes
+
+=== args random_large nobrute
+7 50 large mix
+8 50 large writes
+
+=== args anti nobrute
+9 40 large dear
+10 40 large writes
+
+=== card.en
+front: Why does the tenth read replica help less than the first?
+back: Every replica takes all writes too, so only the room left by the writes serves reads.
+
+=== card.hg
+front: Dasvi read replica pehli jitni madad kyun nahi karti?
+back: Har replica saare writes bhi leti hai, isliye writes ke baad bachi jagah hi reads ke kaam aati hai.
+
+=== editorial.en
+task: Find servers, cache and replicas that carry the peak, answer quickly and stay within the budget.
+sample: 16 GB of cache leave only 600 reads for the primary, which is cheaper here than any replica.
+points: - The app servers see every request, whatever the cache does behind them.
+- The cache takes reads away from the database. Replicas share out what is left.
+- A replica at 80% is allowed, but its answers are five times slower than at rest.
+note: The judge does not compare your design with ours. It sends the same traffic through yours.
+example: room for reads on a replica
+walk: Say a database machine takes 2000 a second and there are 500 writes. At 80% it may carry 1600, so 1100 are left for reads. For 5000 reads you need 5 replicas. Without the writes, 4 would do.
+why: The part of the writes is paid again on each copy. Forget it and the design is one replica short.
+brute: Three loops over all ranges make more than 13 million designs, and each has to be run.
+optimal: Take the three choices apart. The servers depend on the load alone, so one division gives them. For the cache only the sizes in the table matter, at most 8. For each, count the replicas up from 0 and stop at the first that holds: another one only adds to the price. That is at most 8 times 51 designs, and the cheapest of them is compared with the budget.
+mistake: Sizing by one need at a time. A design can carry the load and still be too slow, because a machine that is 79% busy makes each read wait.
+last: A cache removes reads, a replica only shares them, and writes are paid on every copy.
+
+=== editorial.hg
+task: Aise servers, cache aur replicas dhoondo jo peak utha lein, jaldi jawab dein aur budget me rahein.
+sample: 16 GB ke cache ke baad primary ke paas sirf 600 reads bachte hain, aur ye cache yahan kisi bhi replica se sasta hai.
+points: - App servers har request dekhte hain, peeche cache kuch bhi kare.
+- Cache database se reads hata deta hai. Replicas bache hue ko baant leti hain.
+- 80% par chalti replica chalegi, par uske jawab khaali machine se paanch guna dheeme hote hain.
+note: Judge tumhare design ko hamare design se nahi milata. Wo tumhare design me wahi traffic bhejta hai.
+example: replica par reads ki jagah
+walk: Maan lo ek database machine har second 2000 leti hai aur 500 writes hain. 80% par wo 1600 utha sakti hai, yaani reads ke liye 1100 bache. 5000 reads ke liye 5 replicas chahiye. Writes na hote to 4 kaafi thi.
+why: Writes ka hissa har copy par phir se chukana padta hai. Ise bhoole to design me ek replica kam padegi.
+brute: Teeno ranges ke loop 1 crore 30 lakh se zyada design banate hain, aur har ek ko chalana padta hai.
+optimal: Teeno faisle alag karo. Servers sirf load par nirbhar hain, isliye ek bhaag se nikal aate hain. Cache ke liye sirf table ke sizes maayne rakhte hain, zyada se zyada 8. Har size ke liye replicas 0 se ginte jao aur pehli jo tike wahin ruko: aage sirf daam badhega. Ye zyada se zyada 8 guna 51 design hain, aur unme sabse saste ko budget se milate hain.
+mistake: Ek baar me ek hi zaroorat dekh kar size tay karna. Design load utha sakta hai aur phir bhi dheema ho sakta hai, kyunki 79% busy machine har read ko intezaar karwati hai.
+last: Cache reads hata deta hai, replica unhe sirf baantti hai, aur writes har copy par chukane padte hain.

@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-pharmacy-misspelt-medicine",
+  "version": 1,
+  "title": "Finding a medicine nobody can spell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-choosing-a-store",
+  "tags": {
+    "topics": [
+      "system-design",
+      "search",
+      "databases"
+    ],
+    "patterns": [
+      "search-index",
+      "outbox"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Choosing a store",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-pharmacy-chain",
+    "title": "The pharmacy chain's data",
+    "text": "A chain has 1,600 medicine shops and a team of 4 engineers. Today all its data sits in a relational database on a single server.\n\n- **Bills and stock:** 800,000 bills a day. The counter trusts the stock count, so a strip that is already billed must never still be on offer.\n- **Scans:** 60,000 prescription photos a day, 2 MB each. A photo never changes. Any shop may have to open it, at any hour, for 5 years.\n- **Search:** staff type medicine names as they hear them. A new medicine may take up to 5 minutes to be found, but it must not stay missing.\n- **The database today:** 300 GB. It can take 4,000 more small writes a second, and it has a JSON column type. A full backup runs every night at 200 GB an hour and must end within 2 hours.\n- **Running a store:** every further store or server costs the team 1 hour of work each day, for backups, restore drills, upgrades and alarms."
+  },
+  "stem": "Staff type `perasitamol` and must find `paracetamol`. The medicine list itself stays in the relational database, where about 500 entries change each day. The app's servers restart often, sometimes in the middle of a job. Which search plan keeps the promises of the brief?",
+  "options": [
+    "A fuzzy search index; the app writes to it directly, just after the medicine's transaction",
+    "A fuzzy search index; a worker feeds it from a change table saved in the medicine's transaction",
+    "A fuzzy search index; a night job builds it again from the full list in the database",
+    "A sorted index on the name in the database; the search matches the first letters typed"
+  ],
+  "correct": 1,
+  "explanation": "**The kind of store.** A sorted index is like a dictionary: it helps only when the first letters are right. A fuzzy search index cuts names into small pieces, or allows a few wrong letters, so `perasitamol` still lands near `paracetamol`.\n\n**Keeping it in step.** The index is a copy, and the database holds the truth. The change and a note about it are saved in one transaction, so there is never a change without its note. A worker reads the notes every few seconds, writes to the index, and only then marks a note as done. If it restarts, the note is still there and is tried again. Writing the same medicine twice does no harm.\n\nA direct write from the app is quick, but a restart at the wrong moment leaves a gap that nobody knows of. The night job repairs every gap, only far too late.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a restart between the two writes loses the change, and nothing is left that says it is missing"
+    },
+    {
+      "option": 2,
+      "mistake": "a medicine added in the morning is missing until night, far beyond 5 minutes"
+    },
+    {
+      "option": 3,
+      "mistake": "`pe` and `pa` already differ at the second letter, so the right name is never reached"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "How does a search index stay in step with the database?",
+    "back": "Save a change note in the same transaction; a worker applies it and tries again until it is done."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Galat spelling se dawa dhoondhna",
+      "stem": "Staff `perasitamol` type karta hai aur use `paracetamol` milna chahiye. Dawaon ki asli list relational database me hi rehti hai, jahan roz lagbhag 500 entries badalti hain. App ke servers aksar restart hote hain, kabhi kaam ke beech me bhi. Kaunsa search plan brief ke vaade nibhata hai?",
+      "passage": {
+        "id": "hld-pharmacy-chain",
+        "title": "Pharmacy chain ka data",
+        "text": "Ek chain ki 1,600 dawa ki dukaanein hain aur 4 engineers ki team hai. Aaj uska saara data ek relational database me hai, jo akele ek server par chalta hai.\n\n- **Bill aur stock:** din ke 800,000 bill. Counter stock ki ginti par bharosa karta hai, isliye jis strip ka bill ban chuka hai wo bikne ke liye dikhni nahi chahiye.\n- **Scans:** din ki 60,000 prescription photos, har ek 2 MB. Photo kabhi badalti nahi. 5 saal tak koi bhi dukaan, kisi bhi waqt, use khol sakti hai.\n- **Search:** staff dawa ka naam waisa type karta hai jaisa sunta hai. Nayi dawa search me aane me 5 minute tak le sakti hai, par hamesha ke liye gayab nahi reh sakti.\n- **Aaj ka database:** 300 GB. Aaj ke load ke upar wo har second 4,000 chhote writes aur le sakta hai, aur usme JSON column type hai. Har raat poora backup 200 GB prati ghanta ki speed se chalta hai aur 2 ghante ke andar khatam hona chahiye.\n- **Data store chalana:** har naya data store ya server chalane me team ka har din 1 ghanta jaata hai: backup, restore ki practice, upgrade aur alarm."
+      },
+      "options": [
+        "Fuzzy search index; app dawa ke transaction ke theek baad khud usme likhta hai",
+        "Fuzzy search index; ek worker use us change table se bharta hai jo dawa ke transaction me save hui",
+        "Fuzzy search index; raat ka job use database ki poori list se phir banata hai",
+        "Database me naam par sorted index; search wo naam dhoondhta hai jo type kiye gaye letters se shuru hote hain"
+      ],
+      "explanation": "**Store ki kism.** Sorted index dictionary jaisa hai: pehle letters sahi hon tabhi kaam aata hai. Fuzzy search index naamon ko chhote tukdon me kaatta hai, ya kuch galat letters chalne deta hai, isliye `perasitamol` bhi `paracetamol` ke paas pahunchta hai.\n\n**Saath-saath rakhna.** Index ek copy hai, sach database me hai. Badlav aur uska note ek hi transaction me save hote hain, isliye bina note ka badlav kabhi nahi hota. Worker har kuch second me notes padhta hai, index me likhta hai, aur uske baad hi note par done ka nishaan lagata hai. Restart ho jaaye to note wahin hai aur phir koshish hoti hai. Ek hi dawa do baar likhne se nuksaan nahi.\n\nApp ka seedha write tez hai, par galat pal par restart hua to aisa gap bachta hai jiska kisi ko pata nahi. Raat ka job har gap bharta hai, bas bahut der se.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "do writes ke beech restart hua to badlav kho jaata hai, aur kahin nahi likha ki kuch chhoot gaya"
+        },
+        {
+          "option": 2,
+          "mistake": "subah jodi gayi dawa raat tak nahi milti, jo 5 minute se bahut zyada hai"
+        },
+        {
+          "option": 3,
+          "mistake": "`pe` aur `pa` doosre letter par hi alag hain, isliye sahi naam tak pahunchte hi nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Search index database ke saath kaise chale?",
+        "back": "Usi transaction me badlav ka note save karo; worker use lagata hai aur poora hone tak koshish karta hai."
+      }
+    }
+  }
+}

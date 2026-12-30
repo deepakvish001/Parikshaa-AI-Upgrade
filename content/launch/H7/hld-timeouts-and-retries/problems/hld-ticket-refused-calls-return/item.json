@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-ticket-refused-calls-return",
+  "version": 1,
+  "title": "When the refused calls come back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-timeouts-and-retries",
+  "tags": {
+    "topics": [
+      "system-design",
+      "retries",
+      "overload"
+    ],
+    "patterns": [
+      "backoff",
+      "jitter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Timeouts and retries",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-kabaddi-ticket-bank",
+    "title": "The kabaddi ticket app and its bank",
+    "text": "An app sells tickets for a kabaddi league. A bank handles the money.\n\n- The app has **200 workers** in all. A worker takes a request, stays with it until it is finished, and then takes the next. If no worker is free, the request stands in a line.\n- These workers serve both payments and the match list. Only payments call the bank.\n- 20 new payments arrive every second.\n- A worker that is waiting for an answer uses almost no processor time.\n- The bank accepts at most **60 calls in any second** and refuses the others at once.\n\nOn a normal day the bank's good answers take this long:\n\n- 50% come within 0.4 s\n- 90% come within 0.9 s\n- 99% come within 2.1 s\n- all come within 9 s\n\nThe app makes three kinds of call. Each carries the order number.\n\n- `status` reads how a payment stands.\n- `pay` takes money from the buyer. The bank writes down the order number first, and answers a number it already has from its notes.\n- `refund` gives money to the buyer. The bank only prints the order number on the receipt.\n\nToday the bank is slow: every answer takes **40 seconds**."
+  },
+  "stem": "On another day the bank answers at once, in no time. Tickets for the final open, and all 200 workers send a `pay` at the same moment, 0 s. A refused worker waits 1 second and sends again. If refused a second time it waits 2 seconds, and a third time 4 seconds. No other calls are made. When do calls arrive at the bank **after** 0 s, counting the refused ones too?",
+  "options": [
+    "140 together at 1 s, 80 together at 2 s, 20 together at 4 s",
+    "140 together at 1 s, 80 together at 3 s, 20 together at 7 s",
+    "60 together at 1 s, 60 together at 3 s, 20 together at 7 s",
+    "240 spread evenly from 1 s to 7 s, about 40 in each second"
+  ],
+  "correct": 1,
+  "explanation": "The bank accepts 60 calls in a second and refuses the others at once.\n\n- 0 s: 200 arrive, 60 get in, 140 are refused.\n- 1 s: those 140 return together. 60 get in, 80 are refused.\n- 1 + 2 = 3 s: 80 return together. 60 get in, 20 are refused.\n- 3 + 4 = 7 s: the last 20 return and all get in.\n\nLonger waits put more time **between** the waves, but they do not break up a wave: workers refused together wait equally long and return together. Between the waves the bank stands idle.\n\nJitter is the missing part: each worker adds a random piece to its wait, or picks a random wait up to the limit. Then the 140 arrive spread over time, and fewer are refused.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "each wait starts at the last refusal, not at 0 s, so the times are 1, 1 + 2 and 1 + 2 + 4"
+    },
+    {
+      "option": 2,
+      "mistake": "these are the calls accepted; every refused worker sends again, not only the 60 that will get in"
+    },
+    {
+      "option": 3,
+      "mistake": "all refused workers wait exactly the same time, so nothing spreads them out"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ndue = {0: [0] * 200}\nseen = []\nwhile due:\n    t = min(due)\n    group = due.pop(t)\n    if t:\n        seen.append((t, len(group)))\n    for refused in group[60:]:\n        due.setdefault(t + 2 ** refused, []).append(refused + 1)\nprint(json.dumps({\"answer\": \", \".join(\"%d together at %d s\" % (n, t) for t, n in seen)}))\n",
+  "revision_card": {
+    "front": "What does growing backoff without jitter fail to fix?",
+    "back": "Calls refused together wait equally long and come back together; a random part in the wait spreads them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mana hui calls kab lautti hain",
+      "stem": "Kisi aur din bank turant jawab deta hai, usme koi time nahi lagta. Final ke tickets khulte hain, aur saare 200 workers ek saath, 0 s par, `pay` bhejte hain. Mana hone par worker 1 second ruk kar phir bhejta hai. Doosri baar mana ho to 2 seconds rukta hai, aur teesri baar 4 seconds. Aur koi call nahi hoti. 0 s ke **baad** bank par calls kab pahunchti hain, mana hui calls bhi ginkar?",
+      "passage": {
+        "id": "hld-kabaddi-ticket-bank",
+        "title": "Kabaddi ticket app aur uska bank",
+        "text": "Ek app kabaddi league ke tickets bechti hai. Paise ka kaam ek bank karta hai.\n\n- App ke paas kul **200 workers** hain. Worker ek request leta hai, poori hone tak usi ke saath rehta hai, phir agli leta hai. Koi worker khaali na ho to request line me lagti hai.\n- Yahi workers payments aur match list dono sambhalte hain. Bank ko call sirf payments karte hain.\n- Har second 20 naye payments aate hain.\n- Jawab ka intezaar karta worker processor ka samay lagbhag nahi leta.\n- Bank kisi bhi ek second me zyada se zyada **60 calls** leta hai aur baaki ko turant mana kar deta hai.\n\nAam din par bank ke sahi jawab itna samay lete hain:\n\n- 50% jawab 0.4 s ke andar\n- 90% jawab 0.9 s ke andar\n- 99% jawab 2.1 s ke andar\n- saare jawab 9 s ke andar\n\nApp teen tarah ki call karti hai. Har call me order number hota hai.\n\n- `status` padhta hai ki payment ka kya haal hai.\n- `pay` kharidaar se paise leta hai. Bank pehle order number likh leta hai, aur jo number uske record me pehle se hai, uska jawab usi record se de deta hai.\n- `refund` kharidaar ko paise deta hai. Bank order number sirf raseed par chhaapta hai.\n\nAaj bank dheema hai: har jawab **40 seconds** leta hai."
+      },
+      "options": [
+        "1 s par 140 ek saath, 2 s par 80 ek saath, 4 s par 20 ek saath",
+        "1 s par 140 ek saath, 3 s par 80 ek saath, 7 s par 20 ek saath",
+        "1 s par 60 ek saath, 3 s par 60 ek saath, 7 s par 20 ek saath",
+        "1 s se 7 s tak 240 barabar phaili hui, har second me kareeb 40"
+      ],
+      "explanation": "Bank ek second me 60 calls leta hai aur baaki ko turant mana kar deta hai.\n\n- 0 s: 200 aati hain, 60 andar, 140 mana.\n- 1 s: wahi 140 ek saath lautti hain. 60 andar, 80 mana.\n- 1 + 2 = 3 s: 80 ek saath lautti hain. 60 andar, 20 mana.\n- 3 + 4 = 7 s: aakhri 20 lautti hain aur sab andar.\n\nLamba intezaar lehron ke **beech** ka samay badhata hai, par lehar ko todta nahi: saath mana hue workers barabar rukte hain aur saath laut-te hain. Lehron ke beech bank khaali khada rehta hai.\n\nKami jitter ki hai: har worker apne intezaar me ek random tukda jode, ya had ke andar koi random intezaar chune. Tab 140 calls samay me phail kar aati hain, aur kam mana hoti hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har intezaar pichhli manaahi se shuru hota hai, 0 s se nahi, isliye samay 1, 1 + 2 aur 1 + 2 + 4 hain"
+        },
+        {
+          "option": 2,
+          "mistake": "ye wo calls hain jo li gayin; mana hua har worker phir bhejta hai, sirf wo 60 nahi jo andar jaayenge"
+        },
+        {
+          "option": 3,
+          "mistake": "mana hue saare workers bilkul barabar rukte hain, isliye unhe phailane wala kuch nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Bina jitter ka badhta backoff kya theek nahi karta?",
+        "back": "Saath mana hui calls barabar rukti hain aur saath lautti hain; intezaar ka random hissa unhe phailata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-gym-bill-down-a-third",
+  "version": 1,
+  "title": "A Gym App's Bill Down by a Third",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "capacity",
+      "cost"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common job of cutting a wasteful bill without breaking a promise.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Within a tight budget",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ busy_hours ≤ 23`, `1 ≤ busy_rate, quiet_rate ≤ 200000`, `100 ≤ server_rps ≤ 5000`\n- `1 ≤ gb_a_day ≤ 1000`, `1 ≤ kept_days ≤ 365`, `100 ≤ opens ≤ 100000`, `opens` a multiple of 100\n- `1 ≤` rows of `ages` `≤ 8`, the first is `[0, 0]`, both rising, `days ≤ kept_days`, `percent ≤ 100`\n- `0 ≤ slow_percent ≤ 100`, `1 ≤ backup_days ≤ 60`, `1 ≤ lose_hours ≤ 24`, `1 ≤ max_changes ≤ 4`\n- `1 ≤ server_hour ≤ 1000`, `1 ≤ cold_gb < hot_gb ≤ 100`, `1 ≤ fetch ≤ 1000`, `1 ≤ backup_price ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "busy_rate",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "quiet_rate",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "kept_days",
+      "type": "int",
+      "min": 1,
+      "max": 365
+    },
+    {
+      "name": "max_changes",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-spare-server.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the servers to what the load needs and forgets that one of them may be lost, so the door promise breaks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fewest-hot-days-the-promise-allows.py"
+      },
+      "expect": "WA",
+      "why": "Moves as many photos to the slow store as the promise allows and forgets that each slow open is paid for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-servers-first-then-the-rest.py"
+      },
+      "expect": "WA",
+      "why": "Uses up the allowed changes on the servers first, though another number may waste more money."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"busy_hours\": 6, \"busy_rate\": 2000, \"quiet_rate\": 300, \"server_rps\": 500, \"gb_a_day\": 40, \"kept_days\": 100, \"opens\": 1000, \"ages\": [[0, 0], [7, 60], [30, 90]], \"slow_percent\": 40, \"backup_days\": 7, \"lose_hours\": 6, \"server_hour\": 5, \"cold_gb\": 1, \"hot_gb\": 6, \"fetch\": 2, \"backup_price\": 50, \"now\": {\"busy_servers\": 8, \"quiet_servers\": 8, \"hot_days\": 100, \"backup_every\": 6}, \"max_changes\": 2}\n{\"busy_hours\": 6, \"busy_rate\": 2000, \"quiet_rate\": 300, \"server_rps\": 500, \"gb_a_day\": 10, \"kept_days\": 100, \"opens\": 1000, \"ages\": [[0, 0], [7, 60], [30, 90]], \"slow_percent\": 40, \"backup_days\": 7, \"lose_hours\": 6, \"server_hour\": 5, \"cold_gb\": 1, \"hot_gb\": 6, \"fetch\": 2, \"backup_price\": 50, \"now\": {\"busy_servers\": 8, \"quiet_servers\": 2, \"hot_days\": 100, \"backup_every\": 6}, \"max_changes\": 1}\n",
+          "expected": "{\"busy_servers\": 8, \"quiet_servers\": 2, \"hot_days\": 7, \"backup_every\": 6}\ndoor:ok photos:ok backups:ok changes:ok cost:ok\nnull\nno design\n",
+          "explanation": "Today's bill is 28800 for servers + 24000 for photos + 200 for slow opens + 1400 for backups = 54400, so 36266 is allowed. 2 quiet servers save 16200, which leaves 38200: not enough. 7 hot days save 18600 on disk and add 600 of slow opens; alone that leaves 36400, not enough either. Both together make 20200. The second case stores 10 GB a day and has 2 quiet servers already. Its bill is 20200 and 13466 is allowed, but 1 change saves at most 4050."
+        },
+        {
+          "input": "1\n{\"busy_hours\": 8, \"busy_rate\": 700, \"quiet_rate\": 350, \"server_rps\": 500, \"gb_a_day\": 20, \"kept_days\": 100, \"opens\": 2000, \"ages\": [[0, 0], [10, 50], [40, 80]], \"slow_percent\": 60, \"backup_days\": 10, \"lose_hours\": 12, \"server_hour\": 5, \"cold_gb\": 2, \"hot_gb\": 8, \"fetch\": 10, \"backup_price\": 100, \"now\": {\"busy_servers\": 3, \"quiet_servers\": 2, \"hot_days\": 100, \"backup_every\": 1}, \"max_changes\": 2}\n",
+          "expected": "{\"busy_servers\": 3, \"quiet_servers\": 2, \"hot_days\": 40, \"backup_every\": 12}\ndoor:ok photos:ok backups:ok changes:ok cost:ok\n",
+          "explanation": "The servers are already as few as the `door` promise allows. A backup every 12 hours keeps 20 instead of 240. The bill falls from 52400 to 23200, and 34933 is allowed. 10 hot days hold too, but cost more: 3600 less for disk than 40 days, and 6000 more for slow opens, so 25600."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"busy_hours\": 1, \"busy_rate\": 1, \"quiet_rate\": 1, \"server_rps\": 100, \"gb_a_day\": 1, \"kept_days\": 1, \"opens\": 100, \"ages\": [[0, 0]], \"slow_percent\": 100, \"backup_days\": 1, \"lose_hours\": 24, \"server_hour\": 1, \"cold_gb\": 1, \"hot_gb\": 2, \"fetch\": 1, \"backup_price\": 100, \"now\": {\"busy_servers\": 2, \"quiet_servers\": 2, \"hot_days\": 0, \"backup_every\": 1}, \"max_changes\": 1}\n",
+          "note": "the smallest app: every number at its low end"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"busy_hours\": 12, \"busy_rate\": 700, \"quiet_rate\": 700, \"server_rps\": 1000, \"gb_a_day\": 45, \"kept_days\": 10, \"opens\": 100, \"ages\": [[0, 0], [5, 80]], \"slow_percent\": 20, \"backup_days\": 1, \"lose_hours\": 24, \"server_hour\": 1, \"cold_gb\": 1, \"hot_gb\": 2, \"fetch\": 1, \"backup_price\": 25, \"now\": {\"busy_servers\": 5, \"quiet_servers\": 2, \"hot_days\": 5, \"backup_every\": 24}, \"max_changes\": 4}\n",
+          "note": "exactly 70% with a server lost, exactly the slow percent, and the bill exactly at two thirds"
+        },
+        {
+          "input": "1\n{\"busy_hours\": 12, \"busy_rate\": 700, \"quiet_rate\": 700, \"server_rps\": 1000, \"gb_a_day\": 24, \"kept_days\": 10, \"opens\": 100, \"ages\": [[0, 0]], \"slow_percent\": 100, \"backup_days\": 1, \"lose_hours\": 24, \"server_hour\": 1, \"cold_gb\": 1, \"hot_gb\": 2, \"fetch\": 1, \"backup_price\": 380, \"now\": {\"busy_servers\": 5, \"quiet_servers\": 2, \"hot_days\": 0, \"backup_every\": 24}, \"max_changes\": 1}\n",
+          "note": "one change must do: the bill falls to two thirds to the rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"busy_hours\": 6, \"busy_rate\": 1000, \"quiet_rate\": 200, \"server_rps\": 500, \"gb_a_day\": 200, \"kept_days\": 365, \"opens\": 1000, \"ages\": [[0, 0], [7, 60], [30, 90]], \"slow_percent\": 15, \"backup_days\": 7, \"lose_hours\": 6, \"server_hour\": 5, \"cold_gb\": 1, \"hot_gb\": 6, \"fetch\": 2, \"backup_price\": 50, \"now\": {\"busy_servers\": 6, \"quiet_servers\": 4, \"hot_days\": 365, \"backup_every\": 6}, \"max_changes\": 1}\n",
+          "note": "only one change is allowed and the photos waste most"
+        },
+        {
+          "input": "1\n{\"busy_hours\": 8, \"busy_rate\": 700, \"quiet_rate\": 350, \"server_rps\": 500, \"gb_a_day\": 10, \"kept_days\": 90, \"opens\": 5000, \"ages\": [[0, 0], [5, 40], [20, 70], [45, 95]], \"slow_percent\": 100, \"backup_days\": 30, \"lose_hours\": 24, \"server_hour\": 3, \"cold_gb\": 1, \"hot_gb\": 5, \"fetch\": 40, \"backup_price\": 100, \"now\": {\"busy_servers\": 6, \"quiet_servers\": 6, \"hot_days\": 0, \"backup_every\": 1}, \"max_changes\": 3}\n",
+          "note": "a slow open is dear: keeping more photos hot is cheaper"
+        },
+        {
+          "input": "1\n{\"busy_hours\": 8, \"busy_rate\": 700, \"quiet_rate\": 350, \"server_rps\": 500, \"gb_a_day\": 10, \"kept_days\": 20, \"opens\": 500, \"ages\": [[0, 0], [5, 40], [20, 100]], \"slow_percent\": 0, \"backup_days\": 5, \"lose_hours\": 8, \"server_hour\": 3, \"cold_gb\": 1, \"hot_gb\": 5, \"fetch\": 4, \"backup_price\": 100, \"now\": {\"busy_servers\": 5, \"quiet_servers\": 5, \"hot_days\": 365, \"backup_every\": 2}, \"max_changes\": 2}\n",
+          "note": "hot days above the days that are kept: the number is waste on paper only"
+        },
+        {
+          "input": "1\n{\"busy_hours\": 8, \"busy_rate\": 700, \"quiet_rate\": 350, \"server_rps\": 500, \"gb_a_day\": 10, \"kept_days\": 20, \"opens\": 500, \"ages\": [[0, 0]], \"slow_percent\": 100, \"backup_days\": 5, \"lose_hours\": 8, \"server_hour\": 3, \"cold_gb\": 1, \"hot_gb\": 5, \"fetch\": 4, \"backup_price\": 100, \"now\": {\"busy_servers\": 3, \"quiet_servers\": 2, \"hot_days\": 0, \"backup_every\": 8}, \"max_changes\": 4}\n",
+          "note": "nothing is wasted: the bill cannot fall"
+        },
+        {
+          "input": "1\n{\"busy_hours\": 5, \"busy_rate\": 2500, \"quiet_rate\": 300, \"server_rps\": 1000, \"gb_a_day\": 90, \"kept_days\": 30, \"opens\": 3000, \"ages\": [[0, 0], [4, 50], [10, 90], [20, 98]], \"slow_percent\": 10, \"backup_days\": 14, \"lose_hours\": 12, \"server_hour\": 8, \"cold_gb\": 2, \"hot_gb\": 9, \"fetch\": 5, \"backup_price\": 400, \"now\": {\"busy_servers\": 8, \"quiet_servers\": 8, \"hot_days\": 30, \"backup_every\": 1}, \"max_changes\": 4}\n",
+          "note": "all four numbers waste and all four may change"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "photos"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "fetch"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "photos"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "photos"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          50,
+          "large",
+          "fetch"
+        ],
+        [
+          10,
+          50,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Change one number of `now` at a time and look at how much the bill falls. The four savings do not touch each other.",
+    "For the photos, fewer hot days save disk but add slow opens, and those cost too. Try every row of `ages`.",
+    "You have the best saving of each number and may use only `max_changes` of them. Which ones do you take?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(busy · quiet · days · hours)",
+      "space": "O(1)",
+      "summary": "Try every design with few servers and keep the first that holds. The full ranges have over 2 billion designs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows of ages)",
+      "space": "O(1)",
+      "summary": "For each of the four numbers find the change that saves most and keeps its promise. Take the biggest `max_changes` savings, and see whether the bill is low enough."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You may change only two parts of a wasteful system. Which two?",
+    "back": "Work out the best saving of each part that keeps its promise, then take the two biggest."
+  },
+  "related": [
+    "hld-book-exchange-three-prices",
+    "hld-doctor-visits-two-regions",
+    "hld-dairy-dashboard-live-or-batch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gym app ka bill ek tihaai kam karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir paanchon zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Sahi design kai ho sakte hain; expected output unme se sirf ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ busy_hours ≤ 23`, `1 ≤ busy_rate, quiet_rate ≤ 200000`, `100 ≤ server_rps ≤ 5000`\n- `1 ≤ gb_a_day ≤ 1000`, `1 ≤ kept_days ≤ 365`, `100 ≤ opens ≤ 100000`, `opens` 100 ka multiple\n- `1 ≤` `ages` ki rows `≤ 8`, pehli `[0, 0]` hai, dono badhte hue, `days ≤ kept_days`, `percent ≤ 100`\n- `0 ≤ slow_percent ≤ 100`, `1 ≤ backup_days ≤ 60`, `1 ≤ lose_hours ≤ 24`, `1 ≤ max_changes ≤ 4`\n- `1 ≤ server_hour ≤ 1000`, `1 ≤ cold_gb < hot_gb ≤ 100`, `1 ≤ fetch ≤ 1000`, `1 ≤ backup_price ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "`now` ka ek baar me ek number badlo aur dekho ki bill kitna girta hai. Chaaron bachat ek doosre se alag hain: ek ka asar doosri par nahi padta.",
+        "Photos me kam hot days disk bachate hain par slow opens badhate hain, aur unka bhi paisa lagta hai. `ages` ki har row aazmao.",
+        "Tumhare paas har number ki sabse badi bachat hai aur unme se sirf `max_changes` le sakte ho. Kaun si loge?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kam servers wale har design ko aazmao aur pehla jo tike use rakho. Poori ranges me 200 crore se zyada design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chaaron number me se har ek ka wo badlaav dhoondo jo sabse zyada bachaye aur apna vaada nibhaye. Sabse badi `max_changes` bachat lo, aur dekho ki bill kaafi kam hua ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aaj ka bill: servers 28800 + photos 24000 + slow opens 200 + backups 1400 = 54400. Isliye naya bill 36266 tak ho sakta hai. Quiet servers 2 karne se 16200 bachte hain aur bill 38200 rehta hai: ye kaafi nahi. Hot days 7 karne se disk par 18600 bachte hain aur slow opens ka kharch 600 badhta hai; akele isse bill 36400 rehta hai, ye bhi kaafi nahi. Dono milkar bill 20200 kar dete hain. Doosre case me har din 10 GB hi aata hai aur quiet servers pehle se 2 hain. Uska bill 20200 hai aur 13466 tak ho sakta hai, par 1 badlaav se zyada se zyada 4050 bachte hain."
+            },
+            {
+              "explanation": "Servers pehle se hi kam se kam hain; `door` ka vaada inhe aur kam nahi hone deta. Har 12 ghante me backup lo to 240 ki jagah 20 backups rakhne padte hain. Bill 52400 se 23200 ho jaata hai, aur 34933 tak ho sakta tha. 10 hot days wala design bhi tikta hai, par mehenga hai: 40 dinon ke mukable disk par 3600 kam aur slow opens par 6000 zyada lagte hain, yaani 25600."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek mehenge system ke sirf do hisse badal sakte ho. Kaun se do?",
+        "back": "Har hisse ki sabse badi bachat nikaalo jo uska vaada nibhaye, phir do sabse badi lo."
+      }
+    }
+  }
+}

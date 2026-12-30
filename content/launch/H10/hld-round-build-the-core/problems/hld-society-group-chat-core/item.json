@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-society-group-chat-core",
+  "version": 1,
+  "title": "The Core of a Society's Group Chat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "messaging",
+      "ordering"
+    ],
+    "patterns": [
+      "append-only-log",
+      "cursors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of one log a group with a mark for each member.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that build the core",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each line is one call: `join <group> <user>`, `leave <group> <user>`, `post <group> <user> <id> <text>`, `online <user>`, `offline <user>`, `got <user> <group> <number>`, `read <user> <group> <number>` or `unread <user>`. The text is one word.",
+  "output_format": "For `post`: the group and the number, or `refused` for 0; for `unread`: the user, then each group with its count, sorted, or `nothing`. After each call come its pushes, one a line. The pushes of a `post` are sorted by user, so their order does not matter; those of an `online` stay in your order.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ number ≤ 10^6`\n- `1 ≤ users ≤ 40`, `1 ≤ groups ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "in got and read"
+    },
+    {
+      "name": "users",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "groups",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no `post`, no `unread` and no push, nothing is printed.",
+    "ties": "Groups are ordered by name, messages of a group by number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-joiner-sees-all.py"
+      },
+      "expect": "WA",
+      "why": "Starts a new member's marks at 0, so a neighbour who joins today gets and counts all of last year."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pushed-means-delivered.py"
+      },
+      "expect": "WA",
+      "why": "Raises the got mark when it pushes, so a push that the network lost is never sent again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retry-is-a-new-message.py"
+      },
+      "expect": "WA",
+      "why": "Does not look for the id of an earlier post, so a retry on a bad line shows the same message twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-own-posts.py"
+      },
+      "expect": "WA",
+      "why": "Takes last number minus read mark as the unread count, so people see their own messages as unread."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-comes-back-with-old-marks.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the marks of a member who left, so after joining again they get what was said while they were away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\njoin lift asha\njoin lift ravi\nonline ravi\npost lift asha m1 stuck\npost lift asha m1 stuck\njoin lift meena\npost lift ravi m1 coming\ngot ravi lift 1\nonline meena\nunread meena\nunread ravi\nread asha lift 9\nunread asha\n",
+          "expected": "lift 1\n  to ravi lift 1 stuck\nlift 1\nlift 2\n  to meena lift 2 coming\nmeena lift=1\nravi lift=1\nasha nothing\n",
+          "explanation": "The retry of `m1` gives 1 again and pushes nothing. `ravi` may use the id `m1` too: it is his own. `meena` joined after message 1, so she gets and counts only message 2. `ravi` got message 1 but has not read it. `asha` reads up to 9, but the group's last number is 2, so it counts as 2."
+        },
+        {
+          "input": "14\njoin water asha\njoin water ravi\njoin gate ravi\njoin gate asha\npost water asha a pump\npost gate asha b guard\npost water asha c dry\nonline ravi\ngot ravi water 1\nonline ravi\nleave water ravi\npost water ravi d hello\njoin water ravi\nunread ravi\n",
+          "expected": "water 1\ngate 1\nwater 2\n  to ravi gate 1 guard\n  to ravi water 1 pump\n  to ravi water 2 dry\n  to ravi gate 1 guard\n  to ravi water 2 dry\nrefused\nravi gate=1\n",
+          "explanation": "Both times `ravi` comes online he gets all above his got marks, `gate` before `water`. After leaving, his post is refused; after joining again, his marks stand at 2, so nothing in `water` is unread."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nunread asha\n",
+          "note": "a question from somebody who is in no group"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\njoin g a\njoin g b\npost g a 1 x\npost g a 2 y\ngot b g 1\nonline b\ngot b g 2\nonline b\nread b g 1000000\nunread b\n",
+          "note": "a mark at the last number, one below it, and one far above"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\njoin g a\njoin g b\npost g a 1 x\npost g a 2 y\npost g a 3 z\nread b g 2\ngot b g 1\nonline b\nunread b\n",
+          "note": "reading also counts as received, and a smaller number later changes nothing"
+        },
+        {
+          "input": "12\njoin g a\njoin g b\npost g a 1 x\njoin g b\nunread b\nleave g a\nleave g b\npost g a 2 y\njoin g b\njoin g a\npost g b 1 z\nunread a\n",
+          "note": "joining twice keeps the marks, and numbers go on after everybody has left"
+        },
+        {
+          "input": "9\njoin g a\njoin g b\npost g a 1 x\nleave g a\npost g a 1 x\njoin g a\npost g a 1 x\nunread b\nunread a\n",
+          "note": "a retry after leaving is refused; after coming back it gets the old number"
+        },
+        {
+          "input": "8\njoin g a\npost g a 1 x\ngot b g 1\nread b g 1\nonline b\njoin g b\nunread b\nonline b\n",
+          "note": "marks of somebody outside the group are ignored"
+        },
+        {
+          "input": "9\njoin g a\njoin g b\npost g a 1 x\npost g b 1 y\npost g a 2 z\nunread a\nunread b\nonline a\nonline b\n",
+          "note": "own posts between the others' posts are neither pushed nor counted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          2,
+          "talk"
+        ],
+        [
+          2,
+          60,
+          4,
+          2,
+          "moving"
+        ],
+        [
+          3,
+          80,
+          4,
+          3,
+          "talk"
+        ],
+        [
+          4,
+          80,
+          5,
+          2,
+          "moving"
+        ],
+        [
+          5,
+          100,
+          6,
+          4,
+          "talk"
+        ],
+        [
+          6,
+          100,
+          4,
+          3,
+          "moving"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          8,
+          5,
+          "moving"
+        ],
+        [
+          8,
+          1200,
+          40,
+          10,
+          "talk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1200,
+          20,
+          6,
+          "moving"
+        ],
+        [
+          10,
+          1500,
+          6,
+          3,
+          "talk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many copies of a message do you need to keep if all members read it at the same place?",
+    "A late joiner and a member who was offline differ in one number only: where their mark stands.",
+    "Keep one list of messages a group and, for each member, a got mark and a read mark. `online` and `unread` are both a look at the end of that list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(members) per post",
+      "space": "O(messages · members)",
+      "summary": "Give every member a mailbox of their own and copy each message into it, with two ticks for got and read. Right, but one post is written once for every member."
+    },
+    {
+      "name": "optimal",
+      "time": "O(members) per post, O(missed) per online and unread",
+      "space": "O(messages + members)",
+      "summary": "One log for each group and two marks for each member; a message is stored once, however many read it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a group chat, what does a server store for a member who joins late, misses messages or has unread ones?",
+    "back": "One number for each question: a mark in the group's log. Everything above the mark is what is still to be sent or read."
+  },
+  "related": [
+    "hld-ward-parking-permits",
+    "hld-tehsil-land-records",
+    "hld-mandi-price-api-platform"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Society ke group chat ka core",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line ek call hai: `join <group> <user>`, `leave <group> <user>`, `post <group> <user> <id> <text>`, `online <user>`, `offline <user>`, `got <user> <group> <number>`, `read <user> <group> <number>` ya `unread <user>`. Text ek shabd hai.",
+      "output_format": "`post` par: group aur number, ya 0 ke liye `refused`; `unread` par: user, phir har group apni ginti ke saath, sorted, ya `nothing`. Har call ke baad uske pushes aate hain, ek line me ek. `post` ke pushes user ke hisaab se sort hote hain, isliye unka kram maayne nahi rakhta; `online` ke pushes tumhare kram me rehte hain.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ number ≤ 10^6`\n- `1 ≤ users ≤ 40`, `1 ≤ groups ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi `post` ya `unread` nahi hai aur koi push nahi hota, to kuch print nahi hota.",
+        "ties": "Groups naam ke kram me hote hain, group ke messages number ke kram me."
+      },
+      "hints": [
+        "Agar saare members message ko ek hi jagah se padhein, to uski kitni copies rakhni padengi?",
+        "Der se aaya member aur offline raha member sirf ek number me alag hain: unka mark kahan khada hai.",
+        "Har group ke messages ki ek list rakho aur har member ka ek got mark aur ek read mark. `online` aur `unread` dono us list ke ant ko dekhna hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har member ko apna mailbox do aur har message usme copy karo, got aur read ke do ticks ke saath. Sahi hai, par ek post har member ke liye ek baar likha jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har group ka ek log aur har member ke do marks; message ek hi baar rakha jaata hai, chahe kitne log padhein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`m1` ka retry phir 1 deta hai aur kuch push nahi karta. `ravi` bhi id `m1` le sakta hai: ye uski apni hai. `meena` message 1 ke baad judi, isliye use sirf message 2 milta aur gina jaata hai. `ravi` ko message 1 mila par usne padha nahi. `asha` 9 tak read bhejti hai, par group ka aakhri number 2 hai, isliye 2 maana jaata hai."
+            },
+            {
+              "explanation": "Dono baar online aane par `ravi` ko uske got marks se upar sab milta hai, `gate` pehle, `water` baad me. Leave ke baad uska post mana hota hai; phir join karne par uske marks 2 par hain, isliye `water` me kuch unread nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Group chat me server us member ke liye kya rakhta hai jo der se juda, jiske messages chhoote ya unread hain?",
+        "back": "Har sawaal ke liye ek number: group ke log me ek mark. Mark se upar jo hai, wahi bhejna ya padhna baaki hai."
+      }
+    }
+  }
+}

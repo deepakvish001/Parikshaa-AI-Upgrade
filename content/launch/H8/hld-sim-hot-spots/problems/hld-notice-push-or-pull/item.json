@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-notice-push-or-pull",
+  "version": 1,
+  "title": "Push or Pull for Panchayat Notices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "feeds",
+      "fan-out"
+    ],
+    "patterns": [
+      "hybrid-fan-out",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common idea of pushing the notices of small accounts and pulling those of big ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Hot keys and skew",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤` number of `groups` `≤ 8`, `followers` rising along the list\n- `1 ≤ followers ≤ users ≤ 10000000`, `1 ≤ accounts ≤ 100000`, `1 ≤ posts ≤ 100000`\n- `1 ≤ opens ≤ 100000`, `100 ≤ node_ops ≤ 50000`\n- `1 ≤ read_ms ≤ 20`, `1 ≤ write_ms ≤ 20`\n- `1 ≤ open_ms ≤ 1000`, `1 ≤ reach_s ≤ 3600`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "cases"
+    },
+    {
+      "name": "users",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    },
+    {
+      "name": "opens",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "reach_s",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case with at least one group.",
+    "ties": "A group with exactly `line` followers is pushed. A need that is met exactly holds.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-push-everything.py"
+      },
+      "expect": "WA",
+      "why": "Pushes the notices of every account; one district notice becomes millions of writes that somebody has to pay for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pull-everything.py"
+      },
+      "expect": "WA",
+      "why": "Pulls everything on read, so each opening of the app looks up every small account the user follows, one after another."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-workers-in-a-calm-store.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the workers with the write time of a store at rest; at the peak each push waits, and the notice is late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fewest-nodes-first.py"
+      },
+      "expect": "WA",
+      "why": "Settles the nodes first, as few as the store and the opening allow, and then pays for many workers who wait on a busy store."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"users\": 100000, \"groups\": [[100, 6000, 1800], [2000, 100, 90], [50000, 3, 36]], \"opens\": 200, \"node_ops\": 1000, \"read_ms\": 2, \"write_ms\": 4, \"open_ms\": 20, \"reach_s\": 60, \"worker_price\": 20, \"node_price\": 60, \"budget\": 100}\n{\"users\": 100000, \"groups\": [[100, 6000, 1800], [2000, 100, 90], [50000, 3, 36]], \"opens\": 200, \"node_ops\": 1000, \"read_ms\": 2, \"write_ms\": 4, \"open_ms\": 3, \"reach_s\": 60, \"worker_price\": 20, \"node_price\": 60, \"budget\": 200}\n",
+          "expected": "{\"line\": 2000, \"workers\": 2, \"nodes\": 1}\nstore:ok open_time:ok reach:ok cost:ok\nnull\nno design\n",
+          "explanation": "Pushing the first 2 groups makes 50 + 50 writes a second. The 3 biggest accounts are pulled: 1.5 lookups more for each opening, 500 lookups a second. With the 100 writes 1 node is 60% busy, an opening takes 12.5 ms, and 2 workers reach 2000 followers in 20 s. For 3 ms everything must be pushed and the store kept calm; 200 does not pay for that."
+        },
+        {
+          "input": "1\n{\"users\": 100000, \"groups\": [[100, 6000, 1800], [2000, 100, 90], [50000, 3, 36]], \"opens\": 200, \"node_ops\": 1000, \"read_ms\": 2, \"write_ms\": 4, \"open_ms\": 60, \"reach_s\": 60, \"worker_price\": 300, \"node_price\": 20, \"budget\": 80}\n",
+          "expected": "{\"line\": 0, \"workers\": 0, \"nodes\": 4}\nstore:ok open_time:ok reach:ok cost:ok\n",
+          "explanation": "Here a worker costs more than the whole budget, and an opening may take 60 ms. So everything is pulled: 6 + 2 + 1.5 lookups besides the own feed, 2100 a second. 4 nodes are 52.5% busy, and an opening takes 10.5 * 2 / 0.475, about 44.2 ms."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"users\": 1, \"groups\": [[1, 1, 1]], \"opens\": 1, \"node_ops\": 100, \"read_ms\": 1, \"write_ms\": 1, \"open_ms\": 3, \"reach_s\": 1, \"worker_price\": 1, \"node_price\": 1, \"budget\": 1}\n",
+          "note": "one user, one account, one notice an hour"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"users\": 1000, \"groups\": [[500, 4, 7]], \"opens\": 700, \"node_ops\": 1000, \"read_ms\": 1, \"write_ms\": 20, \"open_ms\": 10, \"reach_s\": 1, \"worker_price\": 100, \"node_price\": 9, \"budget\": 27}\n",
+          "note": "exactly 70% busy, exactly the open time and exactly the budget with everything pulled"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"users\": 1000, \"groups\": [[100, 50, 3600]], \"opens\": 200, \"node_ops\": 500, \"read_ms\": 1, \"write_ms\": 2, \"open_ms\": 3, \"reach_s\": 1, \"worker_price\": 10, \"node_price\": 10, \"budget\": 20}\n",
+          "note": "exactly at the reach: one worker is just enough"
+        },
+        {
+          "input": "1\n{\"users\": 50000, \"groups\": [[50, 9000, 900], [40000, 1, 60]], \"opens\": 300, \"node_ops\": 1000, \"read_ms\": 3, \"write_ms\": 5, \"open_ms\": 12, \"reach_s\": 120, \"worker_price\": 25, \"node_price\": 50, \"budget\": 125}\n",
+          "note": "only the big account may be pulled: pulling the small ones makes the opening too slow"
+        },
+        {
+          "input": "1\n{\"users\": 20000, \"groups\": [[100, 1000, 10], [5000, 8, 1], [20000, 1, 1]], \"opens\": 1200, \"node_ops\": 2000, \"read_ms\": 2, \"write_ms\": 2, \"open_ms\": 7, \"reach_s\": 300, \"worker_price\": 20, \"node_price\": 60, \"budget\": 80}\n",
+          "note": "notices are rare and the app is opened all the time: pushing everything is cheapest"
+        },
+        {
+          "input": "1\n{\"users\": 60000, \"groups\": [[200, 1500, 1800], [30000, 2, 20]], \"opens\": 300, \"node_ops\": 1000, \"read_ms\": 2, \"write_ms\": 8, \"open_ms\": 9, \"reach_s\": 100, \"worker_price\": 40, \"node_price\": 15, \"budget\": 100}\n",
+          "note": "more nodes instead of more workers"
+        },
+        {
+          "input": "1\n{\"users\": 60000, \"groups\": [[200, 1500, 1800], [30000, 2, 20]], \"opens\": 300, \"node_ops\": 1000, \"read_ms\": 8, \"write_ms\": 8, \"open_ms\": 8, \"reach_s\": 100, \"worker_price\": 30, \"node_price\": 30, \"budget\": 1200}\n",
+          "note": "even an empty store answers too slowly: no money helps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "slow"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          7,
+          4,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          20,
+          "large",
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "large",
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          20,
+          "large",
+          "dear"
+        ],
+        [
+          11,
+          20,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only a line that parts the groups in another way changes anything. How many such lines are there?",
+    "With line and nodes chosen, `busy` is fixed, and so is the speed of one worker. The fewest workers then come from one division.",
+    "Do not stop at the fewest nodes that hold: a calmer store makes every push faster, so one more node can save several workers. Try all numbers of nodes for every line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(groups · nodes · workers · groups)",
+      "space": "O(1)",
+      "summary": "For every way to part the groups, try every number of nodes and of workers that the budget pays for, in the simulator."
+    },
+    {
+      "name": "optimal",
+      "time": "O(groups · nodes)",
+      "space": "O(1)",
+      "summary": "For each line that parts the groups anew and each number of nodes, `busy` is known, and the fewest workers follow by one division. The budget is checked for each pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is a notice pushed to its followers, and when is it pulled on read?",
+    "back": "Push for small accounts: few writes, and each reader finds one ready feed. Pull for the few huge ones: one extra lookup for a reader is cheaper than millions of writes."
+  },
+  "related": [
+    "hld-vote-counter-in-parts",
+    "hld-payroll-tenants-on-shards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Panchayat notices ke liye push ya pull",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤` `groups` ki ginti `≤ 8`, list me `followers` badhte hue\n- `1 ≤ followers ≤ users ≤ 10000000`, `1 ≤ accounts ≤ 100000`, `1 ≤ posts ≤ 100000`\n- `1 ≤ opens ≤ 100000`, `100 ≤ node_ops ≤ 50000`\n- `1 ≤ read_ms ≤ 20`, `1 ≤ write_ms ≤ 20`\n- `1 ≤ open_ms ≤ 1000`, `1 ≤ reach_s ≤ 3600`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur usme kam se kam ek group.",
+        "ties": "Jis group ke theek `line` followers hain wo push hota hai. Jo zaroorat theek hadd par poori ho wo tikti hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Sirf wahi line kuch badalti hai jo groups ko alag tarah baante. Aisi kitni lines hain?",
+        "Line aur nodes chun liye to `busy` tay hai, aur ek worker ki speed bhi. Tab sabse kam workers ek bhaag se nikal aate hain.",
+        "Sabse kam nodes par mat ruko: shaant store har push ko tez karta hai, isliye ek aur node kai workers bacha sakta hai. Har line ke liye nodes ki har ginti aazmao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Groups ko baantne ke har tareeke ke liye, budget me aane wali nodes aur workers ki har ginti simulator me aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har line jo groups ko naye dhang se baante aur nodes ki har ginti ke liye `busy` pata hai, aur sabse kam workers ek bhaag se nikalte hain. Har jodi par budget dekha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle 2 groups ko push karne se har second 50 + 50 writes hote hain. 3 sabse bade accounts pull hote hain: har baar kholne par 1.5 lookups zyada, yaani har second 500 lookups. 100 writes ke saath 1 node 60% busy hai, kholna 12.5 ms leta hai, aur 2 workers 20 s me 2000 followers tak pahunchte hain. 3 ms ke liye sab push karna aur store ko shaant rakhna padega; 200 me wo nahi aata."
+            },
+            {
+              "explanation": "Yahan ek worker poore budget se mehenga hai, aur kholna 60 ms le sakta hai. Isliye sab pull hota hai: apne feed ke alawa 6 + 2 + 1.5 lookups, har second 2100. 4 nodes 52.5% busy hain, aur kholna 10.5 * 2 / 0.475 leta hai, lagbhag 44.2 ms."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Notice followers ko kab push hota hai, aur kab padhte samay pull?",
+        "back": "Chhote accounts ke liye push: thode writes, aur har reader ko ek taiyar feed. Thode se bahut bade accounts ke liye pull: reader ka ek aur lookup laakhon writes se sasta hai."
+      }
+    }
+  }
+}

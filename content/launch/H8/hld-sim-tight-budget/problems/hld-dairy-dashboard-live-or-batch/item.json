@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-dairy-dashboard-live-or-batch",
+  "version": 1,
+  "title": "Live or Batch on a Dairy Dashboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "batch",
+      "streaming"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice between batch jobs and live counting for each feature.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Within a tight budget",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ events ≤ 100000`, `1 ≤ scan_s ≤ 100000`, `1 ≤ run_price ≤ 1000`\n- `1 ≤ stale_min ≤ 5000`, `0 ≤ exact ≤ 1`\n- `100 ≤ worker_eps ≤ 10000`, `1 ≤ batch_price, live_price, stream_price ≤ 100000`\n- `1 ≤ budget ≤ 10^7`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "cases"
+    },
+    {
+      "name": "events",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "scan_s",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "stale_min",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-live-only-when-batch-cannot.py"
+      },
+      "expect": "WA",
+      "why": "Makes a feature live only when no batch is fresh enough; with the stream paid for, one more live feature can save many batch workers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-everything-live.py"
+      },
+      "expect": "WA",
+      "why": "Makes everything live that may be live, because fresh looks better; slow features do not need it and their events are paid for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-run-timed-alone.py"
+      },
+      "expect": "WA",
+      "why": "Times each run as if it had the workers to itself; at midnight it waits for all the runs before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-period-that-is-fresh.py"
+      },
+      "expect": "WA",
+      "why": "Takes the longest period for each batch feature because it has the fewest runs; the little time left then asks for many more workers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"features\": [{\"events\": 300, \"scan_s\": 60, \"run_price\": 1, \"stale_min\": 5, \"exact\": 0}, {\"events\": 900, \"scan_s\": 600, \"run_price\": 2, \"stale_min\": 20, \"exact\": 0}, {\"events\": 200, \"scan_s\": 300, \"run_price\": 2, \"stale_min\": 90, \"exact\": 0}, {\"events\": 100, \"scan_s\": 1200, \"run_price\": 5, \"stale_min\": 1500, \"exact\": 0}, {\"events\": 400, \"scan_s\": 1800, \"run_price\": 9, \"stale_min\": 2880, \"exact\": 1}], \"worker_eps\": 1000, \"batch_price\": 200, \"live_price\": 300, \"stream_price\": 400, \"budget\": 1240}\n{\"features\": [{\"events\": 300, \"scan_s\": 60, \"run_price\": 1, \"stale_min\": 5, \"exact\": 0}, {\"events\": 900, \"scan_s\": 600, \"run_price\": 2, \"stale_min\": 20, \"exact\": 0}, {\"events\": 200, \"scan_s\": 300, \"run_price\": 2, \"stale_min\": 90, \"exact\": 0}, {\"events\": 100, \"scan_s\": 1200, \"run_price\": 5, \"stale_min\": 1500, \"exact\": 0}, {\"events\": 400, \"scan_s\": 1800, \"run_price\": 9, \"stale_min\": 2880, \"exact\": 1}], \"worker_eps\": 1000, \"batch_price\": 200, \"live_price\": 300, \"stream_price\": 400, \"budget\": 1200}\n",
+          "expected": "{\"f1\": 0, \"f2\": 0, \"f3\": 0, \"f4\": 3, \"f5\": 3, \"batch_workers\": 1, \"live_workers\": 2}\nfresh:ok done:ok live:ok exact:ok cost:ok\nnull\nno design\n",
+          "explanation": "The tank must be live: 5 minutes are shorter than any period. The stream is paid now, so milk and trucks go live too: 1400 events, exactly 70% of 2 workers. The two daily runs need 1 batch worker. Cost: 600 + 400 + 200 + 14 = 1214. With milk in batches all midnight runs would have to end within 10 minutes, which takes at least 4 batch workers even with quality live too: 1797 or more. For 1200 nothing holds."
+        },
+        {
+          "input": "1\n{\"features\": [{\"events\": 300, \"scan_s\": 60, \"run_price\": 1, \"stale_min\": 15, \"exact\": 0}, {\"events\": 900, \"scan_s\": 600, \"run_price\": 2, \"stale_min\": 20, \"exact\": 0}, {\"events\": 200, \"scan_s\": 300, \"run_price\": 2, \"stale_min\": 90, \"exact\": 0}, {\"events\": 100, \"scan_s\": 1200, \"run_price\": 5, \"stale_min\": 1500, \"exact\": 0}, {\"events\": 400, \"scan_s\": 1800, \"run_price\": 9, \"stale_min\": 2880, \"exact\": 1}], \"worker_eps\": 1000, \"batch_price\": 60, \"live_price\": 300, \"stream_price\": 400, \"budget\": 1000}\n",
+          "expected": "{\"f1\": 1, \"f2\": 1, \"f3\": 2, \"f4\": 3, \"f5\": 3, \"batch_workers\": 7, \"live_workers\": 0}\nfresh:ok done:ok live:ok exact:ok cost:ok\n",
+          "explanation": "Now the tank may be 15 minutes old and a batch worker costs 60. Nothing has to be live, so the stream is never paid. All midnight runs are 3960 worker-seconds and must end within 10 minutes: 7 workers, 420. The runs cost 144 + 288 + 48 + 5 + 9 = 494. In all 914."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"features\": [{\"events\": 1, \"scan_s\": 1, \"run_price\": 1, \"stale_min\": 1441, \"exact\": 1}, {\"events\": 1, \"scan_s\": 1, \"run_price\": 1, \"stale_min\": 1441, \"exact\": 1}, {\"events\": 1, \"scan_s\": 1, \"run_price\": 1, \"stale_min\": 1441, \"exact\": 1}, {\"events\": 1, \"scan_s\": 1, \"run_price\": 1, \"stale_min\": 1441, \"exact\": 1}, {\"events\": 1, \"scan_s\": 1, \"run_price\": 1, \"stale_min\": 1441, \"exact\": 1}], \"worker_eps\": 100, \"batch_price\": 1, \"live_price\": 1, \"stream_price\": 1, \"budget\": 6}\n",
+          "note": "five tiny features that may wait a day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"features\": [{\"events\": 700, \"scan_s\": 5000, \"run_price\": 9, \"stale_min\": 10, \"exact\": 0}, {\"events\": 90000, \"scan_s\": 600, \"run_price\": 1, \"stale_min\": 15, \"exact\": 0}, {\"events\": 90000, \"scan_s\": 300, \"run_price\": 1, \"stale_min\": 70, \"exact\": 0}, {\"events\": 90000, \"scan_s\": 200, \"run_price\": 1, \"stale_min\": 1500, \"exact\": 0}, {\"events\": 90000, \"scan_s\": 100, \"run_price\": 1, \"stale_min\": 2880, \"exact\": 1}], \"worker_eps\": 1000, \"batch_price\": 100, \"live_price\": 100, \"stream_price\": 50, \"budget\": 520}\n",
+          "note": "exactly fresh, exactly done, exactly 70% live and the budget to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"features\": [{\"events\": 100, \"scan_s\": 9000, \"run_price\": 20, \"stale_min\": 5, \"exact\": 0}, {\"events\": 100, \"scan_s\": 9000, \"run_price\": 20, \"stale_min\": 30, \"exact\": 0}, {\"events\": 100, \"scan_s\": 9000, \"run_price\": 20, \"stale_min\": 30, \"exact\": 0}, {\"events\": 100, \"scan_s\": 9000, \"run_price\": 20, \"stale_min\": 90, \"exact\": 0}, {\"events\": 100, \"scan_s\": 9000, \"run_price\": 20, \"stale_min\": 1450, \"exact\": 0}], \"worker_eps\": 1000, \"batch_price\": 300, \"live_price\": 300, \"stream_price\": 200, \"budget\": 500}\n",
+          "note": "all five may be live and that is cheapest: no batch worker at all"
+        },
+        {
+          "input": "1\n{\"features\": [{\"events\": 5000, \"scan_s\": 100, \"run_price\": 1, \"stale_min\": 30, \"exact\": 0}, {\"events\": 5000, \"scan_s\": 100, \"run_price\": 1, \"stale_min\": 90, \"exact\": 0}, {\"events\": 5000, \"scan_s\": 100, \"run_price\": 1, \"stale_min\": 90, \"exact\": 0}, {\"events\": 5000, \"scan_s\": 100, \"run_price\": 1, \"stale_min\": 2000, \"exact\": 0}, {\"events\": 5000, \"scan_s\": 100, \"run_price\": 1, \"stale_min\": 2000, \"exact\": 1}], \"worker_eps\": 1000, \"batch_price\": 300, \"live_price\": 300, \"stream_price\": 2000, \"budget\": 500}\n",
+          "note": "nothing needs to be live: the stream is never paid"
+        },
+        {
+          "input": "1\n{\"features\": [{\"events\": 100, \"scan_s\": 60, \"run_price\": 1, \"stale_min\": 10, \"exact\": 1}, {\"events\": 100, \"scan_s\": 60, \"run_price\": 1, \"stale_min\": 30, \"exact\": 0}, {\"events\": 100, \"scan_s\": 60, \"run_price\": 1, \"stale_min\": 90, \"exact\": 0}, {\"events\": 100, \"scan_s\": 60, \"run_price\": 1, \"stale_min\": 1500, \"exact\": 0}, {\"events\": 100, \"scan_s\": 60, \"run_price\": 1, \"stale_min\": 2880, \"exact\": 1}], \"worker_eps\": 1000, \"batch_price\": 20000, \"live_price\": 20000, \"stream_price\": 1, \"budget\": 90000}\n",
+          "note": "an exact feature that must be shown within ten minutes: no mode is left"
+        },
+        {
+          "input": "1\n{\"features\": [{\"events\": 9000, \"scan_s\": 30, \"run_price\": 1, \"stale_min\": 60, \"exact\": 0}, {\"events\": 9000, \"scan_s\": 30, \"run_price\": 2, \"stale_min\": 65, \"exact\": 0}, {\"events\": 9000, \"scan_s\": 30, \"run_price\": 2, \"stale_min\": 65, \"exact\": 0}, {\"events\": 9000, \"scan_s\": 30, \"run_price\": 2, \"stale_min\": 2000, \"exact\": 0}, {\"events\": 9000, \"scan_s\": 6000, \"run_price\": 5, \"stale_min\": 2880, \"exact\": 1}], \"worker_eps\": 1000, \"batch_price\": 100, \"live_price\": 400, \"stream_price\": 500, \"budget\": 1347}\n",
+          "note": "the heavy pay run is last but still has to end within the shortest period"
+        },
+        {
+          "input": "1\n{\"features\": [{\"events\": 50000, \"scan_s\": 3600, \"run_price\": 1, \"stale_min\": 61, \"exact\": 0}, {\"events\": 50000, \"scan_s\": 10, \"run_price\": 1, \"stale_min\": 2880, \"exact\": 0}, {\"events\": 50000, \"scan_s\": 10, \"run_price\": 1, \"stale_min\": 2880, \"exact\": 0}, {\"events\": 50000, \"scan_s\": 10, \"run_price\": 1, \"stale_min\": 2880, \"exact\": 0}, {\"events\": 50000, \"scan_s\": 10, \"run_price\": 1, \"stale_min\": 2880, \"exact\": 1}], \"worker_eps\": 1000, \"batch_price\": 100, \"live_price\": 400, \"stream_price\": 500, \"budget\": 860}\n",
+          "note": "a shorter period than needed: more runs, far fewer workers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "small",
+          "shuffled"
+        ],
+        [
+          3,
+          3,
+          "small",
+          "dear"
+        ],
+        [
+          4,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          3,
+          "small",
+          "shuffled"
+        ],
+        [
+          6,
+          3,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          30,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "large",
+          "shuffled"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          30,
+          "large",
+          "dear"
+        ],
+        [
+          10,
+          30,
+          "large",
+          "shuffled"
+        ],
+        [
+          11,
+          30,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A feature does not stand alone: a long run before it makes it late, and the first live feature pays for the stream.",
+    "There are 4 modes for each of five features. That is 1024 plans, and many fall at once because the period alone is longer than `stale_min`.",
+    "With the modes fixed, each need asks for a least number of batch workers. Take the largest of them. Live workers need one division."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(plans · batch workers · live workers)",
+      "space": "O(1)",
+      "summary": "Try all 1024 plans with every pair of worker counts the budget can pay. With counts up to 200 that is over 41 million designs a case."
+    },
+    {
+      "name": "optimal",
+      "time": "O(plans · features)",
+      "space": "O(1)",
+      "summary": "Go through every plan of modes that is not refused at once. For each, work out the fewest workers of both kinds from the needs, and keep the cheapest plan."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One feature is live already. Why may a second live feature be cheap?",
+    "back": "The stream is paid once. The second one adds only its events, and it frees the batch workers from its run."
+  },
+  "related": [
+    "hld-gym-bill-down-a-third",
+    "hld-doctor-visits-two-regions",
+    "hld-parcel-office-four-needs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dairy dashboard par live ya batch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir paanchon zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Sahi design kai ho sakte hain; expected output unme se sirf ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ events ≤ 100000`, `1 ≤ scan_s ≤ 100000`, `1 ≤ run_price ≤ 1000`\n- `1 ≤ stale_min ≤ 5000`, `0 ≤ exact ≤ 1`\n- `100 ≤ worker_eps ≤ 10000`, `1 ≤ batch_price, live_price, stream_price ≤ 100000`\n- `1 ≤ budget ≤ 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Koi feature akela nahi hai: usse pehle ka lamba run use late karta hai, aur pehla live feature stream ka paisa deta hai.",
+        "Paanch features me se har ek ke 4 modes hain. Ye 1024 plan hain, aur kai turant gir jaate hain kyunki akela period hi `stale_min` se lamba hai.",
+        "Modes tay hone par har zaroorat kam se kam kuch batch workers maangti hai. Unme sabse bada number lo. Live workers ke liye ek division kaafi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare 1024 plan workers ki har us jodi ke saath aazmao jo budget me aati ho. 200 tak ki ginti ke saath ye har case me 4 crore 10 lakh se zyada design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Modes ka har wo plan dekho jo turant mana nahi hota. Har ek ke liye zarooraton se dono tarah ke sabse kam workers nikaalo, aur sabse sasta plan rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tank ko live rakhna hi padega: 5 minute sabse chhote period se bhi kam hai. Stream ka paisa ab lag hi raha hai, isliye doodh aur trucks ko bhi live rakhna sasta padta hai: 1400 events, 2 workers ka bilkul 70%. Din me ek baar wale dono runs ko 1 batch worker chahiye. Kharch: 600 + 400 + 200 + 14 = 1214. Doodh batch me hota to aadhi raat ke saare runs 10 minute me khatam karne padte, jisme quality ko bhi live karke kam se kam 4 batch workers lagte hain: 1797 ya zyada. 1200 me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab tank ka number 15 minute purana chalega aur ek batch worker 60 ka hai. Kisi ko live hona zaroori nahi, isliye stream ka paisa lagta hi nahi. Aadhi raat ke saare runs 3960 worker-seconds hain aur 10 minute me khatam hone chahiye: 7 workers, 420. Runs ka kharch 144 + 288 + 48 + 5 + 9 = 494. Kul 914."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek feature pehle se live hai. Doosra live feature sasta kyun ho sakta hai?",
+        "back": "Stream ka paisa ek baar lagta hai. Doosra sirf apne events jodta hai, aur batch workers ko apne run se azaad karta hai."
+      }
+    }
+  }
+}

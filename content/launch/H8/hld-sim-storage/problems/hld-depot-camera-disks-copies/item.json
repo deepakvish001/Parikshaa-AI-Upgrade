@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-depot-camera-disks-copies",
+  "version": 1,
+  "title": "Disks and Copies for Bus Depot Cameras",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage",
+      "reliability"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "replication"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common question of how many copies keep data safe.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Storage that grows",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the five needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ cameras ≤ 500`, `1 ≤ gb_day ≤ 100`, `1 ≤ years ≤ 7`\n- `1 ≤` types `≤ 5`, `1 ≤ tb ≤ 30`, `1 ≤ price ≤ 10^5`, `1 ≤ fail_percent ≤ 10`\n- `50 ≤ rebuild_gb ≤ 1000`\n- `1 ≤ loss_one_in ≤ 10^9`, `1 ≤ slots ≤ 1000`, `1 ≤ budget ≤ 10^8`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "cameras",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "gb_day",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "years",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 100000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all five needs.",
+    "multiple_answers": "Any design that holds all five needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-disks-filled-to-the-brim.py"
+      },
+      "expect": "WA",
+      "why": "Plans the disks completely full, so there is no free space left for a rebuild or a busy week."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-three-copies-by-habit.py"
+      },
+      "expect": "WA",
+      "why": "Keeps three copies always. With small disks that are filled again quickly two are often enough, and the third breaks the budget."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-that-share-a-disk.py"
+      },
+      "expect": "WA",
+      "why": "Counts the disks by the space alone. In a small depot two copies then land on one disk and are lost together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-terabyte.py"
+      },
+      "expect": "WA",
+      "why": "Takes the type with the cheapest TB. A big disk is slow to fill again and may need one copy more, which costs more than it saved."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"cameras\": 20, \"gb_day\": 10, \"years\": 1, \"types\": [[4, 9000, 2], [16, 24000, 2]], \"rebuild_gb\": 500, \"loss_one_in\": 1000000, \"slots\": 60, \"budget\": 420000}\n{\"cameras\": 20, \"gb_day\": 10, \"years\": 1, \"types\": [[4, 9000, 2], [16, 24000, 2]], \"rebuild_gb\": 500, \"loss_one_in\": 1000000, \"slots\": 40, \"budget\": 440000}\n",
+          "expected": "{\"type\": 0, \"disks\": 46, \"copies\": 2}\nspace:ok apart:ok loss:ok rack:ok cost:ok\n{\"type\": 1, \"disks\": 18, \"copies\": 3}\nspace:ok apart:ok loss:ok rack:ok cost:ok\n",
+          "explanation": "The data is 73000 GB. A 4 TB disk is filled again in 8 hours, so 2 copies lose a recording once in about 1.4 million years: 46 disks for 414000. In the second case they do not fit in 40 slots. A 16 TB disk takes 32 hours and needs 3 copies: 18 disks for 432000."
+        },
+        {
+          "input": "1\n{\"cameras\": 20, \"gb_day\": 10, \"years\": 1, \"types\": [[4, 9000, 2], [16, 24000, 2]], \"rebuild_gb\": 500, \"loss_one_in\": 1000000, \"slots\": 40, \"budget\": 430000}\n",
+          "expected": "null\nno design\n",
+          "explanation": "The small disks need 46 slots and there are 40. The big ones need 3 copies, and 18 of them cost 432000, a little above the budget."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cameras\": 1, \"gb_day\": 1, \"years\": 1, \"types\": [[1, 50, 1]], \"rebuild_gb\": 100, \"loss_one_in\": 100, \"slots\": 1, \"budget\": 50}\n",
+          "note": "one camera, and a loss limit that one copy meets"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cameras\": 4, \"gb_day\": 8, \"years\": 5, \"types\": [[1, 7, 5]], \"rebuild_gb\": 100, \"loss_one_in\": 20, \"slots\": 73, \"budget\": 511}\n",
+          "note": "exactly 80% full, exactly at the loss limit of one copy, the rack full and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"cameras\": 1, \"gb_day\": 1, \"years\": 1, \"types\": [[20, 500, 3]], \"rebuild_gb\": 100, \"loss_one_in\": 10000000, \"slots\": 5, \"budget\": 1500}\n",
+          "note": "little data: the space needs one disk, the copies need three"
+        },
+        {
+          "input": "1\n{\"cameras\": 1, \"gb_day\": 1, \"years\": 1, \"types\": [[20, 500, 3]], \"rebuild_gb\": 100, \"loss_one_in\": 10000000, \"slots\": 2, \"budget\": 9000}\n",
+          "note": "little data: three copies on three disks do not fit in two slots"
+        },
+        {
+          "input": "1\n{\"cameras\": 10, \"gb_day\": 10, \"years\": 2, \"types\": [[8, 1000, 9], [8, 1300, 1]], \"rebuild_gb\": 200, \"loss_one_in\": 400000, \"slots\": 100, \"budget\": 29900}\n",
+          "note": "the dearer disk fails less often and saves a whole copy"
+        },
+        {
+          "input": "2\n{\"cameras\": 10, \"gb_day\": 10, \"years\": 1, \"types\": [[10, 900, 3]], \"rebuild_gb\": 50, \"loss_one_in\": 100000, \"slots\": 50, \"budget\": 12600}\n{\"cameras\": 10, \"gb_day\": 10, \"years\": 1, \"types\": [[10, 900, 3]], \"rebuild_gb\": 1000, \"loss_one_in\": 100000, \"slots\": 50, \"budget\": 9000}\n",
+          "note": "the same disk, a slow and a quick rebuild"
+        },
+        {
+          "input": "1\n{\"cameras\": 5, \"gb_day\": 10, \"years\": 1, \"types\": [[20, 300, 10]], \"rebuild_gb\": 50, \"loss_one_in\": 1000000, \"slots\": 10, \"budget\": 1500}\n",
+          "note": "four copies are the only way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "small",
+          "rack"
+        ],
+        [
+          4,
+          5,
+          "small",
+          "safe"
+        ],
+        [
+          5,
+          5,
+          "small",
+          "little"
+        ],
+        [
+          6,
+          5,
+          "small",
+          "rack"
+        ],
+        [
+          11,
+          5,
+          "small",
+          "little"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "rack"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          50,
+          "large",
+          "safe"
+        ],
+        [
+          10,
+          50,
+          "large",
+          "rack"
+        ],
+        [
+          12,
+          50,
+          "large",
+          "little"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix a type and a number of copies. How many disks do they need for the space, and how many so that no copies share a disk? Nothing else is left to choose.",
+    "A big disk takes longer to fill again, so it may need one copy more than a small disk for the same loss limit.",
+    "There are at most 5 types and 4 numbers of copies. Work out the fewest disks for each pair, ask `report`, and keep the cheapest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(types · copies · disks)",
+      "space": "O(1)",
+      "summary": "Try every type, every number of copies and every number of disks the budget can pay. Each design is run in the simulator."
+    },
+    {
+      "name": "optimal",
+      "time": "O(types · copies)",
+      "space": "O(1)",
+      "summary": "For each type and each number of copies one division gives the fewest disks. The simulator checks these few designs, and the cheapest that holds is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why may a bigger disk need one more copy?",
+    "back": "It takes longer to fill again after a failure, so there is more time for the other copies to fail too."
+  },
+  "related": [
+    "hld-land-records-shard-count",
+    "hld-courier-proofs-three-tiers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus depot cameras ke liye disks aur copies",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir ek line me paanchon zarooratein, har ek ke aage `ok` ya `fail` (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ cameras ≤ 500`, `1 ≤ gb_day ≤ 100`, `1 ≤ years ≤ 7`\n- `1 ≤` types `≤ 5`, `1 ≤ tb ≤ 30`, `1 ≤ price ≤ 10^5`, `1 ≤ fail_percent ≤ 10`\n- `50 ≤ rebuild_gb ≤ 1000`\n- `1 ≤ loss_one_in ≤ 10^9`, `1 ≤ slots ≤ 1000`, `1 ≤ budget ≤ 10^8`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo paanchon zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design paanchon zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Ek type aur copies ki ek ginti maan lo. Jagah ke liye kitni disks chahiye, aur kitni taaki do copies ek disk par na aayein? Iske baad chunne ko kuch nahi bachta.",
+        "Badi disk dobara bharne me zyada samay leti hai, isliye wahi loss limit poori karne ke liye use chhoti disk se ek copy zyada chahiye ho sakti hai.",
+        "Zyada se zyada 5 types aur copies ki 4 gintiyan hain. Har type aur har ginti ke liye sabse kam disks nikaalo, `report` se jaancho, aur jo design tike unme sabse sasta rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har type, copies ki har ginti aur budget me aane wali disks ki har ginti aazmao. Har design simulator me chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har type aur copies ki har ginti ke liye ek division se pata chalta hai ki kam se kam kitni disks chahiye. Simulator in thode se designs ko jaanchta hai, aur jo tikte hain unme sabse sasta jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Data 73000 GB hai. 4 TB ki disk 8 ghante me phir bhar jaati hai, isliye 2 copies ke saath ek recording lagbhag 1.4 million saal me ek baar khoti hai: 46 disks, 414000 me. Doosre case me wo 40 slots me nahi aati. 16 TB ki disk 32 ghante leti hai aur use 3 copies chahiye: 18 disks, 432000 me."
+            },
+            {
+              "explanation": "Chhoti disks ko 46 slots chahiye aur 40 hi hain. Badi disks ko 3 copies chahiye, aur aisi 18 disks 432000 ki hain, budget se thoda upar."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Badi disk ke saath ek copy zyada kyun rakhni pad sakti hai?",
+        "back": "Fail hone ke baad wo phir se bharne me zyada samay leti hai, isliye baaki copies ke fail hone ka mauka bhi zyada hota hai."
+      }
+    }
+  }
+}

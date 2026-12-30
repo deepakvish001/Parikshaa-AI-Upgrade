@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-lease-for-lab-reports",
+  "version": 1,
+  "title": "Lab Reports Held on a Lease",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "failure"
+    ],
+    "patterns": [
+      "message-queue",
+      "lease"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a queue whose messages are handed out on a lease.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Queue pieces in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `lease`. Every other line is one of these:\n\n- `add <now> <name>`: a new report.\n- `take <now> <t>`: a worker asks for a report. `t` is the name of this take, used once.\n- `ack <now> <t>` or `extend <now> <t>`: the worker of take `t` calls the queue with the receipt of that take. An `ack` can come more than once.\n- `crash <now> <t>`: the worker of take `t` dies. Your class is not called, and `t` does not come again.",
+  "output_format": "For each `take`, a line with `t` and the report's name, or `t` and `nothing`. For each `ack` and `extend`, a line with `t` and `yes` for `True` or `no` for `False`. An `ack` or `extend` of a take that got nothing is skipped by the program and prints nothing.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ lease ≤ 1000`\n- `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "lease",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line asks for an answer, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ack-by-name-alone.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the report's name, so a slow old worker removes a report that another worker holds now."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-ack-if-nobody-took-it.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a receipt after its lease is over as long as no other worker has the report yet, which the rules refuse."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-comes-back-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Puts a report that comes back behind all the others, so a patient whose worker crashed waits a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-free-one-second-late.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the report locked at the exact moment the lease ends, though it is free from that moment on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n10\nadd 0 r1\nadd 1 r2\ntake 2 t1\ncrash 5 t1\ntake 6 t2\ntake 11 t3\ntake 12 t4\nack 14 t2\nack 22 t4\ntake 22 t5\n",
+          "expected": "t1 r1\nt2 r2\nt3 nothing\nt4 r1\nt2 yes\nt4 no\nt5 r1\n",
+          "explanation": "The worker of `t1` dies, so `r1` is free again when its lease ends, at 12. At 11 both reports are still lent. The lease of `t4` ends at 22, so an `ack` exactly at 22 is too late and `t5` gets `r1` again."
+        },
+        {
+          "input": "14\n5\nadd 0 a\nadd 0 b\ntake 0 t1\ntake 1 t2\nextend 4 t2\nadd 5 c\ntake 5 t3\nack 6 t1\ntake 6 t4\nack 8 t2\nack 8 t2\nack 9 t3\ntake 9 t5\n",
+          "expected": "t1 a\nt2 b\nt2 yes\nt3 a\nt1 no\nt4 c\nt2 yes\nt2 no\nt3 yes\nt5 nothing\n",
+          "explanation": "`a` comes back at 5 and stands ahead of `c`. At 6 the old worker of `a` is refused, because `t3` holds it now. `extend` moves the end of `b`'s lease from 6 to 9. The second `ack` of `t2` finds nothing to remove. At 9 only `c` is left, lent until 11."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\ntake 0 t1\n",
+          "note": "the queue is empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1000\nadd 0 a\ntake 0 t1\ntake 999 t2\ntake 1000 t3\nack 1000 t1\n",
+          "note": "one second before the lease ends, and exactly at its end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n3\nadd 0 a\ntake 1 t1\nack 4 t1\ntake 4 t2\nack 6 t2\n",
+          "note": "the lease is over and nobody has taken the report: the late ack still counts for nothing"
+        },
+        {
+          "input": "8\n4\nadd 0 a\ntake 0 t1\nextend 3 t1\nextend 7 t1\ntake 7 t2\nextend 8 t1\nack 8 t2\n",
+          "note": "extend at the end of the lease is too late, and the report goes to another worker"
+        },
+        {
+          "input": "10\n2\nadd 0 a\nadd 0 b\ntake 0 t1\ntake 0 t2\nadd 1 c\ntake 2 t3\ntake 2 t4\ntake 2 t5\ntake 2 t6\n",
+          "note": "two reports come back together and keep their old order, ahead of a newer one"
+        },
+        {
+          "input": "10\n2\nadd 0 a\ntake 0 t1\ntake 2 t2\ntake 4 t3\nack 5 t1\nack 5 t2\nextend 5 t2\nack 5 t3\ntake 9 t4\n",
+          "note": "three takes of one report; only the last receipt is good"
+        },
+        {
+          "input": "6\n5\ntake 0 t1\nadd 0 a\nack 1 t1\ntake 1 t2\nack 2 t2\n",
+          "note": "a take that got nothing sends an ack, which the program skips"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          3,
+          "slow"
+        ],
+        [
+          4,
+          60,
+          9,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          5,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          2000,
+          40,
+          "mix"
+        ],
+        [
+          7,
+          2000,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          6,
+          "slow"
+        ],
+        [
+          9,
+          1500,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each report write down one number: the time from which it is free. What is it for a report nobody has taken?",
+    "The queue needs no timer. A lease that is over is noticed when somebody calls `take`, `ack` or `extend`.",
+    "The same report can be lent twice. Give each take a number of its own, and keep with the report the number of its latest take."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep a log of everything that happened and work out the state of every report from the log at each call. Right, but every call reads the whole day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(reports in the queue) for take, O(1) to judge a receipt",
+      "space": "O(reports in the queue)",
+      "summary": "Each report keeps the time it is free from and the number of its latest take. A receipt is the name with that number, so an old holder is known at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does each take from a leased queue need its own receipt?",
+    "back": "The same message can be lent again after a lease ends. Only the receipt of the latest take tells the present holder from an old, slow one."
+  },
+  "related": [
+    "hld-retry-then-park-admit-cards",
+    "hld-wake-up-calls-on-trains",
+    "hld-fair-line-for-lecture-videos"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lease par diye gaye lab reports",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `lease` hai. Baaki har line inme se ek hai:\n\n- `add <now> <name>`: ek nayi report.\n- `take <now> <t>`: ek worker report maangta hai. `t` is take ka naam hai, jo ek hi baar aata hai.\n- `ack <now> <t>` ya `extend <now> <t>`: take `t` ka worker us take ki receipt ke saath queue ko call karta hai. `ack` ek se zyada baar aa sakta hai.\n- `crash <now> <t>`: take `t` ka worker mar jaata hai. Tumhari class ko call nahi hoti, aur `t` phir nahi aata.",
+      "output_format": "Har `take` ke liye ek line: `t` aur report ka naam, ya `t` aur `nothing`. Har `ack` aur `extend` ke liye ek line: `t`, aur `True` ke badle `yes` ya `False` ke badle `no`. Jis take ko kuch nahi mila, uske `ack` ya `extend` ko program chhod deta hai aur kuch print nahi karta.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ lease ≤ 1000`\n- `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line jawab nahi maangti, kuch print nahi hota.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Har report ke liye ek number likho: kis samay se wo free hai. Jis report ko kisi ne nahi liya, uske liye ye kya hoga?",
+        "Queue ko timer nahi chahiye. Khatam hui lease tab dikhti hai jab koi `take`, `ack` ya `extend` call karta hai.",
+        "Ek hi report kai baar udhaar ja sakti hai. Har take ko apna alag number do, aur report ke saath uske sabse naye take ka number rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo bhi hua uska log rakho aur har call par log se har report ki haalat nikalo. Sahi hai, par har call poora din padhti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har report ke saath wo samay hai jab se wo free hai, aur uske sabse naye take ka number. Receipt naam aur wahi number hai, isliye purana holder turant pehchana jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`t1` ka worker mar jaata hai, isliye `r1` apni lease ke ant par, 12 par, phir free hoti hai. 11 par dono reports udhaar hain. `t4` ki lease 22 par khatam hoti hai, isliye theek 22 par aaya `ack` der se hai aur `t5` ko `r1` phir milti hai."
+            },
+            {
+              "explanation": "`a` 5 par laut aati hai aur `c` se aage khadi hoti hai. 6 par `a` ke purane worker ka `ack` nahi maana jaata, kyunki ab `t3` ke paas hai. `extend` `b` ki lease ka ant 6 se 9 kar deta hai. `t2` ke doosre `ack` ke paas hatane ko kuch nahi bacha. 9 par sirf `c` bachi hai, jo 11 tak udhaar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Lease wali queue me har take ko apni alag receipt kyun chahiye?",
+        "back": "Lease khatam hone par wahi message phir udhaar jaata hai. Sirf sabse naye take ki receipt abhi ke holder ko purane, dheeme holder se alag karti hai."
+      }
+    }
+  }
+}

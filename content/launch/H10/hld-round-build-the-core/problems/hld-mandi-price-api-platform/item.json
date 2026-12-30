@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-mandi-price-api-platform",
+  "version": 1,
+  "title": "Selling a Mandi Price API",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "system-design",
+      "billing",
+      "rate-limiting"
+    ],
+    "patterns": [
+      "metering",
+      "largest-remainder"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of a rate limit, metering with request ids and largest remainders.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that build the core",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is a JSON object with `grace` and `plans`. Every other line is one call: `open <account> <plan>`, `change <now> <account> <plan>`, `make_key <now> <account>`, `replace <now> <key>`, `call <now> <key> <request> <units>` or `bill <account> <month>`.",
+  "output_format": "For `make_key` and `replace`, the new key, or `no key` for `None`. For `call`, the request id and your answer. For `bill`, the account, `total` with the sum, then `key=amount` for each line in your order.",
+  "constraints": "- `2 ≤ q ≤ 4000`\n- `0 ≤ now ≤ 10^8`, `0 ≤ month ≤ 38`, `1 ≤ units ≤ 10^9`\n- `0 ≤ fee, free, price ≤ 10^9`, `1 ≤ rate ≤ 1000`, `0 ≤ grace ≤ 10^7`\n- Names of accounts and plans and all request ids are letters and digits, and start with a letter.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 4000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 100000000
+    },
+    {
+      "name": "month",
+      "type": "int",
+      "min": 0,
+      "max": 38
+    },
+    {
+      "name": "units",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "fee",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "free",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "paise for 1000 units"
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "grace",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If accounts are only opened or changed, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-line-rounded-up.py"
+      },
+      "expect": "WA",
+      "why": "Rounds every key's share up on its own, so the lines add up to more than the total."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-over-to-the-first-key.py"
+      },
+      "expect": "WA",
+      "why": "Gives all paise left over to the first key, so one team pays for the rounding of all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rate-for-each-key.py"
+      },
+      "expect": "WA",
+      "why": "Counts the rate for each key, so an account doubles its limit by making a second key."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeat-can-be-refused.py"
+      },
+      "expect": "WA",
+      "why": "Checks the rate before the request id, so a customer who repeats a paid call in a full minute hears `slow down`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-plan-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Lets a new plan hold from the start of the present month, so usage of the old plan is billed at the new price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-key-dies-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Stops the old key at the moment of the replacement, so every app that still carries it fails until it is updated."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\n{\"grace\": 100, \"plans\": {\"shop\": {\"fee\": 5000, \"free\": 10, \"price\": 1000, \"rate\": 2}}}\nopen app shop\nmake_key 0 app\nmake_key 0 app\ncall 5 k1 q1 7\ncall 6 k2 q2 7\ncall 7 k1 q3 1\ncall 8 k2 q1 7\nreplace 10 k1\ncall 70 k1 q3 7\ncall 110 k1 q4 1\nreplace 111 k1\nbill app 0\nbill app 1\n",
+          "expected": "k1\nk2\nq1 ok\nq2 ok\nq3 slow down\nq1 ok\nk3\nq3 ok\nq4 bad key\nno key\napp total 5011 k1=7 k2=4\napp total 5000\n",
+          "explanation": "The third new call in minute 0 is over the rate of 2, but the repeat of `q1` is fine, also with `k2`. `k1` still works at 70 and not at 110. In month 0, 14 units went to `k1` and 7 to `k2`: 21 used, 11 above the free 10, a charge of 11. The shares are 7.33 and 3.66; the paisa left over goes to `k2`."
+        },
+        {
+          "input": "13\n{\"grace\": 0, \"plans\": {\"small\": {\"fee\": 0, \"free\": 0, \"price\": 500, \"rate\": 9}, \"big\": {\"fee\": 900, \"free\": 5, \"price\": 100, \"rate\": 1}}}\nopen app small\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\ncall 50 k3 a 1\ncall 50 k2 b 1\ncall 51 k1 c 1\nchange 60 app big\nbill app 0\ncall 2592000 k1 d 6\ncall 2592001 k1 e 6\nbill app 1\n",
+          "expected": "k1\nk2\nk3\na ok\nb ok\nc ok\napp total 2 k1=1 k2=1 k3=0\nd ok\ne slow down\napp total 901 k1=1\n",
+          "explanation": "1000 units cost 500 paise, so 3 units cost 1.5 paise, rounded up to 2. All three shares lost the same fraction, so the 2 paise go to the keys made first. The plan `big` holds only from second 2592000 on, with its rate of 1 and its own price: 1 unit above the free 5 costs 0.1 paise, rounded up to 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"grace\": 0, \"plans\": {\"p\": {\"fee\": 100, \"free\": 0, \"price\": 1, \"rate\": 1}}}\nopen app p\nbill app 0\n",
+          "note": "the bill of an account that never made a call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n{\"grace\": 5, \"plans\": {\"p\": {\"fee\": 100, \"free\": 10, \"price\": 1, \"rate\": 5}}}\nopen app p\nmake_key 0 app\ncall 0 k1 a 10\nbill app 0\ncall 1 k1 b 1\nbill app 0\nbill app 3\n",
+          "note": "used exactly at the free units, then one above"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\n{\"grace\": 60, \"plans\": {\"p\": {\"fee\": 1, \"free\": 0, \"price\": 1000, \"rate\": 5}}}\nopen app p\nmake_key 2591900 app\nreplace 2591940 k1\ncall 2591999 k1 a 3\ncall 2592000 k1 b 4\ncall 2592000 k2 a 3\ncall 2592000 k2 b 4\nreplace 2592000 k1\nreplace 2592001 k2\nreplace 2592002 k2\nbill app 0\nbill app 1\n",
+          "note": "the last second of the old key and of a month, and the first after them"
+        },
+        {
+          "input": "14\n{\"grace\": 0, \"plans\": {\"a\": {\"fee\": 1, \"free\": 0, \"price\": 1000, \"rate\": 1}, \"b\": {\"fee\": 20, \"free\": 0, \"price\": 2000, \"rate\": 2}, \"c\": {\"fee\": 300, \"free\": 0, \"price\": 3000, \"rate\": 3}}}\nopen app a\nmake_key 0 app\nchange 5 app b\nchange 6 app c\ncall 7 k1 x 1\ncall 8 k1 y 1\nbill app 0\nbill app 1\ncall 2592000 k1 y 1\ncall 2592001 k1 z 1\ncall 2592002 k1 w 1\nbill app 1\nbill app 0\n",
+          "note": "two changes in one month: the last one counts, and only from the next month"
+        },
+        {
+          "input": "12\n{\"grace\": 0, \"plans\": {\"p\": {\"fee\": 0, \"free\": 0, \"price\": 1000, \"rate\": 1}}}\nopen app p\nopen bus p\nmake_key 0 app\nmake_key 0 bus\ncall 0 k1 a 5\ncall 1 k1 b 6\ncall 60 k1 b 7\ncall 61 k2 a 9\nbill app 0\nbill bus 0\nbill bus 1\n",
+          "note": "a refused call is not remembered, and the same id of another account is another call"
+        },
+        {
+          "input": "26\n{\"grace\": 0, \"plans\": {\"p\": {\"fee\": 0, \"free\": 0, \"price\": 500, \"rate\": 99}}}\nopen app p\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\nmake_key 0 app\ncall 1 k11 a 1\ncall 1 k10 b 1\ncall 1 k9 c 1\ncall 1 k3 d 1\ncall 1 k2 e 1\ncall 1 k1 f 1\ncall 1 k7 g 1\nbill app 0\ncall 2 k10 h 1\nbill app 0\ncall 3 k11 i 3\nbill app 0\ncall 3 k99 j 3\n",
+          "note": "with more than nine keys the order is that of making, not of the alphabet"
+        },
+        {
+          "input": "8\n{\"grace\": 0, \"plans\": {\"p\": {\"fee\": 999999999, \"free\": 1, \"price\": 999999999, \"rate\": 9}}}\nopen app p\nmake_key 0 app\nmake_key 0 app\ncall 0 k1 a 999999999\ncall 0 k2 b 999999998\ncall 0 k2 c 1000000000\nbill app 0\n",
+          "note": "numbers so large that a float would lose paise"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          "tight"
+        ],
+        [
+          2,
+          60,
+          2,
+          "tight"
+        ],
+        [
+          3,
+          80,
+          2,
+          "months"
+        ],
+        [
+          4,
+          100,
+          3,
+          "tight"
+        ],
+        [
+          5,
+          100,
+          2,
+          "big"
+        ],
+        [
+          6,
+          120,
+          3,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3900,
+          12,
+          "wide"
+        ],
+        [
+          8,
+          3900,
+          5,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2500,
+          3,
+          "big"
+        ],
+        [
+          10,
+          2500,
+          4,
+          "months"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Decide first what belongs to an account and what belongs to a key: the plan, the rate, the request ids, the units.",
+    "A plan chosen in month 4 starts in month 5. Keep the starting month beside each plan, and one small method finds the plan for any month.",
+    "For the shares, `divmod(charge * units, used)` gives the paise and the lost part in one step. Sort the lost parts, and count how many paise are missing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep only the list of accepted calls and of plan changes, and count from the start for every question. Right, but each call reads the whole history."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call, O(keys) per bill",
+      "space": "O(accepted requests + keys · months)",
+      "summary": "Count while the calls come in, by account for the limit and by key and month for the bill, and share out whole paise at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A charge is split over several keys and each share is rounded. How do the lines still add up to the total?",
+    "back": "Round every share down, then give the missing paise one each to the keys that lost the largest fractions, with a fixed rule for ties."
+  },
+  "related": [
+    "hld-ward-parking-permits",
+    "hld-mela-cab-surge-price",
+    "hld-tehsil-land-records"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandi ke daam ka API bechna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `grace` aur `plans` wala ek JSON object hai. Baaki har line ek call hai: `open <account> <plan>`, `change <now> <account> <plan>`, `make_key <now> <account>`, `replace <now> <key>`, `call <now> <key> <request> <units>` ya `bill <account> <month>`.",
+      "output_format": "`make_key` aur `replace` par nayi key, ya `None` ke liye `no key`. `call` par request id aur tumhara jawab. `bill` par account, `total` ke saath jod, phir har line ke liye tumhare kram me `key=amount`.",
+      "constraints": "- `2 ≤ q ≤ 4000`\n- `0 ≤ now ≤ 10^8`, `0 ≤ month ≤ 38`, `1 ≤ units ≤ 10^9`\n- `0 ≤ fee, free, price ≤ 10^9`, `1 ≤ rate ≤ 1000`, `0 ≤ grace ≤ 10^7`\n- Accounts aur plans ke naam aur saari request ids letters aur digits se bani hain, aur letter se shuru hoti hain.",
+      "statement_rules": {
+        "output_when_empty": "Agar accounts sirf open ya change hote hain, to kuch print nahi hota.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Pehle tay karo ki account ka kya hai aur key ka kya: plan, rate, request ids, units.",
+        "Month 4 me chuna plan month 5 me shuru hota hai. Har plan ke paas uska shuru hone ka month rakho, aur ek chhota method kisi bhi month ka plan dhundh lega.",
+        "Hisson ke liye `divmod(charge * units, used)` ek hi kadam me paise aur kata hua hissa deta hai. Kate hue hisse sort karo, aur gino ki kitne paise kam hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf accept hui calls aur plan changes ki list rakho, aur har sawaal par shuru se gino. Sahi hai, par har call poori history padhti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Calls aate-aate gino, limit ke liye account se aur bill ke liye key aur month se, aur ant me poore paise baanto."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 0 ki teesri nayi call rate 2 se upar hai, par `q1` ka repeat theek hai, `k2` se bhi. `k1` 70 par chalti hai aur 110 par nahi. Month 0 me 14 units `k1` par gaye aur 7 `k2` par: 21 used, free 10 se 11 upar, charge 11. Hisse 7.33 aur 3.66 hain; bacha hua paisa `k2` ko jaata hai."
+            },
+            {
+              "explanation": "1000 units ka daam 500 paise hai, to 3 units ke 1.5 paise hue, jo upar round hokar 2 bante hain. Teeno ka barabar hissa kata hai, isliye 2 paise pehle bani keys ko jaate hain. Plan `big` second 2592000 se hi chalta hai, apne rate 1 aur apne daam ke saath: free 5 se 1 unit upar 0.1 paisa hai, upar round karke 1."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek charge kai keys me banta hai aur har hissa round hota hai. Lines ka jod phir bhi poora charge kaise banta hai?",
+        "back": "Har hissa neeche round karo, phir kam pade paise ek-ek karke un keys ko do jinka sabse bada hissa kata, barabari ke liye ek pakke niyam ke saath."
+      }
+    }
+  }
+}

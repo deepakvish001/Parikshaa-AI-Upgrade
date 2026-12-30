@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-temple-queue-edge-cache",
+  "version": 1,
+  "title": "Darshan Waiting Time at the Edge",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "http"
+    ],
+    "patterns": [
+      "stale-while-revalidate",
+      "cache-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of an HTTP cache with max-age, stale-while-revalidate and vary.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API pieces in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each line is one of these:\n\n- `put <path> <text> <max_age> <swr> <rule> <vary>`: from now on the origin answers this path so. `rule` is `keep` or `no-store`. `vary` is a list of names with commas, or `-` for none.\n- `get <now> <path>`, then the request's headers as `name=value`.\n- `land <now>`: of all refreshes on their way, the one that started first comes back, with what the origin said when it started. The program skips the line when there is none.\n- `lost <now>`: the same, but this refresh failed.",
+  "output_format": "For each `get`, a line with your mark and body, and then `fetch` or `refresh` for each such call made during this `get`. The origin's body is the text, followed by `/` and the header's value for each name in `vary` (`-` for a missing header).",
+  "constraints": "- `2 ≤ q ≤ 2000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ max_age ≤ 1000`, `0 ≤ swr ≤ 1000`\n- A path has a `put` line before its first `get`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "max_age",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "swr",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line is a `get`, print nothing.",
+    "ties": "Lines with the same time happen in the order given.",
+    "no_answer": "A request without a copy that fits is always a miss."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-vary.py"
+      },
+      "expect": "WA",
+      "why": "Uses the path alone as the key, so a pilgrim who reads Tamil gets the Hindi page."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-header-in-the-key.py"
+      },
+      "expect": "WA",
+      "why": "Puts all headers into the key, so each phone gets a copy of its own and the origin is asked far too often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refresh-for-each-stale-answer.py"
+      },
+      "expect": "WA",
+      "why": "Starts a refresh for every stale answer, so a crowd at the moment of expiry goes to the origin all together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-refresh-overwrites.py"
+      },
+      "expect": "WA",
+      "why": "Stores each landed refresh without a look at the copy, so an old answer replaces the newer one a miss has brought."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fresh-at-exactly-max-age.py"
+      },
+      "expect": "WA",
+      "why": "Counts the age max_age itself as fresh, one second longer than the origin allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stores-what-must-not-be-kept.py"
+      },
+      "expect": "WA",
+      "why": "Ignores no_store, so a page meant for one moment is shown again later."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nput /wait 40min 10 20 keep lang\nget 0 /wait lang=hi\nget 4 /wait phone=7 lang=hi\nget 5 /wait lang=ta\nput /wait 55min 10 20 keep lang\nget 10 /wait lang=hi\nget 12 /wait lang=hi\nland 13\nget 14 /wait lang=hi\nget 14 /wait lang=ta\n",
+          "expected": "miss 40min/hi fetch\nhit 40min/hi\nmiss 40min/ta fetch\nstale 40min/hi refresh\nstale 40min/hi\nhit 55min/hi\nhit 40min/ta\n",
+          "explanation": "The phone is not in `vary`, the language is. At 10 the Hindi copy is exactly 10 seconds old, so it is stale and one refresh starts. At 12 that refresh is still on its way. The Tamil copy is 9 seconds old at 14."
+        },
+        {
+          "input": "12\nput /wait 40min 5 10 keep -\nget 0 /wait\nget 5 /wait\nput /wait 70min 5 10 keep -\nget 15 /wait\nland 16\nget 19 /wait\nput /wait closed 5 10 no-store -\nget 20 /wait\nland 21\nget 22 /wait\nget 22 /wait\n",
+          "expected": "miss 40min fetch\nstale 40min refresh\nmiss 70min fetch\nhit 70min\nstale 70min refresh\nmiss closed fetch\nmiss closed fetch\n",
+          "explanation": "At 15 the copy is 15 seconds old, so it is no longer allowed: a miss. The refresh from 5 lands at 16 for a copy that is gone and is ignored. The one from 20 brings `no-store`, which removes the copy."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nput /a x 1 1 keep -\nget 0 /a\n",
+          "note": "one request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nput /a x 3 2 keep -\nget 0 /a\nget 2 /a\nget 3 /a\nlost 3\nget 4 /a\nlost 4\nget 5 /a\n",
+          "note": "the last fresh second, the first stale one, the last stale one, and the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nput /a x 0 5 keep -\nget 7 /a\nget 7 /a\nget 8 /a\nland 9\nget 9 /a\n",
+          "note": "max_age 0: stored, and stale from the first moment"
+        },
+        {
+          "input": "4\nput /a x 0 0 keep -\nget 1 /a\nget 1 /a\nget 2 /a\n",
+          "note": "both numbers 0: every request is a miss"
+        },
+        {
+          "input": "9\nput /a x 9 0 keep lang\nput /b y 9 0 keep -\nget 0 /a\nget 0 /a lang=hi\nget 1 /a\nget 1 /a city=pune\nget 1 /b lang=hi\nget 2 /b lang=ta\nget 2 /b\n",
+          "note": "a missing header is a value of its own, and an empty vary shares all"
+        },
+        {
+          "input": "9\nput /a x 2 10 keep -\nget 0 /a\nget 2 /a\nget 3 /a\nlost 4\nget 5 /a\nget 6 /a\nland 7\nget 8 /a\n",
+          "note": "the refresh fails: the old copy goes on, and the next stale answer tries again"
+        },
+        {
+          "input": "6\nput /a x 2 3 keep -\nget 0 /a\nget 3 /a\nput /a y 2 3 keep -\nland 20\nget 21 /a\n",
+          "note": "a refresh lands after the copy's end, but no miss came: it is stored"
+        },
+        {
+          "input": "11\nput /a x 1 2 keep -\nget 0 /a\nget 1 /a\nput /a y 1 5 keep -\nget 3 /a\nget 4 /a\nland 4\nget 5 /a\nlost 5\nget 5 /a\nget 5 /a\n",
+          "note": "an old refresh must not touch the new copy, nor its refresh"
+        },
+        {
+          "input": "7\nput /a x 9 9 keep lang,city\nget 0 /a lang=hi\nget 0 /a city=hi\nget 1 /a lang=hi\nget 1 /a city=hi lang=hi\nget 2 /a lang=hi city=hi phone=1\nget 2 /a city=hi\n",
+          "note": "two headers in vary: the same values under other names are another copy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          1,
+          "late"
+        ],
+        [
+          3,
+          50,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          1,
+          "secret"
+        ],
+        [
+          5,
+          60,
+          2,
+          "late"
+        ],
+        [
+          6,
+          40,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          8,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          1,
+          "late"
+        ],
+        [
+          10,
+          1500,
+          2,
+          "secret"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The copy's key is the path and some of the headers. When do you learn which ones?",
+    "A copy needs more than its response: when it was stored, and whether somebody is already fetching a newer one for it.",
+    "Give `refresh` a small function that remembers the very copy it was started for. When it runs, first look whether that copy is still the one in the cache."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep every copy there ever was in one list with its numbers and a word for its state, and search the whole list for each request."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h) per call for h headers in vary",
+      "space": "O(copies)",
+      "summary": "A dictionary from the path and the values of the `vary` headers to the copy. Each copy carries its own time and a flag for its refresh, and the refresh holds on to the copy it belongs to."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does an edge cache do with a copy older than max-age but inside stale-while-revalidate?",
+    "back": "It answers at once with the old copy and starts one refresh in the background. When the refresh lands, it replaces only the copy it was started for."
+  },
+  "related": [
+    "hld-notice-feed-batch-loader",
+    "hld-portal-gateway-picks-service",
+    "hld-train-meal-screen-merger"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Edge par darshan ka waiting time",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line inme se ek hai:\n\n- `put <path> <text> <max_age> <swr> <rule> <vary>`: ab se origin is path ka aisa jawab deta hai. `rule` `keep` ya `no-store` hai. `vary` naamon ki list hai, comma ke saath, ya kuch na ho to `-`.\n- `get <now> <path>`, phir request ke headers `name=value` ki tarah.\n- `land <now>`: raaste ke saare refreshes me se jo sabse pehle shuru hua wo wapas aata hai, us jawab ke saath jo origin ne shuru hote samay diya tha. Koi refresh na ho to program line ko chhod deta hai.\n- `lost <now>`: wahi, par ye refresh fail hua.",
+      "output_format": "Har `get` ke liye ek line: tumhara mark aur body, phir is `get` ke dauraan hui aisi har call ke liye `fetch` ya `refresh`. Origin ki body text hai, uske baad `vary` ke har naam ke liye `/` aur header ki value (header na ho to `-`).",
+      "constraints": "- `2 ≤ q ≤ 2000`\n- `0 ≤ now ≤ 10^6`, `0 ≤ max_age ≤ 1000`, `0 ≤ swr ≤ 1000`\n- Har path ki `put` line uske pehle `get` se pehle aati hai",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line `get` nahi hai, kuch print mat karo.",
+        "ties": "Ek hi samay ki lines diye hue kram me hoti hain.",
+        "no_answer": "Jis request ke liye koi chalne wali copy nahi, wo hamesha miss hai."
+      },
+      "hints": [
+        "Copy ki key path aur kuch headers hain. Kaunse headers, ye tumhe kab pata chalta hai?",
+        "Copy ko response se zyada chahiye: wo kab store hui, aur kya koi uske liye nayi copy la raha hai.",
+        "`refresh` ko ek chhota function do jo theek usi copy ko yaad rakhe jiske liye wo shuru hua. Jab wo chale, pehle dekho ki cache me ab bhi wahi copy hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ab tak ki har copy ko uske numbers aur state ke ek shabd ke saath ek list me rakho, aur har request par poori list me dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Path aur `vary` headers ki values se copy tak ek dictionary. Har copy ke paas apna samay aur apne refresh ka nishaan hai, aur refresh usi copy ko pakde rehta hai jiska wo hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Phone `vary` me nahi hai, bhasha hai. 10 par Hindi copy theek 10 seconds purani hai, isliye stale hai aur ek refresh shuru hota hai. 12 par wo refresh abhi raaste me hai. Tamil copy 14 par 9 seconds purani hai."
+            },
+            {
+              "explanation": "15 par copy 15 seconds purani hai, isliye wo stale bhi nahi chal sakti: miss. Samay 5 par shuru hua refresh 16 par aata hai, par uski copy hat chuki hai, isliye use chhod diya jaata hai. Samay 20 par shuru hua refresh `no-store` laata hai, jo copy ko hata deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jo copy max-age se purani hai par stale-while-revalidate ke andar hai, edge cache uska kya karta hai?",
+        "back": "Turant purani copy se jawab deta hai aur peeche ek refresh shuru karta hai. Refresh aane par wo sirf usi copy ki jagah leta hai jiske liye shuru hua tha."
+      }
+    }
+  }
+}

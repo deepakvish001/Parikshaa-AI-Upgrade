@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-two-notes-vector-clocks",
+  "version": 1,
+  "title": "Did one note know of the other",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-clocks-and-locks",
+  "tags": {
+    "topics": [
+      "system-design",
+      "clocks",
+      "replication"
+    ],
+    "patterns": [
+      "vector-clocks",
+      "happens-before"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Clocks, locks and leases",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-papad-warehouse",
+    "title": "The papad warehouse",
+    "text": "A papad maker's warehouse runs on three servers, `A`, `B` and `C`.\n\n- **Clocks:** each server stamps events with its own clock. A clock is at most **3 seconds** ahead of or behind the true time.\n- **Stock store:** one machine keeps a `count` and a `version` per shelf. It handles requests one at a time; each stored write adds 1 to `version`. A **plain write** is stored without any check. A **conditional write** names a version, and is refused if the shelf is at another.\n- **Lock service:** a server holds the shelf's lock while it counts the shelf. Each grant has a number, 1 higher than that shelf's last grant. Today a lock has no expiry.\n- **Shelf notes:** each server keeps its own copy and sends notes to the others later. A note carries a vector clock `[a, b, c]`. To write a note, a server adds 1 to its own place. To take in a note, it keeps the larger number in each place and adds nothing. Clock X is **before** Y if no place of X is larger and at least one is smaller. If neither is before the other, they are **at the same time**."
+  },
+  "stem": "Work out the vector clocks of notes `N2` and `N4`, and compare them. All servers start at `[0, 0, 0]`, and only these steps happen, in this order:\n\n1. `A` writes `N1`.\n2. `B` takes in `N1`, then writes `N2`.\n3. `C`, which has taken in nothing, writes `N3`.\n4. `A` takes in `N3`, then writes `N4`.\n\nWhich line is right?",
+  "options": [
+    "`N2 [1, 1, 0]`, `N4 [2, 0, 1]`: `N2` is before `N4`",
+    "`N2 [1, 1, 0]`, `N4 [2, 0, 1]`: at the same time",
+    "`N2 [1, 1, 0]`, `N4 [2, 1, 1]`: `N2` is before `N4`",
+    "`N2 [1, 1, 0]`, `N4 [1, 0, 1]`: at the same time"
+  ],
+  "correct": 1,
+  "explanation": "Follow the clocks step by step.\n\n1. `A` writes `N1`: `[1, 0, 0]`.\n2. `B` takes in `N1` and has `[1, 0, 0]`. It adds 1 to its own place: `N2` is `[1, 1, 0]`.\n3. `C` knows nothing: `N3` is `[0, 0, 1]`.\n4. `A` had `[1, 0, 0]`. With `N3` it has `[1, 0, 1]`, and its own 1 more makes `N4` `[2, 0, 1]`.\n\nNow compare place by place. The first place is larger in `N4`, the second is larger in `N2`. So neither is before the other.\n\n\"At the same time\" does not mean the same second. It means that neither writer knew of the other's note. So the system must not drop either one just because it looks older: it keeps both, or merges them.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the clocks are right, but N2 has the larger second place, so it is not before N4; step order in the list is not what the clocks compare"
+    },
+    {
+      "option": 2,
+      "mistake": "gives A the count of N2, but A never took in N2"
+    },
+    {
+      "option": 3,
+      "mistake": "forgets that N4 is the second note A wrote, so its own place is 2"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nclock = {s: [0, 0, 0] for s in \"ABC\"}\nnotes = {}\ndef write(s, n):\n    clock[s][\"ABC\".index(s)] += 1\n    notes[n] = list(clock[s])\ndef take(s, n):\n    clock[s] = [max(p) for p in zip(clock[s], notes[n])]\nwrite(\"A\", \"N1\")\ntake(\"B\", \"N1\")\nwrite(\"B\", \"N2\")\nwrite(\"C\", \"N3\")\ntake(\"A\", \"N3\")\nwrite(\"A\", \"N4\")\nx, y = notes[\"N2\"], notes[\"N4\"]\ndef before(p, q):\n    return p != q and all(i <= j for i, j in zip(p, q))\nword = \"`N2` is before `N4`\" if before(x, y) else \"`N4` is before `N2`\" if before(y, x) else \"at the same time\"\nprint(json.dumps({\"answer\": \"`N2 %s`, `N4 %s`: %s\" % (x, y, word)}))\n",
+  "revision_card": {
+    "front": "Two vector clocks, each larger in some place. What does it mean?",
+    "back": "Neither writer knew of the other's write: they are at the same time, so keep or merge both."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya ek note ko doosre ka pata tha",
+      "stem": "Notes `N2` aur `N4` ki vector clocks nikaalo, aur unhe compare karo. Saare servers `[0, 0, 0]` se shuru karte hain, aur sirf ye steps hote hain, isi kram me:\n\n1. `A`, `N1` likhta hai.\n2. `B`, `N1` leta hai, phir `N2` likhta hai.\n3. `C`, jisne kuch nahi liya, `N3` likhta hai.\n4. `A`, `N3` leta hai, phir `N4` likhta hai.\n\nKaunsi line sahi hai?",
+      "passage": {
+        "id": "hld-papad-warehouse",
+        "title": "Papad ka godown",
+        "text": "Ek papad banane wale ka godown teen servers par chalta hai: `A`, `B` aur `C`.\n\n- **Clocks:** har server events par apni clock ka time likhta hai. Clock asli time se zyada se zyada **3 seconds** aage ya peeche hoti hai.\n- **Stock store:** ek machine har shelf ka `count` aur `version` rakhti hai. Wo ek baar me ek hi request leti hai; store hua har write `version` me 1 jodta hai. **Plain write** bina kisi jaanch ke store hota hai. **Conditional write** ek version batata hai, aur shelf ka version kuch aur ho to store use mana kar deta hai.\n- **Lock service:** shelf ginte waqt server uska lock pakde rakhta hai. Har grant ka ek number hai, us shelf ke pichhle grant se 1 zyada. Abhi lock ki koi expiry nahi hai.\n- **Shelf notes:** har server apni copy rakhta hai aur notes baaki ko baad me bhejta hai. Note ke saath vector clock `[a, b, c]` hoti hai. Note likhne ke liye server apni jagah me 1 jodta hai. Doosre ka note lene par wo apni aur note ki clock ko jagah jagah milata hai, har jagah dono me se bada number rakhta hai, aur kuch nahi jodta. Clock X, Y se **pehle** hai agar X ki koi jagah badi na ho aur kam se kam ek chhoti ho. Agar dono me se koi pehle nahi, to notes **ek saath** ke hain (concurrent)."
+      },
+      "options": [
+        "`N2 [1, 1, 0]`, `N4 [2, 0, 1]`: `N2`, `N4` se pehle",
+        "`N2 [1, 1, 0]`, `N4 [2, 0, 1]`: ek saath ke (concurrent)",
+        "`N2 [1, 1, 0]`, `N4 [2, 1, 1]`: `N2`, `N4` se pehle",
+        "`N2 [1, 1, 0]`, `N4 [1, 0, 1]`: ek saath ke (concurrent)"
+      ],
+      "explanation": "Clocks ko step by step chalao.\n\n1. `A`, `N1` likhta hai: `[1, 0, 0]`.\n2. `B`, `N1` leta hai aur uske paas `[1, 0, 0]` hai. Wo apni jagah me 1 jodta hai: `N2` hai `[1, 1, 0]`.\n3. `C` ko kuch pata nahi: `N3` hai `[0, 0, 1]`.\n4. `A` ke paas `[1, 0, 0]` tha. `N3` lekar `[1, 0, 1]` hua, aur apna 1 aur jodkar `N4` bana `[2, 0, 1]`.\n\nAb har jagah compare karo. Pehli jagah `N4` me badi hai, doosri `N2` me. Isliye koi bhi doosre se pehle nahi.\n\n\"Ek hi samay\" ka matlab wahi second nahi hai. Matlab ye ki kisi likhne wale ko doosre ke note ka pata nahi tha. Isliye system kisi ek ko purana maan kar na hataye: dono rakhe, ya unhe milaye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "clocks sahi hain, par N2 ki doosri jagah badi hai, isliye wo N4 se pehle nahi; clocks list ke steps ka kram compare nahi karti"
+        },
+        {
+          "option": 2,
+          "mistake": "A ko N2 ki ginti de di, par A ne N2 kabhi liya hi nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "bhool gaya ki N4, A ka doosra note hai, isliye uski apni jagah 2 hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Do vector clocks, har ek kisi jagah badi. Matlab?",
+        "back": "Kisi ko doosre ke write ka pata nahi tha: ek hi samay ke hain, dono rakho ya milao."
+      }
+    }
+  }
+}

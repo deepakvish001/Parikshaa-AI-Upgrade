@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-series-in-blocks",
+  "version": 1,
+  "title": "Points Today, One Row a Block Later",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "time-series",
+      "monitoring"
+    ],
+    "patterns": [
+      "time-blocks",
+      "downsampling",
+      "alerting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of time series in blocks, downsampling and alerts that need several minutes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Metrics and alerts",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size most`. Every other line is one call, with the arguments in the order above: `add <name> <at> <value>`, `shrink <before>`, `total <name> <start> <end>` or `alarm <name> <limit> <minutes> <now>`.",
+  "output_format": "One line for each call: `stored` or `refused` for `add`; the number for `shrink`; the count and the sum for `total`; `ring` or `quiet` for `alarm`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 10^4`, `1 ≤ most ≤ 100`\n- `0 ≤ at ≤ 10^6`, `0 ≤ value ≤ 10^6`, `0 ≤ before ≤ 10^6`\n- `0 ≤ start ≤ end ≤ 10^6`\n- `0 ≤ limit ≤ 10^6`, `1 ≤ minutes ≤ 30`, `60 × minutes ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call after the settings.",
+    "ties": "An average equal to the limit is not above it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-point-takes-a-place.py"
+      },
+      "expect": "WA",
+      "why": "Makes the series before it looks at the block, so a refused point of a new name uses up one of the few places."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-row-in-every-range-it-touches.py"
+      },
+      "expect": "WA",
+      "why": "Counts a row in every range that touches its block, so two ranges side by side both count the same points."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-average-for-all-minutes.py"
+      },
+      "expect": "WA",
+      "why": "Takes one average over the whole time, so a single very bad minute rings the alarm that was meant for trouble that lasts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-silent-minutes.py"
+      },
+      "expect": "WA",
+      "why": "Passes over a minute without points, so the alarm rings although nobody knows what happened in that minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-the-block-that-is-cut.py"
+      },
+      "expect": "WA",
+      "why": "Shrinks the block in which the given time falls, although it has not ended, so fresh points are refused and lose their times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\n100 2\nadd scan.hub1 10 5\nadd scan.hub1 90 7\nadd scan.hub1 130 9\ntotal scan.hub1 50 131\nshrink 199\ntotal scan.hub1 50 131\ntotal scan.hub1 0 50\nadd scan.hub1 60 4\nadd scan.hub2 150 8\nadd scan.p8812 160 3\nshrink 200\n",
+          "expected": "stored\nstored\nstored\n2 16\n2\n1 9\n2 12\nrefused\nstored\nrefused\n3\n",
+          "explanation": "At 199 only block 0 has ended. Its 2 points become a row that stands at second 0, so the range from 50 no longer has the point of 90, and the range from 0 to 50 has the whole row. `scan.p8812` would be series number 3, and only 2 may exist."
+        },
+        {
+          "input": "11\n180 5\nadd scan.hub4 65 30\nadd scan.hub4 100 50\nadd scan.hub4 130 90\nalarm scan.hub4 40 1 180\nalarm scan.hub4 40 2 180\nalarm scan.hub4 39 2 185\nalarm scan.hub4 39 3 185\nshrink 180\nalarm scan.hub4 39 2 185\nalarm scan.hub4 39 1 60\n",
+          "expected": "stored\nstored\nstored\nring\nquiet\nring\nquiet\n1\nquiet\nring\n",
+          "explanation": "Minute 1 has an average of 40 and minute 2 has 90. A limit of 40 is not passed by 40. Minute 0 has no point, so 3 minutes do not ring. After the shrink all 3 points stand at second 0, in minute 0, with an average of about 56.7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n60 1\ntotal scan.hub1 0 100\n",
+          "note": "an unknown name"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n60 1\nadd scan.hub1 59 10\nadd scan.hub1 60 10\nshrink 59\nshrink 60\nadd scan.hub1 59 1\nadd scan.hub1 60 1\n",
+          "note": "a block ends exactly at the given time, and 1 second later than it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n50 1\nshrink 100\nadd scan.hub1 99 5\nadd scan.hub2 100 5\nadd scan.hub1 100 5\ntotal scan.hub1 0 200\ntotal scan.hub2 0 200\nshrink 150\n",
+          "note": "a refused point of a new name takes no place"
+        },
+        {
+          "input": "8\n100 1\nadd scan.hub1 110 4\nadd scan.hub1 190 6\nshrink 200\ntotal scan.hub1 100 150\ntotal scan.hub1 150 200\ntotal scan.hub1 101 1000\ntotal scan.hub1 0 101\n",
+          "note": "two ranges side by side over one row: only the one with its first second has it"
+        },
+        {
+          "input": "12\n300 1\nadd scan.hub1 60 10\nadd scan.hub1 119 12\nadd scan.hub1 125 11\nadd scan.hub1 190 500\nadd scan.hub1 200 2\nalarm scan.hub1 10 2 180\nalarm scan.hub1 11 1 120\nalarm scan.hub1 10 3 240\nalarm scan.hub1 10 4 240\nalarm scan.hub1 10 1 359\nalarm scan.hub2 0 1 120\n",
+          "note": "an average equal to the limit, a silent minute, and 1 very bad minute"
+        },
+        {
+          "input": "9\n120 1\nadd scan.hub1 130 20\nadd scan.hub1 200 30\nalarm scan.hub1 10 2 240\nshrink 240\nalarm scan.hub1 10 2 240\nalarm scan.hub1 24 1 180\nalarm scan.hub1 25 1 180\ntotal scan.hub1 120 121\n",
+          "note": "a row stands at the first second of its block, so the later minutes are silent"
+        },
+        {
+          "input": "9\n10 2\nadd scan.hub1 5 1\nadd scan.hub1 6 1\nadd scan.hub2 5 1\nshrink 30\nshrink 10\nadd scan.hub1 25 1\nadd scan.hub1 30 1\ntotal scan.hub1 0 31\n",
+          "note": "shrinking again with an earlier time opens nothing, and rows stay single"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          50,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          100,
+          1,
+          "mix"
+        ],
+        [
+          3,
+          50,
+          90,
+          2,
+          "alarm"
+        ],
+        [
+          4,
+          60,
+          30,
+          2,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          120,
+          1,
+          "alarm"
+        ],
+        [
+          6,
+          60,
+          60,
+          3,
+          "alarm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          600,
+          20,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          7200,
+          100,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          200,
+          2,
+          "alarm"
+        ],
+        [
+          10,
+          1500,
+          45,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The oldest time that may still be written follows from the largest `before` so far. Work it out once for the whole store, not for each series.",
+    "What does a row need so that both a sum over a long range and an average can be made from it?",
+    "Write one helper that gives count and sum of a series over a range. The alarm is that helper, asked once for each minute."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep one flat list of points of all series; a shrink sorts them into groups and builds the list anew. Every question walks through all of it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(blocks) per question, plus the points of 2 cut blocks",
+      "space": "O(points not shrunk + rows)",
+      "summary": "Each series is a map from block to its count, sum and points. A shrunk block has lost its points, and one number for the whole store says up to where blocks are shrunk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a downsampled row keep, and why is the average alone not enough?",
+    "back": "Count and sum. From them any longer range gets the right average; an average of averages forgets how many points each row had."
+  },
+  "related": [
+    "hld-clicks-by-minute",
+    "hld-jobs-with-leases"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaj points, baad me har block ki ek row",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size most` hai. Baaki har line ek call hai, arguments upar wale kram me: `add <name> <at> <value>`, `shrink <before>`, `total <name> <start> <end>` ya `alarm <name> <limit> <minutes> <now>`.",
+      "output_format": "Har call ki ek line: `add` ke liye `stored` ya `refused`; `shrink` ke liye number; `total` ke liye count aur sum; `alarm` ke liye `ring` ya `quiet`.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 10^4`, `1 ≤ most ≤ 100`\n- `0 ≤ at ≤ 10^6`, `0 ≤ value ≤ 10^6`, `0 ≤ before ≤ 10^6`\n- `0 ≤ start ≤ end ≤ 10^6`\n- `0 ≤ limit ≤ 10^6`, `1 ≤ minutes ≤ 30`, `60 × minutes ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek call hamesha hoti hai.",
+        "ties": "Average theek limit ke barabar ho to wo upar nahi hai."
+      },
+      "hints": [
+        "Sabse purana samay jo abhi bhi likha ja sakta hai, ab tak ke sabse bade `before` se nikalta hai. Use poore store ke liye ek baar nikalo, har series ke liye nahi.",
+        "Row me kya hona chahiye taaki usse lambi range ka sum aur average, dono ban sakein?",
+        "Ek helper likho jo ek series ka range par count aur sum de. Alarm wahi helper hai, har minute ke liye ek baar poocha gaya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari series ke points ki ek seedhi list rakho; shrink unhe groups me baant kar list phir banata hai. Har sawaal poori list par chalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har series block se uske count, sum aur points ka map hai. Chhote block ke points ja chuke hain, aur poore store ka ek number batata hai ki kahan tak blocks chhote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "199 tak sirf block 0 khatam hua hai. Uske 2 points ek row ban jaate hain jo second 0 par khadi hai, isliye 50 se shuru range me 90 wala point ab nahi hai, aur 0 se 50 ki range me poori row hai. `scan.p8812` series number 3 hoti, aur sirf 2 ho sakti hain."
+            },
+            {
+              "explanation": "Minute 1 ka average 40 hai aur minute 2 ka 90. 40 ki limit se 40 upar nahi hai. Minute 0 me koi point nahi, isliye 3 minutes par alarm nahi bajta. Shrink ke baad saare 3 points second 0 par, yaani minute 0 me hain, aur average lagbhag 56.7 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Downsample ki hui row me kya rakhna chahiye, aur sirf average kaafi kyun nahi?",
+        "back": "Count aur sum. Unse kisi bhi lambi range ka sahi average banta hai; averages ka average bhool jaata hai ki kis row me kitne points the."
+      }
+    }
+  }
+}

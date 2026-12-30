@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-courier-proofs-three-tiers",
+  "version": 1,
+  "title": "Three Tiers for Courier Delivery Proofs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage",
+      "cost"
+    ],
+    "patterns": [
+      "tiered-storage",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common idea of moving old files to cheaper and slower storage.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Storage that grows",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ gb_day ≤ 1000`, `2 ≤ keep_days ≤ 180`, `0 ≤ hot_room ≤ 200000`\n- `1 ≤` rows of `reads` `≤ 10`, first age 0, all ages below `keep_days`, `1 ≤ count ≤ 10^6`\n- `0 ≤ hot_percent ≤ 100`, `1 ≤ limit_ms ≤ 20000`, `0 ≤ warm_min ≤ 180`\n- `1 ≤ read_ms ≤ 20000`, `1 ≤ price ≤ 1000`, `0 ≤ fee ≤ 100`\n- `1 ≤ budget ≤ 10^12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "cases"
+    },
+    {
+      "name": "gb_day",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "keep_days",
+      "type": "int",
+      "min": 2,
+      "max": 180
+    },
+    {
+      "name": "hot_room",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "budget",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-storage-price-alone.py"
+      },
+      "expect": "WA",
+      "why": "Compares the tiers by the price of a GB only. The fees for reading photos back from cold can be more than what the cheap storage saves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-warm-bill-missed.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that warm bills a smallest number of days, so it plans a short stay in warm that costs as much as a long one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hot-as-long-as-it-fits.py"
+      },
+      "expect": "WA",
+      "why": "Fills the hot storage because it is there. Most of those photos are hardly read any more and pay the highest price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-warm-tier.py"
+      },
+      "expect": "WA",
+      "why": "Uses only hot and cold. Photos of middle age are then either stored too dearly or read too slowly."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 5000], [5, 300], [20, 20], [60, 1]], \"hot_room\": 300, \"hot_percent\": 80, \"read_ms\": [20, 100, 4000], \"limit_ms\": 100, \"price\": [200, 80, 20], \"fee\": [0, 1, 10], \"warm_min\": 10, \"budget\": 118000}\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 500], [5, 30], [20, 2], [60, 1]], \"hot_room\": 300, \"hot_percent\": 80, \"read_ms\": [20, 100, 4000], \"limit_ms\": 100, \"price\": [200, 80, 20], \"fee\": [0, 1, 10], \"warm_min\": 10, \"budget\": 90000}\n",
+          "expected": "{\"hot_days\": 20, \"warm_days\": 40}\nroom:ok hot_reads:ok read_time:ok cost:ok\n{\"hot_days\": 5, \"warm_days\": 50}\nroom:ok hot_reads:ok read_time:ok cost:ok\n",
+          "explanation": "In the first case 20 days in hot answer 29500 of 30340 reads, 40 days in warm 800 and cold 40. Storage costs 80000 and the reads 36000. In the second case every age below 60 is read far less, so hot storage pays off for 5 days only. Warm must then reach age 54, or the mean passes 100 ms: 50 days, 89600 in all."
+        },
+        {
+          "input": "2\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 5000], [5, 300], [20, 20], [60, 1]], \"hot_room\": 300, \"hot_percent\": 80, \"read_ms\": [20, 100, 4000], \"limit_ms\": 100, \"price\": [200, 80, 20], \"fee\": [0, 1, 10], \"warm_min\": 60, \"budget\": 122600}\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 5000], [5, 300], [20, 20], [60, 1]], \"hot_room\": 40, \"hot_percent\": 80, \"read_ms\": [20, 100, 4000], \"limit_ms\": 100, \"price\": [200, 80, 20], \"fee\": [0, 1, 10], \"warm_min\": 10, \"budget\": 100000000}\n",
+          "expected": "{\"hot_days\": 20, \"warm_days\": 60}\nroom:ok hot_reads:ok read_time:ok cost:ok\nnull\nno design\n",
+          "explanation": "Warm now bills at least 60 days. Since 60 days are paid anyway, the design uses all of them, which saves cold storage and cold fees: 122600 in all. In the second case hot has room for 4 days only. They answer 20000 of 30340 reads, about 66%, and 80% are asked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"gb_day\": 1, \"keep_days\": 2, \"reads\": [[0, 1]], \"hot_room\": 2, \"hot_percent\": 100, \"read_ms\": [1, 2, 3], \"limit_ms\": 1, \"price\": [3, 2, 1], \"fee\": [0, 0, 0], \"warm_min\": 0, \"budget\": 6}\n",
+          "note": "two days, all in hot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"gb_day\": 10, \"keep_days\": 10, \"reads\": [[0, 100]], \"hot_room\": 50, \"hot_percent\": 50, \"read_ms\": [10, 20, 40], \"limit_ms\": 15, \"price\": [100, 50, 10], \"fee\": [0, 0, 1], \"warm_min\": 3, \"budget\": 7500}\n",
+          "note": "the room is full, hot answers exactly its percent, the mean is exactly the limit and the budget is met"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 1]], \"hot_room\": 0, \"hot_percent\": 0, \"read_ms\": [20, 100, 4000], \"limit_ms\": 5000, \"price\": [200, 80, 20], \"fee\": [0, 1, 10], \"warm_min\": 10, \"budget\": 50000}\n",
+          "note": "nothing is asked of hot, and hardly anybody reads: all days in cold"
+        },
+        {
+          "input": "1\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 500], [5, 30], [20, 2], [60, 1]], \"hot_room\": 300, \"hot_percent\": 80, \"read_ms\": [20, 100, 4000], \"limit_ms\": 400, \"price\": [200, 150, 20], \"fee\": [0, 1, 10], \"warm_min\": 180, \"budget\": 92000}\n",
+          "note": "the smallest warm bill is so large that skipping warm wins"
+        },
+        {
+          "input": "1\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 2000], [4, 100], [30, 2], [60, 150], [71, 1]], \"hot_room\": 300, \"hot_percent\": 60, \"read_ms\": [20, 100, 4000], \"limit_ms\": 80, \"price\": [200, 80, 20], \"fee\": [0, 1, 10], \"warm_min\": 10, \"budget\": 158600}\n",
+          "note": "late claims: ages 60 to 70 are read more than the month before"
+        },
+        {
+          "input": "1\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 5000], [5, 300], [20, 20], [60, 1]], \"hot_room\": 1000, \"hot_percent\": 80, \"read_ms\": [20, 100, 4000], \"limit_ms\": 19, \"price\": [200, 80, 20], \"fee\": [0, 1, 10], \"warm_min\": 10, \"budget\": 100000000}\n",
+          "note": "the read time cannot hold, even with everything in hot"
+        },
+        {
+          "input": "1\n{\"gb_day\": 10, \"keep_days\": 100, \"reads\": [[0, 900], [40, 300]], \"hot_room\": 1000, \"hot_percent\": 80, \"read_ms\": [20, 100, 4000], \"limit_ms\": 100, \"price\": [100, 90, 60], \"fee\": [0, 8, 20], \"warm_min\": 10, \"budget\": 100000}\n",
+          "note": "warm is dearer than hot because of its fee"
+        },
+        {
+          "input": "1\n{\"gb_day\": 10, \"keep_days\": 30, \"reads\": [[0, 700], [3, 20]], \"hot_room\": 300, \"hot_percent\": 50, \"read_ms\": [20, 100, 4000], \"limit_ms\": 100, \"price\": [200, 80, 20], \"fee\": [0, 1, 30], \"warm_min\": 10, \"budget\": 43800}\n",
+          "note": "warm goes on to the last day, and cold is not used"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "small",
+          "bill"
+        ],
+        [
+          4,
+          5,
+          "small",
+          "late"
+        ],
+        [
+          5,
+          5,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          5,
+          "small",
+          "bill"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          20,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "large",
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          20,
+          "large",
+          "bill"
+        ],
+        [
+          10,
+          20,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`room` gives the most hot days and `hot_reads` the fewest. Every number between them has to be tried.",
+    "One warm day more costs storage and saves cold fees, so the best number of warm days depends on how often that age is still read.",
+    "There are at most 180 times 180 pairs. Prepare the reads of all ages below `a` as a running total, and each pair takes a few sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(keep³)",
+      "space": "O(1)",
+      "summary": "Run every pair of days in the simulator, which walks over all ages each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(keep²)",
+      "space": "O(keep)",
+      "summary": "Running totals of the reads by age give the reads of each tier at once. So every pair of days that room and hot reads allow is priced in a few steps, and the cheapest that is quick enough wins."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is cold storage dearer than warm, although a GB costs less there?",
+    "back": "When the files are still read often. Each read from cold has a fee, and the fees can pass what the cheap space saves."
+  },
+  "related": [
+    "hld-depot-camera-disks-copies",
+    "hld-marks-archive-split-plan"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Courier ke delivery proofs ke liye teen tiers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir ek line me chaaron zarooratein, har ek ke aage `ok` ya `fail` (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ gb_day ≤ 1000`, `2 ≤ keep_days ≤ 180`, `0 ≤ hot_room ≤ 200000`\n- `1 ≤` `reads` ki rows `≤ 10`, pehli age 0, saari ages `keep_days` se kam, `1 ≤ count ≤ 10^6`\n- `0 ≤ hot_percent ≤ 100`, `1 ≤ limit_ms ≤ 20000`, `0 ≤ warm_min ≤ 180`\n- `1 ≤ read_ms ≤ 20000`, `1 ≤ price ≤ 1000`, `0 ≤ fee ≤ 100`\n- `1 ≤ budget ≤ 10^12`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "`room` batata hai ki hot days zyada se zyada kitne ho sakte hain, aur `hot_reads` ki kam se kam kitne. Unke beech har number aazmana hai.",
+        "Ek warm day aur jodne se storage ka kharcha badhta hai aur cold ki fees bachti hain, isliye warm ke kitne din sahi hain, ye is par nirbhar hai ki us age ki photos ab bhi kitni padhi jaati hain.",
+        "Hot aur warm days ki zyada se zyada 180 guna 180 jodiyan hain. `a` se kam saari ages ke reads ka running total pehle bana lo, phir har jodi ka hisaab thode se steps me ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hot aur warm days ki har jodi ko simulator me chalao, jo har baar saari ages se guzarta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Age ke hisaab se reads ka running total ho to har tier ke reads turant mil jaate hain. Isliye room aur hot reads ke andar aane wali har jodi ka daam thode se steps me nikalta hai, aur jo jodiyan kaafi tez hain unme sabse sasti jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle case me 20 din hot me 30340 me se 29500 reads ka jawab dete hain, 40 din warm me 800 ka aur cold 40 ka. Storage 80000 ka hai aur reads 36000 ke. Doosre case me 60 se kam har age bahut kam padhi jaati hai, isliye hot storage sirf 5 din ke liye faayda deta hai. Tab warm ko age 54 tak jaana padta hai, warna ausat 100 ms se upar chala jaata hai: 50 din, kul 89600."
+            },
+            {
+              "explanation": "Warm ab kam se kam 60 din ka bill leta hai. Jab 60 din ka paisa dena hi hai, to design poore 60 din use karta hai, jisse cold ka storage aur fees bachti hain: kul 122600. Doosre case me hot me sirf 4 din ki jagah hai. Wo 30340 me se 20000 reads ka jawab dete hain, lagbhag 66%, aur 80% chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cold storage warm se mehenga kab padta hai, jabki wahan ek GB sasta hai?",
+        "back": "Jab files ab bhi baar baar padhi jaati hain. Cold se har read ki fee lagti hai, aur ye fees sasti jagah se hui bachat se zyada ho sakti hain."
+      }
+    }
+  }
+}

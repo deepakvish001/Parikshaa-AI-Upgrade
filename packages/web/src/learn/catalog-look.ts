@@ -172,6 +172,22 @@ const LLD_STAGES: readonly Look[] = [
 ];
 export const lldStageLook = (id: string): Look => LLD_STAGES[Number(id.slice(1))] ?? look("design", "navy");
 
+/** The stages of HLD Problems in order, H0 to H10: scope, numbers, building blocks, data, cache, queues, staying right, failure, the simulator, case studies, the interview. */
+const HLD_STAGES: readonly Look[] = [
+  look("chat", "orange"),
+  look("math", "violet"),
+  look("cn", "teal"),
+  look("dbms", "blue"),
+  look("gauge", "green"),
+  look("route", "sky"),
+  look("lock", "gold"),
+  look("gear", "red"),
+  look("tuning", "slate"),
+  look("design", "navy"),
+  look("target", "pink"),
+];
+export const hldStageLook = (id: string): Look => HLD_STAGES[Number(id.slice(1))] ?? look("design", "gold");
+
 /** The colour the staff gave a card (console, Catalog), for one of their own. */
 const BY_TONE: Readonly<Record<CoverTone, Tone>> = { pen: "blue", teal: "teal", coin: "gold", ai: "violet" };
 

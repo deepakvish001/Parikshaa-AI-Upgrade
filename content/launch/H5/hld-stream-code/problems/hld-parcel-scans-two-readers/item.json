@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-parcel-scans-two-readers",
+  "version": 1,
+  "title": "Parcel Scans Read by Two Offices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "message-log",
+      "consumer-groups"
+    ],
+    "patterns": [
+      "append-only-log",
+      "consumer-offsets"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a partitioned log read by consumer groups.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Stream pieces in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `parts`. Every other line is one call: `add <key> <text>`, `join <group> <old or new>`, `read <group> <part> <limit>`, `commit <group>`, `restart <group>` or `lag <group>`.",
+  "output_format": "For `add`, the partition and the offset. For `read`, the texts with a space between them, or `-` for an empty list. For `lag`, the number. The other calls print nothing.",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ parts ≤ 20`, `0 ≤ part < parts`, `1 ≤ limit ≤ 1000`\n- `key`, `text`, `group`: 1 to 8 lower-case letters or digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "parts",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no call prints anything, the output is empty.",
+    "ties": "Calls happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saves-while-reading.py"
+      },
+      "expect": "WA",
+      "why": "Moves the saved position with every read, so scans that were read but not finished before a crash are never seen again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-group-starts-at-restart.py"
+      },
+      "expect": "WA",
+      "why": "Saves no position for a group that joins with `new`, so a crash before the first commit sends it to the end of that moment and it skips scans."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lag-from-read-position.py"
+      },
+      "expect": "WA",
+      "why": "Counts the lag from the read position, so scans in the hands of a group that has not saved them look finished."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reading-removes-the-scan.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one shared position for a partition, as a plain queue does, so a scan read by one office is gone for the other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n2\njoin track old\nadd a s1\nadd b s2\nadd a s3\njoin bill new\nread track 1 5\nread bill 1 5\nadd a s4\nread bill 1 5\nread track 1 5\n",
+          "expected": "1 0\n0 0\n1 1\ns1 s3\n-\n1 2\ns4\ns4\n",
+          "explanation": "The code of `a` is 97 and that of `b` is 98, so with 2 partitions `a` goes to 1 and `b` to 0. `bill` joins with `new` after three scans, so it gets only `s4`. `track` still gets `s4` too."
+        },
+        {
+          "input": "13\n2\nadd a s1\njoin bill new\nadd a s2\nadd a s3\nadd b s4\nread bill 1 1\nlag bill\ncommit bill\nread bill 1 1\nlag bill\nrestart bill\nread bill 1 9\n",
+          "expected": "1 0\n1 1\n1 2\n0 0\ns2\n3\ns3\n2\ns3\n",
+          "explanation": "The first lag is 3, for reading `s2` saved nothing yet. After the commit 2 scans are left: `s3` and `s4`. `s3` was read but not saved, so it comes again after the restart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\nadd a s1\n",
+          "note": "one scan, no group"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1\njoin g old\nadd a s1\nadd b s2\nread g 0 2\nread g 0 1\ncommit g\nlag g\n",
+          "note": "a limit exactly as large as what is left, then nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n3\nadd a s1\nadd b s2\nadd c s3\njoin g new\nadd a s4\nadd b s5\nrestart g\nread g 1 9\nread g 2 9\nread g 0 9\nlag g\n",
+          "note": "a new group crashes before its first commit: it must not lose the scans added since it joined"
+        },
+        {
+          "input": "16\n3\njoin g old\nadd a s1\nadd b s2\nadd c s3\nread g 0 1\nread g 1 1\ncommit g\nread g 2 1\nadd a s4\nread g 1 1\nrestart g\nread g 0 1\nread g 1 1\nread g 2 1\nlag g\n",
+          "note": "commit saves all partitions, restart takes all of them back"
+        },
+        {
+          "input": "14\n1\njoin x old\njoin y old\nadd a s1\nadd a s2\nread x 0 2\ncommit x\nread y 0 1\nrestart y\nrestart x\nread y 0 2\nread x 0 2\nlag x\nlag y\n",
+          "note": "two groups at the same partition, one of them crashes"
+        },
+        {
+          "input": "13\n1\nadd a s1\nadd a s2\njoin g old\nread g 0 1\ncommit g\ncommit g\nread g 0 1\nrestart g\ncommit g\nrestart g\nread g 0 1\nlag g\n",
+          "note": "restart twice, commit twice, and a commit after a restart saves nothing new"
+        },
+        {
+          "input": "10\n2\njoin g new\nread g 0 5\nread g 1 5\ncommit g\nadd b s1\nlag g\nread g 0 5\nrestart g\nread g 0 5\n",
+          "note": "reads of an empty partition do not move anything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          2,
+          "crash"
+        ],
+        [
+          2,
+          50,
+          3,
+          2,
+          "crash"
+        ],
+        [
+          3,
+          60,
+          1,
+          3,
+          "crash"
+        ],
+        [
+          4,
+          60,
+          4,
+          3,
+          "busy"
+        ],
+        [
+          5,
+          80,
+          2,
+          4,
+          "crash"
+        ],
+        [
+          6,
+          80,
+          5,
+          3,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          20,
+          8,
+          "busy"
+        ],
+        [
+          8,
+          3000,
+          6,
+          30,
+          "crash"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2500,
+          1,
+          5,
+          "crash"
+        ],
+        [
+          10,
+          2500,
+          3,
+          3,
+          "crash"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Reading takes nothing out of a partition. What then has to change when a group reads?",
+    "Give each group two lists of numbers, one number for each partition in each list.",
+    "A group that joins with `new` has a saved position from its first moment. Fill in both lists in `join`, as two separate copies."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q) for each group",
+      "summary": "Keep all scans in one flat list and, for each group, the sets of scans it has read and saved. Every call walks the whole list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) to append, O(limit) to read, O(parts) for the rest",
+      "space": "O(scans + groups · parts)",
+      "summary": "One list for each partition that only grows, and for each group two small lists of offsets. A group costs a few numbers, however many scans there are."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a log with consumer groups, what does a group own?",
+    "back": "Only its offsets, one for each partition. The messages stay for all groups; a restart goes back to the saved offsets."
+  },
+  "related": [
+    "hld-meter-areas-fewest-moves",
+    "hld-coupons-once-after-crash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do offices wahi parcel scans padhte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `parts` hai. Baaki har line ek call hai: `add <key> <text>`, `join <group> <old or new>`, `read <group> <part> <limit>`, `commit <group>`, `restart <group>` ya `lag <group>`.",
+      "output_format": "`add` ke liye partition aur offset. `read` ke liye texts, beech me space, ya khaali list par `-`. `lag` ke liye number. Baaki calls kuch print nahi karti.",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ parts ≤ 20`, `0 ≤ part < parts`, `1 ≤ limit ≤ 1000`\n- `key`, `text`, `group`: 1 se 8 chhote letters ya digits",
+      "statement_rules": {
+        "output_when_empty": "Agar koi call kuch print nahi karti, to output khaali hai.",
+        "ties": "Calls diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Padhne se partition me se kuch nahi nikalta. To group ke padhne par kya badalna chahiye?",
+        "Har group ko numbers ki do lists do, har list me har partition ka ek number.",
+        "`new` se join karne wale group ki saved position pehle pal se hoti hai. `join` me hi dono lists bharo, do alag copies ki tarah."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare scans ek hi list me rakho, aur har group ke liye padhe hue aur saved scans ke sets. Har call poori list par chalti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har partition ki ek list jo sirf badhti hai, aur har group ke liye offsets ki do chhoti lists. Scans kitne bhi hon, ek group ka kharch bas kuch numbers hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a` ka code 97 aur `b` ka 98 hai, isliye 2 partitions me `a` partition 1 me aur `b` partition 0 me jaata hai. `bill` teen scans ke baad `new` se join karta hai, isliye use sirf `s4` milta hai. `track` ko bhi `s4` milta hai."
+            },
+            {
+              "explanation": "Pehla lag 3 hai, kyunki `s2` padhne se abhi kuch saved nahi hua. Commit ke baad 2 scans bachte hain: `s3` aur `s4`. `s3` padha gaya tha par saved nahi, isliye restart ke baad phir aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Consumer groups wale log me group ki apni cheez kya hoti hai?",
+        "back": "Sirf uske offsets, har partition ka ek. Messages sab groups ke liye rehte hain; restart saved offsets par wapas jaata hai."
+      }
+    }
+  }
+}

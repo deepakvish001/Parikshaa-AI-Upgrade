@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-bus-pass-servers-health",
+  "version": 1,
+  "title": "Sick Servers at the Bus Pass Counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "load-balancing",
+      "failure"
+    ],
+    "patterns": [
+      "health-check",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of health checks with separate limits for out and back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "A load balancer in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `n`, `m` and then the names of the servers in order. Every other line is `good <name>` or `bad <name>`, a health check, or `pass`, a request that needs a server.",
+  "output_format": "For each `pass`, a line with the name of the server that `pick()` returned.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- 1 to 20 servers with different names\n- `1 ≤ n ≤ 10`, `1 ≤ m ≤ 10`\n- every checked name is in the list",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is no `pass`, nothing is printed.",
+    "no_answer": "There is always an answer: when all servers are out, all are used in turn."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bad-answers-add-up.py"
+      },
+      "expect": "WA",
+      "why": "Never sets the count back after an answer that fits the state, so a healthy server with a rare bad answer goes out in the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-back-after-one-good.py"
+      },
+      "expect": "WA",
+      "why": "Brings a server back after its first good answer, so a server that comes and goes gets requests each time it wakes up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turn-in-the-short-list.py"
+      },
+      "expect": "WA",
+      "why": "Uses the turn as an index into the list of servers that are in, so each time a server goes out the turn jumps to somebody else."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-when-nobody-is-in.py"
+      },
+      "expect": "WA",
+      "why": "Sends every request to the first server when all are out, so the whole crowd falls on one sick server."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\n2 2 p1 p2 p3\nbad p2\nbad p2\npass\npass\npass\ngood p2\nbad p2\ngood p2\npass\ngood p2\npass\npass\npass\n",
+          "expected": "p1\np3\np1\np3\np1\np2\np3\n",
+          "explanation": "2 bad answers put `p2` out. Its answers good, bad, good do not bring it back, because the bad one sets the count to 0. The next good one is the second in a row, and `p2` is in again."
+        },
+        {
+          "input": "10\n1 3 p1 p2\npass\nbad p1\npass\nbad p2\npass\npass\ngood p2\ngood p2\ngood p2\n",
+          "expected": "p1\np2\np1\np2\n",
+          "explanation": "With `n` 1, a single bad answer is enough. After `bad p2` both servers are out, so both are used in turn, as if they were in. Nothing is printed for the checks at the end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 p1\npass\n",
+          "note": "one server, one request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n3 1 p1 p2\nbad p1\nbad p1\npass\npass\nbad p1\npass\npass\n",
+          "note": "one bad answer short of the limit, then at the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n2 1 p1 p2\nbad p1\ngood p1\nbad p1\npass\npass\nbad p1\npass\npass\n",
+          "note": "a good answer between bad ones sets the count back"
+        },
+        {
+          "input": "11\n2 1 p1 p2\nbad p1\nbad p1\nbad p1\nbad p1\ngood p1\nbad p1\npass\npass\nbad p1\npass\n",
+          "note": "bad answers while out leave nothing behind when the server is back"
+        },
+        {
+          "input": "9\n1 1 p1 p2 p3 p4\npass\npass\nbad p1\npass\npass\npass\ngood p1\npass\n",
+          "note": "the turn stays at its place in the full list when a server before it goes out"
+        },
+        {
+          "input": "12\n1 2 p1 p2 p3\npass\nbad p1\nbad p2\nbad p3\npass\npass\npass\ngood p3\ngood p3\npass\npass\n",
+          "note": "all out: the turn goes on, and the first one back takes all"
+        },
+        {
+          "input": "10\n1 2 p1 p2\nbad p1\nbad p2\ngood p2\npass\npass\ngood p2\npass\npass\npass\n",
+          "note": "requests while all are out do not break a count"
+        },
+        {
+          "input": "6\n2 2 p1\nbad p1\nbad p1\npass\nbad p1\npass\n",
+          "note": "the only server is out and still gets the requests"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          3,
+          1,
+          2,
+          "mixed"
+        ],
+        [
+          3,
+          60,
+          4,
+          2,
+          3,
+          "mixed"
+        ],
+        [
+          4,
+          60,
+          2,
+          2,
+          2,
+          "dark"
+        ],
+        [
+          5,
+          60,
+          5,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          3,
+          3,
+          2,
+          "dark"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          20,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          12,
+          2,
+          3,
+          "dark"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          4,
+          3,
+          3,
+          "mixed"
+        ],
+        [
+          10,
+          1500,
+          3,
+          2,
+          4,
+          "dark"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a good answer mean for a server that is in, and what for one that is out? Write the 4 cases in a small table.",
+    "In 2 of the 4 cases the answer agrees with the state, and the count goes to 0. In the other 2 the count grows.",
+    "Keep the turn as an index into the full list. Do not make a shorter list of the servers that are in and count along that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per request",
+      "space": "O(q)",
+      "summary": "Keep only the history of answers of each server. For each request play all histories again to learn who is in, and turn the whole list round so that the server just used comes last."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per check, O(s) per request with s servers",
+      "space": "O(s)",
+      "summary": "For each server its state and one count of answers that speak against that state. The turn is an index into the full list, and a request walks on from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a health check need a count of bad answers and another count of good ones, both in a row?",
+    "back": "One lost answer must not throw a good server out, and one lucky answer must not bring a sick one back. Any answer that fits the present state sets the count to 0."
+  },
+  "related": [
+    "hld-toll-booths-take-turns",
+    "hld-video-server-least-watched",
+    "hld-saree-shop-sticky-cart"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus pass counter ke bimaar server",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line me `n`, `m` aur phir servers ke naam kram se hain. Baaki har line `good <name>` ya `bad <name>` hai, yaani ek health check, ya `pass`, yaani ek request jise server chahiye.",
+      "output_format": "Har `pass` ke liye ek line: us server ka naam jo `pick()` ne lautaya.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- alag naam ke 1 se 20 servers\n- `1 ≤ n ≤ 10`, `1 ≤ m ≤ 10`\n- check hone wala har naam list me hai",
+      "statement_rules": {
+        "output_when_empty": "Koi `pass` na ho to kuch print nahi hota.",
+        "no_answer": "Har request ko hamesha koi server milta hai: saare servers out hon to sab baari baari se use hote hain."
+      },
+      "hints": [
+        "In server ke liye achhe jawab ka kya matlab hai, aur out server ke liye kya? 4 cases ek chhoti table me likho.",
+        "4 me se 2 cases me jawab state se mel khaata hai, aur ginti 0 hoti hai. Baaki 2 me ginti badhti hai.",
+        "Baari ko poori list ka index rakho. Sirf in servers ki chhoti list banakar us par mat gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har server ke jawabon ki sirf history rakho. Har request par saari history phir se chalao taaki pata chale kaun in hai, aur poori list ko ghumao taaki abhi use hua server aakhri ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har server ka state aur un jawabon ki ek ginti jo us state ke khilaaf hain. Baari poori list ka index hai, aur request wahan se aage chalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 bure jawab `p2` ko out karte hain. Uske baad ke jawab good, bad, good use wapas nahi laate, kyunki bura jawab ginti 0 karta hai. Agla good lagataar doosra hai, aur `p2` phir in hai."
+            },
+            {
+              "explanation": "`n` 1 ho to ek hi bura jawab kaafi hai. `bad p2` ke baad dono servers out hain, isliye dono baari se use hote hain, jaise in hon. End ke checks ke liye kuch print nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Health check ko bure jawab ki ginti aur achhe jawab ki alag ginti kyun chahiye, dono lagataar?",
+        "back": "Ek khoya hua jawab achhe server ko bahar na kare, aur ek kismat ka jawab bimaar ko wapas na laaye. Jo jawab abhi ke state se mel khaata hai wo ginti 0 karta hai."
+      }
+    }
+  }
+}

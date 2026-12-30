@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-bucket-for-exam-results",
+  "version": 1,
+  "title": "Fair Turns on Exam Result Day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "rate-limiting"
+    ],
+    "patterns": [
+      "token-bucket",
+      "lazy-refill"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a token bucket for each user.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Rate limits and shedding in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size tokens seconds`. Every other line is `ask <now> <user> <cost>`.",
+  "output_format": "For each `ask`, a line with the user and `served`, or the user, `wait` and the number of seconds.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 1000`, `1 ≤ tokens ≤ 1000`, `1 ≤ seconds ≤ 3600`\n- `1 ≤ cost ≤ size`\n- `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "tokens",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "seconds",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "ties": "Several requests may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-part-of-token.py"
+      },
+      "expect": "WA",
+      "why": "Rounds each refill down to whole tokens and still moves the time on, so a student who asks often never gets the parts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bucket-without-top.py"
+      },
+      "expect": "WA",
+      "why": "Never cuts the level at the size, so a student who was away for an hour may send a huge burst."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-bucket-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a single bucket, so one student who refreshes all the time takes everybody's turn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wait-rounded-down.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the wait down, so the student comes back a second too early and is refused again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n3 1 2\nask 0 ravi 2\nask 0 ravi 2\nask 0 meena 3\nask 2 ravi 2\nask 8 ravi 3\nask 8 ravi 1\n",
+          "expected": "ravi served\nravi wait 2\nmeena served\nravi served\nravi served\nravi wait 2\n",
+          "explanation": "After the first request `ravi` has 1 token and needs 2; 1 token takes 2 seconds. `meena` has a full bucket of her own. From 2 to 8 `ravi` gains 3 tokens, which pays for the cost of 3."
+        },
+        {
+          "input": "6\n3 2 5\nask 0 r1 2\nask 1 r1 2\nask 3 r1 2\nask 4 r1 1\nask 5 r1 1\n",
+          "expected": "r1 served\nr1 wait 2\nr1 served\nr1 wait 1\nr1 served\n",
+          "explanation": "At 1 the bucket holds 1 + 2/5; the missing 3/5 takes 1.5 seconds, so the wait is 2. At 3 it holds 2 + 1/5 and pays 2. At 4 it holds 3/5, and at 5 exactly 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1\nask 0 a 1\n",
+          "note": "one request on a full bucket"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1 3600\nask 0 a 1\nask 1 a 1\nask 3599 a 1\nask 3600 a 1\n",
+          "note": "one second before the token is whole, and exactly when it is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1 2 7\nask 0 a 1\nask 1 a 1\nask 2 a 1\nask 3 a 1\nask 4 a 1\nask 5 a 1\nask 7 a 1\nask 8 a 1\n",
+          "note": "asking every second must not lose the parts"
+        },
+        {
+          "input": "5\n2 3 1\nask 0 a 2\nask 1000 a 2\nask 1000 a 1\nask 1001 a 2\n",
+          "note": "a long rest fills the bucket only to its size"
+        },
+        {
+          "input": "4\n4 1 1\nask 500 a 4\nask 500 a 1\nask 503 a 4\n",
+          "note": "the first request comes late: the bucket is just full"
+        },
+        {
+          "input": "6\n5 1 1\nask 0 a 4\nask 0 a 5\nask 0 a 5\nask 0 a 1\nask 1 a 1\n",
+          "note": "a refused request costs nothing"
+        },
+        {
+          "input": "7\n2 1 4\nask 3 a 2\nask 3 b 1\nask 3 a 1\nask 3 b 1\nask 7 b 2\nask 7 a 1\n",
+          "note": "2 students at the same second"
+        },
+        {
+          "input": "6\n2 3 5\nask 0 a 1\nask 2 a 1\nask 3 a 2\nask 4 a 2\nask 5 a 2\n",
+          "note": "the part above a full bucket is lost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          2,
+          5,
+          2,
+          "often"
+        ],
+        [
+          2,
+          40,
+          5,
+          3,
+          7,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          4,
+          1,
+          3,
+          3,
+          "gaps"
+        ],
+        [
+          4,
+          60,
+          1,
+          3,
+          8,
+          2,
+          "often"
+        ],
+        [
+          5,
+          60,
+          7,
+          5,
+          3,
+          3,
+          "often"
+        ],
+        [
+          6,
+          60,
+          10,
+          7,
+          11,
+          2,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          1000,
+          999,
+          3600,
+          40,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          50,
+          7,
+          60,
+          12,
+          "often"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          2,
+          3,
+          1000,
+          1,
+          "often"
+        ],
+        [
+          10,
+          1800,
+          20,
+          11,
+          13,
+          5,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "No timer has to fill the buckets. What does a bucket need to remember so that you can work out its level when somebody asks?",
+    "Choose a smaller unit than a token, so small that every second adds a whole number of them.",
+    "Count in parts of `1 / seconds` of a token. A second adds `tokens` parts, a request takes `cost * seconds`, and the bucket holds `size * seconds`. The wait is a division rounded up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q + wait) per request",
+      "space": "O(q)",
+      "summary": "Keep every served request of the student, play the bucket again from the first one with exact fractions, and try the waits 1, 2, 3 and so on."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per request",
+      "space": "O(users)",
+      "summary": "2 whole numbers a student: the level in parts of 1/seconds of a token, and the time it was worked out. The refill is added only when the student asks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a token bucket refill without a timer and without floats?",
+    "back": "Keep the level and the time of the last look. When asked, add seconds passed × rate, cut at the size. Count in parts of a token so small that each second adds a whole number."
+  },
+  "related": [
+    "hld-window-for-mandi-prices",
+    "hld-one-limit-many-bill-servers",
+    "hld-tiffin-route-limit-adapts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Result ke din sabki baari",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size tokens seconds` hai. Baaki har line `ask <now> <user> <cost>` hai.",
+      "output_format": "Har `ask` ke liye ek line: user aur `served`, ya user, `wait` aur seconds ki sankhya.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 1000`, `1 ≤ tokens ≤ 1000`, `1 ≤ seconds ≤ 3600`\n- `1 ≤ cost ≤ size`\n- `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "ties": "Kai requests ka samay ek ho sakta hai; unhe usi order me lo jisme wo di gayi hain."
+      },
+      "hints": [
+        "Bucket bharne ke liye kisi timer ki zaroorat nahi. Bucket ko kya yaad rakhna hai taaki poochne par tum uska level nikaal sako?",
+        "Token se chhoti unit chuno, itni chhoti ki har second me uski poori sankhya jude.",
+        "Token ke `1 / seconds` hisson me gino. Ek second `tokens` hisse jodta hai, request `cost * seconds` leti hai, aur bucket me `size * seconds` aate hain. Wait ek division hai, upar ko round kiya hua."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Student ki har serve hui request rakho, pehli se bucket ko exact fractions ke saath phir chalao, aur wait ke liye 1, 2, 3 aage tak try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har student ke 2 poore number: token ke 1/seconds hisson me level, aur wo samay jab level nikaala gaya. Refill tabhi judta hai jab student poochta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli request ke baad `ravi` ke paas 1 token hai aur 2 chahiye; 1 token 2 seconds me aata hai. `meena` ka apna bhara bucket hai. 2 se 8 tak `ravi` ko 3 tokens milte hain, jisse 3 ka cost nikal aata hai."
+            },
+            {
+              "explanation": "1 par bucket me 1 + 2/5 hai; baaki 3/5 me 1.5 seconds lagte hain, isliye wait 2 hai. 3 par 2 + 1/5 hai aur 2 de deta hai. 4 par 3/5 hai, aur 5 par theek 1."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Token bucket bina timer aur bina float ke kaise bharta hai?",
+        "back": "Level aur pichhli baar ka samay rakho. Poochne par beete seconds × rate jodo, size par kaato. Token ke itne chhote hisson me gino ki har second poori sankhya jode."
+      }
+    }
+  }
+}

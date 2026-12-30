@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-shared-notes-that-expire",
+  "version": 1,
+  "title": "Lab Notes That Go Away on Time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage",
+      "expiry"
+    ],
+    "patterns": [
+      "content-dedup",
+      "reference-count",
+      "expiry-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a text sharing service with expiry, a view limit and equal contents stored once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Shared text notes",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Every other line is one of these:\n\n- `add <now> <name> <text> <life> <views>`\n- `open <now> <name>`\n- `keep <now> <name> <life>`\n- `sweep <now>`",
+  "output_format": "One line for each line of the input after the first:\n\n- `add`: `added` or `busy`\n- `open`: the text, or `none`\n- `keep`: `kept` or `none`\n- `sweep`: two numbers with a space between them: how many texts are on the shelf after it, and how many characters they have in all",
+  "constraints": "- `1 ≤ q ≤ 10000`\n- `0 ≤ now ≤ 10^6`, `1 ≤ life ≤ 10^6`, `0 ≤ views ≤ 100`\n- A name has 1 to 10 small letters and digits, a text 1 to 30 small letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "life",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "views",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the first; a sweep of an empty shelf prints 0 0.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-a-shared-text.py"
+      },
+      "expect": "WA",
+      "why": "Drops the text with the first note that goes, although another live note with the same text still needs it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-an-old-end.py"
+      },
+      "expect": "WA",
+      "why": "Lets a note go when its first end time comes up in the heap, although it was kept longer or the name now belongs to a new note."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-only-at-a-sweep.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the end of a note to the sweep, so between two sweeps a note opens after its time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-views-count-for-the-text.py"
+      },
+      "expect": "WA",
+      "why": "Counts the views of all notes with one text together, so opening one note uses up the views of another."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nadd 0 a hello 10 2\nadd 1 b hello 5 0\nsweep 1\nopen 2 a\nopen 3 a\nopen 4 a\nsweep 4\nkeep 5 b 2\nsweep 7\nopen 7 b\n",
+          "expected": "added\nadded\n1 5\nhello\nhello\nnone\n1 5\nkept\n0 0\nnone\n",
+          "explanation": "Both notes share one text of 5 characters. `a` is over after its 2 views, but `b` still needs the text at 4. The `keep` at 5 gives `b` the new end 7, and at 7 it is no longer live."
+        },
+        {
+          "input": "11\nadd 0 log error 5 0\nkeep 3 log 10\nsweep 6\nadd 7 log ok 4 1\nopen 13 log\nadd 13 log ok 9 1\nsweep 13\nkeep 14 log 2\nsweep 15\nopen 15 log\nsweep 15\n",
+          "expected": "added\nkept\n1 5\nbusy\nnone\nadded\n1 2\nkept\n1 2\nok\n0 0\n",
+          "explanation": "The first end of `log` was 5, but `keep` moved it to 13, so the text is still there at 6 and the name is busy at 7. At 13 the note is over and the name is free. The new note's one view at 15 returns `ok` and ends it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsweep 0\n",
+          "note": "a sweep of an empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd 3 a print 4 0\nopen 6 a\nopen 7 a\nkeep 7 a 5\nsweep 7\n",
+          "note": "the last second of a note and its end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nadd 0 a loop 2 0\nkeep 2 a 9\nopen 3 a\nadd 3 a tree 5 0\nopen 3 a\nsweep 3\n",
+          "note": "a note that is over must not come back by a keep"
+        },
+        {
+          "input": "7\nadd 0 a one 5 1\nopen 1 a\nadd 2 a two 20 0\nsweep 5\nopen 6 a\nsweep 21\nsweep 22\n",
+          "note": "a name used again must live past the end of the old note"
+        },
+        {
+          "input": "8\nadd 0 a same 9 1\nadd 0 b same 9 2\nopen 1 a\nopen 1 a\nopen 1 b\nsweep 1\nopen 2 b\nsweep 2\n",
+          "note": "equal texts, each note with its own views"
+        },
+        {
+          "input": "6\nadd 0 a graph 100 0\nadd 0 b graph 50 0\nkeep 1 a 2\nsweep 3\nopen 3 a\nsweep 50\n",
+          "note": "a keep that makes the life shorter"
+        },
+        {
+          "input": "7\nadd 0 a sum 2 0\nadd 2 a sum 2 0\nadd 3 b sum 2 0\nsweep 4\nsweep 5\nadd 5 c sum 1 0\nsweep 5\n",
+          "note": "equal texts one after the other, with no sweep between"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          2,
+          2,
+          "short"
+        ],
+        [
+          2,
+          40,
+          3,
+          2,
+          "keep"
+        ],
+        [
+          3,
+          50,
+          3,
+          3,
+          "views"
+        ],
+        [
+          4,
+          60,
+          4,
+          3,
+          "short"
+        ],
+        [
+          5,
+          60,
+          3,
+          2,
+          "keep"
+        ],
+        [
+          6,
+          60,
+          6,
+          8,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          10000,
+          900,
+          60,
+          "long"
+        ],
+        [
+          8,
+          10000,
+          40,
+          10,
+          "keep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          5,
+          3,
+          "keep"
+        ],
+        [
+          10,
+          1500,
+          6,
+          4,
+          "views"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 1 two notes have the text `hello`. What must you know about a text before you may drop it?",
+    "Write one method that lets a note go: it takes the note out and counts one user less for its text. End time and last view can both call it.",
+    "A heap of (end, name) tells a sweep which notes to look at. After a `keep`, or when a name is used again, an old pair is still in the heap: check the note itself before you let it go."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep every note in a list for ever and look through the whole list each time. Right, but a sweep then costs as much as all notes ever made."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log q) per call on average",
+      "space": "O(q)",
+      "summary": "A dict of notes, a count of users for each stored text, and a heap of end times. A sweep takes only the ends that have come, and checks the note itself before it lets it go."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Equal texts are stored once. When may the text be thrown away?",
+    "back": "When the last live note that uses it is gone. Keep a count of users for each text; ends and views belong to the notes."
+  },
+  "related": [
+    "hld-short-links-never-reused",
+    "hld-direct-chat-many-devices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Samay par gayab hone wale lab notes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Baaki har line inme se ek hai:\n\n- `add <now> <name> <text> <life> <views>`\n- `open <now> <name>`\n- `keep <now> <name> <life>`\n- `sweep <now>`",
+      "output_format": "Pehli ke baad input ki har line ke liye ek line:\n\n- `add`: `added` ya `busy`\n- `open`: text, ya `none`\n- `keep`: `kept` ya `none`\n- `sweep`: do numbers, beech me ek space: uske baad shelf par kitne texts hain, aur unme kul kitne characters hain",
+      "constraints": "- `1 ≤ q ≤ 10000`\n- `0 ≤ now ≤ 10^6`, `1 ≤ life ≤ 10^6`, `0 ≤ views ≤ 100`\n- Naam me 1 se 10 chhote letters aur digits hain, text me 1 se 30 chhote letters",
+      "statement_rules": {
+        "output_when_empty": "Pehli line ke baad kam se kam ek line hamesha hoti hai; khaali shelf ka sweep 0 0 print karta hai.",
+        "ties": "Kai lines ka samay ek hi ho sakta hai; unhe usi order me chalao jisme wo di gayi hain."
+      },
+      "hints": [
+        "Sample 1 me do notes ka text `hello` hai. Text drop karne se pehle uske baare me kya pata hona chahiye?",
+        "Ek method likho jo note ko jaane de: wo note ko hataye aur uske text ka ek user kam gine. Expiry aur aakhri view dono use call kar sakte hain.",
+        "(expiry, naam) ka heap sweep ko batata hai ki kaunse notes dekhne hain. `keep` ke baad, ya naam dobara istemaal hone par, purani jodi heap me reh jaati hai: jaane dene se pehle note ko khud dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har note hamesha ek list me rakho aur har baar poori list dekho. Sahi hai, par tab ek sweep ka kharch ab tak ke saare notes jitna hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Notes ka dict, har stored text ke users ki ginti, aur expiry ke samay ka heap. Sweep sirf wo expiry uthata hai jinka samay aa chuka hai, aur note ko jaane dene se pehle khud note dekhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono notes ka ek hi text hai, 5 characters ka. `a` apne 2 views ke baad khatam hai, par 4 par `b` ko text abhi chahiye. 5 par `keep` `b` ki expiry 7 kar deta hai, aur 7 par wo live nahi hai."
+            },
+            {
+              "explanation": "`log` ki pehli expiry 5 thi, par `keep` ne use 13 kar di, isliye 6 par text abhi hai aur 7 par naam busy hai. 13 par note khatam hai aur naam khaali. Naye note ka akela view 15 par `ok` lautata hai aur use khatam karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek jaise texts ek baar store hote hain. Text kab phenk sakte hain?",
+        "back": "Jab use istemaal karne wala aakhri live note chala jaaye. Har text ke users gino; expiry aur views notes ke hote hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-mela-cab-surge-price",
+  "version": 1,
+  "title": "Cab Prices While the Mela Lets Out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "sliding-window",
+      "pricing"
+    ],
+    "patterns": [
+      "sliding-window",
+      "smoothing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a price that follows demand and supply by area.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that build the core",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is a JSON object with `window`, `hold`, `step`, `cap` and `near`. Every other line is `ping <now> <at> <cab> <area>`, with `-` for `None`, `ask <now> <area> <rider>` or `tick <now>`. If A is near B, B is near A; no area is its own neighbour.",
+  "output_format": "For each `ask`, a line with the rider and the percent. For each `tick`, a line with `tick`, the time and `area=percent` for every area, sorted by name.",
+  "constraints": "- `2 ≤ q ≤ 3000`\n- `1 ≤ window, hold ≤ 3600`, `1 ≤ step ≤ 400`, `100 ≤ cap ≤ 500`\n- `1 ≤ areas ≤ 20`\n- `0 ≤ at ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "hold",
+      "type": "int",
+      "min": 1,
+      "max": 3600
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 100,
+      "max": 500
+    },
+    {
+      "name": "areas",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there are only pings, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given, and an ask just before a tick of the same second counts in it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-arrived-ping-wins.py"
+      },
+      "expect": "WA",
+      "why": "Believes the ping that arrives last, so a late message puts a cab back where it was minutes ago."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-way-rounded-down.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the half distance down, so a price stops 1 percent short and never comes back to normal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-promise-grows-with-each-look.py"
+      },
+      "expect": "WA",
+      "why": "Starts the promise anew at each look, so a rider who keeps the app open holds a cheap price all evening."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-promised-riders-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Counts only riders who got a new price, so those waiting on a promise vanish from the demand."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-area-alone.py"
+      },
+      "expect": "WA",
+      "why": "Looks at each area alone, so an empty street beside a full cab stand jumps to the cap."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n{\"window\": 30, \"hold\": 20, \"step\": 40, \"cap\": 250, \"near\": {\"mela\": [\"ghat\"], \"ghat\": [\"mela\"]}}\nping 0 0 c1 mela\nask 1 mela r1\nask 2 mela r2\nask 3 mela r2\ntick 5\nask 6 mela r1\nping 7 4 c1 -\nping 8 2 c1 ghat\ntick 10\nask 21 mela r1\nask 22 ghat r3\ntick 40\n",
+          "expected": "r1 100\nr2 100\nr2 100\ntick 5 ghat=140 mela=140\nr1 100\ntick 10 ghat=180 mela=180\nr1 180\nr3 180\ntick 40 ghat=215 mela=215\n",
+          "explanation": "At 5, `mela` has 2 riders and 1 cab: demand 4, supply 2, target 200. `ghat` has 2 against 1, also 200. Half of the way is 50, but `step` allows 40. At 6 `r1` still has the promise of 100 from second 1; at 21 it is over. The ping sent at 4 says that `c1` is busy; the one sent at 2 comes later but is older. So supply is 0 and the target is 250. At 40 the asks of 21 and 22 are fresh and supply is still 0, so the target is 250. From 180 that is 70 away, and half of 70 is 35."
+        },
+        {
+          "input": "9\n{\"window\": 10, \"hold\": 5, \"step\": 400, \"cap\": 300, \"near\": {\"station\": []}}\nping 0 0 c1 station\nping 0 0 c2 station\nask 0 station r1\nask 0 station r2\nask 0 station r3\ntick 9\ntick 10\ntick 11\n",
+          "expected": "r1 100\nr2 100\nr3 100\ntick 9 station=125\ntick 10 station=112\ntick 11 station=106\n",
+          "explanation": "At 9 demand is 6 and supply 4, target 150, so the price moves by 25. At 10 nothing is fresh any more: `now - window` is 0, and time 0 is not more than that. The target is 100: the price is 25 above it and goes down by 13, then it is 12 above and goes down by 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"window\": 1, \"hold\": 1, \"step\": 1, \"cap\": 100, \"near\": {\"a\": []}}\ntick 0\n",
+          "note": "one tick with nobody in town"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n{\"window\": 100, \"hold\": 10, \"step\": 400, \"cap\": 200, \"near\": {\"a\": []}}\nask 5 a r1\ntick 6\nask 14 a r1\nask 15 a r1\ntick 16\nask 24 a r1\n",
+          "note": "a promise one second before its end and exactly at its end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n{\"window\": 5, \"hold\": 1, \"step\": 400, \"cap\": 111, \"near\": {\"a\": []}}\nask 0 a r1\ntick 1\ntick 2\ntick 3\ntick 4\ntick 20\ntick 21\ntick 22\ntick 23\ntick 24\ntick 25\n",
+          "note": "the price comes all the way back to 100, the last step being 1"
+        },
+        {
+          "input": "7\n{\"window\": 50, \"hold\": 5, \"step\": 400, \"cap\": 300, \"near\": {\"a\": [], \"b\": []}}\nping 3 2 c1 a\nping 4 2 c1 b\nask 5 a r1\nask 5 b r1\ntick 6\ntick 7\n",
+          "note": "two pings of one cab with the same time: the later one to arrive counts"
+        },
+        {
+          "input": "7\n{\"window\": 10, \"hold\": 5, \"step\": 400, \"cap\": 300, \"near\": {\"a\": []}}\nask 10 a r1\nping 11 1 c1 a\ntick 11\nping 12 2 c1 -\nping 12 1 c1 a\ntick 12\n",
+          "note": "the last ping is too old: an older one is not used in its place"
+        },
+        {
+          "input": "9\n{\"window\": 60, \"hold\": 30, \"step\": 30, \"cap\": 400, \"near\": {\"a\": [\"b\"], \"b\": [\"a\", \"c\"], \"c\": [\"b\"]}}\nping 0 0 c1 c\nask 1 a r1\nask 1 a r2\nask 1 a r3\ntick 2\nask 3 b r1\nask 3 a r1\ntick 4\n",
+          "note": "no riders of its own, but the neighbour is full; a promise belongs to one area"
+        },
+        {
+          "input": "9\n{\"window\": 10, \"hold\": 60, \"step\": 400, \"cap\": 200, \"near\": {\"a\": []}}\nask 0 a r1\ntick 5\nask 8 a r1\ntick 12\nask 17 a r1\ntick 20\nask 60 a r1\ntick 60\n",
+          "note": "a rider who keeps looking stays in the demand"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          3,
+          4,
+          6,
+          "jump"
+        ],
+        [
+          3,
+          80,
+          3,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          80,
+          4,
+          6,
+          8,
+          "quiet"
+        ],
+        [
+          5,
+          100,
+          4,
+          5,
+          8,
+          "jump"
+        ],
+        [
+          6,
+          100,
+          5,
+          8,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2990,
+          20,
+          60,
+          200,
+          "jump"
+        ],
+        [
+          8,
+          2990,
+          12,
+          40,
+          80,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2500,
+          6,
+          12,
+          25,
+          "quiet"
+        ],
+        [
+          10,
+          2500,
+          8,
+          20,
+          40,
+          "jump"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each cab and each rider in an area, which single record is enough to answer every later `tick`?",
+    "Do the counting for all areas first, own riders and own cabs only. The neighbours come in as a second step.",
+    "Rounding up half a distance `d` in whole numbers is `(d + 1) // 2`. Work with the size of the distance, and put the direction back at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · areas) per tick",
+      "space": "O(q)",
+      "summary": "Keep every ping and ask, and at each tick read the whole day again, area by area. Right, but each tick is slower than the one before."
+    },
+    {
+      "name": "optimal",
+      "time": "O(cabs + riders + areas) per tick, O(1) per ping and ask",
+      "space": "O(cabs + riders)",
+      "summary": "Keep the last ping of each cab and the last ask of each rider in an area; a tick counts them once and mixes in the neighbours."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a surge price move only part of the way at each step, and why is a price promised for a while?",
+    "back": "Moving part of the way keeps a short burst from throwing the price up and down. The promise means that the rider pays what they saw."
+  },
+  "related": [
+    "hld-ward-parking-permits",
+    "hld-mandi-price-api-platform",
+    "hld-society-group-chat-core"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela chhootne par cab ke daam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `window`, `hold`, `step`, `cap` aur `near` wala ek JSON object hai. Baaki har line `ping <now> <at> <cab> <area>` hai, `None` ke liye `-`, ya `ask <now> <area> <rider>` ya `tick <now>`. A agar B ke paas hai to B bhi A ke paas hai; koi area apna padosi nahi hota.",
+      "output_format": "Har `ask` ke liye ek line: rider aur percent. Har `tick` ke liye ek line: `tick`, samay aur har area ka `area=percent`, naam se sort kiya hua.",
+      "constraints": "- `2 ≤ q ≤ 3000`\n- `1 ≤ window, hold ≤ 3600`, `1 ≤ step ≤ 400`, `100 ≤ cap ≤ 500`\n- `1 ≤ areas ≤ 20`\n- `0 ≤ at ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar sirf pings hain, to kuch print nahi hota.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain, aur usi second ke tick se theek pehle ka ask usme ginta hai."
+      },
+      "hints": [
+        "Har cab aur area ke har rider ke liye kaunsa ek record har aane wale `tick` ka jawab dene ko kaafi hai?",
+        "Pehle saare areas ki ginti karo, sirf apne riders aur apni cabs. Padosi doosre kadam me judte hain.",
+        "Doori `d` ka aadha upar round karna poore numbers me `(d + 1) // 2` hai. Doori ke size se kaam karo, aur disha ant me wapas lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ping aur ask rakho, aur har tick par poora din phir se padho, area ke hisaab se. Sahi hai, par har tick pichhle se dheema hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har cab ka aakhri ping aur area me har rider ka aakhri ask rakho; tick unhe ek baar ginta hai aur padosi jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 par `mela` me 2 riders aur 1 cab hain: demand 4, supply 2, target 200. `ghat` me 2 ke saamne 1 hai, wo bhi 200. Fark ka aadha 50 hai, par `step` 40 se zyada nahi hone deta. 6 par `r1` ke paas second 1 ka 100 ka promise hai; 21 par wo khatam hai. 4 par bheja ping kehta hai ki `c1` khaali nahi; 2 par bheja baad me aata hai par purana hai. Isliye supply 0 hai aur target 250. 40 par 21 aur 22 wale asks fresh hain aur supply abhi bhi 0 hai, isliye target 250 hai. 180 se wo 70 door hai, aur 70 ka aadha 35 hai."
+            },
+            {
+              "explanation": "9 par demand 6 aur supply 4 hai, target 150, isliye daam 100 se 25 badh kar 125 hota hai. 10 par kuch bhi fresh nahi: `now - window` 0 hai, aur samay 0 usse bada nahi hai. Target 100 hai: daam usse 25 upar hai aur 13 ghatta hai, phir 12 upar hai aur 6 ghatta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Surge price har kadam par poora raasta kyun nahi chalta, aur daam ka promise kyun diya jaata hai?",
+        "back": "Thoda-thoda chalne se ek chhota burst daam ko upar-neeche nahi phenkta. Promise ka matlab hai ki rider wahi deta hai jo usne dekha."
+      }
+    }
+  }
+}

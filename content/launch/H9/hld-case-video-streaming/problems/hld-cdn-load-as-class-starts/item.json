@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-cdn-load-as-class-starts",
+  "version": 1,
+  "title": "The CDN in the first minute of class",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-video-streaming",
+  "tags": {
+    "topics": [
+      "system-design",
+      "video-streaming",
+      "estimation"
+    ],
+    "patterns": [
+      "capacity-estimate",
+      "cdn"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Video streaming",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-video-streaming-brief",
+    "title": "Evening lessons for village schools",
+    "text": "A coaching trust shows recorded lessons to 90,000 students. Each lesson is one hour long.\n\n- The class begins at **7:00 pm**. The teacher's upload often ends only at **6:50 pm**.\n- At 7:00 pm every student must be able to press play and watch without stops, in 240p or better.\n- The teacher's file runs at 6 Mbps. The 60,000 phones on 240p get about 1 Mbps, all other devices 6 Mbps or more.\n- The trust has **4 workers**. Cutting a lesson into pieces of 10 seconds takes 1 minute. Workers can share the pieces: 4 are then 4 times as fast as one. An uncut file cannot be shared: for each quality, one worker makes the whole file.\n- Publishing, and the way to the CDN, take no time worth counting.\n\n| Quality | Speed of the video | Work for the whole lesson, one worker | Students on it |\n|---|---|---|---|\n| 240p | 0.4 Mbps | 16 minutes | 60,000 |\n| 480p | 1 Mbps | 24 minutes | 24,000 |\n| 720p | 2.5 Mbps | 40 minutes | 6,000 |\n\nStudents get the pieces from a CDN. In the first minute after play, each player fetches at **twice** the speed of its video, to build up a reserve. After that, at the speed of its video."
+  },
+  "stem": "For tomorrow's lesson the file comes a day early, so all three qualities are ready. All 90,000 students press play at 7:00 pm, and each stays on the quality given in the table. How much must the CDN send at its peak, in Gbps? Take 1 Gbps = 1,000 Mbps.",
+  "answer": 126,
+  "tolerance": 2.52,
+  "unit": "Gbps",
+  "explanation": "Work out each quality by itself: students × speed.\n\n- 240p: 60,000 × 0.4 Mbps = 24,000 Mbps = 24 Gbps\n- 480p: 24,000 × 1 Mbps = 24 Gbps\n- 720p: 6,000 × 2.5 Mbps = 15 Gbps\n\nTogether that is 63 Gbps while the class is watching. But in the first minute every player fetches at twice the speed of its video: 63 × 2 = **126 Gbps**. A CDN booked for 63 would fail exactly when the class starts.\n\nStorage is another sum. There all qualities count, but students do not: 0.4 + 1 + 2.5 = 3.9 Mbps, times 3,600 seconds, divided by 8, is 1,755 MB, or about 1.76 GB for one lesson. For the peak it is the other way round: each student counts, with one quality.\n\n**If you got another number**\n\n- 63: added up the speeds of the videos, but in the first minute every player fetches at twice that speed\n- 702: sent all three qualities to every student; a player fetches only one of them at a time\n- 15.75: divided by 8, which gives gigabytes a second, not gigabits\n- 234: used the plain average of the three speeds, as if each quality had the same number of students",
+  "time_target_sec": 150,
+  "solver": "import json\nrows = [(60000, 400), (24000, 1000), (6000, 2500)]\nkbits_in_first_minute = sum(students * kbps * 2 * 60 for students, kbps in rows)\nprint(json.dumps({\"answer\": kbits_in_first_minute / 60 / 1000000}))\n",
+  "revision_card": {
+    "front": "What counts in a video's storage, and what in the CDN's peak?",
+    "back": "Storage: every quality once. Peak: every viewer once, with one quality, at the speed players fetch when they fill the reserve."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Class ke pehle minute me CDN",
+      "stem": "Kal ke lesson ki file ek din pehle aa jaati hai, isliye teeno qualities taiyaar hain. Saare 90,000 students 7:00 pm par play dabaate hain, aur har ek table me di hui quality par hi rehta hai. CDN ko apne peak par kitna bhejna hoga, Gbps me? 1 Gbps = 1,000 Mbps lo.",
+      "passage": {
+        "id": "hld-video-streaming-brief",
+        "title": "Gaon ke schools ke liye shaam ke lessons",
+        "text": "Ek coaching trust 90,000 students ko recorded lessons dikhata hai. Har lesson ek ghante ka hai.\n\n- Class **7:00 pm** par shuru hoti hai. Teacher ka upload aksar **6:50 pm** par hi khatam hota hai.\n- Zaroori hai ki 7:00 pm par har student play dabaye aur lesson bina ruke dekh sake, 240p ya usse behtar quality me.\n- Teacher ki file 6 Mbps par chalti hai. 240p wale 60,000 phones ko lagbhag 1 Mbps milta hai, baaki saare devices ko 6 Mbps ya zyada.\n- Trust ke paas **4 workers** hain. Lesson ko 10 seconds ke pieces me kaatne me 1 minute lagta hai. Workers pieces baant sakte hain: tab 4 workers ek worker se 4 guna tez hote hain. Bina kaati file baanti nahi ja sakti: har quality ke liye ek worker poori file banata hai.\n- Publish karne aur CDN tak pahunchne ka samay itna kam hai ki use mat gino.\n\n| Quality | Video ki speed | Poore lesson ka kaam, ek worker | Kitne students |\n|---|---|---|---|\n| 240p | 0.4 Mbps | 16 minutes | 60,000 |\n| 480p | 1 Mbps | 24 minutes | 24,000 |\n| 720p | 2.5 Mbps | 40 minutes | 6,000 |\n\nStudents ko pieces CDN se milte hain. Play ke baad pehle minute me har player apne video ki speed se **dugni** speed par fetch karta hai, taaki reserve ban jaaye. Uske baad video ki speed par hi."
+      },
+      "unit": "Gbps",
+      "explanation": "Har quality ka hisaab alag karo: students × speed.\n\n- 240p: 60,000 × 0.4 Mbps = 24,000 Mbps = 24 Gbps\n- 480p: 24,000 × 1 Mbps = 24 Gbps\n- 720p: 6,000 × 2.5 Mbps = 15 Gbps\n\nMilakar 63 Gbps, jab class dekh rahi hoti hai. Par pehle minute me har player apne video ki speed se dugna fetch karta hai: 63 × 2 = **126 Gbps**. Jo CDN 63 ke liye book ho, wo theek class shuru hote hi fail hoga.\n\nStorage ka hisaab alag hai. Wahan saari qualities ginti me aati hain, par students nahi: 0.4 + 1 + 2.5 = 3.9 Mbps, guna 3,600 seconds, bhaag 8, yaani 1,755 MB, ek lesson ke liye lagbhag 1.76 GB. Peak me ulta hai: har student ginti me aata hai, ek quality ke saath.\n\n**Agar tumhara number alag aaya**\n\n- 63: videos ki speed jodi, par pehle minute me har player usse dugni speed par fetch karta hai\n- 702: har student ko teeno qualities bhej di; player ek waqt me unme se ek hi fetch karta hai\n- 15.75: 8 se bhaag diya, jisse gigabytes per second milte hain, gigabits nahi\n- 234: teeno speeds ka seedha average liya, jaise har quality par barabar students hon",
+      "revision_card": {
+        "front": "Video ki storage me kya ginte hain, aur CDN ke peak me kya?",
+        "back": "Storage: har quality ek baar. Peak: har viewer ek baar, ek quality ke saath, us speed par jisse player reserve bharte waqt fetch karta hai."
+      }
+    }
+  }
+}
