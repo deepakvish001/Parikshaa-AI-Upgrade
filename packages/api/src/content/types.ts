@@ -385,6 +385,9 @@ export interface LabItem extends Common, LabKit {
   readonly difficulty: Difficulty;
   readonly level: Level;
   readonly subject: LabSubject;
+  /** Its place in the catalogue (core LAB_TRACKS), and what of it this lab is there for. */
+  readonly track: string;
+  readonly skill: string;
   readonly minutes: number;
   readonly summary: string;
   readonly learn: readonly string[];

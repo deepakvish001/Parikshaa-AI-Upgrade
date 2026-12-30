@@ -1,0 +1,726 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-coaching-centres",
+  "version": 1,
+  "title": "Two coaching centres",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "simpsons-paradox",
+      "weighted-mean",
+      "comparison",
+      "sample-size",
+      "pandas"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "statistics",
+  "track": "stats-decide",
+  "skill": "When the total misleads",
+  "minutes": 50,
+  "summary": "One centre passes a bigger part of its students. The other passes a bigger part of its beginners, and of its repeaters. See how both can be true.",
+  "learn": [
+    "See when a total says the opposite of its groups",
+    "Compare two groups by weighing both with the same mix",
+    "Mistrust a rate that rests on a few people"
+  ],
+  "data": [
+    {
+      "file": "results.csv",
+      "rows": 4600,
+      "columns": [
+        {
+          "name": "student",
+          "what": "The student's number"
+        },
+        {
+          "name": "centre",
+          "what": "Neem or Gulmohar"
+        },
+        {
+          "name": "batch",
+          "what": "The batch they sat in. G is for Gulmohar, N for Neem"
+        },
+        {
+          "name": "kind",
+          "what": "beginner, who takes the exam for the first time, or repeater"
+        },
+        {
+          "name": "months",
+          "what": "Months of coaching"
+        },
+        {
+          "name": "score",
+          "what": "Score in the exam, out of 100"
+        },
+        {
+          "name": "passed",
+          "what": "yes or no. The exam is passed with 60"
+        }
+      ],
+      "note": "Made for this lab. The two centres, their students and the exam are not real.",
+      "content": {
+        "$file": "results.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "poster",
+      "title": "What the poster says",
+      "line": "Gulmohar has put up a poster: \"A bigger part of our students pass than at Neem.\" You have the results of both. Is it true?",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nresults = pd.read_csv(\"results.csv\")",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "results.head(6)",
+          "first": true
+        },
+        {
+          "activity": "total"
+        },
+        {
+          "activity": "by-kind"
+        }
+      ]
+    },
+    {
+      "id": "whom",
+      "title": "Whom do they admit?",
+      "line": "The groups and the total disagree. Before you trust either, look at who studies where.",
+      "cells": [
+        {
+          "activity": "mix"
+        }
+      ]
+    },
+    {
+      "id": "same",
+      "title": "The same mix for both",
+      "line": "Nobody can send the same students to both centres. But you can work out what the two totals would be if both had the same mix and each rate stayed as it is.",
+      "cells": [
+        {
+          "activity": "fair"
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "title": "The best batch in town",
+      "line": "Now both centres praise their best batch. How much is the rate of one batch worth?",
+      "cells": [
+        {
+          "activity": "batches"
+        },
+        {
+          "id": "funnel",
+          "source": "batches.plot(kind=\"scatter\", x=\"students\", y=\"rate\", title=\"One dot for each batch: its size and the percent who passed\")"
+        },
+        {
+          "activity": "jump"
+        }
+      ]
+    },
+    {
+      "id": "tell",
+      "title": "What would you say?",
+      "line": "One chart with what you found, and then the two questions that matter to a student.",
+      "cells": [
+        {
+          "id": "bars",
+          "source": "by_kind.set_index(\"kind\").plot(kind=\"bar\", rot=0, title=\"Percent who passed, by kind of student\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "total",
+      "kind": "variable",
+      "part": "poster",
+      "title": "Check the poster",
+      "ask": "What percent of each centre's students passed? Name the Series `total`, from 0 to 100 and not rounded, with the centres as its labels.",
+      "name": "total",
+      "starter": "",
+      "solution": "total = (results[\"passed\"] == \"yes\").groupby(results[\"centre\"]).mean() * 100",
+      "wrong": [
+        {
+          "id": "share-of-the-passes",
+          "why": "Of all who passed, how many were from each centre: the larger centre has more of everything",
+          "source": "total = results[results[\"passed\"] == \"yes\"][\"centre\"].value_counts(normalize=True) * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "not-a-percent",
+          "why": "A part between 0 and 1, not a percent",
+          "source": "total = (results[\"passed\"] == \"yes\").groupby(results[\"centre\"]).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "the-score",
+          "why": "The mean score, not the percent who passed",
+          "source": "total = results.groupby(\"centre\")[\"score\"].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "how-many",
+          "why": "The number of students who passed, not the percent",
+          "source": "total = (results[\"passed\"] == \"yes\").groupby(results[\"centre\"]).sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`results[\"passed\"] == \"yes\"` gives True or False for each student.",
+        "The mean of True and False is the part that is True. You want it for each centre.",
+        "Group those True and False values by `results[\"centre\"]`, take the mean, times 100."
+      ],
+      "explain": "The poster is true: 51.3 percent pass at Gulmohar and 43.4 at Neem. But \"which centre passes a bigger part of its students\" is not the same question as \"where would I have the better chance\". For that you have to ask who \"I\" am.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "by-kind",
+      "kind": "variable",
+      "part": "poster",
+      "title": "The same, for each kind",
+      "ask": "A beginner and a repeater do not have the same chance. Make a table `by_kind` with one row for each `kind` found in the table and the columns `kind`, `Gulmohar` and `Neem`: what percent of the students of that kind passed at that centre, from 0 to 100, not rounded.",
+      "name": "by_kind",
+      "starter": "",
+      "solution": "ok = results.assign(rate=(results[\"passed\"] == \"yes\") * 100)\nby_kind = ok.pivot_table(index=\"kind\", columns=\"centre\", values=\"rate\").reset_index()",
+      "wrong": [
+        {
+          "id": "still-long",
+          "why": "One row for each kind and centre, and not the two centres side by side",
+          "source": "ok = results.assign(rate=(results[\"passed\"] == \"yes\") * 100)\nby_kind = ok.groupby([\"kind\", \"centre\"])[\"rate\"].mean().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "kind-is-a-label",
+          "why": "After the pivot, kind is the label of a row, not a column",
+          "source": "ok = results.assign(rate=(results[\"passed\"] == \"yes\") * 100)\nby_kind = ok.pivot_table(index=\"kind\", columns=\"centre\", values=\"rate\")",
+          "caught": "shown"
+        },
+        {
+          "id": "the-numbers-not-the-rate",
+          "why": "How many passed, not what percent",
+          "source": "ok = results.assign(rate=(results[\"passed\"] == \"yes\") * 100)\nby_kind = (ok.pivot_table(index=\"kind\", columns=\"centre\", values=\"rate\", aggfunc=\"sum\") / 100).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "two-by-hand",
+          "why": "Two kinds written by hand: a third kind of student is left out",
+          "source": "ok = results.assign(rate=(results[\"passed\"] == \"yes\") * 100)\nok = ok[ok[\"kind\"].isin([\"beginner\", \"repeater\"])]\nby_kind = ok.pivot_table(index=\"kind\", columns=\"centre\", values=\"rate\").reset_index()",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "First give each student 100 for a pass and 0 for a fail. The mean of these is the percent.",
+        "`pivot_table` puts kind down the side and centre along the top. It takes the mean by itself.",
+        "`reset_index()` makes a column of the kind again."
+      ],
+      "explain": "Of the beginners 37.4 percent pass at Neem and 25.5 at Gulmohar. Of the repeaters 70.0 at Neem and 59.1 at Gulmohar. Neem is ahead in every row, by 11 to 12 percentage points, and yet it is behind in the total. No number here is wrong.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "mix",
+      "kind": "variable",
+      "part": "whom",
+      "title": "The mix of each centre",
+      "ask": "Of the students of each centre, what percent is of each kind? Make a table `mix` with one row for each `kind` found in the table and the columns `kind`, `Gulmohar` and `Neem`, not rounded. The numbers under each centre add up to 100.",
+      "name": "mix",
+      "starter": "",
+      "solution": "mix = (pd.crosstab(results[\"kind\"], results[\"centre\"], normalize=\"columns\") * 100).reset_index()",
+      "wrong": [
+        {
+          "id": "the-other-way",
+          "why": "Each row adds up to 100: of the beginners, how many go to each centre. That is another question",
+          "source": "mix = (pd.crosstab(results[\"kind\"], results[\"centre\"], normalize=\"index\") * 100).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "of-all-students",
+          "why": "Percents of all students of both centres together",
+          "source": "mix = (pd.crosstab(results[\"kind\"], results[\"centre\"], normalize=\"all\") * 100).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-counts",
+          "why": "The number of students, not the percent",
+          "source": "mix = pd.crosstab(results[\"kind\"], results[\"centre\"]).reset_index()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First count: how many students of each kind has each centre? `pd.crosstab(rows, columns)` does it.",
+        "Then divide each count by all students of its own centre, not of its kind.",
+        "`crosstab` can do that too: look at what `normalize=` takes. Then times 100, and `reset_index()`."
+      ],
+      "explain": "Of Neem's students 81.6 percent are beginners, of Gulmohar's only 23.4. The two centres do not teach the same people. With percents, always ask \"percent of what?\": of the centre and of the kind are two different tables.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "why",
+      "kind": "choice",
+      "part": "whom",
+      "title": "How can both be true?",
+      "ask": "Neem is ahead for beginners and for repeaters, and behind in the total. Look at `by_kind` and `mix` together. Why?",
+      "options": [
+        "There must be a mistake in the table",
+        "Neem teaches its repeaters badly",
+        "Neem has mostly beginners, and beginners pass less often at both centres",
+        "Neem has more students, and a centre with more students always has a lower rate"
+      ],
+      "correct": 2,
+      "nudge": "Which kind of student passes less often everywhere? And which centre is full of them?",
+      "hints": [
+        "The total of a centre lies between its two rates. What decides where?",
+        "It lies nearer to the kind of which the centre has more.",
+        "Neem's total is pulled towards one of its rates, Gulmohar's towards the other. Which ones?"
+      ],
+      "explain": "Neem's total of 43.4 lies near its beginners' 37.4, since most of its students are beginners. Gulmohar's 51.3 lies near its repeaters' 59.1. So the totals compare beginners with repeaters more than Neem with Gulmohar. This is called Simpson's paradox."
+    },
+    {
+      "id": "fair",
+      "kind": "variable",
+      "part": "same",
+      "title": "Weigh both the same",
+      "ask": "Suppose both centres had the same mix, that of all students of both together, and each rate stayed as it is. The part of a kind is its students at both centres, divided by all students. Multiply each rate in `by_kind` by the part of its kind, and add up for each centre. Name the Series `fair`, in percent and not rounded, with the centres as its labels.",
+      "name": "fair",
+      "starter": "",
+      "solution": "everybody = results[\"kind\"].value_counts(normalize=True)\nrates = by_kind.set_index(\"kind\")\nfair = rates.mul(everybody, axis=0).sum()",
+      "wrong": [
+        {
+          "id": "each-kind-the-same",
+          "why": "The plain mean of the rates gives every kind the same weight, however many students it has",
+          "source": "rates = by_kind.set_index(\"kind\")\nfair = rates.mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "its-own-mix",
+          "why": "Each centre weighed with its own mix: that is the total of the poster again",
+          "source": "rates = by_kind.set_index(\"kind\")\nfair = (rates * mix.set_index(\"kind\") / 100).sum()",
+          "caught": "shown"
+        },
+        {
+          "id": "parts-by-hand",
+          "why": "The parts typed by hand: with other students, or a third kind, they are wrong",
+          "source": "rates = by_kind.set_index(\"kind\")\neverybody = pd.Series({\"beginner\": 0.5563, \"repeater\": 0.4437})\nfair = rates.mul(everybody, axis=0).sum()",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Begin with the parts: `value_counts(normalize=True)` on the kind of all students. They add up to 1.",
+        "Make kind the label of `by_kind` with `set_index`, so that pandas can match each rate with its part.",
+        "`table.mul(series, axis=0)` multiplies each row by its own number. Then `sum()` adds up each column."
+      ],
+      "explain": "With the same mix, and if each rate stayed as it is, 51.9 percent would pass at Neem and 40.4 at Gulmohar. The order has turned round, because now the rates differ and not the mix. This is called standardisation. It is also how death rates of a young and an old city are compared.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "gap",
+      "kind": "number",
+      "part": "same",
+      "title": "By how much?",
+      "ask": "In `fair`, how many percentage points is Neem ahead of Gulmohar? One decimal is enough.",
+      "answer": 11.46,
+      "tolerance": 0.05,
+      "solution": "fair[\"Neem\"] - fair[\"Gulmohar\"]",
+      "nudge": "Subtract the two numbers of `fair`, not those of `total`.",
+      "hints": [
+        "A Series gives one value by its label: `fair[\"Neem\"]`.",
+        "Take the other centre's number away from it.",
+        "It should be close to the lead that Neem has in each row of `by_kind`."
+      ],
+      "explain": "Neem is 11.5 percentage points ahead. On the poster it was 7.9 points behind. The answer moved by about 19 points without one student changing their score: only the question changed. The exact lead depends on the mix you choose, so say which mix you used."
+    },
+    {
+      "id": "batches",
+      "kind": "variable",
+      "part": "small",
+      "title": "Every batch",
+      "ask": "Make a table `batches` with one row for each batch and the columns `batch`, `students` (how many sat in it) and `rate`: the percent of them who passed, from 0 to 100, not rounded.",
+      "name": "batches",
+      "starter": "",
+      "solution": "ok = results.assign(rate=(results[\"passed\"] == \"yes\") * 100)\nbatches = ok.groupby(\"batch\").agg(students=(\"rate\", \"size\"), rate=(\"rate\", \"mean\")).reset_index()",
+      "wrong": [
+        {
+          "id": "batch-is-a-label",
+          "why": "After groupby the batch is the label of a row, not a column",
+          "source": "ok = results.assign(rate=(results[\"passed\"] == \"yes\") * 100)\nbatches = ok.groupby(\"batch\").agg(students=(\"rate\", \"size\"), rate=(\"rate\", \"mean\"))",
+          "caught": "shown"
+        },
+        {
+          "id": "how-many-passed",
+          "why": "The number who passed, not the percent",
+          "source": "ok = results.assign(rate=results[\"passed\"] == \"yes\")\nbatches = ok.groupby(\"batch\").agg(students=(\"rate\", \"size\"), rate=(\"rate\", \"sum\")).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "the-mean-score",
+          "why": "The mean score of the batch, not the percent who passed",
+          "source": "batches = results.groupby(\"batch\").agg(students=(\"score\", \"size\"), rate=(\"score\", \"mean\")).reset_index()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Group by batch. You need two numbers for each one.",
+        "`.agg(new_name=(\"column\", \"what to do\"))` makes both, with their names.",
+        "`\"size\"` counts the rows. For the rate, take the mean of 100 for a pass and 0 for a fail."
+      ],
+      "explain": "There are 198 batches, from 5 students to 60. Keep the number of students beside each rate. A percent alone does not tell you whether it stands for 5 people or for 60.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "tiny",
+      "kind": "choice",
+      "part": "small",
+      "title": "The best and the worst",
+      "ask": "Run the chart cell. Then look at the five batches with the best rate and the five with the worst. What do these ten have in common?",
+      "options": [
+        "They are all small, with fewer than 15 students",
+        "They are all from Neem",
+        "They are all full of beginners",
+        "They all had fewer months of coaching than the rest"
+      ],
+      "correct": 0,
+      "solution": "ten = pd.concat([batches.nlargest(5, \"rate\"), batches.nsmallest(5, \"rate\")])\n\"small\" if ten[\"students\"].max() < batches[\"students\"].median() else \"of any size\"",
+      "gives": "small",
+      "nudge": "On the chart, look at the highest dots and at the lowest. Are they on the left or on the right?",
+      "hints": [
+        "The bottom line of the chart is the number of students.",
+        "`batches.nlargest(5, \"rate\")` and `batches.nsmallest(5, \"rate\")` show the ten rows.",
+        "Read their `students` column, and compare it with the other batches."
+      ],
+      "explain": "None of the ten has more than 11 students. In a batch of 5, one student more or less moves the rate by 20 points, so luck alone can make it the best or the worst. On the chart the dots spread wide on the left and close up on the right."
+    },
+    {
+      "id": "jump",
+      "kind": "variable",
+      "part": "small",
+      "title": "How much do rates jump?",
+      "ask": "Split `batches` in two: those with fewer than 15 students, and those with 15 or more. Find the standard deviation of `rate` in each with pandas' own `std`: a kind of average distance from the mean, in which far-off values count extra. Put the two numbers in a list `jump`, the small batches first, not rounded.",
+      "name": "jump",
+      "starter": "",
+      "solution": "small = batches[batches[\"students\"] < 15]\nlarge = batches[batches[\"students\"] >= 15]\njump = [small[\"rate\"].std(), large[\"rate\"].std()]",
+      "wrong": [
+        {
+          "id": "large-first",
+          "why": "The large batches come first",
+          "source": "small = batches[batches[\"students\"] < 15]\nlarge = batches[batches[\"students\"] >= 15]\njump = [large[\"rate\"].std(), small[\"rate\"].std()]",
+          "caught": "shown"
+        },
+        {
+          "id": "means",
+          "why": "The mean rates. They are alike, and say nothing about how far the rates jump",
+          "source": "small = batches[batches[\"students\"] < 15]\nlarge = batches[batches[\"students\"] >= 15]\njump = [small[\"rate\"].mean(), large[\"rate\"].mean()]",
+          "caught": "shown"
+        },
+        {
+          "id": "split-by-rate",
+          "why": "Split at the middle of the rate, not by the number of students",
+          "source": "low = batches[batches[\"rate\"] < batches[\"rate\"].median()]\nhigh = batches[batches[\"rate\"] >= batches[\"rate\"].median()]\njump = [low[\"rate\"].std(), high[\"rate\"].std()]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Make two smaller tables from `batches`, by the column `students`.",
+        "Take the column `rate` in each, and pandas' `std()`.",
+        "A list is written with square brackets: `[small one, large one]`."
+      ],
+      "explain": "17.5 points for the small batches and 10.3 for the others. In a small batch each student counts for more, so luck plays a larger part. That is why a list of \"best batches\" is mostly a list of small ones. Ask for a least number of students first.",
+      "tolerance": 0.2
+    },
+    {
+      "id": "else",
+      "kind": "choice",
+      "part": "tell",
+      "title": "What else could differ?",
+      "ask": "You have made the comparison fair for beginners and repeaters. Which of these, if it were so, could still mean that Neem does not teach better?",
+      "options": [
+        "Neem has more batches than Gulmohar",
+        "The rates are percents and not counts",
+        "Gulmohar has put up a poster and Neem has not",
+        "Neem gives an entry test and admits only the strongest beginners and repeaters"
+      ],
+      "correct": 3,
+      "nudge": "Look for something that would make Neem's students different before the first class.",
+      "hints": [
+        "We compared like with like in one way only: beginner or repeater.",
+        "Two beginners can still be very different on the day they join.",
+        "Which of the four would choose who gets in?"
+      ],
+      "explain": "If Neem chose the strongest, its students would pass more often with any teacher. Splitting by kind cannot show that, since it is not in the table. Money, hours of own study and the school before could differ in the same way. A table is fair only for what it holds."
+    },
+    {
+      "id": "advice",
+      "kind": "choice",
+      "part": "tell",
+      "title": "A friend asks you",
+      "ask": "Your friend will take the exam for the first time and has seen the poster. What is the most honest thing to say?",
+      "options": [
+        "\"Go to Gulmohar. A bigger part of its students pass.\"",
+        "\"Of beginners like you, a bigger part passed at Neem. But ask how it picks its students, and visit both.\"",
+        "\"The numbers contradict each other, so forget them.\"",
+        "\"Find the batch with the best rate and join that one.\""
+      ],
+      "correct": 1,
+      "nudge": "Which row of `by_kind` is your friend's, and what do we still not know?",
+      "hints": [
+        "Your friend is one person of one kind. The total is about all kinds together.",
+        "Look at the beginner's row in `by_kind`.",
+        "A good answer gives the right number, and also says what the table cannot tell."
+      ],
+      "explain": "For a first try, 37 of 100 passed at Neem and 25 of 100 at Gulmohar, and that row is the one about your friend. It is still a record of past students, not a promise. When a total and its groups disagree, ask which group the person in front of you belongs to."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do coaching centres",
+      "skill": "Jab total behkaata hai",
+      "summary": "Ek centre me students ka zyada bada hissa paas hota hai. Doosre me beginners ka zyada bada hissa, aur repeaters ka bhi. Dekhein ki dono sach kaise hain.",
+      "learn": [
+        "Pehchaanna ki total kab apne groups se ulti baat kehta hai",
+        "Do groups ko ek hi mix se tolkar unki tulna karna",
+        "Thode se logon par tike rate par shak karna"
+      ],
+      "data": [
+        {
+          "file": "results.csv",
+          "note": "Isi lab ke liye banaya gaya. Dono centres, unke students aur exam asli nahi.",
+          "columns": [
+            {
+              "name": "student",
+              "what": "Student ka number"
+            },
+            {
+              "name": "centre",
+              "what": "Neem ya Gulmohar"
+            },
+            {
+              "name": "batch",
+              "what": "Kis batch me baithe. G Gulmohar ke liye, N Neem ke liye"
+            },
+            {
+              "name": "kind",
+              "what": "beginner, jo pehli baar exam de raha hai, ya repeater"
+            },
+            {
+              "name": "months",
+              "what": "Kitne mahine coaching li"
+            },
+            {
+              "name": "score",
+              "what": "Exam ka score, 100 me se"
+            },
+            {
+              "name": "passed",
+              "what": "yes ya no. 60 par exam paas hota hai"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "poster",
+          "title": "Poster kya kehta hai",
+          "line": "Gulmohar ne poster lagaya hai: \"Hamare students ka Neem se zyada bada hissa paas hota hai.\" Aapke paas dono ke results hain. Kya ye sach hai?"
+        },
+        {
+          "id": "whom",
+          "title": "Kaun kahan padhta hai?",
+          "line": "Groups aur total ki baat alag hai. Kisi par bharosa karne se pehle dekhein ki kaun kahan padhta hai."
+        },
+        {
+          "id": "same",
+          "title": "Dono ke liye ek jaisa mix",
+          "line": "Koi bhi wahi students dono centres me nahi bhej sakta. Par aap nikaal sakte hain ki dono ka mix ek jaisa hota aur har rate waisa hi rehta, to dono total kitne hote."
+        },
+        {
+          "id": "small",
+          "title": "Sabse achhi batch",
+          "line": "Ab dono centres apni sabse achhi batch ki taareef karte hain. Ek batch ke rate par kitna bharosa karein?"
+        },
+        {
+          "id": "tell",
+          "title": "Aap kya kahenge?",
+          "line": "Jo aapne paaya uska ek chart, aur phir wo do sawaal jo ek student ke kaam ke hain."
+        }
+      ],
+      "activities": [
+        {
+          "id": "total",
+          "title": "Poster ko jaanchein",
+          "ask": "Har centre ke kitne percent students paas hue? Series ka naam `total` dein, 0 se 100 me aur bina round kiye, jisme centres labels hon.",
+          "hints": [
+            "`results[\"passed\"] == \"yes\"` har student ke liye True ya False deta hai.",
+            "True False ka mean wahi hissa hai jo True hai. Aapko ye har centre ke liye chahiye.",
+            "Un True False values ko `results[\"centre\"]` se group karein, mean lein, aur 100 se guna karein."
+          ],
+          "explain": "Poster sach kehta hai: Gulmohar me 51.3 percent paas hote hain aur Neem me 43.4. Par \"kis centre ke students ka zyada bada hissa paas hota hai\" aur \"mera mauka kahan behtar hai\" ek hi sawaal nahi hain. Uske liye poochhna padega ki \"main\" kaun hoon."
+        },
+        {
+          "id": "by-kind",
+          "title": "Wahi, har tarah ke student ke liye",
+          "ask": "Beginner aur repeater ka mauka barabar nahi hota. `by_kind` table banayein: table me jitne bhi `kind` hain, har ek ki ek row, columns `kind`, `Gulmohar` aur `Neem`: us centre me us kind ke kitne percent students paas hue, 0 se 100 me, bina round kiye.",
+          "hints": [
+            "Pehle har student ko paas ke liye 100 aur fail ke liye 0 dein. Inka mean hi percent hai.",
+            "`pivot_table` side me kind aur upar centre rakhta hai. Mean wo khud leta hai.",
+            "`reset_index()` kind ko phir se column banata hai."
+          ],
+          "explain": "Beginners me Neem ke 37.4 percent paas hote hain aur Gulmohar ke 25.5. Repeaters me Neem ke 70.0 aur Gulmohar ke 59.1. Neem har row me 11 se 12 percentage points aage hai, phir bhi total me peeche. Yahan koi number galat nahi hai."
+        },
+        {
+          "id": "mix",
+          "title": "Har centre me kaun kitne",
+          "ask": "Har centre ke students me se kitne percent kis kind ke hain? `mix` table banayein: table me jitne bhi `kind` hain, har ek ki ek row, columns `kind`, `Gulmohar` aur `Neem`, bina round kiye. Har centre ke neeche ke numbers ka jod 100 hoga.",
+          "hints": [
+            "Pehle ginein: har centre me har kind ke kitne students hain? `pd.crosstab(rows, columns)` ye karta hai.",
+            "Phir har ginti ko uske apne centre ke saare students se bhaag dein, uski kind ke students se nahi.",
+            "`crosstab` ye bhi kar sakta hai: dekhein `normalize=` kya leta hai. Phir 100 se guna, aur `reset_index()`."
+          ],
+          "explain": "Neem ke 81.6 percent students beginner hain, Gulmohar ke sirf 23.4. Dono centres ek jaise logon ko nahi padhate. Percent ho to hamesha poochhein \"kiska percent?\": centre ka aur kind ka, ye do alag tables hain."
+        },
+        {
+          "id": "why",
+          "title": "Dono sach kaise?",
+          "ask": "Neem beginners me bhi aage hai aur repeaters me bhi, par total me peeche. `by_kind` aur `mix` ko saath me dekhein. Aisa kyun?",
+          "options": [
+            "Table me zaroor koi galti hai",
+            "Neem apne repeaters ko kharab padhata hai",
+            "Neem me zyada tar beginners hain, aur beginners dono centres me kam paas hote hain",
+            "Neem me zyada students hain, aur zyada students wale centre ka rate hamesha kam hota hai"
+          ],
+          "nudge": "Kis tarah ka student har jagah kam paas hota hai? Aur kaun sa centre unse bhara hai?",
+          "hints": [
+            "Kisi centre ka total uske do rates ke beech hota hai. Kahan, ye kaun tay karta hai?",
+            "Wo us kind ke paas hota hai jiske students us centre me zyada hain.",
+            "Neem ka total uske ek rate ki taraf khinchta hai, Gulmohar ka doosre ki taraf. Kaun se?"
+          ],
+          "explain": "Neem ka total 43.4 uske beginners ke 37.4 ke paas hai, kyunki uske zyada tar students beginner hain. Gulmohar ka 51.3 uske repeaters ke 59.1 ke paas hai. Yaani total me asal muqabla beginners aur repeaters ka hai, Neem aur Gulmohar ka kam. Ise Simpson's paradox kehte hain."
+        },
+        {
+          "id": "fair",
+          "title": "Dono ko ek hi taraazu me",
+          "ask": "Maan lijiye dono centres ka mix ek hi hota, yaani dono ke saare students ka mix, aur har rate waisa hi rehta. Kisi kind ka hissa matlab dono centres me us kind ke students, bhaag saare students. `by_kind` ke har rate ko uski kind ke hisse se guna karein, aur har centre ke liye jodein. Series ka naam `fair` dein, percent me aur bina round kiye, jisme centres labels hon.",
+          "hints": [
+            "Pehle hisse nikaalein: saare students ki kind par `value_counts(normalize=True)`. Inka jod 1 hota hai.",
+            "`set_index` se kind ko `by_kind` ka label banayein, taaki pandas har rate ko uske hisse se mila sake.",
+            "`table.mul(series, axis=0)` har row ko uske apne number se guna karta hai. Phir `sum()` har column ko jodta hai."
+          ],
+          "explain": "Mix ek jaisa hota aur har rate waisa hi rehta, to Neem me 51.9 percent paas hote aur Gulmohar me 40.4. Kram ulat gaya, kyunki ab sirf rates alag hain, mix nahi. Ise standardisation kehte hain. Jawaan aur boodhe sheher ki mrityu dar bhi isi tarah milayi jaati hai."
+        },
+        {
+          "id": "gap",
+          "title": "Kitna aage?",
+          "ask": "`fair` me Neem, Gulmohar se kitne percentage points aage hai? Dashamlav ke baad ek ank kaafi hai.",
+          "nudge": "`total` ke nahi, `fair` ke do numbers ghatayein.",
+          "hints": [
+            "Series label se ek value deti hai: `fair[\"Neem\"]`.",
+            "Usme se doosre centre ka number ghatayein.",
+            "Ye us badhat ke kareeb hona chahiye jo `by_kind` ki har row me Neem ki hai."
+          ],
+          "explain": "Neem 11.5 percentage points aage hai. Poster par wo 7.9 point peeche tha. Jawab kareeb 19 point hil gaya aur kisi ek student ka bhi score nahi badla: sirf sawaal badla. Theek kitni badhat hai, ye chune hue mix par hai, isliye batayein ki aapne kaun sa mix liya."
+        },
+        {
+          "id": "batches",
+          "title": "Har batch",
+          "ask": "`batches` table banayein, har batch ki ek row, columns `batch`, `students` (usme kitne baithe) aur `rate`: unme se kitne percent paas hue, 0 se 100 me, bina round kiye.",
+          "hints": [
+            "batch se group karein. Har ek ke liye do number chahiye.",
+            "`.agg(new_name=(\"column\", \"what to do\"))` dono banata hai, naam ke saath.",
+            "`\"size\"` rows ginta hai. rate ke liye paas ka 100 aur fail ka 0 lekar unka mean lein."
+          ],
+          "explain": "198 batches hain, 5 students se 60 tak. Har rate ke bagal me students ki ginti rakhein. Akela percent ye nahi batata ki wo 5 logon ka hai ya 60 ka."
+        },
+        {
+          "id": "tiny",
+          "title": "Sabse achhi aur sabse kharab",
+          "ask": "Chart wala cell chalayein. Phir sabse achhe rate wali paanch batches aur sabse kharab wali paanch dekhein. In dason me kya ek jaisa hai?",
+          "options": [
+            "Sab chhoti hain, 15 se kam students wali",
+            "Sab Neem ki hain",
+            "Sab beginners se bhari hain",
+            "Un sabko baaki se kam mahine coaching mili"
+          ],
+          "nudge": "Chart par sabse upar wale aur sabse neeche wale dots dekhein. Wo baayein hain ya daayein?",
+          "hints": [
+            "Chart ki neeche wali line students ki ginti hai.",
+            "`batches.nlargest(5, \"rate\")` aur `batches.nsmallest(5, \"rate\")` ye das rows dikhate hain.",
+            "Unka `students` column padhein, aur baaki batches se milayein."
+          ],
+          "explain": "Dason me se kisi me 11 se zyada students nahi hain. 5 ki batch me ek student idhar udhar ho to rate 20 point hil jaata hai, isliye sirf kismat use sabse achhi ya sabse kharab bana sakti hai. Chart par dots baayein taraf phaile hue hain aur daayein taraf paas aa jaate hain."
+        },
+        {
+          "id": "jump",
+          "title": "Rate kitna uchhalta hai?",
+          "ask": "`batches` ko do hisson me baantein: jinme 15 se kam students hain, aur jinme 15 ya zyada. Dono me pandas ke apne `std` se `rate` ka standard deviation nikaalein: wo mean se doori ka ek tarah ka average hai, jisme bahut door ki values zyada ginti jaati hain. Dono number `jump` naam ki list me rakhein, chhoti batches pehle, bina round kiye.",
+          "hints": [
+            "`students` column se `batches` ki do chhoti tables banayein.",
+            "Har ek me `rate` column lein, aur pandas ka `std()`.",
+            "List square brackets se likhte hain: `[small one, large one]`."
+          ],
+          "explain": "Chhoti batches me 17.5 point aur baaki me 10.3. Chhoti batch me har student ka asar zyada hota hai, isliye kismat ka hissa bhi zyada hai. Isi wajah se \"sabse achhi batches\" ki list zyada tar chhoti batches ki list hoti hai. Pehle ek kam se kam ginti tay karein."
+        },
+        {
+          "id": "else",
+          "title": "Aur kya alag ho sakta hai?",
+          "ask": "Aapne beginners aur repeaters ke hisaab se tulna ko fair bana diya. Inme se kaun si baat agar sach ho, to ho sakta hai ki Neem phir bhi behtar na padhata ho?",
+          "options": [
+            "Neem me Gulmohar se zyada batches hain",
+            "Rates percent me hain, ginti me nahi",
+            "Gulmohar ne poster lagaya hai aur Neem ne nahi",
+            "Neem entry test leta hai aur sirf sabse tez beginners aur repeaters ko leta hai"
+          ],
+          "nudge": "Wo baat dhoondhein jo Neem ke students ko pehli class se pehle hi alag bana de.",
+          "hints": [
+            "Humne ek hi baat me barabar walon ki tulna ki: beginner ya repeater.",
+            "Do beginners bhi join karne ke din bahut alag ho sakte hain.",
+            "Chaaron me se kaun si baat tay karti hai ki andar kaun aayega?"
+          ],
+          "explain": "Agar Neem sabse tez students chunta, to wo kisi bhi teacher se zyada paas hote. Kind me baantne se ye nahi dikhta, kyunki ye table me hai hi nahi. Paise, khud ki padhaai ke ghante aur pehle ka school bhi isi tarah alag ho sakte hain. Table sirf usi baat me barabari kar sakti hai jo usme likhi hai."
+        },
+        {
+          "id": "advice",
+          "title": "Ek dost poochhta hai",
+          "ask": "Aapka dost ye exam pehli baar dega, aur usne wo poster dekh liya hai. Use kaun si baat kehna sabse imaandaar hoga?",
+          "options": [
+            "\"Gulmohar jao. Uske students ka zyada bada hissa paas hota hai.\"",
+            "\"Tumhare jaise beginners ka zyada bada hissa Neem me paas hua. Par poochho ki wo students kaise chunta hai, aur dono dekh kar aao.\"",
+            "\"Numbers ek doosre se ulte hain, isliye unhe bhool jao.\"",
+            "\"Jis batch ka rate sabse achha ho, usme join kar lo.\""
+          ],
+          "nudge": "`by_kind` ki kaun si row aapke dost ki hai, aur hume ab bhi kya nahi pata?",
+          "hints": [
+            "Aapka dost ek insaan hai, ek kind ka. Total sab kinds ko mila kar hai.",
+            "`by_kind` me beginner wali row dekhein.",
+            "Achha jawab sahi number deta hai, aur ye bhi batata hai ki table kya nahi bata sakti."
+          ],
+          "explain": "Pehli baar me Neem ke 100 me se 37 paas hue aur Gulmohar ke 100 me se 25, aur aapke dost ki row yahi hai. Phir bhi ye purane students ka record hai, vaada nahi. Jab total aur uske groups alag baat kahein, to poochhein ki saamne wala insaan kis group ka hai."
+        }
+      ]
+    }
+  }
+}

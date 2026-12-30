@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
 import { ownAddress, turnOnTwoStep } from "./support.js";
-import { answered, answerOf, seedLab, wrongOf } from "./learn-labs-seed.js";
+import { answered, answerOf, seedCatalogue, seedLab, wrongOf } from "./learn-labs-seed.js";
 import { pasteOver } from "./web-studio-seed.js";
 
 /**
@@ -162,14 +162,15 @@ test("a lab, from its first activity to its result: right only on the judge's wo
   await expect(main.getByText("10 of 10 activities done")).toBeVisible();
 });
 
-/** Our answers hold in the browser's own pandas, and its SQLite, down to the charts: the gates run them on the judge's only. */
+/** Our answers hold in the browser's own pandas, its SQLite and NumPy alone, down to the charts: scripts/labs-in-browser.mjs has every lab, and draws nothing. */
 for (const [name, title, charts, last] of [
   ["tiffin-orders", "Tiffin orders", ["Rupees from each area", "Orders on each day of the week"], "Which area pays the most?"],
   ["city-cycles", "City cycles", ["Rides that began in each hour"], "Two plans, side by side"],
+  ["night-photo", "A small photo", ["The street at night", "edges"], "Make it soft"],
 ] as const) {
   test(`${title}: our answers run in the browser to the last chart, and the judge says so too`, async ({ page, request }) => {
     test.setTimeout(240_000);
-    const { site, org, token, open, main } = await begin(page, request, name === "city-cycles" ? "light" : "dark");
+    const { site, org, token, open, main } = await begin(page, request, name === "tiffin-orders" ? "dark" : "light");
     await seedLab(org, name);
     const headers = { authorization: `Bearer ${token}` };
     // As it comes first: an activity's cell is not its answer.
@@ -192,6 +193,40 @@ for (const [name, title, charts, last] of [
     await fits(page, `${name}-done`);
   });
 }
+
+test("the catalogue: every lab of ours in its track, and every table with its file", async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const { org, open, main } = await begin(page, request, "light");
+  const labs = await seedCatalogue(org);
+  await open("labs");
+  await expect(main.getByText(`0 of ${labs} labs done`)).toBeVisible();
+  // Each is in a track, so none is left over; the tracks' own counts add up to all of them.
+  await expect(main.getByRole("heading", { name: "More labs" })).toHaveCount(0);
+  const counts = await main.getByRole("table").getByRole("button").locator("small").allInnerTexts();
+  expect(counts.reduce((n, c) => n + Number.parseInt(c, 10), 0)).toBe(labs);
+  await fits(page, "catalogue-light");
+  await main.getByRole("button", { name: /Clean a messy table/ }).click();
+  const pop = page.getByRole("dialog", { name: "Clean a messy table" });
+  await expect(pop.getByRole("link", { name: /Duplicates and wrong types/ })).toBeVisible();
+  await fits(page, "catalogue-track");
+  await pop.getByRole("link", { name: /Duplicates and wrong types/ }).click();
+  await expect(main.getByRole("heading", { level: 1, name: "Tiffin orders" })).toBeVisible();
+
+  await page.addInitScript(() => {
+    localStorage.setItem("parikshaa.learn.text", "hi-Latn");
+    localStorage.setItem("parikshaa.learn.theme", "dark");
+  });
+  await open("labs/tables");
+  await main.getByRole("searchbox", { name: "Find a table" }).fill("orders.csv");
+  const one = main.getByRole("group").filter({ hasText: "8,277 rows" });
+  await one.locator("summary").click();
+  await expect(one.getByText("Kitni plate")).toBeVisible();
+  await fits(page, "tables-dark");
+  const [file] = await Promise.all([page.waitForEvent("download"), one.getByRole("link", { name: /Download/ }).click()]);
+  expect(file.suggestedFilename()).toBe("orders.csv");
+  await main.getByRole("searchbox", { name: "Find a table" }).fill("");
+  await fits(page, "tables-all-dark");
+});
 
 test("a lab in Hinglish and light, on a phone, and signed out", async ({ page, request }) => {
   test.setTimeout(120_000);

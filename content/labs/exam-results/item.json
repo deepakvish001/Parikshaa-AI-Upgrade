@@ -1,0 +1,760 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-exam-results",
+  "version": 1,
+  "title": "Results from three tables",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "pandas",
+      "merge",
+      "joins",
+      "missing-data",
+      "groupby"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "track": "pandas-join",
+  "skill": "Merge and lose no row",
+  "minutes": 50,
+  "summary": "Students, papers and marks come in three tables that do not fit well. Join them so that nobody is lost and nobody is counted twice.",
+  "learn": [
+    "Repair keys so that two tables can be merged",
+    "Find rows that a merge multiplies or loses",
+    "Keep absent students in a result, as empty or as 0"
+  ],
+  "data": [
+    {
+      "file": "students.csv",
+      "rows": 720,
+      "columns": [
+        {
+          "name": "roll",
+          "what": "The student's roll number"
+        },
+        {
+          "name": "name",
+          "what": "Name"
+        },
+        {
+          "name": "branch",
+          "what": "What they study"
+        }
+      ],
+      "note": "Made for this lab. The college, its students and its teachers are not real.",
+      "content": {
+        "$file": "students.csv"
+      },
+      "other": {
+        "$file": "other-students.csv"
+      }
+    },
+    {
+      "file": "papers.csv",
+      "rows": 9,
+      "columns": [
+        {
+          "name": "paper",
+          "what": "Code of the paper"
+        },
+        {
+          "name": "title",
+          "what": "What it is called"
+        },
+        {
+          "name": "out_of",
+          "what": "The most marks one can get"
+        },
+        {
+          "name": "pass_mark",
+          "what": "The marks needed to pass"
+        },
+        {
+          "name": "teacher",
+          "what": "Who teaches it"
+        }
+      ],
+      "note": "Made for this lab, with the students.",
+      "content": {
+        "$file": "papers.csv"
+      },
+      "other": {
+        "$file": "other-papers.csv"
+      }
+    },
+    {
+      "file": "marks.csv",
+      "rows": 4022,
+      "columns": [
+        {
+          "name": "roll",
+          "what": "Roll number, as the examiner wrote it"
+        },
+        {
+          "name": "paper",
+          "what": "Code of the paper"
+        },
+        {
+          "name": "marks",
+          "what": "Marks. A student who did not come has no row"
+        }
+      ],
+      "note": "Made for this lab, with the students.",
+      "content": {
+        "$file": "marks.csv"
+      },
+      "other": {
+        "$file": "other-marks.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "keys",
+      "title": "Keys that do not meet",
+      "line": "Roll numbers join the students to their marks. But the office types them, and each examiner writes them in another way.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")\npapers = pd.read_csv(\"papers.csv\")\nmarks = pd.read_csv(\"marks.csv\")",
+          "first": true
+        },
+        {
+          "id": "see-students",
+          "source": "students.head()",
+          "first": true
+        },
+        {
+          "id": "see-marks",
+          "source": "marks.groupby(\"paper\").head(2)",
+          "first": true
+        },
+        {
+          "id": "types",
+          "source": "print(students[\"roll\"].dtype, marks[\"roll\"].dtype)",
+          "first": true
+        },
+        {
+          "activity": "clean"
+        }
+      ]
+    },
+    {
+      "id": "many",
+      "title": "A merge that grows",
+      "line": "Every student sits the same papers. The table papers says what each is called and what is needed to pass.",
+      "cells": [
+        {
+          "id": "see-papers",
+          "source": "papers",
+          "first": true
+        },
+        {
+          "id": "try-merge",
+          "source": "clean.merge(papers, on=\"paper\").query(\"roll == 2401\")"
+        },
+        {
+          "activity": "rules"
+        },
+        {
+          "id": "validate",
+          "source": "# validate stops with an error if a paper is twice in rules\nclean.merge(rules, on=\"paper\", validate=\"many_to_one\").shape"
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "title": "Who is missing?",
+      "line": "Some students have no marks, and some marks have no student. A plain merge drops both and says nothing.",
+      "cells": [
+        {
+          "activity": "strays"
+        },
+        {
+          "activity": "sheet"
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "title": "The results",
+      "line": "The three tables now fit. First each student, then each paper.",
+      "cells": [
+        {
+          "activity": "totals"
+        },
+        {
+          "activity": "by-paper"
+        },
+        {
+          "id": "bars",
+          "source": "by_paper.plot(x=\"title\", y=\"percent\", kind=\"barh\", legend=False, title=\"Passed, in percent of those who sat the paper\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "meet",
+      "kind": "choice",
+      "part": "keys",
+      "title": "Why does it stop?",
+      "ask": "In a new cell, run `students.merge(marks, on=\"roll\")`. It stops with an error. Why?",
+      "options": [
+        "The two tables have a different number of rows",
+        "roll is a number in one table and text in the other",
+        "Some students have no marks",
+        "A merge needs all the columns to have the same names in both tables"
+      ],
+      "correct": 1,
+      "nudge": "Read the last line of the error, then what the cell with the two dtypes printed.",
+      "hints": [
+        "The last line of an error says what is wrong.",
+        "It names two types, int64 and str.",
+        "Look at the first rows of `marks`: is every roll there made of digits only?"
+      ],
+      "explain": "One R in front of one roll number is enough for pandas to read the whole column as text, and the number 2401 is not the text 2401. The error is a kind one. If both columns were text, the merge would run, find no partner for R2401 and lose that row without a word."
+    },
+    {
+      "id": "clean",
+      "kind": "variable",
+      "part": "keys",
+      "title": "One way to write a roll",
+      "ask": "Copy `marks` to `clean`. In it, make every roll a whole number, like 2401, as in `students`. No row may be lost.",
+      "name": "clean",
+      "starter": "",
+      "solution": "clean = marks.copy()\nclean[\"roll\"] = clean[\"roll\"].str.strip().str.upper().str.replace(\"R\", \"\").astype(int)",
+      "wrong": [
+        {
+          "id": "made-empty",
+          "why": "errors=\"coerce\" empties every roll with an R: the marks of three papers belong to nobody",
+          "source": "clean = marks.copy()\nclean[\"roll\"] = pd.to_numeric(clean[\"roll\"], errors=\"coerce\")",
+          "caught": "shown"
+        },
+        {
+          "id": "the-small-r",
+          "why": "R is gone but r is not, so a roll like r2677 cannot become a number",
+          "source": "clean = marks.copy()\nclean[\"roll\"] = clean[\"roll\"].str.strip().str.replace(\"R\", \"\").astype(int)",
+          "caught": "shown"
+        },
+        {
+          "id": "last-four",
+          "why": "Takes the last four characters: a roll of five digits loses its first one",
+          "source": "clean = marks.copy()\nclean[\"roll\"] = clean[\"roll\"].str.strip().str[-4:].astype(int)",
+          "caught": "other"
+        },
+        {
+          "id": "rows-lost",
+          "why": "Keeps only the rolls that are digits already, and drops the rest",
+          "source": "clean = marks[marks[\"roll\"].str.strip().str.isdigit()].copy()\nclean[\"roll\"] = clean[\"roll\"].astype(int)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`marks[\"roll\"].str[0].value_counts()` shows what the rolls begin with. Is it always a digit?",
+        "Take away what is not a digit: spaces at the ends, and an R that may be large or small.",
+        "`.str.strip()`, `.str.upper()` and `.str.replace(\"R\", \"\")`, then make numbers with `astype(int)`."
+      ],
+      "explain": "Take away what is not part of the number, then turn it into a number. `astype(int)` stops if one roll is still untidy, and that protects you. Do not count on a roll having four digits: when a college has had 9,999 students, the next one gets five.",
+      "order": "any"
+    },
+    {
+      "id": "grew",
+      "kind": "number",
+      "part": "many",
+      "title": "More rows than marks",
+      "ask": "Merge `clean` with `papers` on paper. How many more rows does the result have than `clean`?",
+      "answer": 2064,
+      "tolerance": 0,
+      "solution": "len(clean.merge(papers, on=\"paper\")) - len(clean)",
+      "nudge": "Take the number of rows after the merge minus the number of rows of `clean`.",
+      "hints": [
+        "`len(table)` gives the number of rows.",
+        "Write the merge, take its length, and take away the length of `clean`.",
+        "If you get 0, look at the paper column of `papers` again: is each code there once?"
+      ],
+      "explain": "Mathematics has two teachers and Programming three, so `papers` has a row for each of them. Every mark in Programming is matched with all three rows and comes out three times. There is no error, but every sum and every count after this would be wrong. Compare the number of rows before and after each merge."
+    },
+    {
+      "id": "rules",
+      "kind": "variable",
+      "part": "many",
+      "title": "One row for a paper",
+      "ask": "Make the table `rules` from `papers`: one row for each paper, with the columns paper, title, out_of and pass_mark.",
+      "name": "rules",
+      "starter": "",
+      "solution": "rules = papers[[\"paper\", \"title\", \"out_of\", \"pass_mark\"]].drop_duplicates()",
+      "wrong": [
+        {
+          "id": "teacher-first",
+          "why": "With the teacher still there no two rows are the same, so nothing is dropped",
+          "source": "rules = papers.drop_duplicates()[[\"paper\", \"title\", \"out_of\", \"pass_mark\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "both-gone",
+          "why": "keep=False drops all rows of a paper with two teachers, and the paper is lost",
+          "source": "rules = papers.drop_duplicates(\"paper\", keep=False)[[\"paper\", \"title\", \"out_of\", \"pass_mark\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "teacher-stays",
+          "why": "The rows are right, but the teacher of the first row is still there",
+          "source": "rules = papers.drop_duplicates(\"paper\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The teacher is why a paper has more than one row. You do not need the teacher here.",
+        "Pick the four columns first. Which rows are now the same?",
+        "`drop_duplicates()` keeps one of each."
+      ],
+      "explain": "A table that you look things up in must have each key once. Now `clean.merge(rules, on=\"paper\")` has exactly the rows of `clean`. Add `validate=\"many_to_one\"` to a merge and pandas checks this for you: with `papers` it stops with an error, with `rules` it runs.",
+      "order": "any"
+    },
+    {
+      "id": "silent",
+      "kind": "number",
+      "part": "missing",
+      "title": "Not one paper",
+      "ask": "How many students in `students` have no row at all in `clean`?",
+      "answer": 13,
+      "tolerance": 0,
+      "solution": "both = students.merge(clean, on=\"roll\", how=\"outer\", indicator=True)\nint((both[\"_merge\"] == \"left_only\").sum())",
+      "nudge": "Look for the students on the left who found nothing on the right.",
+      "hints": [
+        "A plain merge is `how=\"inner\"`: it keeps only those who are in both tables. You need a kind that also keeps the others.",
+        "With `how=\"outer\"` and `indicator=True` the result gets a column `_merge` that says where each row came from.",
+        "Count the rows where `_merge` is `left_only`. There is one for each such student."
+      ],
+      "explain": "An inner merge would have dropped these 13 and the class would look like 707 students. `indicator=True` is the quick way to see what a merge did: how many rows met, how many stood only on the left, and how many only on the right. The last kind comes next."
+    },
+    {
+      "id": "strays",
+      "kind": "variable",
+      "part": "missing",
+      "title": "Marks of nobody",
+      "ask": "Now the other side. Keep the rows of `clean` whose roll is not in `students`. The table `strays` has the columns roll, paper and marks.",
+      "name": "strays",
+      "starter": "",
+      "solution": "strays = clean[~clean[\"roll\"].isin(students[\"roll\"])]",
+      "wrong": [
+        {
+          "id": "the-known-ones",
+          "why": "Without the ~ these are the marks that do have a student",
+          "source": "strays = clean[clean[\"roll\"].isin(students[\"roll\"])]",
+          "caught": "shown"
+        },
+        {
+          "id": "students-side",
+          "why": "The students without marks: the other side again",
+          "source": "both = students.merge(clean, on=\"roll\", how=\"outer\", indicator=True)\nstrays = both.loc[both[\"_merge\"] == \"left_only\", [\"roll\", \"paper\", \"marks\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "each-roll-once",
+          "why": "One row for each roll, but some of them have marks in several papers",
+          "source": "strays = clean[~clean[\"roll\"].isin(students[\"roll\"])].drop_duplicates(\"roll\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You can use the merge with `indicator` again: which value of `_merge` is it now?",
+        "Or without a merge: `isin` tells for each roll whether it is in a list of others.",
+        "`~` turns True into False and False into True."
+      ],
+      "explain": "21 rows have no student. Three rolls, 2087, 2212 and 2350, have marks in several papers: students who left, it seems. The others have one row each, like 4261. Swap its first two digits and you get 2461, who is on the list and has no mark in that paper. So a slip of an examiner made a student absent. Ask before you throw such rows away.",
+      "order": "any"
+    },
+    {
+      "id": "sheet",
+      "kind": "variable",
+      "part": "missing",
+      "title": "Every student, every paper",
+      "ask": "Make the table `sheet`: one row for each student in `students` and each paper in `rules`, with the columns roll, paper and marks. Where a student did not come, marks is empty (NaN). Rolls that are not in `students` stay out.",
+      "name": "sheet",
+      "starter": "",
+      "solution": "grid = students[[\"roll\"]].merge(rules[[\"paper\"]], how=\"cross\")\nsheet = grid.merge(clean, on=[\"roll\", \"paper\"], how=\"left\")",
+      "wrong": [
+        {
+          "id": "rows-that-exist",
+          "why": "A left merge of the students brings only the papers they sat: the paper that a student missed has no row",
+          "source": "sheet = students[[\"roll\"]].merge(clean, on=\"roll\", how=\"left\")",
+          "caught": "shown"
+        },
+        {
+          "id": "strays-inside",
+          "why": "how=\"outer\" lets in the marks that belong to nobody",
+          "source": "grid = students[[\"roll\"]].merge(rules[[\"paper\"]], how=\"cross\")\nsheet = grid.merge(clean, on=[\"roll\", \"paper\"], how=\"outer\")",
+          "caught": "shown"
+        },
+        {
+          "id": "made-zero",
+          "why": "0 says that the student came and got nothing. Empty was asked for",
+          "source": "grid = students[[\"roll\"]].merge(rules[[\"paper\"]], how=\"cross\")\nsheet = grid.merge(clean, on=[\"roll\", \"paper\"], how=\"left\").fillna(0)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-roll",
+          "why": "Merged on roll alone: each paper of a student meets all of the student's marks",
+          "source": "grid = students[[\"roll\"]].merge(rules[[\"paper\"]], how=\"cross\")\nsheet = grid.merge(clean, on=\"roll\", how=\"left\").rename(columns={\"paper_x\": \"paper\"})[[\"roll\", \"paper\", \"marks\"]]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First make the full list of who should have sat what, without any marks. Then bring the marks to it.",
+        "A merge with `how=\"cross\"` puts every row of one table beside every row of the other.",
+        "Bring the marks with `how=\"left\"`, so that no row of the full list is lost. Two columns together make the key."
+      ],
+      "explain": "720 students and 6 papers make 4,320 rows, and 319 of them are empty. An absent student has no row in `marks`, so no filter on `marks` can ever find one. First write down what should be there, then merge what is there to it with a left merge.",
+      "order": "any"
+    },
+    {
+      "id": "totals",
+      "kind": "variable",
+      "part": "results",
+      "title": "A line for each student",
+      "ask": "Make the table `totals`, one row for each student in `students`. Columns: roll, name, branch, total (all their marks added up) and sat (how many papers they sat). A student who sat none stays in the table with 0 and 0.",
+      "name": "totals",
+      "starter": "",
+      "solution": "sums = sheet.groupby(\"roll\")[\"marks\"].agg([\"sum\", \"count\"]).reset_index()\nsums.columns = [\"roll\", \"total\", \"sat\"]\ntotals = students.merge(sums, on=\"roll\")",
+      "wrong": [
+        {
+          "id": "silent-lost",
+          "why": "Made from clean with a plain merge: the students without marks are gone",
+          "source": "sums = clean.groupby(\"roll\")[\"marks\"].agg([\"sum\", \"count\"]).reset_index()\nsums.columns = [\"roll\", \"total\", \"sat\"]\ntotals = students.merge(sums, on=\"roll\")",
+          "caught": "shown"
+        },
+        {
+          "id": "empty-not-zero",
+          "why": "They are there, but their total is empty, not 0",
+          "source": "sums = clean.groupby(\"roll\")[\"marks\"].agg([\"sum\", \"count\"]).reset_index()\nsums.columns = [\"roll\", \"total\", \"sat\"]\ntotals = students.merge(sums, on=\"roll\", how=\"left\")",
+          "caught": "shown"
+        },
+        {
+          "id": "teachers-count",
+          "why": "Merged with papers first, so Mathematics is added twice and Programming three times",
+          "source": "sums = sheet.merge(papers, on=\"paper\").groupby(\"roll\")[\"marks\"].agg([\"sum\", \"count\"]).reset_index()\nsums.columns = [\"roll\", \"total\", \"sat\"]\ntotals = students.merge(sums, on=\"roll\")",
+          "caught": "shown"
+        },
+        {
+          "id": "by-name",
+          "why": "Grouped by the name: two students with one name become one",
+          "source": "totals = students.merge(sheet, on=\"roll\").groupby(\"name\").agg(roll=(\"roll\", \"first\"), branch=(\"branch\", \"first\"), total=(\"marks\", \"sum\"), sat=(\"marks\", \"count\")).reset_index()\ntotals = totals[[\"roll\", \"name\", \"branch\", \"total\", \"sat\"]]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "`sheet` has every student already. Group it by roll.",
+        "`sum` skips empty values, and `count` counts only those that are there. `.agg([\"sum\", \"count\"])` gives both.",
+        "Name the columns, then merge them to `students` on roll to bring name and branch."
+      ],
+      "explain": "The sum of only empty values is 0, and `count` gives 0 too, so the 13 stay with 0 and 0 and nobody is lost. Group by roll and never by name: names repeat, and that is why roll numbers exist. A last check costs nothing: `len(totals)` must be `len(students)`.",
+      "order": "any"
+    },
+    {
+      "id": "by-paper",
+      "kind": "variable",
+      "part": "results",
+      "title": "Passed, paper by paper",
+      "ask": "Make the table `by_paper` from the students in `sheet`, one row for each paper. Columns: paper, title, sat (how many came), passed (how many got the paper's pass_mark or more) and percent (passed out of 100 who came). Do not round.",
+      "name": "by_paper",
+      "starter": "",
+      "solution": "judged = sheet.dropna(subset=[\"marks\"]).merge(rules, on=\"paper\")\njudged[\"passed\"] = judged[\"marks\"] >= judged[\"pass_mark\"]\nby_paper = judged.groupby([\"paper\", \"title\"])[\"passed\"].agg([\"count\", \"sum\", \"mean\"]).reset_index()\nby_paper.columns = [\"paper\", \"title\", \"sat\", \"passed\", \"percent\"]\nby_paper[\"percent\"] = by_paper[\"percent\"] * 100",
+      "wrong": [
+        {
+          "id": "forty-for-all",
+          "why": "40 is the pass mark of some papers only: Drawing is out of 50 and needs 25",
+          "source": "judged = sheet.dropna(subset=[\"marks\"]).merge(rules, on=\"paper\")\njudged[\"passed\"] = judged[\"marks\"] >= 40\nby_paper = judged.groupby([\"paper\", \"title\"])[\"passed\"].agg([\"count\", \"sum\", \"mean\"]).reset_index()\nby_paper.columns = [\"paper\", \"title\", \"sat\", \"passed\", \"percent\"]\nby_paper[\"percent\"] = by_paper[\"percent\"] * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "absent-as-failed",
+          "why": "The empty rows are counted too, so a student who never came is one who failed",
+          "source": "judged = sheet.merge(rules, on=\"paper\")\njudged[\"passed\"] = judged[\"marks\"] >= judged[\"pass_mark\"]\nby_paper = judged.groupby([\"paper\", \"title\"])[\"passed\"].agg([\"count\", \"sum\", \"mean\"]).reset_index()\nby_paper.columns = [\"paper\", \"title\", \"sat\", \"passed\", \"percent\"]\nby_paper[\"percent\"] = by_paper[\"percent\"] * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "strays-counted",
+          "why": "Made from clean, so marks that belong to nobody are counted",
+          "source": "judged = clean.merge(rules, on=\"paper\")\njudged[\"passed\"] = judged[\"marks\"] >= judged[\"pass_mark\"]\nby_paper = judged.groupby([\"paper\", \"title\"])[\"passed\"].agg([\"count\", \"sum\", \"mean\"]).reset_index()\nby_paper.columns = [\"paper\", \"title\", \"sat\", \"passed\", \"percent\"]\nby_paper[\"percent\"] = by_paper[\"percent\"] * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "pass-marks-by-hand",
+          "why": "The pass marks written by hand: a new paper has none",
+          "source": "judged = sheet.dropna(subset=[\"marks\"]).merge(rules, on=\"paper\")\njudged[\"passed\"] = judged[\"marks\"] >= judged[\"paper\"].map({\"MA101\": 40, \"PH102\": 30, \"CS103\": 40, \"ME104\": 25, \"HS105\": 20, \"EE106\": 35})\nby_paper = judged.groupby([\"paper\", \"title\"])[\"passed\"].agg([\"count\", \"sum\", \"mean\"]).reset_index()\nby_paper.columns = [\"paper\", \"title\", \"sat\", \"passed\", \"percent\"]\nby_paper[\"percent\"] = by_paper[\"percent\"] * 100",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Drop the rows with empty marks, then merge with `rules`, so that each mark has its own pass_mark beside it.",
+        "Compare the two columns with `>=`. You get True or False for each row.",
+        "Group by paper and title. Of True and False, `count` is how many, `sum` how many are True, and `mean` their part of 1."
+      ],
+      "explain": "The merge puts the right pass_mark beside each mark, so one comparison works for all papers. In Mathematics 72.5 percent of those who came passed, the lowest of the six; in English 94.4. With 40 for every paper, only 94 of 586 would have passed Drawing.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "hardest",
+      "kind": "choice",
+      "part": "results",
+      "title": "What the chart leaves out",
+      "ask": "The chart counts only those who came. The college wants to give extra classes in the paper that the fewest of all 720 students have cleared. Which paper is it?",
+      "options": [
+        "Mathematics",
+        "Circuits",
+        "Drawing",
+        "Programming"
+      ],
+      "correct": 2,
+      "solution": "by_paper.loc[by_paper[\"passed\"].idxmin(), \"title\"]",
+      "gives": "Drawing",
+      "nudge": "The chart shows percent. Look at another column of `by_paper`.",
+      "hints": [
+        "A student who did not come has not cleared the paper either.",
+        "All papers have the same 720 students, so you can compare plain counts.",
+        "Which column of `by_paper` counts those who cleared it? Look for its smallest value."
+      ],
+      "explain": "Only 453 of 720 cleared Drawing, which is 63 percent, against 493 in Mathematics. Its bar looks better because 134 students did not come, and a percent of those who came cannot show them. This is why you kept the absent ones: with a plain merge nobody would have asked where they were."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen tables se result",
+      "skill": "Merge karein, koi row na khoye",
+      "summary": "Students, papers aur marks teen tables me hain jo theek se nahi milti. Unhe aise jodein ki koi na khoye aur koi do baar na gina jaaye.",
+      "learn": [
+        "Keys theek karna taaki do tables merge ho sakein",
+        "Wo rows dhoondhna jo merge badha deta hai ya kho deta hai",
+        "Absent students ko result me rakhna, khaali ya 0 ke saath"
+      ],
+      "data": [
+        {
+          "file": "students.csv",
+          "note": "Isi lab ke liye banaya gaya. College, uske students aur teachers asli nahi.",
+          "columns": [
+            {
+              "name": "roll",
+              "what": "Student ka roll number"
+            },
+            {
+              "name": "name",
+              "what": "Naam"
+            },
+            {
+              "name": "branch",
+              "what": "Kya padhte hain"
+            }
+          ]
+        },
+        {
+          "file": "papers.csv",
+          "note": "Isi lab ke liye, students ke saath banaya gaya.",
+          "columns": [
+            {
+              "name": "paper",
+              "what": "Paper ka code"
+            },
+            {
+              "name": "title",
+              "what": "Paper ka naam"
+            },
+            {
+              "name": "out_of",
+              "what": "Zyada se zyada kitne marks mil sakte hain"
+            },
+            {
+              "name": "pass_mark",
+              "what": "Pass hone ke liye kitne marks chahiye"
+            },
+            {
+              "name": "teacher",
+              "what": "Kaun padhata hai"
+            }
+          ]
+        },
+        {
+          "file": "marks.csv",
+          "note": "Isi lab ke liye, students ke saath banaya gaya.",
+          "columns": [
+            {
+              "name": "roll",
+              "what": "Roll number, jaisa examiner ne likha"
+            },
+            {
+              "name": "paper",
+              "what": "Paper ka code"
+            },
+            {
+              "name": "marks",
+              "what": "Marks. Jo student nahi aaya uski row nahi hai"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "keys",
+          "title": "Keys jo milti nahi",
+          "line": "Roll number students ko unke marks se jodta hai. Par office unhe type karta hai, aur har examiner apne tareeke se likhta hai."
+        },
+        {
+          "id": "many",
+          "title": "Merge jo badh jaata hai",
+          "line": "Har student wahi papers deta hai. papers table batati hai ki paper ka naam kya hai aur pass hone ko kitna chahiye."
+        },
+        {
+          "id": "missing",
+          "title": "Kaun gayab hai?",
+          "line": "Kuch students ke marks nahi hain, aur kuch marks ka student nahi hai. Seedha merge dono ko hata deta hai aur kuch nahi kehta."
+        },
+        {
+          "id": "results",
+          "title": "Result",
+          "line": "Teeno tables ab ek doosre se milti hain. Pehle har student, phir har paper."
+        }
+      ],
+      "activities": [
+        {
+          "id": "meet",
+          "title": "Ye rukta kyun hai?",
+          "ask": "Ek naye cell me `students.merge(marks, on=\"roll\")` chalayein. Wo error ke saath rukta hai. Kyun?",
+          "options": [
+            "Dono tables me rows ki ginti alag hai",
+            "roll ek table me number hai aur doosri me text",
+            "Kuch students ke marks nahi hain",
+            "Merge ke liye dono tables me saare columns ke naam ek jaise hone chahiye"
+          ],
+          "nudge": "Error ki aakhri line padhein, phir wo cell dekhein jisne do dtypes likhe.",
+          "hints": [
+            "Error ki aakhri line batati hai ki galti kya hai.",
+            "Usme do type ke naam hain, int64 aur str.",
+            "`marks` ki pehli rows dekhein: kya har roll me sirf ank hain?"
+          ],
+          "explain": "Ek roll number ke aage ek R kaafi hai, aur pandas poora column text maan leta hai. Number 2401 aur text 2401 ek nahi hain. Ye error achha hai. Dono column text hote to merge chal jaata, R2401 ka jodidaar na milta aur wo row chupchaap chali jaati."
+        },
+        {
+          "id": "clean",
+          "title": "Roll likhne ka ek tareeka",
+          "ask": "`marks` ki copy `clean` me banayein. Usme har roll ko poora number banayein, jaise 2401, waise hi jaise `students` me hai. Koi row na khoye.",
+          "hints": [
+            "`marks[\"roll\"].str[0].value_counts()` dikhata hai ki roll kis se shuru hote hain. Kya hamesha ank se?",
+            "Jo ank nahi hai use hatayein: dono taraf ke space, aur ek R jo bada ya chhota ho sakta hai.",
+            "`.str.strip()`, `.str.upper()` aur `.str.replace(\"R\", \"\")`, phir `astype(int)` se number."
+          ],
+          "explain": "Jo number ka hissa nahi hai use hatayein, phir number banayein. Ek bhi roll bikhra reh jaaye to `astype(int)` ruk jaata hai, aur isse aap bachte hain. Ye maan kar na chalein ki roll me chaar ank hi honge: 9,999 students ke baad agle ko paanch ank milte hain."
+        },
+        {
+          "id": "grew",
+          "title": "Marks se zyada rows",
+          "ask": "`clean` ko `papers` se paper par merge karein. Result me `clean` se kitni rows zyada hain?",
+          "nudge": "Merge ke baad ki rows ki ginti me se `clean` ki rows ki ginti ghatayein.",
+          "hints": [
+            "`len(table)` rows ki ginti deta hai.",
+            "Merge likhein, uski length lein, aur `clean` ki length ghata dein.",
+            "0 aaye to `papers` ka paper column phir se dekhein: kya har code ek hi baar hai?"
+          ],
+          "explain": "Mathematics ke do teacher hain aur Programming ke teen, isliye `papers` me har ek ki alag row hai. Programming ka har mark teeno rows se milta hai aur teen baar nikalta hai. Koi error nahi aata, par iske baad har jod aur har ginti galat hogi. Har merge se pehle aur baad ki rows ginkar milayein."
+        },
+        {
+          "id": "rules",
+          "title": "Ek paper ki ek row",
+          "ask": "`papers` se `rules` table banayein: har paper ki ek row, columns paper, title, out_of aur pass_mark.",
+          "hints": [
+            "Teacher ki wajah se ek paper ki kai rows hain. Yahan teacher ki zaroorat nahi hai.",
+            "Pehle chaar columns chunein. Ab kaun si rows ek jaisi hain?",
+            "`drop_duplicates()` har ek ko ek hi baar rakhta hai."
+          ],
+          "explain": "Jis table me aap kuch dhoondhte hain usme har key ek hi baar honi chahiye. Ab `clean.merge(rules, on=\"paper\")` me theek utni hi rows hain jitni `clean` me. Merge me `validate=\"many_to_one\"` likhein to pandas ye khud jaanchta hai: `papers` ke saath error deta hai, `rules` ke saath chalta hai."
+        },
+        {
+          "id": "silent",
+          "title": "Ek bhi paper nahi",
+          "ask": "`students` me aise kitne students hain jinki `clean` me ek bhi row nahi hai?",
+          "nudge": "Left table ke wo students dhoondhein jinhe right me kuch nahi mila.",
+          "hints": [
+            "Seedha merge `how=\"inner\"` hota hai: wo sirf unhe rakhta hai jo dono tables me hain. Aapko aisa merge chahiye jo baaki ko bhi rakhe.",
+            "`how=\"outer\"` aur `indicator=True` ke saath result me `_merge` column aata hai, jo batata hai ki har row kahan se aayi.",
+            "Wo rows ginein jinme `_merge` `left_only` hai. Aise har student ki ek row hai."
+          ],
+          "explain": "Inner merge in 13 ko hata deta aur class 707 students ki dikhti. `indicator=True` se turant dikhta hai ki merge ne kya kiya: kitni rows mili, kitni sirf left me thi, aur kitni sirf right me. Aakhri wali ab aage aati hain."
+        },
+        {
+          "id": "strays",
+          "title": "Kisi ke nahi, wo marks",
+          "ask": "Ab doosri taraf. `clean` ki wo rows rakhein jinka roll `students` me nahi hai. `strays` table me columns roll, paper aur marks hon.",
+          "hints": [
+            "`indicator` wala merge phir se le sakte hain: is baar `_merge` ki kaun si value chahiye?",
+            "Ya bina merge ke: `isin` har roll ke liye batata hai ki wo doosri list me hai ya nahi.",
+            "`~` True ko False aur False ko True banata hai."
+          ],
+          "explain": "21 rows ka koi student nahi hai. Teen roll, 2087, 2212 aur 2350, ke kai papers me marks hain: lagta hai ye students college chhod gaye. Baaki ki ek ek row hai, jaise 4261. Uske pehle do ank badal dein to 2461 milta hai, jo list me hai aur jiska us paper me koi mark nahi. Yaani examiner ki ek chook ne student ko absent bana diya. Aisi rows phenkne se pehle poochh lein."
+        },
+        {
+          "id": "sheet",
+          "title": "Har student, har paper",
+          "ask": "`sheet` table banayein: `students` ke har student aur `rules` ke har paper ki ek row, columns roll, paper aur marks. Student nahi aaya to marks khaali (NaN) ho. Jo roll `students` me nahi hain wo bahar rahein.",
+          "hints": [
+            "Pehle poori list banayein ki kisko kya dena tha, bina marks ke. Phir marks us par laayein.",
+            "`how=\"cross\"` wala merge ek table ki har row ko doosri ki har row ke bagal me rakhta hai.",
+            "Marks `how=\"left\"` se laayein, taaki poori list ki koi row na khoye. Do columns milkar key bante hain."
+          ],
+          "explain": "720 students aur 6 papers se 4,320 rows banti hain, aur unme se 319 khaali hain. Absent student ki `marks` me row hi nahi hai, isliye `marks` par koi filter use nahi dhoondh sakta. Pehle likhein ki kya hona chahiye, phir jo hai use left merge se us par jodein."
+        },
+        {
+          "id": "totals",
+          "title": "Har student ki ek line",
+          "ask": "`totals` table banayein, `students` ke har student ki ek row. Columns: roll, name, branch, total (uske saare marks ka jod) aur sat (kitne papers diye). Jisne ek bhi nahi diya wo bhi 0 aur 0 ke saath table me rahe.",
+          "hints": [
+            "`sheet` me har student pehle se hai. Use roll se group karein.",
+            "`sum` khaali values chhod deta hai, aur `count` sirf maujood values ginta hai. `.agg([\"sum\", \"count\"])` dono deta hai.",
+            "Columns ko naam dein, phir unhe roll par `students` se merge karein, taaki name aur branch aa jaayein."
+          ],
+          "explain": "Sirf khaali values ka sum 0 hota hai, aur `count` bhi 0 deta hai, isliye wo 13 students 0 aur 0 ke saath rehte hain aur koi nahi khota. Roll se group karein, naam se kabhi nahi: naam dohraye jaate hain, isiliye roll number bane hain. Aakhri jaanch me kuch nahi lagta: `len(totals)` aur `len(students)` barabar hone chahiye."
+        },
+        {
+          "id": "by-paper",
+          "title": "Paper dar paper pass",
+          "ask": "`sheet` ke students se `by_paper` table banayein, har paper ki ek row. Columns: paper, title, sat (kitne aaye), passed (kitno ko us paper ka pass_mark ya usse zyada mila) aur percent (aane walon me se 100 me kitne pass). Round na karein.",
+          "hints": [
+            "Khaali marks wali rows hatayein, phir `rules` se merge karein, taaki har mark ke bagal me uska apna pass_mark ho.",
+            "Dono columns ko `>=` se milayein. Har row ke liye True ya False milta hai.",
+            "paper aur title se group karein. True aur False me `count` ginti hai, `sum` batata hai kitne True hain, aur `mean` 1 me se unka hissa."
+          ],
+          "explain": "Merge har mark ke bagal me sahi pass_mark rakhta hai, isliye ek hi comparison saare papers par chalta hai. Mathematics me aane walon me se 72.5 percent pass hue, chhe me sabse kam; English me 94.4. Har paper ke liye 40 lete to Drawing me 586 me se sirf 94 pass hote."
+        },
+        {
+          "id": "hardest",
+          "title": "Chart kya nahi dikhata",
+          "ask": "Chart sirf aane walon ko ginta hai. College us paper ki extra classes dena chahta hai jo poore 720 students me se sabse kam ne clear kiya. Wo paper kaun sa hai?",
+          "options": [
+            "Mathematics",
+            "Circuits",
+            "Drawing",
+            "Programming"
+          ],
+          "nudge": "Chart percent dikhata hai. `by_paper` ka koi doosra column dekhein.",
+          "hints": [
+            "Jo student aaya hi nahi usne bhi paper clear nahi kiya.",
+            "Har paper ke wahi 720 students hain, isliye seedhi ginti mila sakte hain.",
+            "`by_paper` ka kaun sa column clear karne walon ko ginta hai? Uski sabse chhoti value dekhein."
+          ],
+          "explain": "Drawing 720 me se sirf 453 ne clear kiya, yaani 63 percent, jabki Mathematics 493 ne. Uski patti behtar dikhti hai kyunki 134 students aaye hi nahi, aur aane walon ka percent unhe dikha nahi sakta. Isiliye aapne absent students ko rakha: seedhe merge ke baad koi poochhta hi nahi ki wo kahan the."
+        }
+      ]
+    }
+  }
+}

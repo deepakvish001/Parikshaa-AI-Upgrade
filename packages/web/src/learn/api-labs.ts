@@ -1,4 +1,4 @@
-import type { LabCell, LabList, LabPage, LabStep, LabVerdict } from "@parikshaa/core/browser";
+import type { LabCell, LabList, LabPage, LabStep, LabTables, LabVerdict } from "@parikshaa/core/browser";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { PracticeClient, ReadingOptions } from "../practice/client.ts";
 import { useReading } from "./data.tsx";
@@ -18,6 +18,7 @@ export class LabsApi {
   }
 
   list = (): Promise<LabList> => this.client.request(`/labs${read(this.reading)}`);
+  tables = (): Promise<LabTables> => this.client.request(`/lab-tables${read(this.reading)}`);
   lab = (slug: string): Promise<LabPage> => this.client.request(`${at(slug)}${read(this.reading)}`);
   /** Where the notebook reads a table from: another version has another address. */
   file = (slug: string, file: string, version: number): string => this.client.address(at(slug, `/files/${encodeURIComponent(file)}?v=${version}`));
@@ -29,5 +30,8 @@ export class LabsApi {
 }
 
 export const useLabs = (): UseQueryResult<LabList> => useReading(["labs"], (client, reading) => new LabsApi(client, reading).list(), { session: false });
+export const useLabTables = (): UseQueryResult<LabTables> => useReading(["labs", "tables"], (client, reading) => new LabsApi(client, reading).tables(), { session: false });
 export const useLab = (slug: string): UseQueryResult<LabPage> => useReading(["labs", "one", slug], (client, reading) => new LabsApi(client, reading).lab(slug), { session: false });
+/** How large a table is, in words: "2,035 rows, 6 columns". */
+export const labSize = ({ rows, columns }: { readonly rows: number; readonly columns: readonly unknown[] }): string => `${rows.toLocaleString("en-IN")} rows, ${columns.length === 1 ? "1 column" : `${columns.length} columns`}`;
 export const labPath = (slug: string): string => `labs/${slug}`;

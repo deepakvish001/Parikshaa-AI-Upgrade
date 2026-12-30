@@ -251,7 +251,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci && npm run build
-      - run: node scripts/content-validate.mjs content/labs --runner-image parikshaa-runner:ci
+      # Three at a time, each with a runner of its own; what holds for all of them together, first.
+      - run: |
+          node scripts/content-validate.mjs content/labs --no-run
+          ls -d content/labs/*/ | xargs -P 3 -I{} node scripts/content-validate.mjs {} --runner-image parikshaa-runner:ci
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -266,6 +269,22 @@ jobs:
           push: false
           cache-from: type=gha,scope=nextjudge
           cache-to: type=gha,mode=max,scope=nextjudge
+
+  # A lab's notebook runs on the browser's pandas and its checks on the judge's, another version: every answer of ours is
+  # made on both and held as a learner's would be.
+  labs-in-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build && node scripts/fetch-python-kit.mjs
+      # The judge's own versions (Dockerfile.runner).
+      - run: python3 -m pip install --quiet --no-cache-dir --break-system-packages numpy==2.4.6 pandas==3.1.2
+      - run: ls -d content/labs/*/ | xargs -P 4 -n 4 node scripts/labs-in-browser.mjs
 
   # docs/DEPLOY-AWS.md: the AWS setup is code, held to what it promises
   # without an AWS account. The Terraform is formatted and valid, its tests

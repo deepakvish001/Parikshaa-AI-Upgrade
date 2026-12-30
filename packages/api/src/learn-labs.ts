@@ -12,13 +12,14 @@ import {
   type LabList,
   type LabPage,
   type LabStep,
+  type LabTables,
   type LabVariable,
   type LabVerdict,
   type LabWork,
   type TextLanguage,
 } from "@parikshaa/core";
 import { LearnLabsStore, PracticeStore, type LabActivityUse, type LabRow, type LabStepChange, type LabStepRow, type LabWorkRow, type Learner, type PracticeSite } from "@parikshaa/store";
-import { LAB_RUN, labRuns, labTests, type LabBuilt } from "./content-lab.js";
+import { LAB_RUN, labRuns, labTables, labTests, type LabBuilt } from "./content-lab.js";
 import { localizeItem } from "./content-text.js";
 import type { LabItem } from "./content/types.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
@@ -115,6 +116,8 @@ export class LearnLabs implements LaneService {
       level: l.level,
       minutes: l.minutes,
       activities: l.activities.length,
+      track: l.track,
+      skill: own?.skill ?? l.skill,
       done: steps === null ? null : steps.filter((s) => s.rightAt !== null && l.activities.includes(s.activityId)).length,
     };
   }
@@ -127,10 +130,20 @@ export class LearnLabs implements LaneService {
       ...this.#card(row, work === undefined ? null : steps, want),
       version: row.version,
       learn: shown.learn,
-      data: shown.data.map((d) => ({ file: d.file, rows: d.rows, bytes: Buffer.byteLength(d.content), columns: d.columns, note: d.note })),
+      data: labTables(shown),
       parts: shown.parts,
       list: shown.activities.map(viewOf),
       work: work === undefined ? null : workView(item, shown, work, steps),
+    };
+  }
+
+  /** Every table of the labs on the list, with what its columns hold and where it comes from. */
+  async tables(site: PracticeSite, want?: TextLanguage): Promise<LabTables> {
+    return {
+      tables: (await this.store.labs(site.orgId)).flatMap((l) => {
+        const own = want === undefined ? undefined : l.texts[want];
+        return (own?.tables ?? l.tables).map((t) => ({ ...t, lab: slugOf(l.id), title: own?.title ?? l.title, textLanguage: own === undefined ? l.textLanguage : want!, subject: l.subject, version: l.version }));
+      }),
     };
   }
 

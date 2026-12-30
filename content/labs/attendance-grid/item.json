@@ -1,0 +1,628 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-attendance-grid",
+  "version": 1,
+  "title": "Attendance grid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "numpy",
+      "arrays",
+      "axis",
+      "slicing",
+      "boolean-masks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own grid, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "numpy",
+  "track": "numpy-arrays",
+  "skill": "Shapes and axes",
+  "minutes": 35,
+  "summary": "One term of attendance as a grid of 1 and 0. Find who is short of 75%, and who only looks short.",
+  "learn": [
+    "Take a row, a column or a block out of a grid",
+    "Add up a grid along the axis you mean",
+    "Pick rows and columns with a condition"
+  ],
+  "data": [
+    {
+      "file": "attendance.csv",
+      "rows": 180,
+      "columns": [
+        {
+          "name": "days",
+          "what": "One student on each line: a 1 (present) or a 0 (absent) for each class day, with spaces between them"
+        }
+      ],
+      "note": "Made for this lab. The college and its students are not real.",
+      "content": {
+        "$file": "attendance.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "read",
+      "title": "Read the grid",
+      "line": "Each row is a student and each column is a class day. A 1 means the student came. Row 0 is roll number 1.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import numpy as np\n\n# skiprows=1 leaves out the heading of the file\ngrid = np.loadtxt(\"attendance.csv\", dtype=int, skiprows=1)",
+          "first": true
+        },
+        {
+          "id": "see",
+          "source": "grid",
+          "first": true
+        },
+        {
+          "id": "size",
+          "source": "grid.shape",
+          "first": true
+        },
+        {
+          "activity": "roll-ten"
+        },
+        {
+          "activity": "last-week"
+        }
+      ]
+    },
+    {
+      "id": "axis",
+      "title": "Add along an axis",
+      "line": "A grid can be added up in two directions. axis says which one.",
+      "cells": [
+        {
+          "activity": "present"
+        },
+        {
+          "activity": "per-day"
+        },
+        {
+          "id": "chart",
+          "source": "import matplotlib.pyplot as plt\n\nplt.figure(figsize=(9, 3))\nplt.bar(np.arange(len(per_day)) + 1, per_day)\nplt.title(\"Students present on each class day\")\nplt.xlabel(\"Class day\")\nplt.tight_layout()\nplt.show()"
+        }
+      ]
+    },
+    {
+      "id": "exam",
+      "title": "Who may sit the exam?",
+      "line": "The rule: a student with less than 75% cannot sit the exam. But on some days the college was closed for heavy rain, and the app still saved them as class days.",
+      "cells": [
+        {
+          "activity": "open-days"
+        },
+        {
+          "activity": "percent"
+        },
+        {
+          "activity": "short"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "shape",
+      "kind": "choice",
+      "part": "read",
+      "title": "What does shape say?",
+      "ask": "The third cell shows the shape of `grid`: (180, 91). What do the two numbers count?",
+      "options": [
+        "180 class days and 91 students",
+        "180 students and 91 class days",
+        "180 times a 1 and 91 times a 0",
+        "The smallest and the largest value"
+      ],
+      "correct": 1,
+      "nudge": "Which comes first in a shape, the rows or the columns? And what is one row here?",
+      "hints": [
+        "`shape` tells how large the grid is, not what is in it.",
+        "The first number is always the rows, the second the columns.",
+        "Read the line under the title of this part: what is a row, and what is a column?"
+      ],
+      "explain": "A shape says rows first, then columns. Here a row is a student and a column is a class day. NumPy calls the rows axis 0 and the columns axis 1, and you will need these two numbers soon."
+    },
+    {
+      "id": "roll-ten",
+      "kind": "variable",
+      "part": "read",
+      "title": "One student's term",
+      "ask": "Get every class day of the student with roll number 10, as a 1-D array of 1 and 0. Name it `roll_10`.",
+      "name": "roll_10",
+      "starter": "",
+      "solution": "roll_10 = grid[9]",
+      "wrong": [
+        {
+          "id": "counts-from-one",
+          "why": "Row 10 is the eleventh row, so this is roll number 11",
+          "source": "roll_10 = grid[10]",
+          "caught": "shown"
+        },
+        {
+          "id": "a-column",
+          "why": "The colon stands first, so this is a class day of every student",
+          "source": "roll_10 = grid[:, 9]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "A student is a row. Put the row's position in square brackets after `grid`.",
+        "Positions begin at 0. Where is roll number 1, and so where is roll number 10?",
+        "The position is always one less than the roll number."
+      ],
+      "explain": "`grid[9]` is a whole row: 91 values, one for each class day. Python counts from 0, so roll number 10 stands at position 9. Look at who is where before you trust a position."
+    },
+    {
+      "id": "last-week",
+      "kind": "variable",
+      "part": "read",
+      "title": "The last six days",
+      "ask": "Get the last 6 class days of every student. Name the grid `last_week`: a row for each student and 6 columns, both in the same order as in `grid`.",
+      "name": "last_week",
+      "starter": "",
+      "solution": "last_week = grid[:, -6:]",
+      "wrong": [
+        {
+          "id": "last-students",
+          "why": "Without the first colon this takes the last six students",
+          "source": "last_week = grid[-6:]",
+          "caught": "shown"
+        },
+        {
+          "id": "last-day-lost",
+          "why": "A slice stops before its end, so the last day is left out",
+          "source": "last_week = grid[:, -6:-1]",
+          "caught": "shown"
+        },
+        {
+          "id": "starts-at-85",
+          "why": "Column 85 is the start of the last six only while there are 91 days",
+          "source": "last_week = grid[:, 85:]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Inside the brackets the rows come first, then a comma, then the columns.",
+        "A colon alone means all of them. You want all the rows.",
+        "A minus counts from the end: -1 is the last column. A slice with nothing after its colon goes to the end."
+      ],
+      "explain": "`:` takes every student and `-6:` goes from the sixth column from the end up to the last. Because it counts from the end, it is right for a term of any length."
+    },
+    {
+      "id": "present",
+      "kind": "variable",
+      "part": "axis",
+      "title": "Days each student came",
+      "ask": "For each student, count the days they were present. Name the array `present`. It has one number for each student.",
+      "name": "present",
+      "starter": "",
+      "solution": "present = grid.sum(axis=1)",
+      "wrong": [
+        {
+          "id": "the-other-axis",
+          "why": "axis=0 adds up the students, so there is one number for each day",
+          "source": "present = grid.sum(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-total",
+          "why": "Without an axis the whole grid becomes one number",
+          "source": "present = grid.sum()",
+          "caught": "shown"
+        },
+        {
+          "id": "days-absent",
+          "why": "The zeros are counted: these are the days each student was absent",
+          "source": "present = (grid == 0).sum(axis=1)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "A 1 is a day present, so counting them is the same as adding them up.",
+        "`sum` can go along an axis. The axis you name is the one that is added up and goes away.",
+        "You want the days to go away and the students to stay. Which axis are the days?"
+      ],
+      "explain": "`axis=1` runs along the columns, so the days of each student are added up and one number for each student is left. Look at `present.shape`: 91 is gone and 180 is still there."
+    },
+    {
+      "id": "per-day",
+      "kind": "variable",
+      "part": "axis",
+      "title": "Students on each day",
+      "ask": "For each class day, count the students who were present. Name the array `per_day`. It has one number for each class day.",
+      "name": "per_day",
+      "starter": "",
+      "solution": "per_day = grid.sum(axis=0)",
+      "wrong": [
+        {
+          "id": "the-same-axis",
+          "why": "axis=1 gives one number for each student again",
+          "source": "per_day = grid.sum(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "a-share",
+          "why": "The share of the students who came, not how many",
+          "source": "per_day = grid.mean(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "typed-days",
+          "why": "The 91 days are typed in, so a term with fewer days stops with an error",
+          "source": "per_day = np.array([grid[:, d].sum() for d in range(91)])",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The same work as before, in the other direction.",
+        "This time the students should be added up and go away.",
+        "The students are the rows. Which number has their axis?"
+      ],
+      "explain": "`axis=0` runs down the rows, so the 180 students are added up and one number for each of the 91 days is left. Both answers come from the same grid. Only the direction is different."
+    },
+    {
+      "id": "which-axis",
+      "kind": "choice",
+      "part": "axis",
+      "title": "Why axis 0?",
+      "ask": "A friend says: axis 0 is the rows, and a row is a student. So `grid.sum(axis=0)` must give one number for each student. What is wrong with this?",
+      "options": [
+        "Nothing, your friend is right",
+        "axis=0 is the columns, not the rows",
+        "The axis you name is added up and goes away: the students go, the days stay",
+        "sum always gives one number for each column, whatever the axis"
+      ],
+      "correct": 2,
+      "nudge": "Look at the length of `per_day`. Which of the two numbers of the shape is it, and which one has gone?",
+      "hints": [
+        "Your friend is right about what axis 0 is.",
+        "Compare `grid.shape` with `per_day.shape`.",
+        "Think of what happens to the 180 numbers that stand under each other in one column."
+      ],
+      "explain": "Your friend has the names right but the direction wrong. `axis=0` means: go along axis 0 and add up what you meet. So axis 0 disappears from the shape. When you are not sure, check the length of the answer: 180 is students, 91 is days."
+    },
+    {
+      "id": "fullest",
+      "kind": "number",
+      "part": "axis",
+      "title": "The fullest day",
+      "ask": "On which class day did the most students come? Count the days from 1, as the register does.",
+      "answer": 47,
+      "solution": "int(per_day.argmax() + 1)",
+      "nudge": "You need the place of the largest number, not the number itself. And Python begins its places at 0.",
+      "hints": [
+        "`max` gives the largest number. You want to know where it stands.",
+        "Look at `argmax`.",
+        "It gives a position that begins at 0. The register begins at 1."
+      ],
+      "explain": "On day 47, 166 of the 180 students came. `argmax` gives the position, 46, and the register is one ahead. Its partner `argmin` would give the first of the days with nobody: run the chart cell and you will see the gaps."
+    },
+    {
+      "id": "open-days",
+      "kind": "variable",
+      "part": "exam",
+      "title": "Only the real class days",
+      "ask": "On a day when nobody came, the college was closed. Make `open_grid`: the grid without those days. Every student stays, and the other days keep their order.",
+      "name": "open_grid",
+      "starter": "",
+      "solution": "open_grid = grid[:, per_day > 0]",
+      "wrong": [
+        {
+          "id": "mask-on-rows",
+          "why": "The condition has one answer for each day, but here it is used on the students, and NumPy stops",
+          "source": "open_grid = grid[per_day > 0]",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-closed",
+          "why": "The condition is the wrong way round: these are the closed days",
+          "source": "open_grid = grid[:, per_day == 0]",
+          "caught": "shown"
+        },
+        {
+          "id": "days-by-hand",
+          "why": "The three closed days typed in by hand: another term has others",
+          "source": "open_grid = np.delete(grid, [22, 47, 70], axis=1)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "You have the number of students on each day already. What is it on a closed day?",
+        "A comparison such as `per_day > 100` gives True or False for each day. An array like this can stand in the square brackets.",
+        "The days are the columns, so it goes after the comma, and a colon goes before it."
+      ],
+      "explain": "`per_day > 0` is True for a day with somebody in class. In the place of the columns it keeps only the True ones: 88 of the 91 days are left. An array of True and False used like this is called a mask."
+    },
+    {
+      "id": "percent",
+      "kind": "variable",
+      "part": "exam",
+      "title": "Attendance in percent",
+      "ask": "From `open_grid`, find each student's attendance as a percent of the days, from 0 to 100: 66 of 88 days is 75.0. Name the array `percent`, with one number for each student. Do not round.",
+      "name": "percent",
+      "starter": "",
+      "solution": "percent = open_grid.mean(axis=1) * 100",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "closed-days-too",
+          "why": "Divided by every day in the register, the closed ones too",
+          "source": "percent = grid.mean(axis=1) * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "a-share",
+          "why": "A share between 0 and 1, not a percent",
+          "source": "percent = open_grid.mean(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "typed-days",
+          "why": "88 days is true for this term only",
+          "source": "percent = open_grid.sum(axis=1) / 88 * 100",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Days present, divided by all the days. With only 1 and 0 there is one word for that.",
+        "The mean of 1, 1, 0, 1 is 0.75: three of four days.",
+        "Take `mean` along the axis that leaves the students, then turn the share into a percent."
+      ],
+      "explain": "When every value is 1 or 0, the mean is the share of the 1 values. So `mean(axis=1)` is the attendance and times 100 makes it a percent. The number of days is never typed, so nothing has to change next term."
+    },
+    {
+      "id": "short",
+      "kind": "variable",
+      "part": "exam",
+      "title": "Who is short of 75%?",
+      "ask": "Get the roll numbers of the students with less than 75%, from small to large. Exactly 75% is enough, so it is not on the list. Name the 1-D array `short`.",
+      "name": "short",
+      "starter": "",
+      "solution": "short = np.where(percent < 75)[0] + 1",
+      "wrong": [
+        {
+          "id": "positions",
+          "why": "These are positions, which begin at 0. Each roll number is one more",
+          "source": "short = np.where(percent < 75)[0]",
+          "caught": "shown"
+        },
+        {
+          "id": "exactly-75",
+          "why": "The students with exactly 75% are allowed to sit the exam",
+          "source": "short = np.where(percent <= 75)[0] + 1",
+          "caught": "shown"
+        },
+        {
+          "id": "their-percents",
+          "why": "The percents of these students, not their roll numbers",
+          "source": "short = percent[percent < 75]",
+          "caught": "shown"
+        },
+        {
+          "id": "true-and-false",
+          "why": "True or False for each student, not the list of roll numbers",
+          "source": "short = percent < 75",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Begin with a condition on `percent`. It says True or False for each student.",
+        "`np.where(condition)[0]` gives the positions of the True ones.",
+        "A position is not yet a roll number. Remember where roll number 1 stands."
+      ],
+      "explain": "`percent < 75` makes the mask, `np.where` turns it into positions, and `+ 1` turns every position into a roll number at once. 43 students are on the list. Three have exactly 75%, and `<` leaves them out of it."
+    },
+    {
+      "id": "unfair",
+      "kind": "number",
+      "part": "exam",
+      "title": "Short only on paper",
+      "ask": "Suppose the office had used the register as the app saved it, with the closed days in it. How many more students would have been under 75% than are in `short`?",
+      "answer": 12,
+      "solution": "int((grid.mean(axis=1) * 100 < 75).sum() - len(short))",
+      "nudge": "Work out the percent once more, from `grid`. Count those under 75, then take away the ones who are short in any case.",
+      "hints": [
+        "You need two counts and the difference between them.",
+        "Make the percents again, but from `grid`, where the closed days are still in.",
+        "`(condition).sum()` counts the True ones, and `len(short)` is the other count."
+      ],
+      "explain": "With the closed days in, 55 students are under 75%, and without them 43. So 12 students could have lost their exam because it rained. No line of code was wrong: the data had days in it that were never class days."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Attendance ka grid",
+      "skill": "Shape aur axis",
+      "summary": "Ek term ki attendance, 1 aur 0 ke grid me. Dekhein kis ke 75% se kam hain, aur kis ke sirf lagte hain.",
+      "learn": [
+        "Grid me se ek row, ek column ya ek hissa nikaalna",
+        "Grid ko usi axis par jodna jo aap chahte hain",
+        "Shart se rows aur columns chunna"
+      ],
+      "data": [
+        {
+          "file": "attendance.csv",
+          "note": "Isi lab ke liye banaya gaya. College aur uske students asli nahi.",
+          "columns": [
+            {
+              "name": "days",
+              "what": "Har line par ek student: har class ke din ka 1 (present) ya 0 (absent), beech me space"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "read",
+          "title": "Grid padhein",
+          "line": "Har row ek student hai aur har column ek class ka din. 1 matlab student aaya. Row 0 par roll number 1 hai."
+        },
+        {
+          "id": "axis",
+          "title": "Axis ke saath jodein",
+          "line": "Grid ko do dishaon me joda ja sakta hai. axis batata hai kaun si."
+        },
+        {
+          "id": "exam",
+          "title": "Exam kaun de sakta hai?",
+          "line": "Niyam: 75% se kam wala student exam nahi de sakta. Par kuch din tez baarish me college band tha, aur app ne unhe bhi class ka din likh diya."
+        }
+      ],
+      "activities": [
+        {
+          "id": "shape",
+          "title": "shape kya kehta hai?",
+          "ask": "Teesra cell `grid` ka shape dikhata hai: (180, 91). Ye do number kya ginte hain?",
+          "options": [
+            "180 class ke din aur 91 students",
+            "180 students aur 91 class ke din",
+            "180 baar 1 aur 91 baar 0",
+            "Sabse chhoti aur sabse badi value"
+          ],
+          "nudge": "shape me pehle kya aata hai, rows ya columns? Aur yahan ek row kya hai?",
+          "hints": [
+            "`shape` batata hai ki grid kitna bada hai, uske andar kya hai ye nahi.",
+            "Pehla number hamesha rows ka hai, doosra columns ka.",
+            "Is part ke title ke neeche wali line padhein: row kya hai, aur column kya hai?"
+          ],
+          "explain": "shape me pehle rows aati hain, phir columns. Yahan row ek student hai aur column ek class ka din. NumPy rows ko axis 0 aur columns ko axis 1 kehta hai, aur ye dono number jaldi hi kaam aayenge."
+        },
+        {
+          "id": "roll-ten",
+          "title": "Ek student ka term",
+          "ask": "Roll number 10 wale student ke saare class ke din nikaalein, 1 aur 0 ke 1-D array me. Naam `roll_10` dein.",
+          "hints": [
+            "Student ek row hai. `grid` ke baad square brackets me row ki position likhein.",
+            "Position 0 se shuru hoti hai. Roll number 1 kahan hai, to roll number 10 kahan hoga?",
+            "Position hamesha roll number se ek kam hoti hai."
+          ],
+          "explain": "`grid[9]` poori row hai: 91 values, har class ke din ki ek. Python 0 se ginta hai, isliye roll number 10 position 9 par hai. Kisi position par bharosa karne se pehle dekh lein ki kaun kahan hai."
+        },
+        {
+          "id": "last-week",
+          "title": "Aakhri chhe din",
+          "ask": "Har student ke aakhri 6 class ke din nikaalein. Grid ka naam `last_week` dein: har student ki ek row aur 6 columns, dono usi kram me jaise `grid` me hain.",
+          "hints": [
+            "Brackets me pehle rows aati hain, phir comma, phir columns.",
+            "Akela colon matlab sab. Aapko saari rows chahiye.",
+            "Minus aakhir se ginta hai: -1 aakhri column hai. Jis slice me colon ke baad kuch na ho, wo aakhir tak jaata hai."
+          ],
+          "explain": "`:` har student ko leta hai aur `-6:` aakhir se chhathe column se aakhri tak jaata hai. Ye aakhir se ginta hai, isliye kitne bhi lambe term par sahi hai."
+        },
+        {
+          "id": "present",
+          "title": "Har student kitne din aaya",
+          "ask": "Har student ke liye ginein ki wo kitne din present tha. Array ka naam `present` dein. Usme har student ka ek number hai.",
+          "hints": [
+            "1 matlab ek din present, isliye unhe ginna aur jodna ek hi baat hai.",
+            "`sum` kisi axis ke saath chal sakta hai. Jis axis ka naam aap dete hain, wahi jud kar gayab ho jaata hai.",
+            "Din gayab hone chahiye aur students rehne chahiye. Din kaun sa axis hai?"
+          ],
+          "explain": "`axis=1` columns ke saath chalta hai, isliye har student ke din jud jaate hain aur har student ka ek number bachta hai. `present.shape` dekhein: 91 chala gaya aur 180 abhi bhi hai."
+        },
+        {
+          "id": "per-day",
+          "title": "Har din kitne students",
+          "ask": "Har class ke din ke liye ginein ki kitne students present the. Array ka naam `per_day` dein. Usme har class ke din ka ek number hai.",
+          "hints": [
+            "Kaam wahi hai, bas disha doosri.",
+            "Is baar students judne chahiye aur gayab hone chahiye.",
+            "Students rows hain. Unke axis ka number kya hai?"
+          ],
+          "explain": "`axis=0` rows ke saath neeche chalta hai, isliye 180 students jud jaate hain aur 91 dino me se har din ka ek number bachta hai. Dono jawab usi grid se aate hain. Sirf disha alag hai."
+        },
+        {
+          "id": "which-axis",
+          "title": "axis 0 kyun?",
+          "ask": "Ek dost kehta hai: axis 0 rows hain, aur row ek student hai. To `grid.sum(axis=0)` har student ka ek number dega. Isme galat kya hai?",
+          "options": [
+            "Kuch nahi, dost sahi hai",
+            "axis=0 rows nahi, columns hain",
+            "Jis axis ka naam dein wo jud kar gayab hota hai: students jaate hain, din rehte hain",
+            "sum hamesha har column ka ek number deta hai, axis kuch bhi ho"
+          ],
+          "nudge": "`per_day` ki lambai dekhein. Wo shape ka kaun sa number hai, aur kaun sa gayab hua?",
+          "hints": [
+            "axis 0 kya hai, ye dost ne sahi bataya.",
+            "`grid.shape` ko `per_day.shape` se milayein.",
+            "Sochiye ki ek column me ek ke neeche ek khade 180 numbers ka kya hota hai."
+          ],
+          "explain": "Dost ko naam sahi pata hain, par disha galat. `axis=0` ka matlab hai: axis 0 ke saath chalein aur jo mile use jodein. Isliye shape me se axis 0 gayab ho jaata hai. Pakka na ho to jawab ki lambai dekhein: 180 matlab students, 91 matlab din."
+        },
+        {
+          "id": "fullest",
+          "title": "Sabse bhara din",
+          "ask": "Kaun se class ke din sabse zyada students aaye? Din 1 se ginein, jaise register me hota hai.",
+          "nudge": "Aapko sabse bade number ki jagah chahiye, number khud nahi. Aur Python jagah 0 se ginta hai.",
+          "hints": [
+            "`max` sabse bada number deta hai. Aapko jaanna hai ki wo kahan hai.",
+            "`argmax` dekhein.",
+            "Wo position deta hai jo 0 se shuru hoti hai. Register 1 se shuru hota hai."
+          ],
+          "explain": "Din 47 par 180 me se 166 students aaye. `argmax` position deta hai, 46, aur register ek aage hai. Uska saathi `argmin` un dino me se pehla deta jab koi nahi aaya: chart wala cell chalayein, khaali jagah dikh jaayengi."
+        },
+        {
+          "id": "open-days",
+          "title": "Sirf asli class ke din",
+          "ask": "Jis din koi nahi aaya, us din college band tha. `open_grid` banayein: un dino ke bina grid. Har student rahe, aur baaki din apne kram me rahein.",
+          "hints": [
+            "Har din kitne students the, ye aapke paas pehle se hai. Band wale din wo kitna hai?",
+            "`per_day > 100` jaisi tulna har din ke liye True ya False deti hai. Aisa array square brackets me aa sakta hai.",
+            "Din columns hain, isliye wo comma ke baad aata hai, aur usse pehle ek colon."
+          ],
+          "explain": "`per_day > 0` us din True hai jab class me koi tha. Columns ki jagah par wo sirf True wale rakhta hai: 91 me se 88 din bachte hain. Is tarah lagaye gaye True aur False ke array ko mask kehte hain."
+        },
+        {
+          "id": "percent",
+          "title": "Attendance percent me",
+          "ask": "`open_grid` se nikaalein ki har student kitne percent dino me aaya, 0 se 100 tak: 88 me se 66 din matlab 75.0. Array ka naam `percent` dein, har student ke ek number ke saath. Round na karein.",
+          "hints": [
+            "Present din, bhaag saare din. Sirf 1 aur 0 hon to iske liye ek hi shabd hai.",
+            "1, 1, 0, 1 ka mean 0.75 hai: chaar me se teen din.",
+            "`mean` us axis ke saath lein jisse students bachein, phir hisse ko percent banayein."
+          ],
+          "explain": "Jab har value 1 ya 0 ho, to mean batata hai ki 1 wali values kitne hisse me hain. Isliye `mean(axis=1)` attendance hai aur 100 se guna karne par percent. Dino ki ginti kahin nahi likhi, isliye agle term me kuch badalna nahi padega."
+        },
+        {
+          "id": "short",
+          "title": "75% se kam kiska hai?",
+          "ask": "75% se kam wale students ke roll number nikaalein, chhote se bade. Theek 75% kaafi hai, isliye wo list me nahi. 1-D array ka naam `short` dein.",
+          "hints": [
+            "`percent` par ek shart se shuru karein. Wo har student ke liye True ya False kehti hai.",
+            "`np.where(condition)[0]` True walon ki position deta hai.",
+            "Position abhi roll number nahi hai. Yaad karein ki roll number 1 kahan hai."
+          ],
+          "explain": "`percent < 75` mask banata hai, `np.where` use position me badalta hai, aur `+ 1` har position ko ek saath roll number banata hai. List me 43 students hain. Teen ke theek 75% hain, aur `<` unhe list se bahar rakhta hai."
+        },
+        {
+          "id": "unfair",
+          "title": "Sirf kaagaz par kam",
+          "ask": "Maan lijiye office ne register waisa hi use kiya hota jaisa app ne likha tha, band dino ke saath. `short` se kitne zyada students 75% se neeche hote?",
+          "nudge": "`grid` se percent phir nikaalein. 75 se neeche wale ginein, phir unhe ghatayein jo har haal me kam hain.",
+          "hints": [
+            "Aapko do ginti chahiye, aur dono ka farak.",
+            "Percent phir banayein, par `grid` se, jisme band din abhi bhi hain.",
+            "`(condition).sum()` True wale ginta hai, aur `len(short)` doosri ginti hai."
+          ],
+          "explain": "Band dino ke saath 55 students 75% se neeche hain, aur unke bina 43. Yaani 12 students ka exam sirf baarish ki wajah se chhoot sakta tha. Code ki koi line galat nahi thi: data me aise din the jo class ke din the hi nahi."
+        }
+      ]
+    }
+  }
+}

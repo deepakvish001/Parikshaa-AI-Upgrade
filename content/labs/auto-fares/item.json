@@ -1,0 +1,728 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-auto-fares",
+  "version": 1,
+  "title": "Auto fares",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "numpy",
+      "arrays",
+      "vectorization",
+      "boolean-masks",
+      "conditions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "numpy",
+  "track": "numpy-arrays",
+  "skill": "No loop needed",
+  "minutes": 40,
+  "summary": "6,200 auto rickshaw trips and one fare card. Work out every fare without a loop, then see who paid too much.",
+  "learn": [
+    "Do arithmetic on thousands of values in one line",
+    "Choose between two values with where, select and maximum",
+    "Join conditions with & and | the safe way"
+  ],
+  "data": [
+    {
+      "file": "trips.csv",
+      "rows": 6200,
+      "columns": [
+        {
+          "name": "trip_id",
+          "what": "The trip's number"
+        },
+        {
+          "name": "km",
+          "what": "How far it went, in km"
+        },
+        {
+          "name": "wait_min",
+          "what": "Minutes the auto stood waiting"
+        },
+        {
+          "name": "shift",
+          "what": "day or night, by when it began"
+        },
+        {
+          "name": "paid",
+          "what": "What the passenger paid, in rupees"
+        }
+      ],
+      "note": "Made for this lab. The trips, the drivers and the fare card are not real.",
+      "content": {
+        "$file": "trips.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "meter",
+      "title": "One line for all trips",
+      "line": "The fare card: ₹16 for each km and ₹1.50 for each minute of waiting, but never less than ₹30.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"trips.csv\")\ndf.head()",
+          "first": true
+        },
+        {
+          "id": "arrays",
+          "source": "km = df[\"km\"].to_numpy()\nwait = df[\"wait_min\"].to_numpy()\nnight = (df[\"shift\"] == \"night\").to_numpy()\npaid = df[\"paid\"].to_numpy()\nkm",
+          "first": true
+        },
+        {
+          "id": "loop",
+          "source": "# ₹16 for each km, one trip after the other\nride = []\nfor k in km:\n    ride.append(16 * k)\nnp.array(ride)",
+          "first": true
+        },
+        {
+          "id": "no-loop",
+          "source": "# The same, for all trips at once\n16 * km",
+          "first": true
+        },
+        {
+          "activity": "all-meters"
+        },
+        {
+          "activity": "least"
+        }
+      ]
+    },
+    {
+      "id": "charge",
+      "title": "Night, and round money",
+      "line": "At night the fare is 1.5 times as much. What the driver asks for is then rounded to the nearest ₹5.",
+      "cells": [
+        {
+          "activity": "night-charge"
+        },
+        {
+          "activity": "to-five"
+        },
+        {
+          "id": "dots",
+          "source": "import matplotlib.pyplot as plt\n\nplt.scatter(km, rounded, s=3)\nplt.title(\"Fare of each trip\")\nplt.xlabel(\"km\")\nplt.ylabel(\"rupees\")\nplt.show()"
+        }
+      ]
+    },
+    {
+      "id": "masks",
+      "title": "Pick trips with masks",
+      "line": "A condition on an array gives a True or a False for each trip. Such an array is called a mask.",
+      "cells": [
+        {
+          "activity": "far-at-night"
+        },
+        {
+          "activity": "slabs"
+        },
+        {
+          "activity": "slab-rates"
+        },
+        {
+          "id": "bars",
+          "source": "import matplotlib.pyplot as plt\n\nplt.bar([\"short\", \"medium\", \"long\"], slab_rate)\nplt.title(\"Rupees for each km\")\nplt.show()"
+        }
+      ]
+    },
+    {
+      "id": "fair",
+      "title": "Was it fair?",
+      "line": "Now hold what each passenger really paid against the fare card.",
+      "cells": [
+        {
+          "activity": "paid-more"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "list-or-array",
+      "kind": "choice",
+      "part": "meter",
+      "title": "Lists are not arrays",
+      "ask": "`16 * km` works because `km` is an array. Suppose it were a plain Python list: `short_list = [3.2, 5.0]`. What does `2 * short_list` give?",
+      "options": [
+        "[6.4, 10.0]",
+        "[3.2, 5.0, 3.2, 5.0]",
+        "[3.2, 5.0, 2]",
+        "An error"
+      ],
+      "correct": 1,
+      "nudge": "What does `2 * \"ha\"` give in Python? A list acts in the same way.",
+      "hints": [
+        "Add a cell and try it. It takes two lines.",
+        "To Python a list is a row of things, and not always numbers.",
+        "Two times a row of things is that row, and then the same row again."
+      ],
+      "explain": "For a list, `2 *` means the list two times over. No error comes, so the mistake is easy to miss. An array holds numbers, and arithmetic on it works on each number. That is why we made arrays first."
+    },
+    {
+      "id": "all-meters",
+      "kind": "variable",
+      "part": "meter",
+      "title": "What the meter says",
+      "ask": "For every trip, work out ₹16 for each km plus ₹1.50 for each minute of waiting. 6.5 km with 10 minutes gives 119.0. Leave the ₹30 for later, do not round, and name the array `meter`.",
+      "name": "meter",
+      "starter": "",
+      "solution": "meter = 16 * km + 1.5 * wait",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "no-waiting",
+          "why": "The minutes of waiting are left out",
+          "source": "meter = 16 * km",
+          "caught": "shown"
+        },
+        {
+          "id": "bracket-first",
+          "why": "The bracket adds km and minutes together, so a minute of waiting costs as much as a km",
+          "source": "meter = 16 * (km + wait)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-total",
+          "why": "sum makes one number of all the trips",
+          "source": "meter = (16 * km + 1.5 * wait).sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The last cell of ours already has the first half.",
+        "Two arrays of the same length can be added: first to first, second to second.",
+        "`1.5 * wait` is the second half. Put a plus between the two."
+      ],
+      "explain": "NumPy works on the whole array: each km times 16, each wait times 1.5, and then the two are added trip by trip. For 6,200 trips it is still one line, and it reads like the fare card."
+    },
+    {
+      "id": "least",
+      "kind": "variable",
+      "part": "meter",
+      "title": "Never less than 30",
+      "ask": "The least fare is ₹30: where `meter` says less, take 30, and everywhere else keep the meter. So 12.8 becomes 30, and 91.2 stays 91.2. Leave `meter` itself as it is, since you need it next. Name the array `fare`, and do not round.",
+      "name": "fare",
+      "starter": "",
+      "solution": "fare = np.maximum(meter, 30)",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "minimum",
+          "why": "minimum takes the smaller of the two, so now no trip costs more than 30",
+          "source": "fare = np.minimum(meter, 30)",
+          "caught": "shown"
+        },
+        {
+          "id": "pythons-max",
+          "why": "Python's own max wants one answer for the whole array, and stops with an error",
+          "source": "fare = max(meter, 30)",
+          "caught": "shown"
+        },
+        {
+          "id": "added",
+          "why": "30 is the least fare, not something added to every trip",
+          "source": "fare = meter + 30",
+          "caught": "shown"
+        },
+        {
+          "id": "the-short-ones-go",
+          "why": "The small fares are dropped, so there are fewer fares than trips",
+          "source": "fare = meter[meter >= 30]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "For each trip you want the larger of two numbers: the meter, or 30.",
+        "Python's `max` looks at a whole array at once. NumPy has one that looks at each value.",
+        "Look at `np.maximum`, and give it the array and the number."
+      ],
+      "explain": "`np.maximum` compares trip by trip and keeps the larger number. The names mislead people: the least fare is made with maximum. Say it in words first: whichever is more, the meter or 30."
+    },
+    {
+      "id": "how-many-least",
+      "kind": "number",
+      "part": "meter",
+      "title": "Trips on the least fare",
+      "ask": "On what percent of all trips, from 0 to 100, does `meter` say less than ₹30? One place after the point is enough.",
+      "answer": 18.9,
+      "tolerance": 0.06,
+      "solution": "(meter < 30).mean() * 100",
+      "nudge": "Ask it of `meter`, not of `fare`: in `fare` nothing is below 30 any more. And give a percent, not a count.",
+      "hints": [
+        "`meter < 30` gives True or False for each trip.",
+        "In arithmetic True counts as 1 and False as 0. So what is the mean of such an array?",
+        "The mean is a share between 0 and 1. Make it a percent."
+      ],
+      "explain": "The mean of True and False is the share of True. 1,170 of 6,200 trips are 18.9%: almost one passenger in five pays for the least fare and not for the distance."
+    },
+    {
+      "id": "night-charge",
+      "kind": "variable",
+      "part": "charge",
+      "title": "The night charge",
+      "ask": "A night trip, where `night` is True, costs 1.5 times its `fare`. A day trip costs its `fare` as it is. Name the array `charged`, with one value for every trip. Do not round yet.",
+      "name": "charged",
+      "starter": "",
+      "solution": "charged = np.where(night, fare * 1.5, fare)",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "day-and-night-swapped",
+          "why": "The two are swapped: the day trips cost more",
+          "source": "charged = np.where(night, fare, fare * 1.5)",
+          "caught": "shown"
+        },
+        {
+          "id": "everybody",
+          "why": "Every trip gets the night charge",
+          "source": "charged = fare * 1.5",
+          "caught": "shown"
+        },
+        {
+          "id": "night-trips-only",
+          "why": "Only the night trips are there. The day trips are lost",
+          "source": "charged = fare[night] * 1.5",
+          "caught": "shown"
+        },
+        {
+          "id": "before-the-least-fare",
+          "why": "The night charge goes on the meter before the least fare, so a small trip at night costs too little",
+          "source": "charged = np.maximum(np.where(night, meter * 1.5, meter), 30)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "For each trip there are two possible values, and `night` decides between them.",
+        "`np.where(condition, a, b)` takes a where the condition is True and b where it is False.",
+        "The night value is the fare times 1.5. Which of the two places is it for?"
+      ],
+      "explain": "`np.where` is an if and else for a whole array. Read it as a sentence: where it is night, fare times 1.5, else fare. At night the least a passenger pays is now ₹45."
+    },
+    {
+      "id": "to-five",
+      "kind": "variable",
+      "part": "charge",
+      "title": "To the nearest 5 rupees",
+      "ask": "Round every value of `charged` to the nearest multiple of 5: 87.1 becomes 85, and 88 becomes 90. No fare lies exactly in the middle. Name the array `rounded`.",
+      "name": "rounded",
+      "starter": "",
+      "solution": "rounded = np.round(charged / 5) * 5",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "five-places",
+          "why": "The second number of round is how many places after the point to keep, not the step",
+          "source": "rounded = np.round(charged, 5)",
+          "caught": "shown"
+        },
+        {
+          "id": "whole-rupees",
+          "why": "Rounded to whole rupees, not to fives",
+          "source": "rounded = np.round(charged)",
+          "caught": "shown"
+        },
+        {
+          "id": "always-up",
+          "why": "ceil always goes up, so 87.1 becomes 90",
+          "source": "rounded = np.ceil(charged / 5) * 5",
+          "caught": "shown"
+        },
+        {
+          "id": "in-fives",
+          "why": "This is how many fives the fare has. It is not in rupees yet",
+          "source": "rounded = np.round(charged / 5)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`np.round` goes to whole numbers. How can you make a step of 5 look like a step of 1?",
+        "Think of ₹5 coins: how many coins is ₹87.1, to the nearest coin?",
+        "Divide by 5, round, and then go back to rupees."
+      ],
+      "explain": "Divide by 5 to count in fives, round to a whole number of them, and multiply by 5 to come back to rupees. The same three steps round to 10, to 0.5 or to 15 minutes."
+    },
+    {
+      "id": "far-at-night",
+      "kind": "variable",
+      "part": "masks",
+      "title": "Far, and at night",
+      "ask": "Take from `rounded` the fares of the night trips of more than 8 km, in the order they stand. Exactly 8 km is not more. Name the 1-D array `far_night`.",
+      "name": "far_night",
+      "starter": "",
+      "solution": "far_night = rounded[(km > 8) & night]",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "no-brackets",
+          "why": "Without brackets Python does 8 & night first, and that makes the condition true for every trip",
+          "source": "far_night = rounded[km > 8 & night]",
+          "caught": "shown"
+        },
+        {
+          "id": "or-not-and",
+          "why": "| keeps a trip when one of the two is true: every night trip and every long one",
+          "source": "far_night = rounded[(km > 8) | night]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-word-and",
+          "why": "The word and wants a single True or False, so it stops with an error",
+          "source": "far_night = rounded[(km > 8) and night]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Two conditions, and both must be true. Put the mask in square brackets after `rounded`.",
+        "For arrays the sign is `&`, not the word and.",
+        "Put a round bracket around the comparison: `&` is done before `>`. `night` is a mask already."
+      ],
+      "explain": "120 trips are both far and at night. Leave the brackets out and you get all 6,200 fares, without any error, because `&` binds more tightly than `>`. So write a bracket around every comparison, always."
+    },
+    {
+      "id": "and-fails",
+      "kind": "choice",
+      "part": "masks",
+      "title": "Why does and fail?",
+      "ask": "`(km > 8) and night` stops with an error: the truth value of an array is ambiguous. Ambiguous means it could be read in more than one way. Why does this happen?",
+      "options": [
+        "and works only on numbers, not on True and False",
+        "The two arrays have different lengths",
+        "The brackets are in the wrong place",
+        "and needs one True or False, but an array has thousands of them"
+      ],
+      "correct": 3,
+      "nudge": "In `if a and b:`, how many answers does Python need from `a`?",
+      "hints": [
+        "The same error comes from `if km > 8:`.",
+        "`and` first asks its left side: are you true or not?",
+        "Some trips are over 8 km and some are not. Is the whole array then true?"
+      ],
+      "explain": "`and` asks the left side for one yes or no. An array with both in it cannot give one, so NumPy stops instead of guessing. `&` does not ask the whole array: it joins the two masks trip by trip and gives a new one."
+    },
+    {
+      "id": "slabs",
+      "kind": "variable",
+      "part": "masks",
+      "title": "Short, medium, long",
+      "ask": "Give each trip a word by its `km`: \"short\" under 3 km, \"medium\" from 3 km to under 8 km, and \"long\" for 8 km or more. Name the array `slab`.",
+      "name": "slab",
+      "starter": "",
+      "solution": "slab = np.select([km < 3, km < 8], [\"short\", \"medium\"], default=\"long\")",
+      "wrong": [
+        {
+          "id": "wide-one-first",
+          "why": "The first condition that is true wins, and every short trip is also under 8 km. So nobody is short",
+          "source": "slab = np.select([km < 8, km < 3], [\"medium\", \"short\"], default=\"long\")",
+          "caught": "shown"
+        },
+        {
+          "id": "the-borders",
+          "why": "With <= the trips of exactly 3 km and 8 km fall on the wrong side",
+          "source": "slab = np.select([km <= 3, km <= 8], [\"short\", \"medium\"], default=\"long\")",
+          "caught": "shown"
+        },
+        {
+          "id": "ends-at-the-longest",
+          "why": "24.1 km is the longest trip of this table only. A longer one gets no word",
+          "source": "slab = np.select([km < 3, km < 8, km <= 24.1], [\"short\", \"medium\", \"long\"], default=\"\")",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "`np.where` chooses between two. For three or more there is `np.select`.",
+        "It takes a list of conditions, a list of words in the same order, and a `default` for all the others.",
+        "The conditions are tried from the first on. If the short trips are taken out first, `km < 8` is enough for medium."
+      ],
+      "explain": "`np.select` gives each trip the word of the first condition that is true, and `default` when none is. So go from the smallest slab up. A default for the last one is safer than an upper end: the longest trip is always still to come."
+    },
+    {
+      "id": "slab-rates",
+      "kind": "variable",
+      "part": "masks",
+      "title": "What a km costs",
+      "ask": "For each trip, divide `rounded` by `km`. Then take the mean of these for the short, the medium and the long trips. Name the array `slab_rate`: 3 numbers, in this order. Do not round.",
+      "name": "slab_rate",
+      "starter": "",
+      "solution": "per_km = rounded / km\nslab_rate = np.array([per_km[slab == s].mean() for s in [\"short\", \"medium\", \"long\"]])",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "fare-of-a-trip",
+          "why": "The mean fare of a trip. It is not divided by the km",
+          "source": "slab_rate = np.array([rounded[slab == s].mean() for s in [\"short\", \"medium\", \"long\"]])",
+          "caught": "shown"
+        },
+        {
+          "id": "totals",
+          "why": "All the rupees of a slab divided by all its km. That is another question: a trip of 2 km then counts more than one of 1 km",
+          "source": "slab_rate = np.array([rounded[slab == s].sum() / km[slab == s].sum() for s in [\"short\", \"medium\", \"long\"]])",
+          "caught": "shown"
+        },
+        {
+          "id": "by-the-alphabet",
+          "why": "np.unique gives the slabs in the order of the alphabet: long, medium, short",
+          "source": "per_km = rounded / km\nslab_rate = np.array([per_km[slab == s].mean() for s in np.unique(slab)])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First make an array with the rupees for one km of each trip.",
+        "`slab == \"short\"` is a mask. Pick with it, then take the mean.",
+        "Do this three times and put the three means in `np.array([...])`. A loop over three words is fine: it is not a loop over the trips."
+      ],
+      "explain": "A km costs ₹27.51 on a short trip, ₹17.66 on a medium one and ₹17.27 on a long one. The card has one price for a km, but the least fare of ₹30 falls on few km when the trip is short."
+    },
+    {
+      "id": "paid-more",
+      "kind": "variable",
+      "part": "fair",
+      "title": "More than the card says",
+      "ask": "On what percent of the day trips, and on what percent of the night trips, was `paid` more than `rounded`? Name the array `share_over`: 2 numbers from 0 to 100, day first. Do not round.",
+      "name": "share_over",
+      "starter": "",
+      "solution": "over = paid > rounded\nshare_over = np.array([over[~night].mean(), over[night].mean()]) * 100",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "night-first",
+          "why": "The night stands first",
+          "source": "over = paid > rounded\nshare_over = np.array([over[night].mean(), over[~night].mean()]) * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "share-of-all",
+          "why": "Divided by all the trips, not by the day trips and by the night trips. Few trips are at night, so the night looks harmless",
+          "source": "over = paid > rounded\nshare_over = np.array([(over & ~night).mean(), (over & night).mean()]) * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "typed-counts",
+          "why": "How many trips there are by day and at night is typed in, and is true for this table only",
+          "source": "over = paid > rounded\nshare_over = np.array([over[~night].sum() / 5730, over[night].sum() / 470]) * 100",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "`paid > rounded` is a mask too. Its mean is a share.",
+        "`over[night]` keeps only the night trips of a mask called `over`. You then take the mean of these.",
+        "`~night` turns True and False round, so it is True for the day trips."
+      ],
+      "explain": "By day 6.9% paid more than the card says, at night 28.3%: four times as often. Divided by all trips, the night would show only 2.1% and look harmless. So always ask: percent of what?"
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Auto ka kiraya",
+      "skill": "Loop ki zaroorat nahi",
+      "summary": "Auto rickshaw ki 6,200 trips aur ek fare card. Har kiraya bina loop ke nikaalein, phir dekhein kisne zyada diya.",
+      "learn": [
+        "Hazaaron values par ek line me hisaab karna",
+        "where, select aur maximum se do values me se chunna",
+        "Shartein & aur | se sahi tareeke se jodna"
+      ],
+      "data": [
+        {
+          "file": "trips.csv",
+          "note": "Isi lab ke liye banaya gaya. Trips, drivers aur fare card asli nahi.",
+          "columns": [
+            {
+              "name": "trip_id",
+              "what": "Trip ka number"
+            },
+            {
+              "name": "km",
+              "what": "Kitni door gaya, km me"
+            },
+            {
+              "name": "wait_min",
+              "what": "Auto kitne minute ruka raha"
+            },
+            {
+              "name": "shift",
+              "what": "day ya night, shuru hone ke samay se"
+            },
+            {
+              "name": "paid",
+              "what": "Passenger ne kitna diya, rupaye me"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "meter",
+          "title": "Sab trips, ek line",
+          "line": "Fare card: har km ke ₹16 aur waiting ke har minute ke ₹1.50, par ₹30 se kam kabhi nahi."
+        },
+        {
+          "id": "charge",
+          "title": "Raat, aur poore paise",
+          "line": "Raat me kiraya 1.5 guna hota hai. Phir driver jo maangta hai wo sabse paas ke ₹5 par round hota hai."
+        },
+        {
+          "id": "masks",
+          "title": "Mask se trips chunein",
+          "line": "Array par shart lagayein to har trip ke liye True ya False milta hai. Aise array ko mask kehte hain."
+        },
+        {
+          "id": "fair",
+          "title": "Kya kiraya sahi tha?",
+          "line": "Ab dekhein ki har passenger ne sach me kitna diya, aur fare card kya kehta hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "list-or-array",
+          "title": "List array nahi hai",
+          "ask": "`16 * km` chalta hai kyunki `km` array hai. Maan lijiye wo Python ki aam list hoti: `short_list = [3.2, 5.0]`. `2 * short_list` kya dega?",
+          "options": [
+            "[6.4, 10.0]",
+            "[3.2, 5.0, 3.2, 5.0]",
+            "[3.2, 5.0, 2]",
+            "Error"
+          ],
+          "nudge": "Python me `2 * \"ha\"` kya deta hai? List bhi waisa hi karti hai.",
+          "hints": [
+            "Ek cell jodein aur chala kar dekhein. Do hi line lagti hain.",
+            "Python ke liye list cheezon ki ek line hai, zaroori nahi ki wo numbers hon.",
+            "Cheezon ki line ka do guna matlab wahi line, aur phir wahi line dobara."
+          ],
+          "explain": "List ke liye `2 *` ka matlab hai wahi list do baar. Koi error nahi aata, isliye galti aasani se chhoot jaati hai. Array me numbers hote hain, aur uska hisaab har number par chalta hai. Isiliye humne pehle array banaye."
+        },
+        {
+          "id": "all-meters",
+          "title": "Meter kya kehta hai",
+          "ask": "Har trip ke liye har km ke ₹16 aur waiting ke har minute ke ₹1.50 jodein. 6.5 km aur 10 minute se 119.0 milta hai. ₹30 ki baat baad me, round na karein, aur array ka naam `meter` dein.",
+          "hints": [
+            "Hamare aakhri cell me pehla aadha hissa pehle se hai.",
+            "Barabar lambai ke do array jud sakte hain: pehla pehle se, doosra doosre se.",
+            "`1.5 * wait` doosra aadha hissa hai. Dono ke beech plus lagayein."
+          ],
+          "explain": "NumPy poore array par kaam karta hai: har km guna 16, har wait guna 1.5, phir dono trip dar trip jud jaate hain. 6,200 trips ke liye bhi ek hi line hai, aur wo fare card jaisi hi padhi jaati hai."
+        },
+        {
+          "id": "least",
+          "title": "30 se kam kabhi nahi",
+          "ask": "Sabse kam kiraya ₹30 hai: jahan `meter` isse kam ho wahan 30 lein, aur baaki sab jagah meter hi rakhein. Yaani 12.8 ka 30 ho jaaye, aur 91.2 ka 91.2 hi rahe. `meter` ko waisa hi rehne dein, agle sawaal me chahiye. Array ka naam `fare` dein, aur round na karein.",
+          "hints": [
+            "Har trip ke liye do numbers me se bada chahiye: meter, ya 30.",
+            "Python ka `max` poore array ko ek saath dekhta hai. NumPy me ek aisa hai jo har value ko dekhta hai.",
+            "`np.maximum` dekhein, aur use array aur number dein."
+          ],
+          "explain": "`np.maximum` trip dar trip milata hai aur bada number rakhta hai. Naam se log ulajh jaate hain: sabse kam kiraya maximum se banta hai. Pehle shabdon me kahein: jo zyada ho, meter ya 30."
+        },
+        {
+          "id": "how-many-least",
+          "title": "Sabse kam kiraye wali trips",
+          "ask": "Sab trips me se kitne percent par, 0 se 100 tak, `meter` ₹30 se kam kehta hai? Point ke baad ek ank kaafi hai.",
+          "nudge": "`meter` se poochhein, `fare` se nahi: `fare` me ab 30 se kam kuch nahi hai. Aur ginti nahi, percent dein.",
+          "hints": [
+            "`meter < 30` har trip ke liye True ya False deta hai.",
+            "Hisaab me True 1 gina jaata hai aur False 0. To aise array ka mean kya hoga?",
+            "Mean 0 aur 1 ke beech ka hissa hai. Use percent banayein."
+          ],
+          "explain": "True aur False ka mean yahi hai ki True kitne hisse me hai. 6,200 me se 1,170 trips 18.9% hain: paanch me se kareeb ek passenger doori ka nahi, sabse kam kiraya deta hai."
+        },
+        {
+          "id": "night-charge",
+          "title": "Raat ka kiraya",
+          "ask": "Raat ki trip, jahan `night` True hai, apne `fare` ka 1.5 guna leti hai. Din ki trip `fare` jaisa hi leti hai. Array ka naam `charged` dein, har trip ki ek value ke saath. Abhi round na karein.",
+          "hints": [
+            "Har trip ke liye do values ho sakti hain, aur `night` unme se chunta hai.",
+            "`np.where(condition, a, b)` wahan a leta hai jahan condition True ho, aur wahan b jahan False ho.",
+            "Raat wali value fare ka 1.5 guna hai. Dono me se wo kaun si jagah aayegi?"
+          ],
+          "explain": "`np.where` poore array ke liye if aur else hai. Ise vaakya ki tarah padhein: jahan raat hai wahan fare guna 1.5, warna fare. Ab raat me passenger kam se kam ₹45 deta hai."
+        },
+        {
+          "id": "to-five",
+          "title": "Sabse paas ke 5 rupaye",
+          "ask": "`charged` ki har value ko 5 ke sabse paas wale multiple par round karein: 87.1 ka 85 ho jaaye, aur 88 ka 90. Koi kiraya theek beech me nahi hai. Array ka naam `rounded` dein.",
+          "hints": [
+            "`np.round` poore number tak jaata hai. 5 ke kadam ko 1 ke kadam jaisa kaise banayein?",
+            "₹5 ke sikke sochiye: ₹87.1 me sabse paas ke kitne sikke hue?",
+            "5 se bhaag dein, round karein, phir wapas rupaye me aayein."
+          ],
+          "explain": "5 se bhaag dein to ginti paanch-paanch me hoti hai, use poore number par round karein, aur 5 se guna karke rupaye me wapas aayein. Yahi teen kadam 10 par, 0.5 par ya 15 minute par bhi round kar dete hain."
+        },
+        {
+          "id": "far-at-night",
+          "title": "Door, aur raat me",
+          "ask": "`rounded` se raat ki un trips ka kiraya lein jo 8 km se zyada hain, usi kram me. Theek 8 km zyada nahi hai. 1-D array ka naam `far_night` dein.",
+          "hints": [
+            "Do shartein hain, aur dono sach honi chahiye. Mask ko `rounded` ke baad square brackets me rakhein.",
+            "Array ke liye nishaan `&` hai, shabd and nahi.",
+            "Tulna ke dono taraf gol bracket lagayein: `&` ka kaam `>` se pehle hota hai. `night` pehle se mask hai."
+          ],
+          "explain": "120 trips door bhi hain aur raat ki bhi. Bracket chhod dein to bina kisi error ke saare 6,200 kiraye mil jaate hain, kyunki `&` ka kaam `>` se pehle hota hai. Isliye har tulna ko hamesha bracket me rakhein."
+        },
+        {
+          "id": "and-fails",
+          "title": "and kyun nahi chalta?",
+          "ask": "`(km > 8) and night` ek error par rukta hai: the truth value of an array is ambiguous. Ambiguous matlab jiske ek se zyada matlab nikal sakein. Aisa kyun hota hai?",
+          "options": [
+            "and sirf numbers par chalta hai, True aur False par nahi",
+            "Dono array ki lambai alag hai",
+            "Brackets galat jagah hain",
+            "and ko ek hi True ya False chahiye, par array me hazaaron hain"
+          ],
+          "nudge": "`if a and b:` me Python ko `a` se kitne jawab chahiye?",
+          "hints": [
+            "Yahi error `if km > 8:` se bhi aata hai.",
+            "`and` pehle apni baayi taraf se poochhta hai: aap sach hain ya nahi?",
+            "Kuch trips 8 km se zyada hain aur kuch nahi. To kya poora array sach hai?"
+          ],
+          "explain": "`and` baayi taraf se ek haan ya na maangta hai. Jis array me dono hon wo ek jawab nahi de sakta, isliye NumPy andaza lagane ke bajay ruk jaata hai. `&` poore array se nahi poochhta: wo dono mask ko trip dar trip jodta hai aur ek naya mask deta hai."
+        },
+        {
+          "id": "slabs",
+          "title": "Short, medium, long",
+          "ask": "Har trip ko `km` ke hisaab se ek shabd dein: 3 km se kam ho to \"short\", 3 km ya usse zyada par 8 km se kam ho to \"medium\", aur 8 km ya usse zyada ho to \"long\". Array ka naam `slab` dein.",
+          "hints": [
+            "`np.where` do me se chunta hai. Teen ya zyada ke liye `np.select` hai.",
+            "Wo shartein ki ek list, usi kram me shabdon ki ek list, aur baaki sab ke liye ek `default` leta hai.",
+            "Shartein pehli se shuru hokar dekhi jaati hain. Short trips pehle nikal jaayein to medium ke liye `km < 8` kaafi hai."
+          ],
+          "explain": "`np.select` har trip ko us pehli shart ka shabd deta hai jo sach ho, aur koi sach na ho to `default`. Isliye sabse chhote slab se upar jaayein. Aakhri ke liye upar ki had se default behtar hai: sabse lambi trip hamesha abhi aani baaki hoti hai."
+        },
+        {
+          "id": "slab-rates",
+          "title": "Ek km ka sabse zyada kaun deta hai?",
+          "ask": "Har trip ke liye `rounded` ko `km` se bhaag dein. Phir short, medium aur long trips ke liye inka mean lein. Array ka naam `slab_rate` dein: 3 numbers, isi kram me. Round na karein.",
+          "hints": [
+            "Pehle ek array banayein jisme har trip ke ek km ke rupaye hon.",
+            "`slab == \"short\"` ek mask hai. Usse chunein, phir mean lein.",
+            "Ye teen baar karein aur teeno mean ko `np.array([...])` me rakhein. Teen shabdon par loop theek hai: wo trips par loop nahi hai."
+          ],
+          "explain": "Ek km short trip par ₹27.51 ka padta hai, medium par ₹17.66 ka aur long par ₹17.27 ka. Card me har km ka daam ek hi hai, par trip chhoti ho to ₹30 ka sabse kam kiraya thode se hi km par padta hai."
+        },
+        {
+          "id": "paid-more",
+          "title": "Card se zyada kisne diya?",
+          "ask": "Din ki trips me se kitne percent par, aur raat ki trips me se kitne percent par, `paid` `rounded` se zyada tha? Array ka naam `share_over` dein: 0 se 100 tak ke 2 number, pehle din. Round na karein.",
+          "hints": [
+            "`paid > rounded` bhi ek mask hai. Uska mean ek hissa hai.",
+            "`over` naam ke mask me se `over[night]` sirf raat ki trips rakhta hai. Phir unka mean lein.",
+            "`~night` True aur False ko ulat deta hai, isliye wo din ki trips ke liye True hai."
+          ],
+          "explain": "Din me 6.9% ne card se zyada diya, raat me 28.3% ne: chaar guna zyada baar. Saari trips se bhaag dete to raat sirf 2.1% dikhti aur theek lagti. Isliye hamesha poochhein: kiska percent?"
+        }
+      ]
+    }
+  }
+}

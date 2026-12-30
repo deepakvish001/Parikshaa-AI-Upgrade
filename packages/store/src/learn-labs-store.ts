@@ -1,4 +1,4 @@
-import type { LabCell, LabLevel, LabSubject, OrgId, TextLanguage } from "@parikshaa/core";
+import type { LabCell, LabDataView, LabLevel, LabSubject, OrgId, TextLanguage } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
 import { practiceLearner, practiceStaff } from "./practice-store.js";
@@ -15,20 +15,25 @@ import type { SqlExecutor } from "./sql.js";
 const iso = (at: string | Date): string => new Date(at).toISOString();
 const isoOrNull = (at: string | Date | null): string | null => (at === null ? null : iso(at));
 
-export type LabTexts = Partial<Readonly<Record<TextLanguage, { readonly title: string; readonly summary: string }>>>;
+/** What the lists say of it, in another language; a skill and tables only where it was published with them. */
+export type LabTexts = Partial<Readonly<Record<TextLanguage, { readonly title: string; readonly summary: string; readonly skill?: string; readonly tables?: readonly LabDataView[] }>>>;
 export interface LabRow {
   readonly id: string;
   readonly version: number;
   readonly title: string;
   readonly summary: string;
   readonly textLanguage: TextLanguage;
-  /** Its title and summary in other languages. */
+  /** Its title, summary, skill and tables in other languages. */
   readonly texts: LabTexts;
   readonly subject: LabSubject;
   readonly level: LabLevel;
   readonly minutes: number;
   /** The ids of its activities, in order. */
   readonly activities: readonly string[];
+  /** Null for one published before migration 0158, until its next version. */
+  readonly track: string | null;
+  readonly skill: string | null;
+  readonly tables: readonly LabDataView[];
   readonly published: boolean;
 }
 export interface LabDraft extends Omit<LabRow, "published"> {
@@ -73,9 +78,9 @@ export interface LabActivityUse {
 }
 
 interface LabSql {
-  id: string; version: number; title: string; summary: string; text_language: TextLanguage; translations: LabTexts; subject: LabSubject; level: LabLevel; minutes: number; activities: string[]; published: boolean;
+  id: string; version: number; title: string; summary: string; text_language: TextLanguage; translations: LabTexts; subject: LabSubject; level: LabLevel; minutes: number; activities: string[]; track: string | null; skill: string | null; tables: LabDataView[]; published: boolean;
 }
-const LAB = "id, version, title, summary, text_language, translations, subject, level, minutes, activities, published";
+const LAB = "id, version, title, summary, text_language, translations, subject, level, minutes, activities, track, skill, tables, published";
 const toLab = ({ text_language, translations, ...r }: LabSql): LabRow => ({ ...r, textLanguage: text_language, texts: translations });
 interface WorkSql {
   lab_id: string; cells: LabCell[]; saves: number; started_at: string | Date; finished_at: string | Date | null;
@@ -110,11 +115,11 @@ export class LearnLabsStore {
   async save(orgId: OrgId, d: LabDraft): Promise<void> {
     await this.#staff(orgId, async (tx) => {
       await tx.query(
-        `INSERT INTO learn_labs AS l (org_id, id, version, position, title, summary, text_language, translations, subject, level, minutes, activities)
-         VALUES ($1, $2, $3, (SELECT coalesce(max(position), 0) + 1 FROM learn_labs WHERE org_id = $1), $4, $5, $6, $7::jsonb, $8, $9, $10, $11::text[])
+        `INSERT INTO learn_labs AS l (org_id, id, version, position, title, summary, text_language, translations, subject, level, minutes, activities, track, skill, tables)
+         VALUES ($1, $2, $3, (SELECT coalesce(max(position), 0) + 1 FROM learn_labs WHERE org_id = $1), $4, $5, $6, $7::jsonb, $8, $9, $10, $11::text[], $12, $13, $14::jsonb)
          ON CONFLICT (org_id, id) DO UPDATE SET version = excluded.version, title = excluded.title, summary = excluded.summary, text_language = excluded.text_language,
-           translations = excluded.translations, subject = excluded.subject, level = excluded.level, minutes = excluded.minutes, activities = excluded.activities, updated_at = now()`,
-        [orgId, d.id, d.version, d.title, d.summary, d.textLanguage, JSON.stringify(d.texts), d.subject, d.level, d.minutes, [...d.activities]],
+           translations = excluded.translations, subject = excluded.subject, level = excluded.level, minutes = excluded.minutes, activities = excluded.activities, track = excluded.track, skill = excluded.skill, tables = excluded.tables, updated_at = now()`,
+        [orgId, d.id, d.version, d.title, d.summary, d.textLanguage, JSON.stringify(d.texts), d.subject, d.level, d.minutes, [...d.activities], d.track, d.skill, JSON.stringify(d.tables)],
       );
       await tx.query(
         `INSERT INTO learn_lab_versions (org_id, lab_id, version, item, built) VALUES ($1, $2, $3, $4::jsonb, $5::jsonb)

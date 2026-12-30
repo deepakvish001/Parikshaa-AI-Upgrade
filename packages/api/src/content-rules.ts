@@ -1,6 +1,6 @@
 import type { ContentType } from "@parikshaa/store";
 import type { ContentFile, DesignItem, DsaItem, LabItem, LessonItem, McqItem, Project2Item, ProjectItem, SqlItem, WebItem } from "./content/types.js";
-import { encodeWebFiles, familyOf, labKitProblems, nextCheckProblems, projectKitProblems, projectLanguagesOf, projectText, projectWords, runsPython, serverCheckProblems, runOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
+import { encodeWebFiles, familyOf, LAB_RESERVED, LAB_TRACKS, labKitProblems, nextCheckProblems, projectKitProblems, projectLanguagesOf, projectText, projectWords, runsPython, serverCheckProblems, runOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { extrasRules } from "./content-extras.js";
 import { isProject2 } from "./content/schema-file.js";
 import { starterRules } from "./content-starters.js";
@@ -593,6 +593,10 @@ function project2(item: Project2Item, r: RuleReport) {
 function lab(item: LabItem, r: RuleReport) {
   r.errors.push(...labKitProblems(item));
   if (!item.slug.startsWith("lab-")) r.errors.push("slug: a lab's starts with lab-");
+  else if (LAB_RESERVED.includes(item.slug.slice("lab-".length))) r.errors.push(`slug: ${item.slug} is an address of the catalogue's own`);
+  const track = LAB_TRACKS.find((t) => t.id === item.track);
+  if (track === undefined) r.errors.push(`track: there is no ${item.track}; one of ${LAB_TRACKS.map((t) => t.id).join(", ")}`);
+  else if (track.subject !== item.subject || track.level !== item.level) r.errors.push(`track: ${track.id} is ${track.subject} at ${track.level}, and this lab is ${item.subject} at ${item.level}`);
   // An answer in what is read before it: the learner is told what to find, not what it is.
   for (const a of item.activities) {
     if (a.kind === "number" && [a.ask, ...a.hints, a.nudge].some((t) => t.replaceAll(",", "").includes(String(a.answer)))) r.errors.push(`activities ${a.id}: its text says ${a.answer}`);

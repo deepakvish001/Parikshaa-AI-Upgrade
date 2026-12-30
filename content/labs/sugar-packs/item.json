@@ -1,0 +1,708 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-sugar-packs",
+  "version": 1,
+  "title": "One-kilo packs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "standard-deviation",
+      "z-score",
+      "outliers",
+      "iqr",
+      "pandas"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "statistics",
+  "track": "stats-describe",
+  "skill": "Is this value odd?",
+  "minutes": 40,
+  "summary": "Six weeks of sugar packs from six filling machines. Learn to say when one weight is odd, and find a machine that is going wrong.",
+  "learn": [
+    "Score a value against its own group with a z-score",
+    "Find odd values with a rule that wild ones cannot fool",
+    "See a slow drift that an average hides"
+  ],
+  "data": [
+    {
+      "file": "packs.csv",
+      "rows": 4810,
+      "columns": [
+        {
+          "name": "pack_id",
+          "what": "The pack's number, in the order of filling"
+        },
+        {
+          "name": "filled_on",
+          "what": "Day it was filled"
+        },
+        {
+          "name": "shift",
+          "what": "day or night"
+        },
+        {
+          "name": "machine",
+          "what": "Which machine filled it"
+        },
+        {
+          "name": "grams",
+          "what": "Weight of the sugar, in grams"
+        }
+      ],
+      "note": "Made for this lab. The packing hall and its machines are not real.",
+      "content": {
+        "$file": "packs.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "usual",
+      "title": "What is usual here?",
+      "line": "Each pack should hold one kilo, 1,000 grams. Before you call a weight odd, find out what is usual for its machine.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\npacks = pd.read_csv(\"packs.csv\", parse_dates=[\"filled_on\"])",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "packs.head(6)",
+          "first": true
+        },
+        {
+          "activity": "machines"
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "title": "Score each pack",
+      "line": "A z-score turns grams into a number you can compare from one machine to another.",
+      "cells": [
+        {
+          "activity": "scored"
+        },
+        {
+          "id": "bell",
+          "source": "scored[scored[\"machine\"] == \"B\"][\"z\"].plot(kind=\"hist\", bins=30, title=\"z-scores of machine B\")"
+        },
+        {
+          "activity": "shares"
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "title": "When the score is fooled",
+      "line": "A wild value changes the mean and the standard deviation it is measured with. So it can hide others, and even itself.",
+      "cells": [
+        {
+          "activity": "odd"
+        }
+      ]
+    },
+    {
+      "id": "drift",
+      "title": "Slowly going wrong",
+      "line": "So far you looked at one pack at a time. A machine can also go wrong a little every day.",
+      "cells": [
+        {
+          "activity": "daily"
+        },
+        {
+          "id": "lines",
+          "source": "# F ran on one day only, so it has no line.\ndaily.plot(title=\"Median weight on each day, in grams\", figsize=(9, 4))"
+        },
+        {
+          "activity": "light"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "machines",
+      "kind": "variable",
+      "part": "usual",
+      "title": "Know your machines",
+      "ask": "The standard deviation is a kind of average distance from the mean, in which far-off values count extra. Make a table `machines` with one row for each machine and the columns `machine`, `packs` (how many it filled), `mean` and `std`, both of `grams`. Use pandas' own `std`, and do not round.",
+      "name": "machines",
+      "starter": "",
+      "solution": "machines = packs.groupby(\"machine\")[\"grams\"].agg(packs=\"size\", mean=\"mean\", std=\"std\").reset_index()",
+      "wrong": [
+        {
+          "id": "names-from-pandas",
+          "why": "The numbers are right, but the count is called size, not packs",
+          "source": "machines = packs.groupby(\"machine\")[\"grams\"].agg([\"size\", \"mean\", \"std\"]).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "machine-is-a-label",
+          "why": "After groupby the machine is the label of a row, not a column",
+          "source": "machines = packs.groupby(\"machine\")[\"grams\"].agg(packs=\"size\", mean=\"mean\", std=\"std\")",
+          "caught": "shown"
+        },
+        {
+          "id": "squared",
+          "why": "var is the variance, the standard deviation times itself",
+          "source": "machines = packs.groupby(\"machine\")[\"grams\"].agg(packs=\"size\", mean=\"mean\", std=\"var\").reset_index()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One row for each machine: group by it, then take `grams`.",
+        "`.agg(...)` works out several numbers at once. Write `new_name=\"what to do\"` for each, and the column gets that name.",
+        "What to do is `\"size\"`, `\"mean\"` and `\"std\"`. End with `reset_index()`."
+      ],
+      "explain": "Every machine fills a little over a kilo on purpose, so that few packs are light. A is steady, with a standard deviation of 3.0 grams, and B is loose, with 5.8. One of the six looks very strange. You will meet it soon.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "odder",
+      "kind": "choice",
+      "part": "usual",
+      "title": "Which one is odder?",
+      "ask": "Two packs weigh 1,020 grams each. One is from machine A, the other from machine B. Read `machines`. Which pack is odder for the machine it came from?",
+      "options": [
+        "The one from A",
+        "The one from B",
+        "Both the same, since each is 20 grams over a kilo",
+        "Nobody can say without weighing them again"
+      ],
+      "correct": 0,
+      "nudge": "For each machine: how far is 1,020 from its own mean, and how large is its standard deviation?",
+      "hints": [
+        "Take the mean of each machine away from 1,020.",
+        "The two distances are not the same. And the standard deviations of the two machines are not the same either.",
+        "Divide each distance by the standard deviation of that machine. Which result is larger?"
+      ],
+      "explain": "For A, 1,020 is 14 grams over its mean, and its standard deviation is 3.0: that is 4.8 standard deviations. For B it is 7 grams over, and the standard deviation is 5.8: only 1.2. The same weight can be odd in one place and ordinary in another."
+    },
+    {
+      "id": "scored",
+      "kind": "variable",
+      "part": "score",
+      "title": "A z-score for each pack",
+      "ask": "Count how many standard deviations a pack lies from the mean of its machine. This is called a z-score: grams minus the mean of its machine, divided by the standard deviation of its machine. Copy `packs` to `scored` and add a column `z` at the end with it. Use pandas' own `std`, and do not round.",
+      "name": "scored",
+      "starter": "",
+      "solution": "scored = packs.copy()\nby = packs.groupby(\"machine\")[\"grams\"]\nscored[\"z\"] = (packs[\"grams\"] - by.transform(\"mean\")) / by.transform(\"std\")",
+      "wrong": [
+        {
+          "id": "all-machines-together",
+          "why": "One mean and one standard deviation for all machines: it no longer asks what is usual for this one",
+          "source": "scored = packs.copy()\nscored[\"z\"] = (packs[\"grams\"] - packs[\"grams\"].mean()) / packs[\"grams\"].std()",
+          "caught": "shown"
+        },
+        {
+          "id": "no-brackets",
+          "why": "Without the brackets only the mean is divided by the standard deviation",
+          "source": "scored = packs.copy()\nby = packs.groupby(\"machine\")[\"grams\"]\nscored[\"z\"] = packs[\"grams\"] - by.transform(\"mean\") / by.transform(\"std\")",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-distance",
+          "why": "The distance in grams: it was not divided by the standard deviation",
+          "source": "scored = packs.copy()\nby = packs.groupby(\"machine\")[\"grams\"]\nscored[\"z\"] = packs[\"grams\"] - by.transform(\"mean\")",
+          "caught": "shown"
+        },
+        {
+          "id": "turned-round",
+          "why": "The mean minus the grams: heavy packs get a score below 0",
+          "source": "scored = packs.copy()\nby = packs.groupby(\"machine\")[\"grams\"]\nscored[\"z\"] = (by.transform(\"mean\") - packs[\"grams\"]) / by.transform(\"std\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Beside each pack you need the mean of its own machine. `mean()` alone gives one row for each machine, which is too few.",
+        "`by.transform(\"mean\")` gives the mean back once for each pack, with `by` as the grams grouped by machine.",
+        "Do the same with `\"std\"`. Mind the brackets: first take away, then divide."
+      ],
+      "explain": "`transform` works out a number for each group and writes it beside every row of that group. A z of 2 means 2 standard deviations over the mean, and -2 as far under it. With all machines in one heap, a pack of B would be measured against machines that are set lower than B.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "shares",
+      "kind": "variable",
+      "part": "score",
+      "title": "Does it look like a bell?",
+      "ask": "Many measures heap up around their mean in the shape of a bell. There about 68 percent have a z from -1 to 1, and about 95 percent from -2 to 2. For each machine, find what percent of its packs have a z from -1 to 1, and what percent from -2 to 2. Give both from 0 to 100, not rounded. Put them in a table `shares` with the columns `machine`, `within_1` and `within_2`.",
+      "name": "shares",
+      "starter": "",
+      "solution": "near = scored.assign(within_1=scored[\"z\"].abs() <= 1, within_2=scored[\"z\"].abs() <= 2)\nshares = (near.groupby(\"machine\")[[\"within_1\", \"within_2\"]].mean() * 100).reset_index()",
+      "wrong": [
+        {
+          "id": "one-side-only",
+          "why": "z <= 1 also counts every pack that is far too light",
+          "source": "near = scored.assign(within_1=scored[\"z\"] <= 1, within_2=scored[\"z\"] <= 2)\nshares = (near.groupby(\"machine\")[[\"within_1\", \"within_2\"]].mean() * 100).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "not-a-percent",
+          "why": "Parts between 0 and 1, not percents",
+          "source": "near = scored.assign(within_1=scored[\"z\"].abs() <= 1, within_2=scored[\"z\"].abs() <= 2)\nshares = near.groupby(\"machine\")[[\"within_1\", \"within_2\"]].mean().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "machines-by-hand",
+          "why": "A loop over six letters typed by hand leaves out a machine that came later",
+          "source": "rows = []\nfor m in [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"]:\n    z = scored[scored[\"machine\"] == m][\"z\"].abs()\n    rows.append({\"machine\": m, \"within_1\": (z <= 1).mean() * 100, \"within_2\": (z <= 2).mean() * 100})\nshares = pd.DataFrame(rows)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "From -1 to 1 means the distance from 0 is at most 1. `abs()` drops the minus sign.",
+        "`scored[\"z\"].abs() <= 1` gives True or False. The mean of these is the part that is True.",
+        "Add both answers as columns with `assign`, group by machine, take the mean of the two, times 100."
+      ],
+      "explain": "B with 67.6 and 95.6 percent is close to a bell, and so is D. Most real things are only roughly so: A and C have a few badly filled packs, which make the standard deviation wider, so more than 68 percent fit inside it. But one machine has 99.9 percent within 1, and that is no bell.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "swollen",
+      "kind": "choice",
+      "part": "score",
+      "title": "Too good to be true",
+      "ask": "In `shares`, machine E has 99.9 percent of its packs within 1 standard deviation. Look at E in `machines` and at its largest weights. What happened?",
+      "options": [
+        "E is the best machine of the hall",
+        "E filled too few packs to say anything",
+        "One wild value made its standard deviation very large, so all others look close",
+        "Its packs are all exactly one kilo"
+      ],
+      "correct": 2,
+      "nudge": "Compare E's standard deviation with that of the others. What could make it so large?",
+      "hints": [
+        "Read the `std` of E, then sort E's packs by grams.",
+        "`packs[packs[\"machine\"] == \"E\"].nlargest(3, \"grams\")` shows the three heaviest.",
+        "Within 1 standard deviation means close only when the standard deviation itself is small."
+      ],
+      "explain": "One pack of E stands at 10,024 grams: a decimal point was lost from 1002.4. That one slip makes E's standard deviation 314.6 grams, so everything else looks near. Two packs of 975 grams, badly filled, get a z of only -0.1 and stay hidden."
+    },
+    {
+      "id": "hidden",
+      "kind": "number",
+      "part": "rule",
+      "title": "It hides itself",
+      "ask": "Many people call a value odd when its z is above 3 or below -3. Machine F is new and has filled only a few packs, and one of them, of 1,047.5 grams, is far too heavy. What is that pack's `z` in `scored`? Two decimals are enough.",
+      "answer": 2.81,
+      "tolerance": 0.01,
+      "solution": "scored[scored[\"machine\"] == \"F\"][\"z\"].max()",
+      "nudge": "Find the row of machine F with 1,047.5 grams, and read its z.",
+      "hints": [
+        "Keep the rows of `scored` where machine is F.",
+        "There are so few that you can read them all.",
+        "It is the largest z of that machine: `.max()` finds it."
+      ],
+      "explain": "It is 2.81, below 3, so the rule lets a pack through that is 40 grams too heavy. With 10 values no z can ever be above 2.85, however wild one of them is: it lifts the mean and the standard deviation it is measured with. Be careful with z-scores in small groups."
+    },
+    {
+      "id": "odd",
+      "kind": "variable",
+      "part": "rule",
+      "title": "A rule not so easily fooled",
+      "ask": "Quantiles only count places in a line, so one wild value hardly moves them. For each machine take the 0.25 and the 0.75 quantile of `grams`; the distance between them is the IQR. From `packs`, keep the packs more than 1.5 IQR below the first or more than 1.5 IQR above the second: for machine A, those under 999.25 or over 1,012.45 grams. Keep all five columns, and name the table `odd`.",
+      "name": "odd",
+      "starter": "",
+      "solution": "by = packs.groupby(\"machine\")[\"grams\"]\nq1 = by.transform(\"quantile\", 0.25)\nq3 = by.transform(\"quantile\", 0.75)\niqr = q3 - q1\nodd = packs[(packs[\"grams\"] < q1 - 1.5 * iqr) | (packs[\"grams\"] > q3 + 1.5 * iqr)]",
+      "wrong": [
+        {
+          "id": "all-machines-together",
+          "why": "One pair of limits for all machines: a loose machine's ordinary packs are marked and a steady one's odd packs are not",
+          "source": "g = packs[\"grams\"]\nq1, q3 = g.quantile(0.25), g.quantile(0.75)\niqr = q3 - q1\nodd = packs[(packs[\"grams\"] < q1 - 1.5 * iqr) | (packs[\"grams\"] > q3 + 1.5 * iqr)]",
+          "caught": "shown"
+        },
+        {
+          "id": "only-heavy",
+          "why": "Only the heavy side: a pack that is far too light is odd too",
+          "source": "by = packs.groupby(\"machine\")[\"grams\"]\nq1 = by.transform(\"quantile\", 0.25)\nq3 = by.transform(\"quantile\", 0.75)\niqr = q3 - q1\nodd = packs[packs[\"grams\"] > q3 + 1.5 * iqr]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-z-rule",
+          "why": "The rule of 3 standard deviations, which the wild values had already fooled",
+          "source": "odd = packs[scored[\"z\"].abs() > 3]",
+          "caught": "shown"
+        },
+        {
+          "id": "machines-by-hand",
+          "why": "A loop over six letters typed by hand never looks at a machine that came later",
+          "source": "found = []\nfor m in [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"]:\n    one = packs[packs[\"machine\"] == m]\n    q1, q3 = one[\"grams\"].quantile(0.25), one[\"grams\"].quantile(0.75)\n    iqr = q3 - q1\n    found.append(one[(one[\"grams\"] < q1 - 1.5 * iqr) | (one[\"grams\"] > q3 + 1.5 * iqr)])\nodd = pd.concat(found)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "You need the two quantiles of its own machine beside each pack: `transform` again.",
+        "`by.transform(\"quantile\", 0.25)` gives the first, with `by` as the grams grouped by machine. `iqr` is the second minus the first.",
+        "Two conditions, below the low limit or above the high one. Put each in brackets and join them with `|`."
+      ],
+      "explain": "It finds 27 packs: the lost decimal point, F's heavy pack, and the two of 975 grams that E was hiding. The rule of 3 found only 10. Some of the 27 are quite ordinary, since even a perfect bell has 7 such values in 1,000. The rule says \"look at this one\", not \"throw it away\".",
+      "order": "any"
+    },
+    {
+      "id": "daily",
+      "kind": "variable",
+      "part": "drift",
+      "title": "Day by day",
+      "ask": "Make a table `daily` with one row for each day, the days in order as its index, and one column for each machine, named by its letter, in order. Each value is the median of that machine's `grams` on that day, not rounded, and it stays empty where the machine did not run.",
+      "name": "daily",
+      "starter": "",
+      "solution": "daily = packs.pivot_table(index=\"filled_on\", columns=\"machine\", values=\"grams\", aggfunc=\"median\")",
+      "wrong": [
+        {
+          "id": "the-mean",
+          "why": "pivot_table takes the mean when it is told nothing, and the lost decimal point makes a peak in it",
+          "source": "daily = packs.pivot_table(index=\"filled_on\", columns=\"machine\", values=\"grams\")",
+          "caught": "shown"
+        },
+        {
+          "id": "still-long",
+          "why": "One long list, not a column for each machine",
+          "source": "daily = packs.groupby([\"filled_on\", \"machine\"])[\"grams\"].median().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "turned-round",
+          "why": "The machines are the rows and the days are the columns",
+          "source": "daily = packs.pivot_table(index=\"machine\", columns=\"filled_on\", values=\"grams\", aggfunc=\"median\")",
+          "caught": "shown"
+        },
+        {
+          "id": "columns-by-hand",
+          "why": "Six columns typed by hand: a machine that came later is lost",
+          "source": "daily = packs.pivot_table(index=\"filled_on\", columns=\"machine\", values=\"grams\", aggfunc=\"median\")[[\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"]]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "`pivot_table` makes a grid from a long table.",
+        "Tell it what goes down the side (`index`), along the top (`columns`), and into the cells (`values`).",
+        "Left alone it takes the mean. `aggfunc=` says what else to take."
+      ],
+      "explain": "`pivot_table` puts a day in each row and a machine in each column, which is what a chart with one line for each machine needs. The median keeps the lost decimal point from making a huge peak. F is empty until the last day, since it did not run before.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "drifts",
+      "kind": "choice",
+      "part": "drift",
+      "title": "Which machine is drifting?",
+      "ask": "Run the chart cell. Most lines go up and down around one height. Which machine gets lighter and lighter over the six weeks?",
+      "options": [
+        "A",
+        "C",
+        "E",
+        "D"
+      ],
+      "correct": 3,
+      "solution": "(daily.iloc[-1] - daily.iloc[0]).idxmin()",
+      "gives": "D",
+      "nudge": "Compare where each line begins on the left with where it ends on the right.",
+      "hints": [
+        "One line goes down from left to right.",
+        "Match the colour of that line with the names in the box.",
+        "Without the chart: take the first row of `daily` away from the last one, `daily.iloc[-1] - daily.iloc[0]`."
+      ],
+      "explain": "D begins at a median of 1,010 grams and ends near 999. No single day looks alarming, since it loses only about a quarter of a gram a day. That is why weights are drawn over time, and not only checked one by one."
+    },
+    {
+      "id": "light",
+      "kind": "variable",
+      "part": "drift",
+      "title": "How many are too light?",
+      "ask": "A pack is under weight when it holds less than 1,000 grams; exactly 1,000 is fine. Take only the last 7 days of the table: its newest day and the 6 days before it. For each machine, find what percent of its packs in those days are under weight, from 0 to 100, not rounded. Name the Series `light`, with the machines as its labels.",
+      "name": "light",
+      "starter": "",
+      "solution": "start = packs[\"filled_on\"].max() - pd.Timedelta(days=7)\nlast = packs[packs[\"filled_on\"] > start]\nlight = (last[\"grams\"] < 1000).groupby(last[\"machine\"]).mean() * 100",
+      "wrong": [
+        {
+          "id": "all-six-weeks",
+          "why": "All six weeks: the good packs of the first weeks cover up the light ones of today",
+          "source": "last = packs\nlight = (last[\"grams\"] < 1000).groupby(last[\"machine\"]).mean() * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "eight-days",
+          "why": ">= takes one day more: 8 days, not 7",
+          "source": "start = packs[\"filled_on\"].max() - pd.Timedelta(days=7)\nlast = packs[packs[\"filled_on\"] >= start]\nlight = (last[\"grams\"] < 1000).groupby(last[\"machine\"]).mean() * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "day-by-hand",
+          "why": "The day typed by hand: in another month it takes other days",
+          "source": "last = packs[packs[\"filled_on\"] >= \"2025-10-06\"]\nlight = (last[\"grams\"] < 1000).groupby(last[\"machine\"]).mean() * 100",
+          "caught": "other"
+        },
+        {
+          "id": "not-a-percent",
+          "why": "A part between 0 and 1, not a percent",
+          "source": "start = packs[\"filled_on\"].max() - pd.Timedelta(days=7)\nlast = packs[packs[\"filled_on\"] > start]\nlight = (last[\"grams\"] < 1000).groupby(last[\"machine\"]).mean()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The newest day is `packs[\"filled_on\"].max()`. A number of days is `pd.Timedelta(days=...)`, and you can take it away from a day.",
+        "Keep the rows of those 7 days first, and count the days: `nunique()` on `filled_on` should say 7.",
+        "Then `< 1000` gives True or False. Group that by machine, take the mean, times 100."
+      ],
+      "explain": "In the last week 52.1 percent of D's packs are under weight, and no other machine has even 2 percent. Over all six weeks D shows 18.1 percent, and in its first week it had none. D must be set again today, before more light packs reach the shops.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "noticed",
+      "kind": "choice",
+      "part": "drift",
+      "title": "Why did nobody notice?",
+      "ask": "Over all six weeks D's mean is 1,004 grams, and its shares, 66 and 96 percent, look like a good bell. The manager says D is fine. What do these numbers miss?",
+      "options": [
+        "D filled fewer packs than the others",
+        "They put all days in one heap, so they cannot see that the weight changes with time",
+        "The mean of D should have been a median",
+        "D's standard deviation is too small to be trusted"
+      ],
+      "correct": 1,
+      "nudge": "If you mixed all of D's packs in one big box, which fact about each pack would be lost?",
+      "hints": [
+        "Would the mean change if all the light packs had come first?",
+        "The mean and the shares stay the same in whatever order the packs come.",
+        "Think of the column that `daily` uses and `machines` does not."
+      ],
+      "explain": "The heavy packs of the early weeks and the light ones of the last week balance out, and the mean stays above a kilo. The median over all days is 1,004 too, so it would not help. When things happen in time, look at them in time first."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek kilo ke pack",
+      "skill": "Kya ye value ajeeb hai?",
+      "summary": "Chhah machines se chhah hafte ke cheeni ke pack. Seekhein ki koi wazan kab ajeeb hai, aur wo machine dhoondhein jo bigad rahi hai.",
+      "learn": [
+        "Value ko uske apne group ke hisaab se z-score dena",
+        "Ajeeb values aise rule se dhoondhna jise bahut alag value dhokha na de",
+        "Wo dheema badlaav dekhna jo average chhupa leta hai"
+      ],
+      "data": [
+        {
+          "file": "packs.csv",
+          "note": "Isi lab ke liye banaya gaya. Packing hall aur uski machines asli nahi.",
+          "columns": [
+            {
+              "name": "pack_id",
+              "what": "Pack ka number, bharne ke kram me"
+            },
+            {
+              "name": "filled_on",
+              "what": "Kis din bhara gaya"
+            },
+            {
+              "name": "shift",
+              "what": "day ya night"
+            },
+            {
+              "name": "machine",
+              "what": "Kis machine ne bhara"
+            },
+            {
+              "name": "grams",
+              "what": "Cheeni ka wazan, gram me"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "usual",
+          "title": "Yahan aam kya hai?",
+          "line": "Har pack me ek kilo, yaani 1,000 gram hona chahiye. Kisi wazan ko ajeeb kehne se pehle dekhein ki uski machine ke liye aam kya hai."
+        },
+        {
+          "id": "score",
+          "title": "Har pack ko score dein",
+          "line": "z-score gram ko aise number me badalta hai jise ek machine se doosri tak mila sakte hain."
+        },
+        {
+          "id": "rule",
+          "title": "Jab score dhokha khaaye",
+          "line": "Bahut alag value us mean aur standard deviation ko hi badal deti hai jisse use naapa jaata hai. Isliye wo doosron ko chhupa sakti hai, aur khud ko bhi."
+        },
+        {
+          "id": "drift",
+          "title": "Dheere dheere bigadna",
+          "line": "Ab tak aapne ek baar me ek pack dekha. Machine har din thoda thoda bhi bigad sakti hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "machines",
+          "title": "Apni machines ko jaanein",
+          "ask": "Standard deviation mean se doori ka ek tarah ka average hai, jisme bahut door ki values zyada ginti jaati hain. `machines` table banayein, har machine ki ek row, columns `machine`, `packs` (usne kitne bhare), `mean` aur `std`, dono `grams` ke. pandas ka apna `std` lein, aur round na karein.",
+          "hints": [
+            "Har machine ki ek row: usi se group karein, phir `grams` lein.",
+            "`.agg(...)` ek saath kai number nikaalta hai. Har ek ke liye `new_name=\"what to do\"` likhein, column ko wahi naam milta hai.",
+            "Jo karna hai wo hai `\"size\"`, `\"mean\"` aur `\"std\"`. Aakhir me `reset_index()`."
+          ],
+          "explain": "Har machine jaanbujhkar ek kilo se thoda zyada bharti hai, taaki kam hi pack halke hon. A sthir hai, standard deviation 3.0 gram, aur B dheeli, 5.8 gram. Chhah me se ek bahut ajeeb dikhti hai. Usse aap jaldi hi milenge."
+        },
+        {
+          "id": "odder",
+          "title": "Zyada ajeeb kaun sa?",
+          "ask": "Do pack 1,020 gram ke hain. Ek machine A ka hai, doosra machine B ka. `machines` padhein. Apni machine ke hisaab se kaun sa pack zyada ajeeb hai?",
+          "options": [
+            "A wala",
+            "B wala",
+            "Dono barabar, kyunki dono kilo se 20 gram upar hain",
+            "Dobara tole bina koi nahi bata sakta"
+          ],
+          "nudge": "Har machine ke liye: 1,020 uske apne mean se kitni door hai, aur uska standard deviation kitna bada hai?",
+          "hints": [
+            "1,020 me se har machine ka mean ghatayein.",
+            "Dono dooriyan ek jaisi nahi hain. Aur dono machines ka standard deviation bhi ek jaisa nahi.",
+            "Har doori ko us machine ke standard deviation se bhaag dein. Kaun sa result bada hai?"
+          ],
+          "explain": "A ke liye 1,020 uske mean se 14 gram upar hai, aur uska standard deviation 3.0 hai: yaani 4.8 standard deviation. B ke liye wo 7 gram upar hai, aur standard deviation 5.8 hai: sirf 1.2. Wahi wazan ek jagah ajeeb aur doosri jagah aam ho sakta hai."
+        },
+        {
+          "id": "scored",
+          "title": "Har pack ka z-score",
+          "ask": "Ginein ki pack apni machine ke mean se kitne standard deviation door hai. Ise z-score kehte hain: gram minus uski machine ka mean, phir uski machine ke standard deviation se bhaag. `packs` ki copy `scored` me banayein aur aakhir me column `z` jodein. pandas ka apna `std` lein, aur round na karein.",
+          "hints": [
+            "Har pack ke bagal me uski apni machine ka mean chahiye. Akela `mean()` har machine ki ek hi row deta hai, jo kam hai.",
+            "`by.transform(\"mean\")` har pack ke liye ek baar mean wapas deta hai, jahan `by` machine se group kiye hue gram hain.",
+            "`\"std\"` ke saath bhi yahi karein. Brackets ka dhyaan rakhein: pehle ghatayein, phir bhaag dein."
+          ],
+          "explain": "`transform` har group ka number nikaal kar us group ki har row ke bagal me likh deta hai. z 2 ho to matlab mean se 2 standard deviation upar, aur -2 ho to utna hi neeche. Sab machines ko ek dher me rakhte to B ka pack un machines se naapa jaata jo B se neeche set hain."
+        },
+        {
+          "id": "shares",
+          "title": "Kya ye ghanti jaisa hai?",
+          "ask": "Bahut si cheezon ki values apne mean ke aas paas ghanti (bell) ke aakar me jama hoti hain. Wahan kareeb 68 percent ka z -1 se 1 tak hota hai, aur kareeb 95 percent ka -2 se 2 tak. Har machine ke liye nikaalein ki uske kitne percent pack ka z -1 se 1 tak hai, aur kitne percent ka -2 se 2 tak, 0 se 100 me, bina round kiye. Unhe `shares` table me rakhein, columns `machine`, `within_1` aur `within_2`.",
+          "hints": [
+            "-1 se 1 tak ka matlab hai 0 se doori zyada se zyada 1. `abs()` minus ka nishaan hata deta hai.",
+            "`scored[\"z\"].abs() <= 1` True ya False deta hai. Inka mean wahi hissa hai jo True hai.",
+            "Dono jawab `assign` se columns banayein, machine se group karein, dono ka mean lein, aur 100 se guna karein."
+          ],
+          "explain": "B 67.6 aur 95.6 percent ke saath ghanti ke kareeb hai, aur D bhi. Zyada asli cheezein bas mota mota aisi hoti hain: A aur C me kuch bahut galat bhare pack hain, jo standard deviation ko chauda kar dete hain, isliye 68 percent se zyada uske andar aa jaate hain. Par ek machine me 99.9 percent 1 ke andar hai, aur wo ghanti nahi hai."
+        },
+        {
+          "id": "swollen",
+          "title": "Itna achha ki sach nahi lagta",
+          "ask": "`shares` me machine E ke 99.9 percent pack 1 standard deviation ke andar hain. `machines` me E ko aur uske sabse bade wazan dekhein. Kya hua hai?",
+          "options": [
+            "E sabse achhi machine hai",
+            "E ne itne kam pack bhare ki kuch keh nahi sakte",
+            "Ek bahut alag value ne uska standard deviation bahut bada kar diya, isliye baaki sab paas dikhte hain",
+            "Uske saare pack theek ek kilo ke hain"
+          ],
+          "nudge": "E ka standard deviation baaki machines se milayein. Itna bada kis wajah se ho sakta hai?",
+          "hints": [
+            "E ka `std` padhein, phir E ke pack grams se sort karein.",
+            "`packs[packs[\"machine\"] == \"E\"].nlargest(3, \"grams\")` teen sabse bhaari pack dikhata hai.",
+            "1 standard deviation ke andar hona tabhi paas hai jab standard deviation khud chhota ho."
+          ],
+          "explain": "E ka ek pack 10,024 gram par hai: 1002.4 me se point chhoot gaya. Us ek galti se E ka standard deviation 314.6 gram ho gaya, isliye baaki sab paas lagte hain. 975 gram ke do galat bhare pack ka z sirf -0.1 hai, aur wo chhupe rehte hain."
+        },
+        {
+          "id": "hidden",
+          "title": "Wo khud ko chhupa leta hai",
+          "ask": "Kai log value ko ajeeb kehte hain jab uska z 3 se upar ya -3 se neeche ho. Machine F nayi hai, usne thode hi pack bhare hain, aur unme se ek, 1,047.5 gram ka, bahut bhaari hai. `scored` me us pack ka `z` kitna hai? Dashamlav ke baad do ank kaafi hain.",
+          "nudge": "Machine F ki wo row dhoondhein jisme 1,047.5 gram hai, aur uska z padhein.",
+          "hints": [
+            "`scored` ki wo rows rakhein jahan machine F hai.",
+            "Wo itni kam hain ki aap sab padh sakte hain.",
+            "Wo us machine ka sabse bada z hai: `.max()` use dhoondh deta hai."
+          ],
+          "explain": "Wo 2.81 hai, 3 se neeche, isliye ye rule 40 gram zyada bhaari pack ko jaane deta hai. 10 values me koi bhi z 2.85 se upar ja hi nahi sakta, value kitni bhi alag ho: wo usi mean aur standard deviation ko badha deti hai jisse use naapa jaata hai. Chhote groups me z-score se saavdhaan rahein."
+        },
+        {
+          "id": "odd",
+          "title": "Rule jo aasani se dhokha na khaaye",
+          "ask": "Quantile sirf line me jagah ginte hain, isliye ek bahut alag value unhe mushkil se hilati hai. Har machine ke `grams` ka 0.25 aur 0.75 quantile lein; dono ke beech ki doori IQR hai. `packs` me se wo pack rakhein jo pehle se 1.5 IQR se zyada neeche ya doosre se 1.5 IQR se zyada upar hain: machine A ke liye 999.25 gram se kam ya 1,012.45 se zyada wale. Paanchon columns rakhein, aur table ka naam `odd` dein.",
+          "hints": [
+            "Har pack ke bagal me uski machine ke dono quantile chahiye: phir se `transform`.",
+            "`by.transform(\"quantile\", 0.25)` pehla deta hai, jahan `by` machine se group kiye hue gram hain. `iqr` doosra minus pehla hai.",
+            "Do shartein: neeche wali seema se neeche ya upar wali se upar. Dono ko brackets me rakhein aur `|` se jodein."
+          ],
+          "explain": "Isse 27 pack milte hain: chhoota hua point, F ka bhaari pack, aur 975 gram ke wo do jo E me chhupe the. 3 wale rule ko sirf 10 mile the. 27 me se kuch bilkul aam hain, kyunki poori sahi ghanti me bhi 1,000 me 7 aisi values hoti hain. Ye rule kehta hai \"ise dekhein\", ye nahi ki \"ise phenk dein\"."
+        },
+        {
+          "id": "daily",
+          "title": "Din dar din",
+          "ask": "`daily` table banayein: har din ki ek row, din kram me index par, aur har machine ka ek column, uske akshar ke naam se, kram me. Har value us din us machine ke `grams` ka median ho, bina round kiye, aur jis din machine nahi chali wahan khaali rahe.",
+          "hints": [
+            "`pivot_table` lambi table se grid banata hai.",
+            "Use batayein ki side me kya aayega (`index`), upar kya (`columns`), aur khaanon me kya (`values`).",
+            "Kuch na batayein to wo mean leta hai. Aur kya lena hai, ye `aggfunc=` batata hai."
+          ],
+          "explain": "`pivot_table` har row me ek din aur har column me ek machine rakhta hai, aur har machine ki ek line wale chart ko yahi chahiye. Median ki wajah se chhoota hua point badi si choti nahi banata. F aakhri din tak khaali hai, kyunki wo usse pehle chali hi nahi."
+        },
+        {
+          "id": "drifts",
+          "title": "Kaun si machine khisak rahi hai?",
+          "ask": "Chart wala cell chalayein. Zyada lines ek hi oonchai ke aas paas upar neeche hoti hain. Kaun si machine chhah hafton me halki aur halki hoti jaati hai?",
+          "options": [
+            "A",
+            "C",
+            "E",
+            "D"
+          ],
+          "nudge": "Har line baayein kahan shuru hoti hai aur daayein kahan khatam, dono milayein.",
+          "hints": [
+            "Ek line baayein se daayein neeche jaati hai.",
+            "Us line ka rang dabbe me likhe naamon se milayein.",
+            "Chart ke bina: `daily` ki aakhri row me se pehli row ghatayein, `daily.iloc[-1] - daily.iloc[0]`."
+          ],
+          "explain": "D 1,010 gram ke median se shuru hoti hai aur 999 ke paas khatam. Koi ek din khatarnak nahi lagta, kyunki wo din me kareeb chauthai gram hi kam hoti hai. Isliye wazan ko samay ke saath chart par dekhte hain, sirf ek ek karke nahi."
+        },
+        {
+          "id": "light",
+          "title": "Kitne pack halke hain?",
+          "ask": "Pack halka hai jab usme 1,000 gram se kam ho; theek 1,000 sahi hai. Table ke sirf aakhri 7 din lein: sabse naya din aur usse pehle ke 6 din. Har machine ke liye nikaalein ki un dinon ke uske kitne percent pack halke hain, 0 se 100 me, bina round kiye. Series ka naam `light` dein, jisme machines labels hon.",
+          "hints": [
+            "Sabse naya din `packs[\"filled_on\"].max()` hai. Dinon ki ginti `pd.Timedelta(days=...)` hai, aur use kisi din me se ghata sakte hain.",
+            "Pehle un 7 dinon ki rows rakhein, aur din ginein: `filled_on` par `nunique()` 7 kehna chahiye.",
+            "Phir `< 1000` True ya False deta hai. Use machine se group karein, mean lein, aur 100 se guna karein."
+          ],
+          "explain": "Aakhri hafte me D ke 52.1 percent pack halke hain, aur kisi doosri machine ke 2 percent bhi nahi. Poore chhah hafton me D 18.1 percent dikhati hai, aur pehle hafte me ek bhi nahi tha. D ko aaj hi dobara set karna hoga, isse pehle ki aur halke pack dukaanon tak pahunchein."
+        },
+        {
+          "id": "noticed",
+          "title": "Kisi ne dekha kyun nahi?",
+          "ask": "Poore chhah hafton me D ka mean 1,004 gram hai, aur uske shares, 66 aur 96 percent, achhi ghanti jaise lagte hain. Manager kehta hai D theek hai. Ye numbers kya nahi dekh paate?",
+          "options": [
+            "D ne baakiyon se kam pack bhare",
+            "Ye saare din ek dher me rakhte hain, isliye nahi dekh sakte ki wazan samay ke saath badal raha hai",
+            "D ke mean ki jagah median lena tha",
+            "D ka standard deviation itna chhota hai ki bharosa nahi kar sakte"
+          ],
+          "nudge": "D ke saare pack ek bade dabbe me mila dein, to har pack ki kaun si baat kho jaayegi?",
+          "hints": [
+            "Agar saare halke pack pehle aaye hote to kya mean badalta?",
+            "Pack kisi bhi kram me aayein, mean aur shares wahi rehte hain.",
+            "Us column ke baare me sochein jo `daily` lagata hai aur `machines` nahi."
+          ],
+          "explain": "Shuru ke hafton ke bhaari pack aur aakhri hafte ke halke pack ek doosre ko barabar kar dete hain, aur mean kilo se upar rehta hai. Saare dinon ka median bhi 1,004 hai, to usse bhi madad nahi milti. Jo cheez samay ke saath hoti hai, use pehle samay ke saath dekhein."
+        }
+      ]
+    }
+  }
+}

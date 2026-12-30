@@ -1,0 +1,726 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-gym-visits",
+  "version": 1,
+  "title": "Gym visits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "sql",
+      "gaps-and-islands",
+      "row-number",
+      "dates",
+      "retention"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "sql",
+  "track": "sql-puzzles",
+  "skill": "Streaks: gaps and islands",
+  "minutes": 60,
+  "summary": "Five months of check-ins at a gym. Find every member's streaks with one subtraction, then see how long the gym can wait before it calls somebody.",
+  "learn": [
+    "Turn runs of days into streaks with ROW_NUMBER and a subtraction",
+    "Keep a streak whole over days that were closed for everybody",
+    "Measure absences, also the ones that have not ended"
+  ],
+  "data": [
+    {
+      "file": "visits.csv",
+      "rows": 5136,
+      "columns": [
+        {
+          "name": "visit_id",
+          "what": "The check-in's number"
+        },
+        {
+          "name": "member_id",
+          "what": "Who came"
+        },
+        {
+          "name": "checked_in",
+          "what": "Day and time at the door"
+        },
+        {
+          "name": "area",
+          "what": "Where they went: weights, cardio, yoga or pool"
+        }
+      ],
+      "note": "Made for this lab. The gym and its members are not real.",
+      "content": {
+        "$file": "visits.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "one-day",
+      "title": "One row for a day",
+      "line": "A streak is a run of days with no day missing. The table has visits, not days, so that comes first.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\npd.read_csv(\"visits.csv\").to_sql(\"visits\", con, index=False)",
+          "first": true
+        },
+        {
+          "id": "see",
+          "source": "pd.read_sql(\"SELECT * FROM visits LIMIT 5\", con)",
+          "first": true
+        },
+        {
+          "id": "see-twice",
+          "source": "pd.read_sql(\"SELECT * FROM visits WHERE member_id = 'M01' AND checked_in LIKE '2025-02-0%'\", con)",
+          "first": true
+        },
+        {
+          "activity": "days"
+        },
+        {
+          "id": "put-days",
+          "source": "days.to_sql(\"days\", con, index=False, if_exists=\"replace\")"
+        }
+      ]
+    },
+    {
+      "id": "trick",
+      "title": "Days in a row",
+      "line": "SQL has no word for a streak. Two numbers do it: the date, and the row's number. Go one step at a time.",
+      "cells": [
+        {
+          "activity": "numbered"
+        },
+        {
+          "id": "put-numbered",
+          "source": "numbered.to_sql(\"numbered\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "id": "minus",
+          "source": "pd.read_sql(\"\"\"\nSELECT member_id, day, n,\n       date(day, '-' || n || ' days') AS day_minus_n\nFROM numbered\nWHERE member_id = 'M12'\nORDER BY day\nLIMIT 9\n\"\"\", con)"
+        },
+        {
+          "activity": "streaks"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "title": "When the door was closed",
+      "line": "Streaks end when a member stays home. They also end when nobody can come in.",
+      "cells": [
+        {
+          "id": "chart",
+          "source": "ended = streaks[\"last_day\"].value_counts().sort_index()\nended.plot(title=\"How many streaks ended on each day\")"
+        },
+        {
+          "activity": "fair"
+        },
+        {
+          "id": "put-fair",
+          "source": "fair.to_sql(\"fair\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "activity": "best"
+        },
+        {
+          "activity": "live"
+        }
+      ]
+    },
+    {
+      "id": "gaps",
+      "title": "The days without a visit",
+      "line": "Now the other side: how long do members stay away, and do they return?",
+      "cells": [
+        {
+          "activity": "away"
+        },
+        {
+          "id": "put-away",
+          "source": "away.to_sql(\"away\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "activity": "chance"
+        },
+        {
+          "id": "chance-chart",
+          "source": "chance.plot(x=\"limit_days\", y=\"percent\", kind=\"bar\", title=\"Of those away longer than this, how many percent came back\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "days",
+      "kind": "variable",
+      "part": "one-day",
+      "title": "Came, or did not come",
+      "ask": "Some members check in twice on one day. Make `days` with one row for each member and each day they came. Columns: member_id and day, a date like 2025-01-31.",
+      "name": "days",
+      "starter": "days = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "days = pd.read_sql(\"\"\"\nSELECT DISTINCT member_id, date(checked_in) AS day\nFROM visits\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "twice-stays",
+          "why": "The time is gone, but a day with two visits still has two rows",
+          "source": "days = pd.read_sql(\"\"\"\nSELECT member_id, date(checked_in) AS day\nFROM visits\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "time-stays",
+          "why": "DISTINCT compares day and time together, and two visits of one day differ in time",
+          "source": "days = pd.read_sql(\"\"\"\nSELECT DISTINCT member_id, checked_in AS day\nFROM visits\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-row-a-day",
+          "why": "One row for each day of the gym, with only one of the members who came",
+          "source": "days = pd.read_sql(\"\"\"\nSELECT member_id, date(checked_in) AS day\nFROM visits\nGROUP BY date(checked_in)\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Two things to do: take the time off, and drop the rows that are then the same.",
+        "`date(checked_in)` keeps only the day.",
+        "`SELECT DISTINCT` keeps one of each row. It looks at all the columns you name."
+      ],
+      "explain": "`date()` cuts off the time first, and DISTINCT then finds the rows that are the same: 5,136 visits become 4,482 days. Leave one double in, and every row number after it is one too high, so the streaks further on would break.",
+      "order": "any"
+    },
+    {
+      "id": "numbered",
+      "kind": "variable",
+      "part": "trick",
+      "title": "Number the days",
+      "ask": "Give each member's days a number: 1 for the first day they came, 2 for the next, and so on. Make `numbered` with member_id, day and n.",
+      "name": "numbered",
+      "starter": "numbered = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "numbered = pd.read_sql(\"\"\"\nSELECT member_id, day,\n       ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY day) AS n\nFROM days\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "one-line-for-all",
+          "why": "One count for the whole gym, so a member's days do not get 1, 2, 3",
+          "source": "numbered = pd.read_sql(\"\"\"\nSELECT member_id, day,\n       ROW_NUMBER() OVER (ORDER BY member_id, day) AS n\nFROM days\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "visits-again",
+          "why": "Numbered from visits: a day with two visits gets two numbers",
+          "source": "numbered = pd.read_sql(\"\"\"\nSELECT member_id, date(checked_in) AS day,\n       ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY checked_in) AS n\nFROM visits\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The cell above put your table into the database as `days`. Use that one, not visits.",
+        "`ROW_NUMBER() OVER (...)` writes 1, 2, 3 down the rows.",
+        "In the brackets, say where the count starts again and in what order it goes."
+      ],
+      "explain": "PARTITION BY starts again at 1 for each member, and ORDER BY says which day is first. Rows in a database have no order of their own. If you need one, write it, even when the answer already looks right.",
+      "order": "any"
+    },
+    {
+      "id": "same",
+      "kind": "choice",
+      "part": "trick",
+      "title": "The day minus its number",
+      "ask": "Run the cell below `numbered`. It takes n days away from each day, for the first nine days of member M12. What do you see in day_minus_n?",
+      "options": [
+        "It is a different date in every row",
+        "It is the same date for days in a row, and changes after a missed day",
+        "It is the first day of each streak",
+        "It is the same date in all nine rows"
+      ],
+      "correct": 1,
+      "nudge": "Look at where day_minus_n changes. What happened in the column day at that place?",
+      "hints": [
+        "Go down the column day and find the places where a day is missing.",
+        "From one row to the next, n grows by 1. By how much does the day grow?",
+        "If both grow by 1, what happens to the difference between them?"
+      ],
+      "explain": "While days follow each other, the day and n both grow by 1, so their difference stays. Miss two days, and the day jumps by 3 while n still grows by 1: the difference moves on by 2. The date itself means nothing, it is not the first day of anything. It is only a name that all the days of one streak share."
+    },
+    {
+      "id": "streaks",
+      "kind": "variable",
+      "part": "trick",
+      "title": "Every streak",
+      "ask": "Now make `streaks` with one row for each streak: member_id, first_day, last_day and length, the number of days in it. A single day alone is a streak of length 1.",
+      "name": "streaks",
+      "starter": "streaks = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "streaks = pd.read_sql(\"\"\"\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day,\n       COUNT(*) AS length\nFROM numbered\nGROUP BY member_id, date(day, '-' || n || ' days')\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "members-mixed",
+          "why": "Two members can have the same day_minus_n: without member_id their streaks become one",
+          "source": "streaks = pd.read_sql(\"\"\"\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day,\n       COUNT(*) AS length\nFROM numbered\nGROUP BY date(day, '-' || n || ' days')\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-short",
+          "why": "Last day minus first day is one less than the number of days: 1 to 3 March is three days, not two",
+          "source": "streaks = pd.read_sql(\"\"\"\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day,\n       julianday(MAX(day)) - julianday(MIN(day)) AS length\nFROM numbered\nGROUP BY member_id, date(day, '-' || n || ' days')\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "whole-member",
+          "why": "Grouped by member only: from the first visit ever to the last, with all the missed days inside",
+          "source": "streaks = pd.read_sql(\"\"\"\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day,\n       COUNT(*) AS length\nFROM numbered\nGROUP BY member_id\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "All the days of one streak share day_minus_n. What does SQL do with rows that share something?",
+        "Group by the member and by `date(day, '-' || n || ' days')`. Why the member too?",
+        "Inside a group, the first day is `MIN(day)` and the last is `MAX(day)`. Count its rows for the length."
+      ],
+      "explain": "The shared date becomes a group, and MIN, MAX and COUNT describe it. member_id must be in the GROUP BY, because the same date can come up for two members. There are 1,237 streaks, and this pattern has a name you may hear in interviews: gaps and islands.",
+      "order": "any"
+    },
+    {
+      "id": "which-day",
+      "kind": "choice",
+      "part": "closed",
+      "title": "A strange day",
+      "ask": "Run the chart cell: it counts the streaks that ended on each day. On which day did the most of them end?",
+      "options": [
+        "2025-03-13",
+        "2025-03-29",
+        "2025-04-20",
+        "2025-05-31"
+      ],
+      "correct": 2,
+      "solution": "streaks[\"last_day\"].value_counts().idxmax()",
+      "gives": "2025-04-20",
+      "nudge": "Three days stand out on the chart. `ended.nlargest(3)` shows them with their numbers.",
+      "hints": [
+        "Find the tallest peak of the line.",
+        "`ended` has one number for each day, so you can also ask it in code.",
+        "Look at `idxmax` or `nlargest`."
+      ],
+      "explain": "38 members did not lose interest on the same evening. Nobody at all came on 21, 22 and 23 April, because the gym was closed for repairs. 13 March is the day before Holi, closed too, and 31 May is where the table stops. When many things end at once, look for a cause outside the people."
+    },
+    {
+      "id": "fair",
+      "kind": "variable",
+      "part": "closed",
+      "title": "A closed door breaks nothing",
+      "ask": "Make `fair`, the streaks again with the same four columns, where a day on which nobody came does not break a streak. If the gym was open on 13 and 15 March and closed on the 14th, those two make a streak of length 2: a closed day is not counted.",
+      "name": "fair",
+      "starter": "fair = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "fair = pd.read_sql(\"\"\"\nWITH both_numbers AS (\n    SELECT member_id, day,\n           DENSE_RANK() OVER (ORDER BY day) AS open_no,\n           ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY day) AS n\n    FROM days\n)\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS length\nFROM both_numbers\nGROUP BY member_id, open_no - n\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "calendar-again",
+          "why": "Still counted on the calendar, so every closed day breaks the streaks",
+          "source": "fair = pd.read_sql(\"\"\"\nWITH both_numbers AS (\n    SELECT member_id, day,\n           julianday(day) AS open_no,\n           ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY day) AS n\n    FROM days\n)\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS length\nFROM both_numbers\nGROUP BY member_id, open_no - n\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "closed-by-hand",
+          "why": "The closed days of this gym written by hand: another table has others",
+          "source": "fair = pd.read_sql(\"\"\"\nWITH both_numbers AS (\n    SELECT member_id, day,\n           julianday(day) - CASE WHEN day > '2025-04-20' THEN 4 WHEN day > '2025-03-13' THEN 1 ELSE 0 END AS open_no,\n           ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY day) AS n\n    FROM days\n)\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS length\nFROM both_numbers\nGROUP BY member_id, open_no - n\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "rank-jumps",
+          "why": "RANK leaves gaps after equal days: with 30 members on one day, the next day's number is 30 higher",
+          "source": "fair = pd.read_sql(\"\"\"\nWITH both_numbers AS (\n    SELECT member_id, day,\n           RANK() OVER (ORDER BY day) AS open_no,\n           ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY day) AS n\n    FROM days\n)\nSELECT member_id, MIN(day) AS first_day, MAX(day) AS last_day, COUNT(*) AS length\nFROM both_numbers\nGROUP BY member_id, open_no - n\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The trick needs a number that grows by 1 from one open day to the next. The calendar is not that number any more.",
+        "Number the open days of the whole gym: every member who came on one day gets the same number, and the next open day gets the next one.",
+        "`DENSE_RANK() OVER (ORDER BY day)` does that, with no PARTITION BY. Then group by the member and by that number minus n."
+      ],
+      "explain": "DENSE_RANK gives all rows of one day the same number and skips none, so it counts open days. A closed day has no rows and gets no number. 1,237 streaks become 1,190, and the subtraction is the same as before. It works for any two counters that go up together.",
+      "order": "any"
+    },
+    {
+      "id": "best",
+      "kind": "variable",
+      "part": "closed",
+      "title": "Each member's best",
+      "ask": "From fair, find the longest streak of each member. Make `best` with member_id, first_day and length. If a member has two of the same length, give the earlier one.",
+      "name": "best",
+      "starter": "best = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "best = pd.read_sql(\"\"\"\nWITH placed AS (\n    SELECT member_id, first_day, length,\n           ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY length DESC, first_day) AS place\n    FROM fair\n)\nSELECT member_id, first_day, length\nFROM placed\nWHERE place = 1\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "both-kept",
+          "why": "RANK gives 1 to both of two equal streaks, so some members have two rows",
+          "source": "best = pd.read_sql(\"\"\"\nWITH placed AS (\n    SELECT member_id, first_day, length,\n           RANK() OVER (PARTITION BY member_id ORDER BY length DESC) AS place\n    FROM fair\n)\nSELECT member_id, first_day, length\nFROM placed\nWHERE place = 1\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-later-one",
+          "why": "Of two equal streaks the later one is kept",
+          "source": "best = pd.read_sql(\"\"\"\nWITH placed AS (\n    SELECT member_id, first_day, length,\n           ROW_NUMBER() OVER (PARTITION BY member_id ORDER BY length DESC, first_day DESC) AS place\n    FROM fair\n)\nSELECT member_id, first_day, length\nFROM placed\nWHERE place = 1\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "mixed-rows",
+          "why": "The longest length beside the first day of the first streak: two facts from two different rows",
+          "source": "best = pd.read_sql(\"\"\"\nSELECT member_id, MIN(first_day) AS first_day, MAX(length) AS length\nFROM fair\nGROUP BY member_id\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You want a whole row for each member, not only its largest number.",
+        "Number each member's streaks with ROW_NUMBER, the longest first, and keep number 1.",
+        "18 members have a tie at the top. A second column in ORDER BY decides it."
+      ],
+      "explain": "ROW_NUMBER keeps first_day and length from the same row. The longest of all is M25 with 45 days in a row. On the calendar it was M64 with 44: the days the gym was closed had cut M25's run in two. How you count a closed day decides who gets the prize.",
+      "order": "any"
+    },
+    {
+      "id": "live",
+      "kind": "variable",
+      "part": "closed",
+      "title": "Still going",
+      "ask": "A streak is still going if it includes the last day in the table. From fair, make `live` with member_id, first_day and length of the streaks that are still going.",
+      "name": "live",
+      "starter": "live = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "live = pd.read_sql(\"\"\"\nSELECT member_id, first_day, length\nFROM fair\nWHERE last_day = (SELECT MAX(day) FROM days)\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "date-by-hand",
+          "why": "The last day written by hand: another table ends on another day",
+          "source": "live = pd.read_sql(\"\"\"\nSELECT member_id, first_day, length\nFROM fair\nWHERE last_day = '2025-05-31'\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "latest-of-each",
+          "why": "The latest streak of every member, also of those who have not come for months",
+          "source": "live = pd.read_sql(\"\"\"\nSELECT member_id, MAX(first_day) AS first_day, length\nFROM fair\nGROUP BY member_id\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "their-own-last-day",
+          "why": "Each streak held against its member's own last day, not the gym's",
+          "source": "live = pd.read_sql(\"\"\"\nSELECT f.member_id, f.first_day, f.length\nFROM fair f\nWHERE f.last_day = (SELECT MAX(d.day) FROM days d WHERE d.member_id = f.member_id)\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Which column of fair says when a streak ended?",
+        "Do not type the date. Ask the table for it.",
+        "A small query in brackets can stand where a value would: `(SELECT MAX(...) FROM ...)`."
+      ],
+      "explain": "30 members have a streak that is still going. Its length is not final: it only says how long it is so far. The last day comes from the table, so the same query works tomorrow without a change.",
+      "order": "any"
+    },
+    {
+      "id": "away",
+      "kind": "variable",
+      "part": "gaps",
+      "title": "Away for more than a week",
+      "ask": "From days, find every time a member was away for more than 7 days in a row. Make `away` with member_id, last_seen, came_back and days_away, the number of calendar days without a visit. If they had not come back by the last day in the table, came_back is empty and days_away counts up to that day, that day included.",
+      "name": "away",
+      "starter": "away = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "away = pd.read_sql(\"\"\"\nWITH ahead AS (\n    SELECT member_id, day AS last_seen,\n           LEAD(day) OVER (PARTITION BY member_id ORDER BY day) AS came_back\n    FROM days\n),\ncounted AS (\n    SELECT member_id, last_seen, came_back,\n           CASE WHEN came_back IS NULL THEN julianday((SELECT MAX(day) FROM days)) - julianday(last_seen)\n                ELSE julianday(came_back) - julianday(last_seen) - 1 END AS days_away\n    FROM ahead\n)\nSELECT member_id, last_seen, came_back, days_away\nFROM counted\nWHERE days_away > 7\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "one-too-many",
+          "why": "The day they came back is counted as a day away: last seen on the 1st and back on the 5th is three days without a visit, not four",
+          "source": "away = pd.read_sql(\"\"\"\nWITH ahead AS (\n    SELECT member_id, day AS last_seen,\n           LEAD(day) OVER (PARTITION BY member_id ORDER BY day) AS came_back\n    FROM days\n),\ncounted AS (\n    SELECT member_id, last_seen, came_back,\n           CASE WHEN came_back IS NULL THEN julianday((SELECT MAX(day) FROM days)) - julianday(last_seen)\n                ELSE julianday(came_back) - julianday(last_seen) END AS days_away\n    FROM ahead\n)\nSELECT member_id, last_seen, came_back, days_away\nFROM counted\nWHERE days_away > 7\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "still-away-lost",
+          "why": "LEAD has no next day for those who never came back, and an empty value passes no test: they are missing",
+          "source": "away = pd.read_sql(\"\"\"\nWITH ahead AS (\n    SELECT member_id, day AS last_seen,\n           LEAD(day) OVER (PARTITION BY member_id ORDER BY day) AS came_back\n    FROM days\n),\ncounted AS (\n    SELECT member_id, last_seen, came_back,\n           julianday(came_back) - julianday(last_seen) - 1 AS days_away\n    FROM ahead\n)\nSELECT member_id, last_seen, came_back, days_away\nFROM counted\nWHERE days_away > 7\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "end-by-hand",
+          "why": "The last day written by hand: another table ends on another day",
+          "source": "away = pd.read_sql(\"\"\"\nWITH ahead AS (\n    SELECT member_id, day AS last_seen,\n           LEAD(day) OVER (PARTITION BY member_id ORDER BY day) AS came_back\n    FROM days\n),\ncounted AS (\n    SELECT member_id, last_seen, came_back,\n           CASE WHEN came_back IS NULL THEN julianday('2025-05-31') - julianday(last_seen)\n                ELSE julianday(came_back) - julianday(last_seen) - 1 END AS days_away\n    FROM ahead\n)\nSELECT member_id, last_seen, came_back, days_away\nFROM counted\nWHERE days_away > 7\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "For each day of a member you need their next day. LAG looks at the row before. Its partner LEAD looks at the row after.",
+        "Seen on the 1st and again on the 5th: the days without a visit are the 2nd, 3rd and 4th. Take one off the difference.",
+        "Where LEAD gives nothing, count to the last day in the table instead. `CASE WHEN came_back IS NULL THEN ... ELSE ... END` keeps the two ways apart."
+      ],
+      "explain": "There are 132 absences of more than a week, and 38 of them have no end yet. Those are the ones a quick query loses, because LEAD gives them an empty value. They are also the members the gym most needs to know about.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "chance",
+      "kind": "variable",
+      "part": "gaps",
+      "title": "Do they come back?",
+      "ask": "Take four limits: 7, 14, 21 and 30 days. For each one, look at the rows of away with days_away above it. Make `chance` with limit_days, absences (how many rows), came_back (how many of them ended with a return) and percent (came_back out of absences, times 100, not rounded).",
+      "name": "chance",
+      "starter": "chance = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "chance = pd.read_sql(\"\"\"\nWITH limits(limit_days) AS (VALUES (7), (14), (21), (30))\nSELECT l.limit_days, COUNT(*) AS absences, COUNT(a.came_back) AS came_back,\n       100.0 * COUNT(a.came_back) / COUNT(*) AS percent\nFROM limits l\nJOIN away a ON a.days_away > l.limit_days\nGROUP BY l.limit_days\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "whole-numbers",
+          "why": "A whole number divided by a whole number drops the part after the point in SQL",
+          "source": "chance = pd.read_sql(\"\"\"\nWITH limits(limit_days) AS (VALUES (7), (14), (21), (30))\nSELECT l.limit_days, COUNT(*) AS absences, COUNT(a.came_back) AS came_back,\n       100 * COUNT(a.came_back) / COUNT(*) AS percent\nFROM limits l\nJOIN away a ON a.days_away > l.limit_days\nGROUP BY l.limit_days\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "all-came-back",
+          "why": "COUNT(*) counts the rows with an empty came_back too, so everybody seems to return",
+          "source": "chance = pd.read_sql(\"\"\"\nWITH limits(limit_days) AS (VALUES (7), (14), (21), (30))\nSELECT l.limit_days, COUNT(*) AS absences, COUNT(*) AS came_back,\n       100.0 * COUNT(*) / COUNT(*) AS percent\nFROM limits l\nJOIN away a ON a.days_away > l.limit_days\nGROUP BY l.limit_days\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-up-to-the-next",
+          "why": "Each absence is counted at one limit only: one of 40 days is above all four",
+          "source": "chance = pd.read_sql(\"\"\"\nWITH tops AS (\n    SELECT *, CASE WHEN days_away > 30 THEN 30 WHEN days_away > 21 THEN 21\n                   WHEN days_away > 14 THEN 14 ELSE 7 END AS limit_days\n    FROM away\n)\nSELECT limit_days, COUNT(*) AS absences, COUNT(came_back) AS came_back,\n       100.0 * COUNT(came_back) / COUNT(*) AS percent\nFROM tops\nGROUP BY limit_days\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One absence of 40 days belongs to all four limits. A join can put it beside each of them.",
+        "`WITH limits(limit_days) AS (VALUES (7), (14), (21), (30))` makes a small table. Join away to it where days_away is above the limit.",
+        "`COUNT(came_back)` skips empty values and `COUNT(*)` does not. Multiply by `100.0` before you divide."
+      ],
+      "explain": "Of 132 absences longer than a week, 71 percent ended with a return. After two weeks it is 56 percent, after three weeks 35, and after a month 22. The join uses `>` and not `=`, which is allowed, and it lets one absence count at every limit it passed.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "call",
+      "kind": "choice",
+      "part": "gaps",
+      "title": "What to tell the gym",
+      "ask": "The gym now phones members after 30 days away. The owner shows you `chance` and asks what it says. Which answer is true to the numbers?",
+      "options": [
+        "Calling a member raises the chance that they return",
+        "Nobody returns after 30 days, so those calls are a waste",
+        "The longer they are away, the fewer return, so 30 days is late for the first call",
+        "Most members never come back after a week away"
+      ],
+      "correct": 2,
+      "nudge": "Read the percent column from top to bottom. Then ask: is there anything about phone calls in the table?",
+      "hints": [
+        "Two of the answers do not agree with the percent column.",
+        "One answer speaks about something that was never measured.",
+        "What changes between the limit of 7 and the limit of 30?"
+      ],
+      "explain": "At 7 days 71 of 100 return, at 30 days 22, so by then most of those who will return already have. The table does not say that a call works: no call is in it. To know that, call half of the members who pass 10 days, chosen by lot, and compare the two halves."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gym ki visits",
+      "skill": "Streaks: gaps aur islands",
+      "summary": "Ek gym ke paanch mahine ke check-in. Ek ghataane se har member ki streaks nikaalein, phir dekhein ki phone karne se pehle kitna ruk sakte hain.",
+      "learn": [
+        "ROW_NUMBER aur ek ghataane se lagataar dinon ko streak banana",
+        "Jin dinon gym sabke liye band tha, un par streak ko saabut rakhna",
+        "Gair haaziri naapna, wo bhi jo abhi khatam nahi hui"
+      ],
+      "data": [
+        {
+          "file": "visits.csv",
+          "note": "Isi lab ke liye banaya gaya. Gym aur uske members asli nahi.",
+          "columns": [
+            {
+              "name": "visit_id",
+              "what": "Check-in ka number"
+            },
+            {
+              "name": "member_id",
+              "what": "Kaun aaya"
+            },
+            {
+              "name": "checked_in",
+              "what": "Darwaze par din aur samay"
+            },
+            {
+              "name": "area",
+              "what": "Wo kahan gaye: weights, cardio, yoga ya pool"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "one-day",
+          "title": "Ek din ki ek row",
+          "line": "Streak matlab lagataar din, beech me koi din chhoota nahi. Table me din nahi, visits hain, isliye pehle wahi theek karte hain."
+        },
+        {
+          "id": "trick",
+          "title": "Lagataar din",
+          "line": "SQL me streak ke liye koi shabd nahi hai. Do number ye kaam karte hain: date, aur row ka number. Ek ek kadam chalein."
+        },
+        {
+          "id": "closed",
+          "title": "Jab gym hi band tha",
+          "line": "Streak tab tootti hai jab member ghar par rahe. Tab bhi tootti hai jab koi andar aa hi na sake."
+        },
+        {
+          "id": "gaps",
+          "title": "Bina visit ke din",
+          "line": "Ab doosri taraf se dekhein: members kitne din door rehte hain, aur kya wapas aate hain?"
+        }
+      ],
+      "activities": [
+        {
+          "id": "days",
+          "title": "Aaye, ya nahi aaye",
+          "ask": "Kuch members ek din me do baar check in karte hain. `days` banayein jisme har member aur uske aane ke har din ki ek row ho. Columns: member_id aur day, 2025-01-31 jaisi date.",
+          "hints": [
+            "Do kaam hain: samay hatana, aur phir jo rows ek jaisi ho jaayein unme se ek rakhna.",
+            "`date(checked_in)` sirf din rakhta hai.",
+            "`SELECT DISTINCT` har row ko ek hi baar rakhta hai. Wo un saare columns ko dekhta hai jinke naam aap likhte hain."
+          ],
+          "explain": "Pehle `date()` samay hatata hai, phir DISTINCT ek jaisi rows dhoondhta hai: 5,136 visits se 4,482 din bante hain. Ek bhi dohraayi row reh jaaye to uske baad ka har row number ek zyada ho jaata hai, aur aage streaks toot jaati hain."
+        },
+        {
+          "id": "numbered",
+          "title": "Dinon ko number dein",
+          "ask": "Har member ke dinon ko number dein: pehle din ko 1, uske baad wale aane ke din ko 2, aur aage isi tarah. `numbered` banayein jisme member_id, day aur n hon.",
+          "hints": [
+            "Upar wale cell ne aapki table ko `days` naam se database me rakha hai. visits nahi, wahi lein.",
+            "`ROW_NUMBER() OVER (...)` rows par neeche tak 1, 2, 3 likhta hai.",
+            "Bracket me batayein ki ginti kahan phir se shuru ho aur kis kram me chale."
+          ],
+          "explain": "PARTITION BY har member ke liye 1 se phir shuru karta hai, aur ORDER BY batata hai ki pehla din kaun sa hai. Database me rows ka apna koi kram nahi hota. Kram chahiye to likhein, chahe jawab bina likhe bhi sahi dikhe."
+        },
+        {
+          "id": "same",
+          "title": "Din me se uska number",
+          "ask": "`numbered` ke neeche wala cell chalayein. Wo member M12 ke pehle nau dinon me har din se n din ghataata hai. day_minus_n me aapko kya dikhta hai?",
+          "options": [
+            "Har row me alag date hai",
+            "Lagataar dinon par wahi date rehti hai, aur chhoote hue din ke baad badal jaati hai",
+            "Wo har streak ka pehla din hai",
+            "Nau ki nau rows me ek hi date hai"
+          ],
+          "nudge": "Dekhein ki day_minus_n kahan badalta hai. Wahan day column me kya hua?",
+          "hints": [
+            "day column me neeche jaayein aur wo jagah dhoondhein jahan koi din nahi hai.",
+            "Ek row se agli row me n 1 se badhta hai. Din kitne se badhta hai?",
+            "Dono 1 se badhein to unke beech ke farak ka kya hota hai?"
+          ],
+          "explain": "Jab tak din lagataar hain, din aur n dono 1 se badhte hain, isliye unka farak wahi rehta hai. Do din chhoote to din 3 se kudta hai aur n 1 se hi badhta hai: farak 2 aage chala jaata hai. Us date ka apna koi matlab nahi, wo kisi cheez ka pehla din nahi hai. Wo bas ek naam hai jo ek streak ke saare dinon ka ek hi hota hai."
+        },
+        {
+          "id": "streaks",
+          "title": "Har ek streak",
+          "ask": "Ab `streaks` banayein jisme har streak ki ek row ho: member_id, first_day, last_day aur length, yaani usme kitne din hain. Akela ek din bhi length 1 ki streak hai.",
+          "hints": [
+            "Ek streak ke saare dinon ka day_minus_n ek hi hai. Jin rows me kuch ek jaisa ho, SQL unka kya karta hai?",
+            "member se aur `date(day, '-' || n || ' days')` se group karein. member se bhi kyun?",
+            "Group ke andar pehla din `MIN(day)` hai aur aakhri `MAX(day)`. length ke liye uski rows ginein."
+          ],
+          "explain": "Jo date ek jaisi hai wahi group ban jaati hai, aur MIN, MAX aur COUNT uske baare me batate hain. GROUP BY me member_id zaroori hai, kyunki do members ki wahi date aa sakti hai. Kul 1,237 streaks hain, aur is tareeke ka ek naam hai jo interview me sunne ko mil sakta hai: gaps and islands."
+        },
+        {
+          "id": "which-day",
+          "title": "Ek ajeeb din",
+          "ask": "Chart wala cell chalayein: wo ginta hai ki har din kitni streaks khatam hui. Sabse zyada kis din khatam hui?",
+          "options": [
+            "2025-03-13",
+            "2025-03-29",
+            "2025-04-20",
+            "2025-05-31"
+          ],
+          "nudge": "Chart par teen din alag dikhte hain. `ended.nlargest(3)` unhe unki ginti ke saath dikhata hai.",
+          "hints": [
+            "Line ki sabse oonchi choti dhoondhein.",
+            "`ended` me har din ka ek number hai, isliye aap code se bhi poochh sakte hain.",
+            "`idxmax` ya `nlargest` dekhein."
+          ],
+          "explain": "38 members ne ek hi shaam apni marzi se aana band nahi kiya. 21, 22 aur 23 April ko ek bhi member nahi aaya, kyunki gym marammat ke liye band tha. 13 March Holi se pehle ka din hai, tab bhi band tha, aur 31 May par table hi khatam ho jaati hai. Jab bahut kuch ek saath khatam ho, to wajah logon ke bahar dhoondhein."
+        },
+        {
+          "id": "fair",
+          "title": "Band darwaza kuch nahi todta",
+          "ask": "`fair` banayein, yaani wahi streaks unhi chaar columns ke saath, par jis din koi bhi nahi aaya wo din streak ko na tode. Gym 13 aur 15 March ko khula ho aur 14 ko band, to wo dono milkar length 2 ki streak hain: band din gina nahi jaata.",
+          "hints": [
+            "Is tareeke ko aisa number chahiye jo ek khule din se agle khule din par 1 se badhe. Calendar ab wo number nahi hai.",
+            "Poore gym ke khule dinon ko number dein: ek din aane wale har member ko wahi number, aur agle khule din ko agla number.",
+            "`DENSE_RANK() OVER (ORDER BY day)` yahi karta hai, bina PARTITION BY ke. Phir member se aur us number me se n ghataakar group karein."
+          ],
+          "explain": "DENSE_RANK ek din ki saari rows ko ek hi number deta hai aur koi number nahi chhodta, isliye wo khule din ginta hai. Band din ki koi row nahi, to uska number bhi nahi. 1,237 streaks se 1,190 ho jaati hain, aur ghataana pehle jaisa hi hai. Ye har un do ginti par chalta hai jo saath saath badhti hain."
+        },
+        {
+          "id": "best",
+          "title": "Har member ki sabse lambi",
+          "ask": "fair me se har member ki sabse lambi streak nikaalein. `best` banayein jisme member_id, first_day aur length hon. Kisi member ki do streaks barabar lambi hon to pehle wali dein.",
+          "hints": [
+            "Har member ki poori row chahiye, sirf sabse bada number nahi.",
+            "Har member ki streaks ko ROW_NUMBER se number dein, sabse lambi pehle, aur number 1 rakhein.",
+            "18 members me sabse upar do ya zyada streaks barabar hain. ORDER BY ka doosra column faisla karta hai."
+          ],
+          "explain": "ROW_NUMBER first_day aur length ko ek hi row se rakhta hai. Sabse lambi streak M25 ki hai, lagataar 45 din. Calendar se ginne par M64 aage tha, 44 din ke saath: gym ke band dinon ne M25 ki streak ko do me kaat diya tha. Band din ko kaise ginte hain, isi se tay hota hai ki inaam kise mile."
+        },
+        {
+          "id": "live",
+          "title": "Abhi bhi chal rahi",
+          "ask": "Streak abhi bhi chal rahi hai agar usme table ka aakhri din shaamil hai. fair se `live` banayein, chal rahi streaks ke member_id, first_day aur length ke saath.",
+          "hints": [
+            "fair ka kaun sa column batata hai ki streak kab khatam hui?",
+            "Date haath se na likhein. Table se poochhein.",
+            "Value ki jagah bracket me chhoti query aa sakti hai: `(SELECT MAX(...) FROM ...)`."
+          ],
+          "explain": "30 members ki streak abhi chal rahi hai. Uski length pakki nahi hai: wo bas batati hai ki ab tak kitni hui. Aakhri din table se aata hai, isliye yahi query kal bhi bina badle chalegi."
+        },
+        {
+          "id": "away",
+          "title": "Ek hafte se zyada door",
+          "ask": "days se wo har mauka dhoondhein jab koi member lagataar 7 se zyada din nahi aaya. `away` banayein jisme member_id, last_seen, came_back aur days_away hon. days_away matlab calendar ke kitne din bina visit ke gaye. Agar wo table ke aakhri din tak wapas nahi aaya, to came_back khaali rahe aur days_away us din tak gine, us din ko milakar.",
+          "hints": [
+            "Member ke har din ke liye uska agla din chahiye. LAG pichhli row dekhta hai. Uska saathi LEAD agli row dekhta hai.",
+            "1 tareekh ko aaye aur phir 5 ko: bina visit ke din 2, 3 aur 4 hain. Farak me se ek ghataayein.",
+            "Jahan LEAD kuch na de, wahan table ke aakhri din tak ginein. `CASE WHEN came_back IS NULL THEN ... ELSE ... END` dono tareeke alag rakhta hai."
+          ],
+          "explain": "Ek hafte se lambi 132 gair haaziriyan hain, aur unme se 38 abhi khatam nahi hui. Jaldi me likhi query inhi ko kho deti hai, kyunki LEAD unhe khaali value deta hai. Aur gym ko sabse zyada inhi members ke baare me jaanna hai."
+        },
+        {
+          "id": "chance",
+          "title": "Kya wo wapas aate hain?",
+          "ask": "Chaar seemaayein lein: 7, 14, 21 aur 30 din. Har ek ke liye away ki wo rows dekhein jinka days_away usse zyada hai. `chance` banayein jisme limit_days, absences (kitni rows), came_back (unme se kitni me member laut aaya) aur percent (absences me se came_back, 100 se guna, round nahi) hon.",
+          "hints": [
+            "40 din ki ek gair haaziri chaaro seemaaon me aati hai. Join use har ek ke bagal me rakh sakta hai.",
+            "`WITH limits(limit_days) AS (VALUES (7), (14), (21), (30))` ek chhoti table banata hai. away ko usse wahan jodein jahan days_away seema se zyada ho.",
+            "`COUNT(came_back)` khaali values chhod deta hai aur `COUNT(*)` nahi. Divide karne se pehle `100.0` se guna karein."
+          ],
+          "explain": "Ek hafte se lambi 132 gair haaziriyon me se 71 percent me member laut aaya. Do hafte ke baad ye 56 percent hai, teen hafte ke baad 35, aur ek mahine ke baad 22. Join me `=` ki jagah `>` hai, jo chalta hai, aur isse ek gair haaziri har us seema par gini jaati hai jo usne paar ki."
+        },
+        {
+          "id": "call",
+          "title": "Gym ko kya batayein",
+          "ask": "Gym abhi 30 din ki gair haaziri ke baad phone karta hai. Maalik aapko `chance` dikhakar poochhta hai ki ye kya kehti hai. Kaun sa jawab numbers ke hisaab se sach hai?",
+          "options": [
+            "Phone karne se member ke lautne ka chance badhta hai",
+            "30 din ke baad koi nahi lautta, to wo phone bekaar hain",
+            "Jitne zyada din door, utne kam lautte hain, isliye pehla phone 30 din baad karna bahut der hai",
+            "Ek hafta door rehne ke baad zyadatar members kabhi nahi lautte"
+          ],
+          "nudge": "percent column ko upar se neeche padhein. Phir sochein: kya table me phone ke baare me kuch hai?",
+          "hints": [
+            "Do jawab percent column se mel nahi khaate.",
+            "Ek jawab aisi cheez ki baat karta hai jo kabhi naapi hi nahi gayi.",
+            "7 ki seema aur 30 ki seema ke beech kya badalta hai?"
+          ],
+          "explain": "7 din par 100 me se 71 lautte hain, 30 din par 22, yaani tab tak jinhe lautna tha unme se zyadatar laut chuke hain. Table ye nahi kehti ki phone kaam karta hai: usme koi phone hai hi nahi. Ye jaanne ke liye 10 din paar karne walon me se aadhe logon ko chitthi nikaal kar chunein, unhe phone karein, aur dono aadhon ko milayein."
+        }
+      ]
+    }
+  }
+}
