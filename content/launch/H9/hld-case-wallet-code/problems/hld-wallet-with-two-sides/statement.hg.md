@@ -23,5 +23,6 @@ Jo request mana nahi hui, use poora karo aur `"done"` lautao.
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: amounts aur balances `long` (`long long`) hain. `page` ek `Page` lautata hai jisme `start` aur `lines` hain, `Line` ki list, har ek me `key` aur `change`.
-- JavaScript: `page` `{ start, lines }` lautata hai, aur har line `{ key, change }` hai. `//` ki jagah `Math.floor` lo.
+- Java aur C++: amounts aur balances `long` (`long long`) hain. `page` ek `Page` lautata hai jisme `start` aur `lines` hain: `Line` ki list, har ek me `key` aur `change`.
+- JavaScript: `page` object `{ start, lines }` lautata hai, aur har line `{ key, change }` hai. `//` ki jagah `Math.floor` lo.
+- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

@@ -25,6 +25,6 @@ A change is a tuple `(phone, kind, pos, text)`. `phone` is the number of its pho
 
 **In Java, C++ and JavaScript.**
 
-- A change is a `Change` in Java and C++, and an object `{ phone, kind, pos, text }` in JavaScript, with the same four names. Read `self.text` as the field `text`.
+- A change is a `Change` in Java and C++, and an object `{ phone, kind, pos, text }` in JavaScript, with the same four names. `self.text` means the field `text`.
 - `next()` returns a `Message` with `seen` and `change` in Java and C++, and `{ seen, change }` in JavaScript. For `None` return `null`, in C++ `nullopt`.
 - In Java, `apply` and `transform` belong to `Changes`: write `Changes.apply(text, change)`.

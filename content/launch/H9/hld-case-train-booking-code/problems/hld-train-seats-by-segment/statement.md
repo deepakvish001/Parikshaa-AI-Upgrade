@@ -13,5 +13,5 @@ The program makes `Train(seats, stops, keep, age)`. Seats are numbered from 1 to
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: `hold` returns an `int`, and `0` stands for `None`: no seat is free.
-- JavaScript: `hold` returns the number, or `null` for `None`.
+- Java and C++: `hold` returns an `int`, and `0` stands for `None`, when no seat is free.
+- JavaScript: `hold` returns the number of the seat, or `null` for `None`.

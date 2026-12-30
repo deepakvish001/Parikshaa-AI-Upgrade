@@ -19,5 +19,6 @@ Sweeps come often, so try not to look at every note in each one. This is only ad
 
 **In Java, C++ and JavaScript.**
 
-- Where the statement has `None`, Java and JavaScript have `null`, and C++ has `nullopt`: there `open` and `shelf.get` return an `optional<string>`.
+- Where the statement has `None`, Java and JavaScript have `null`, and C++ has `nullopt`: in C++ `open` and `shelf.get` return an `optional<string>`.
 - `shelf` is a `Shelf`, the class written out in the program; in C++ you get a `Shelf&`.
+- C++: keep `Shelf& shelf` as a reference, as the constructor gets it. A copy would be another object.

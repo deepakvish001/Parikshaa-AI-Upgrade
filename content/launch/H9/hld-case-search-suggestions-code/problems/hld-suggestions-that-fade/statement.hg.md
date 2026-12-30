@@ -23,5 +23,6 @@ Yaani search, ginti ka ghatna aur `unblock`, inka asar agle `build` se pehle kis
 
 **Java, C++ aur JavaScript me.**
 
-- `spellings` Java me `Map<String, List<String>>` hai, C++ me `map<string, vector<string>>`, aur JavaScript me ek `Map` jo har phrase se ek array tak jaata hai.
-- `suggest` `List<String>`, `vector<string>` ya array lautata hai. Jahan statement me `[]` hai, wahan khaali list lautao.
+- `spellings` Java me `Map<String, List<String>>` hai, C++ me `map<string, vector<string>>`, aur JavaScript me ek `Map`, jisme har phrase se ek array milta hai.
+- `suggest` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautata hai. Jahan statement me `[]` hai, wahan khaali list lautao.
+- `a // b` neeche round kiya hua bhaag hai: 0 ya usse bade poore numbers ke liye Java aur C++ me `a / b`, JavaScript me `Math.floor(a / b)`.

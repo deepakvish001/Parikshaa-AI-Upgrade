@@ -19,5 +19,6 @@ Sweeps baar baar aate hain, isliye koshish karo ki har baar saare notes na dekhn
 
 **Java, C++ aur JavaScript me.**
 
-- Jahan statement me `None` hai, wahan Java aur JavaScript me `null` hai, aur C++ me `nullopt`: wahan `open` aur `shelf.get` `optional<string>` lautate hain.
+- Jahan statement me `None` hai, wahan Java aur JavaScript me `null` hai, aur C++ me `nullopt`: C++ me `open` aur `shelf.get` `optional<string>` lautate hain.
 - `shelf` ek `Shelf` hai, wahi class jo program me likhi hai; C++ me tumhe `Shelf&` milta hai.
+- C++: `Shelf& shelf` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

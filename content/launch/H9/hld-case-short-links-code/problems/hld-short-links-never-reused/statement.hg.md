@@ -17,5 +17,5 @@ Program ek `Links(draw, length)` banata hai. `draw(n)` `n` characters ka agla ra
 
 **Java, C++ aur JavaScript me.**
 
-- `None` ki jagah, `name` me bhi aur `create` ke jawab me bhi, Java aur JavaScript me `null` hai. C++ me `nullopt` hai: `name` aur jawab `optional<string>` hain.
+- `None` ki jagah, `name` ho ya `create` ka jawab, Java aur JavaScript me `null` hai. C++ me `nullopt` hai: `name` aur jawab `optional<string>` hain.
 - `draw` C++ aur JavaScript me ek function hai: `draw(n)` call karo. Java tumhe ek `Source` deta hai: `source.draw(n)` call karo.

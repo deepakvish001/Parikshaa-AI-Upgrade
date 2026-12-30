@@ -22,5 +22,5 @@ Isliye jo url `"deep"` tha wo baad me queue ho sakta hai, jab us tak chhota raas
 
 **Java, C++ aur JavaScript me.**
 
-- `machine` Java me `Map<String, String>` hai, C++ me `map<string, string>` aur JavaScript me `Map`, har site se uski machine ke naam tak.
-- Jab koi page bahar nahi ja sakta, `take` Java aur JavaScript me `null` lautata hai. C++ me ye `optional<string>` lautata hai: tab `nullopt`.
+- `machine` Java me `Map<String, String>` hai, C++ me `map<string, string>` aur JavaScript me `Map`. Key site hai, aur value uski machine ka naam.
+- Jab koi page nahi bheja ja sakta, tab `take` Java aur JavaScript me `null` lautata hai. C++ me wo `optional<string>` lautata hai, yaani tab `nullopt`.

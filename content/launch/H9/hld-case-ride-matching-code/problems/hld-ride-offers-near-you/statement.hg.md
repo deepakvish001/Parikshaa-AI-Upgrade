@@ -25,4 +25,4 @@ Do drivers barabar doori par hon to chhote number wala lo. Aisa koi driver na ho
 **Java, C++ aur JavaScript me.**
 
 - Java aur C++: `ask`, `no` aur `tick` `Offer` ki list lautate hain (`List<Offer>`, `vector<Offer>`), har ek me `ride` aur `driver`. Koi na mile to `driver` `0` hai.
-- JavaScript: ye `{ ride, driver }` ka array lautate hain. Koi na mile to `driver` `null` hai.
+- JavaScript: ye ek array lautate hain, jiska har item `{ ride, driver }` hai. Koi na mile to `driver` `null` hai.

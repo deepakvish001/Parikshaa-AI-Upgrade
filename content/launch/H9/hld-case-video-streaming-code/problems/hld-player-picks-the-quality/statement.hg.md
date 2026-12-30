@@ -22,4 +22,4 @@ Niyam 1, 2 ya 4 se tay hua pick ginti ko 0 kar deta hai.
 **Java, C++ aur JavaScript me.**
 
 - Java aur C++: `now` aur `kbits` `long` (`long long`) hain, kyunki time `int` ki range se aage ja sakta hai. `rates` ek `int[]` (`vector<int>`) hai.
-- JavaScript: `rates` ek array hai. Neeche round karne ke liye `Math.floor` hai.
+- JavaScript: `rates` ek array hai. Round down karne ke liye `Math.floor` lo.

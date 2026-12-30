@@ -25,6 +25,6 @@ Ek badlaav `(phone, kind, pos, text)` tuple hai. `phone` uske phone ka number ha
 
 **Java, C++ aur JavaScript me.**
 
-- Ek change Java aur C++ me `Change` hai, aur JavaScript me object `{ phone, kind, pos, text }`; chaaron naam wahi hain. `self.text` ko field `text` padho.
+- Ek change Java aur C++ me `Change` hai, aur JavaScript me object `{ phone, kind, pos, text }`; chaaron naam wahi hain. `self.text` ka matlab field `text` hai.
 - `next()` Java aur C++ me `Message` lautata hai jisme `seen` aur `change` hain, aur JavaScript me `{ seen, change }`. `None` ki jagah `null` lautao, C++ me `nullopt`.
-- Java me `apply` aur `transform` `Changes` ke hain: `Changes.apply(text, change)` likho.
+- Java me `apply` aur `transform` class `Changes` ke andar hain: `Changes.apply(text, change)` likho.

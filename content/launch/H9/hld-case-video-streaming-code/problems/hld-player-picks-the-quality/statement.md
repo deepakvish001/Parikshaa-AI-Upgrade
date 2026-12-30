@@ -22,4 +22,4 @@ A pick decided by rule 1, 2 or 4 sets the count to 0.
 **In Java, C++ and JavaScript.**
 
 - Java and C++: `now` and `kbits` are `long` (`long long`), because a time can pass the range of `int`. `rates` is an `int[]` (`vector<int>`).
-- JavaScript: `rates` is an array. "Rounded down" is `Math.floor`.
+- JavaScript: `rates` is an array. To round down, use `Math.floor`.

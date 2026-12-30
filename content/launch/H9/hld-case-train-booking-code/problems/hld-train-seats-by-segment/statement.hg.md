@@ -13,5 +13,5 @@ Program `Train(seats, stops, keep, age)` banata hai. Seats 1 se `seats` tak hain
 
 **Java, C++ aur JavaScript me.**
 
-- Java aur C++: `hold` ek `int` lautata hai, aur `None` ki jagah `0` hai: koi seat khaali nahi.
-- JavaScript: `hold` number lautata hai, ya `None` ki jagah `null`.
+- Java aur C++: `hold` ek `int` lautata hai, aur `None` ki jagah `0` hai, yaani koi seat khaali nahi.
+- JavaScript: `hold` seat ka number lautata hai, ya `None` ki jagah `null`.

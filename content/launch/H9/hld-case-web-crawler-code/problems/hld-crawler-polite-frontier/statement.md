@@ -22,5 +22,5 @@ So a url that was `"deep"` may still be queued later, when a shorter way to it i
 
 **In Java, C++ and JavaScript.**
 
-- `machine` is a `Map<String, String>` in Java, a `map<string, string>` in C++ and a `Map` in JavaScript, from each site to the name of its machine.
-- When no page can go out, `take` returns `null` in Java and JavaScript. In C++ it returns an `optional<string>`: `nullopt` then.
+- `machine` is a `Map<String, String>` in Java, a `map<string, string>` in C++ and a `Map` in JavaScript. The key is a site, the value the name of its machine.
+- When no page can go out, `take` returns `null` in Java and JavaScript. In C++ it returns an `optional<string>`, so `nullopt` then.

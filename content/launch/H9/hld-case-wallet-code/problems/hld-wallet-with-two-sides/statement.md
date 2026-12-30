@@ -23,5 +23,6 @@ Do every other request and return `"done"`.
 
 **In Java, C++ and JavaScript.**
 
-- Java and C++: amounts and balances are `long` (`long long`). `page` returns a `Page` with `start` and `lines`, a list of `Line`, each with a `key` and a `change`.
+- Java and C++: amounts and balances are `long` (`long long`). `page` returns a `Page` with `start` and `lines`: a list of `Line`, each with a `key` and a `change`.
 - JavaScript: `page` returns `{ start, lines }`, and each line is `{ key, change }`. For `//` use `Math.floor`.
+- `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.
