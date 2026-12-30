@@ -258,6 +258,8 @@ wapas aane dijiye, tab chalaiye. Database us din Nano se **Micro** kiya gaya.
     `/etc/parikshaa.env` me `JUDGE_CONCURRENCY` VM ke CPU jitna rakhiye (runner ke utne hi slot hain; 2 CPU wale
     VM par `JUDGE_CONCURRENCY=2`). Khaali chhodne par API ki queue 8 maanti hai, aur jo program runner ke 2 slot
     se zyada hon wo runner ke andar line me lagte hain, jahan learner ko content check se pehle jagah nahi milti.
+    `RUNNER_APART=on` (wahi file, phir runner dobara shuru): har test ka apna sandbox, jaisa 30 Dec 2026 se pehle tha. Kaafi
+    dheema; sirf tab jab shak ho ki ek sandbox me saare tests chalane se nateeja alag aa raha hai.
     **Concurrency (`concurrency` input):** `settings` par upar wala hi. `1`-`4` chuna to sirf us run ke liye utne item
     ek saath, dono runner par (`content-import.sh` use `--concurrency N` banakar VM ko deta hai,
     `content-import-vm.sh` container ko `IMPORT_CONCURRENCY=N`; CLI ka `importRunner` ise setting se upar rakhta

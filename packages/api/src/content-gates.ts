@@ -190,7 +190,7 @@ export class Runner {
   async produce(language: RunRequest["language"], source: string, inputs: readonly { readonly id: string; readonly input: string }[], timeMs = PRODUCE_MS): Promise<Map<string, { ok: boolean; stdout: string; why: string }>> {
     const out = new Map<string, { ok: boolean; stdout: string; why: string }>();
     if (inputs.length === 0) return out;
-    const r = await this.all({ language, source, tests: inputs.map((i) => ({ id: i.id, input: i.input, expected: "" })), limits: { timeMs, memoryMb: PRODUCE_MB }, fullOutput: true, together: true });
+    const r = await this.all({ language, source, tests: inputs.map((i) => ({ id: i.id, input: i.input, expected: "" })), limits: { timeMs, memoryMb: PRODUCE_MB }, fullOutput: true });
     if (!r.compiled) {
       for (const i of inputs) out.set(i.id, { ok: false, stdout: "", why: `does not compile: ${lastLine(r.compileOutput)}` });
       return out;

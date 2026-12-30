@@ -1,12 +1,13 @@
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { cpus, tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { execute, loadedKb, meterReport, underFilter, type RunRequest, type SandboxOptions } from "./execute.js";
+import { execute as judge, loadedKb, meterReport, underFilter, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "./execute.js";
 import { normalise } from "./judge.js";
+import { SPECS } from "./languages.js";
 
 /**
  * These run real compilers and real hostile programs. The isolation cases need
@@ -21,6 +22,30 @@ let options: SandboxOptions;
 beforeAll(async () => {
   options = { workRoot: await mkdtemp(join(tmpdir(), "runner-test-")), slot: isRoot ? { uid: 61001, gid: 61001 } : null };
 });
+
+/** What no two runs of a program share: how long, how much memory, where a flood was cut, its directory's name, a process's number. */
+const settled = (r: RunResult) => (r.compiled ? { ...r, tests: r.tests.map(({ id: _i, timeMs: _t, memoryKb, ...t }) => ({ ...t, measured: memoryKb !== null, stdout: t.status === "output_limit" ? "" : same(t.stdout), stderr: same(t.stderr) })) } : { ...r, compileOutput: same(r.compileOutput) });
+// Node's own account of a heap that filled up, its collections and its stack, is another each time.
+const same = (text: string) => text.replace(/<--- Last few GCs --->[^]*(?=\nKilled by)/, "(node's trace)").replaceAll(/run-\w+/g, "run-x").replaceAll(/\b(pid|PID|process) ?\d+/g, "$1 N");
+
+/**
+ * Every case here is judged both ways: in a sandbox for each test, and in one for all of them (session.ts), which must
+ * say the same. A case of one test gets it twice there: once in a sandbox still new, once after itself.
+ */
+async function execute(request: RunRequest, where: SandboxOptions): Promise<RunResult> {
+  const apart = await judge(request, { ...where, apart: true });
+  if (request.checker?.kind === "custom") return apart;
+  if (request.tests.length > 1) {
+    const together = await judge(request, where);
+    expect(settled(together)).toEqual(settled(apart));
+    return together;
+  }
+  const { stop: _stop, ...whole } = request;
+  const together = await judge({ ...whole, tests: [...request.tests, ...request.tests] }, where);
+  if (!apart.compiled || !together.compiled) return expect(settled(together)).toEqual(settled(apart)), apart;
+  for (const t of together.tests) expect(settled({ compiled: true, tests: [t] as readonly TestResult[] })).toEqual(settled({ compiled: true, tests: apart.tests }));
+  return { ...apart, tests: [together.tests[1]!] };
+}
 
 const sumTests = [
   { id: "t1", input: "2 3\n", expected: "5\n" },
@@ -49,6 +74,16 @@ describe("every language", () => {
       expect(statuses(await run(language as RunRequest["language"], source))).toEqual(["passed", "passed"]);
     }, 30_000);
   }
+});
+
+describe("the image's own header", () => {
+  it("bits/stdc++.h is compiled beforehand with the very flags a C++ answer gets, or gcc would pass it over", async () => {
+    const dockerfile = await readFile(new URL("../../../Dockerfile.runner", import.meta.url), "utf8");
+    const { compile } = SPECS.cpp;
+    const flags = compile!.slice(1, compile!.indexOf("-o")).join(" ");
+    expect(flags).toBe("-O2 -std=c++17");
+    expect(dockerfile).toContain(`g++ ${flags} -x c++-header "$h" -o "$h.gch"`);
+  });
 });
 
 describe("SQL", () => {
@@ -693,10 +728,10 @@ describe("stopping before the last test (StopRule)", () => {
   /** Nine right tests (the wrong 4th left out). */
   const nine = many.slice(0, 3).concat(many.slice(4, 10));
 
-  it("starts a test only while its whole time limit fits in the budget: the run ends inside it, every test so far passed", async () => {
+  it.each([true, false])("starts a test only while its whole time limit fits in the budget: the run ends inside it, every test so far passed (apart: %s)", async (apart) => {
     const slow = "import time\ntime.sleep(0.3)\na, b = map(int, input().split())\nprint(a + b)\n";
     const started = Date.now();
-    const result = await execute({ language: "python", source: slow, tests: nine, limits: { timeMs: 1000 }, stop: { afterFailures: 1, wallMs: 2500 } }, options);
+    const result = await judge({ language: "python", source: slow, tests: nine, limits: { timeMs: 1000 }, stop: { afterFailures: 1, wallMs: 2500 } }, { ...options, apart });
     const took = Date.now() - started;
     expect(result).toMatchObject({ compiled: true, stopped: "wall" });
     // Each test takes 0.3 s or more and may take 1 s: one starts only by 1.5 s into the run, so at most five run.
@@ -714,15 +749,15 @@ describe("stopping before the last test (StopRule)", () => {
     expect(statuses(result)).toEqual(["passed"]);
   }, 30_000);
 
-  it("counts the compile in the budget", async () => {
+  it.each([true, false])("counts the compile in the budget (apart: %s)", async (apart) => {
     const source = "#include <bits/stdc++.h>\nint main() { long long a, b; std::cin >> a >> b; std::cout << a + b << '\\n'; }\n";
     // How long the compile alone takes here (no tests: the program is built, nothing run).
     const t0 = Date.now();
-    expect(await execute({ language: "cpp", source, tests: [] }, options)).toMatchObject({ compiled: true });
+    expect(await judge({ language: "cpp", source, tests: [] }, { ...options, apart })).toMatchObject({ compiled: true });
     const compileMs = Date.now() - t0;
     // A budget of one test's limit and half the compile: counted from after the compile, test after test would start
     // (each takes far less than half a compile); counted from the start, the first test leaves no room for a second.
-    const result = await execute({ language: "cpp", source, tests: nine, limits: { timeMs: 1000 }, stop: { wallMs: 1000 + Math.round(compileMs / 2) } }, options);
+    const result = await judge({ language: "cpp", source, tests: nine, limits: { timeMs: 1000 }, stop: { wallMs: 1000 + Math.round(compileMs / 2) } }, { ...options, apart });
     expect(result).toMatchObject({ compiled: true, stopped: "wall" });
     expect(statuses(result)).toEqual(["passed"]);
   }, 60_000);

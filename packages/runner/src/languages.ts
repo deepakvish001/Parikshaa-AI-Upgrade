@@ -105,6 +105,7 @@ export const SPECS: Readonly<Record<Language, LanguageSpec>> = {
   },
   cpp: {
     file: "main.cpp",
+    // The image has bits/stdc++.h compiled with these very flags (Dockerfile.runner): changed here, change it there.
     compile: ["g++", "-O2", "-std=c++17", "-o", "main", "main.cpp"],
     run: () => ["./main"],
     addressSpaceLimit: true,

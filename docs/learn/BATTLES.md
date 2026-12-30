@@ -46,9 +46,24 @@ Owner (29 Dec 2026): "jo log game join kiye unki ek alag leaderboard and aapke f
 |---|---|---|
 | B0 | Mock v7 | ✅ 29 Dec 2026 |
 | B1 | Dost wali battle, link se | ✅ 29 Dec 2026 |
-| B2 | Find a player, rating, computer, chaar sawaal, meri battles, nateeja, rematch | ✅ 29 Dec 2026. Load (apni machine par, judge nakli): 200 learners ek saath "Find a player": 100 poori jodiyan, 2 second me, start p95 1.1 s, polling p95 37 ms. **Baaki:** staging ke asli judge par load |
+| B2 | Find a player, rating, computer, chaar sawaal, meri battles, nateeja, rematch | ✅ 29 Dec 2026. Load (apni machine par, judge nakli): 200 learners ek saath "Find a player": 100 poori jodiyan, 2 second me, start p95 1.1 s, polling p95 37 ms. **Asli judge par load:** 30 Dec 2026, neeche. |
 | B4 | Leaderboard, dost, baatcheet, nyota | ✅ 29 Dec 2026 |
 | B3 | Asli purani battle ki recording se race, "Bug dhoondo" battle, college vs college | ⬜ Har ek alag switch se |
+
+## Load, asli judge par (staging, 30 Dec 2026)
+2 CPU wali VM, Vercel ke raaste, hamare sahi hal (C++, Python, Java; har ek 20 se 31 tests). "Ek saath": sabne ek hi pal me Submit kiya.
+
+| Learners | Ek saath ke submit | Jawab p50 | Jawab sabse der | "Judge busy" |
+|---|---|---|---|---|
+| 4 | 4 | 13.5 s | 18.9 s | 0 |
+| 10 | 10 | 31 s | 61 s | 0 |
+| 20 | 20 | 47 s | 84 s | 4 submit, aur baad ke 20 Run me 4 |
+
+- **Judge hi had hai:** lagbhag 10–11 poore submit ek minute me. 45 second se zyada line me ruka program lauta diya jaata hai (`waitMs`, `judge-queue.ts`). 20 par hi lautne lage, isliye 40 nahi chalaya.
+- **Baaki sab theek:** 20 learners tak player milna p95 947 ms, battle ki polling p95 629 ms, aur us dauran lobby p95 577 ms. In me ek bhi error nahi.
+- Haarna-jeetna der se nahi badalta: submit ka waqt server tak pahunchne ka gina jaata hai, aur jo judge ne lauta diya wo koshish nahi ginta.
+- Galat jawab pehle hi galat test par rukta hai, isliye wo sasta hai; ye naap sabse mehnge (sahi) submit ka hai.
+- Aage: ek submit ke saare tests ek hi sandbox me (content import me Python ke liye aisa hai, `together` in `execute.ts`), ya zyada CPU. Uske baad phir naapna.
 
 ## Code me kahan
 - Niyam: `core/src/learn-battles.ts`. Tables: migration 0170 (`prep_battles`, `prep_battle_players`, `prep_battle_submissions`), `store/src/learn-battles-store.ts`.
@@ -57,4 +72,4 @@ Owner (29 Dec 2026): "jo log game join kiye unki ek alag leaderboard and aapke f
 - Dost: `core/src/learn-friends.ts`, `store/src/learn-friends-store.ts` (migration 0171), `api/src/learn-friends.ts`, `learn-friends-routes.ts`; web `battles/BattleFriends.tsx`, `Talk.tsx`, `Bell.tsx` (har page par nyota); console Moderation "Friends' messages". Baat ka alag switch: feature `battleChat`.
 - Switch: Learn settings me screen `battles`, shuru me band. Kholna: console, ya Staging admin workflow ka `battles-on` (undo `battles-off`), yaani `learn-battles-cli.ts`.
 - Tests: `learn-battles.test.ts` (core, api), `battles.test.tsx` (web), `e2e/tests/learn-battles.spec.ts` (do browser, poori battle). Dost ke: `learn-friends.test.ts` (api), `friends.test.tsx` (web), `FriendReports.test.tsx` (console), `learn-battle-friends.spec.ts` (e2e).
-- Staging ka judge ek saath 2 program chalata hai: production me sabke liye kholne se pehle asli judge ke saath load test zaroori.
+- Staging ka judge ek saath 2 program chalata hai. Sabke liye kholne se pehle judge tez karna zaroori ("Load, asli judge par").
