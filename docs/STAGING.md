@@ -168,7 +168,8 @@ hon). Ise staging ki site par laane ke liye console me ZIP upload nahi karna pad
 | `publish` | on | jo item paas hua, wo seedha Learn par live. Off: sirf jaanch, draft rakhe jaate hain |
 | `gates` | `produce` | `produce`: runner sirf tests aur expected outputs banata hai (generators + Python reference). Baaki references, brute, wrong solutions, starters aur validator dobara nahi chalte: lane ka validator unhe chala chuka hai. `full`: har gate (VM ke 2 CPU par bahut der lagti hai) |
 | `concurrency` | `settings` | ek saath kitne item runner par jaanchein. `settings`: VM ki apni setting (learners wale runner par 1, apne runner par `CONTENT_GATE_CONCURRENCY` ya 2; neeche 10). `1`-`4`: sirf is run ke liye, dono runner par. **2 ya zyada sirf shaant samay par**: import learners ka hi runner leta hai, unke slot ke saath (neeche 10, "Concurrency") |
-| `target` | `staging` | abhi sirf staging |
+| `target` | `staging` | `staging` ya `production`. Production tabhi chalta hai jab yehi commit **Staging acceptance** pass kar chuka ho aur `confirm` me jagah dobara likhi ho; uske apne secrets aur approval GitHub ke `production` environment se |
+| `confirm` | khaali | sirf production: `org/site` dobara, jaise `parikshaa/learn` |
 | `org`, `site` | `parikshaa`, `demo` | kis organisation ki kis practice site me |
 
 Kya hota hai:
@@ -612,6 +613,6 @@ submissions) sirf haath se, raat IST me. Report artifact `staging-acceptance` (1
 
 ## 4. Abhi kya baaki hai (G0)
 
-- Sentry aur uptime monitor (Better Stack/UptimeRobot): naya dependency aur account; jab staging URL ho tab.
+- Alert ab server khud bhejta hai (30 Dec 2026, [OPERATIONS.md](OPERATIONS.md) "Alerts"). Baaki: bahar ka uptime monitor (owner ka account), aur learner ke browser ki galtiyan ginna.
 - Question images aur community logos abhi bhi Postgres me (chhote hain, 100 KB tak); sirf proctoring photos Storage me gaye.
 - Load balancer ke saath 2+ API VM: production me jab zaroorat ho (stateless hai, judge queue per-process).

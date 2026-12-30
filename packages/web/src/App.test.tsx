@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -163,6 +163,27 @@ describe("App", () => {
 
     await waitFor(() => expect(client.saveAnswer).toHaveBeenCalledWith("q-mcq", "1"));
     await waitFor(() => expect(client.streamProbe).toHaveBeenCalled());
+  });
+
+  it("moves nothing on the page while the server is asked whether a probe is due", async () => {
+    let handlers: { onToken: (chunk: string) => void; onNone: () => void } | undefined;
+    const { client } = stubClient({
+      streamProbe: vi.fn((given: typeof handlers) => {
+        handlers = given;
+        return new Promise(() => undefined);
+      }),
+    });
+    renderApp(<App client={client} />);
+
+    await userEvent.click(await screen.findByRole("radio", { name: "mergesort" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save & next" }));
+    await waitFor(() => expect(client.streamProbe).toHaveBeenCalled());
+    expect(screen.queryByRole("region", { name: "Follow-up question" })).toBeNull();
+    // One is: it shows from its first words.
+    act(() => handlers!.onToken("Which"));
+    expect(screen.getByRole("region", { name: "Follow-up question" })).toHaveTextContent("Which");
+    act(() => handlers!.onNone());
+    expect(screen.queryByRole("region", { name: "Follow-up question" })).toBeNull();
   });
 
   it("shows a probe and sends the reply to it", async () => {
