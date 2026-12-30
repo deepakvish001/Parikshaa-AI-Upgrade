@@ -99,7 +99,7 @@ describe("OpsWatch", () => {
     expect(b.mail).toHaveLength(1);
     await b.minutes(1);
     expect(b.mail).toHaveLength(2);
-    expect(b.mail[1]!.text).toContain("for 360 min");
+    expect(b.mail[1]!.text).toContain("for 362 min");
   });
 
   it("puts what changed in one minute in one mail, and names all that is down", async () => {
@@ -180,6 +180,7 @@ describe("what it looks at", () => {
     const answering = (status: number) => (async () => new Response("{}", { status })) as unknown as typeof fetch;
     expect(await judgeCheck("judge", "The code judge", "http://runner:4000/", answering(200)).look()).toBeNull();
     expect(await judgeCheck("judge", "The code judge", "http://runner:4000", answering(503)).look()).toContain("503");
+    expect(await judgeCheck("judge", "The code judge", "http://127.0.0.1:9").look()).toMatch(/^It could not be reached \((ECONNREFUSED|no answer)\)$/);
 
     let now = 0;
     const queue = { refused: 40, waiting: { contest: 1, practice: 2 } };

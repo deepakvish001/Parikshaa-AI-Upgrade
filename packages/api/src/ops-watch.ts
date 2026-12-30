@@ -46,6 +46,8 @@ interface State {
   /** What the last failing look said. */
   wrong: string;
   since: number;
+  /** When the first of `streak` was: it has been down, or well, since then. */
+  turned: number;
   /** When someone was last told it is down; null: nobody yet. */
   told: number | null;
 }
@@ -127,25 +129,26 @@ export class OpsWatch {
   }
 
   #note(check: OpsCheck, wrong: string | null, now: number): void {
-    const state = this.#states.get(check.id) ?? { streak: 0, down: false, wrong: "", since: now, told: null };
+    const state = this.#states.get(check.id) ?? { streak: 0, down: false, wrong: "", since: now, turned: now, told: null };
     this.#states.set(check.id, state);
     if (wrong !== null) state.wrong = wrong;
     if ((wrong !== null) === state.down) {
       state.streak = 0;
       return;
     }
+    if (state.streak === 0) state.turned = now;
     state.streak += 1;
     if (state.streak < LOOKS) return;
     state.streak = 0;
     if (wrong !== null) {
       state.down = true;
-      state.since = now;
+      state.since = state.turned;
       // Down again before the mend was told: nothing to say but that it is down.
       this.#mended.delete(check.id);
       this.#log("error", { check: check.id, wrong }, "ops: down");
       return;
     }
-    if (state.told !== null) this.#mended.set(check.id, { name: check.name, minutes: Math.max(1, Math.round((now - state.since) / 60_000)) });
+    if (state.told !== null) this.#mended.set(check.id, { name: check.name, minutes: Math.max(1, Math.round((state.turned - state.since) / 60_000)) });
     state.down = false;
     state.told = null;
     this.#log("info", { check: check.id }, "ops: mended");
@@ -266,7 +269,12 @@ export function judgeCheck(id: string, name: string, url: string, fetchIt: typeo
     name,
     first: "On the machine: docker compose ps, then the judge's own log. Restart it (docker compose restart) if it has no clean slot left.",
     look: async () => {
-      const answer = await fetchIt(`${url.replace(/\/$/, "")}/health`, { signal: AbortSignal.timeout(LOOK_TIMEOUT_MS - 1000) });
+      const answer = await fetchIt(`${url.replace(/\/$/, "")}/health`, { signal: AbortSignal.timeout(LOOK_TIMEOUT_MS - 1000) }).catch((error: unknown) => {
+        // fetch says only "fetch failed"; why (ECONNREFUSED, ENOTFOUND) is in its cause.
+        const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+        return typeof code === "string" ? code : "no answer";
+      });
+      if (typeof answer === "string") return `It could not be reached (${answer})`;
       return answer.ok ? null : `It answered ${answer.status}: no slot of it can be used`;
     },
   };
