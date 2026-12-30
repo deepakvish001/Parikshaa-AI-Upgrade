@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-stuck-parcels-every-shard",
+  "version": 1,
+  "title": "The seller page that asks everyone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-sharding",
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "data-modelling"
+    ],
+    "patterns": [
+      "scatter-gather",
+      "second-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Sharding",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-parcel-scans",
+    "title": "Six billion parcel scans",
+    "text": "A parcel company stores a row each time a parcel is scanned. It has 6 billion rows from the last 24 months, and one database server cannot hold them. They will be split over **8 shards**.\n\n| Column | What it holds |\n|---|---|\n| `scan_id` | random, new for every row |\n| `parcel_id` | 12 random letters, given at booking |\n| `seller_id` | who sent the parcel |\n| `hub_id` | where it was scanned |\n| `scan_time` | the time of the scan |\n\n- A row is stored within 1 second of its scan and never changes. Scans arrive day and night.\n- A parcel gets about 15 scans, at 5 or 6 different hubs.\n- The biggest seller sends 20% of all parcels. The biggest hub makes 8% of all scans.\n- **Tracking page**, 9 of every 10 reads: all scans of one parcel. The request carries only `parcel_id`.\n- **Seller page**: a seller's parcels that are on the way and have had no scan for 48 hours. The request carries only `seller_id`. It may be up to 60 seconds behind."
+  },
+  "stem": "The scans now lie on 8 shards by a hash of `parcel_id`. Each view of the seller page asks all 8 shards and waits for the slowest. The team wants a seller page view to ask only 1 shard, while a tracking page view still asks only 1. Which change does this?",
+  "options": [
+    "Add a table with one row per parcel on the way, sharded by `seller_id` and updated from the scans",
+    "Add a table with one row per parcel on the way, sharded by `parcel_id` and updated from the scans",
+    "Keep the one scans table, but shard it by `seller_id` so that a seller's rows are together",
+    "Keep the one scans table, and add an index on `seller_id` and `scan_time` inside every shard"
+  ],
+  "correct": 0,
+  "explanation": "Rows can be placed by only one key at a time. The two pages arrive with different keys, `parcel_id` and `seller_id`, so one copy of the data cannot serve both from 1 shard.\n\nThe way out is a **second copy, shaped for the second question**. Each row holds a parcel on the way, its seller and its last scan time. Sharded by `seller_id`, it puts all rows of a seller on 1 shard. The scans table stays as it is, so tracking still asks 1.\n\nThe price is a little more work per scan and a copy that runs slightly late. The brief allows 60 seconds, so it can be updated just after the scan is stored.\n\nAn index makes the search inside a shard quick. It does not change which shards hold the rows. A new table under the old key has the same fault.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "the table is small and quick, but one seller's parcels are still on all 8 shards"
+    },
+    {
+      "option": 2,
+      "mistake": "the tracking request carries only `parcel_id`, so now that page must ask all 8"
+    },
+    {
+      "option": 3,
+      "mistake": "each shard finds its part faster, but the seller's rows are still on all 8, so all 8 are asked"
+    }
+  ],
+  "time_target_sec": 130,
+  "revision_card": {
+    "front": "Two main queries carry different keys: how can each ask one shard?",
+    "back": "Keep a second copy of what the second query needs, sharded by its own key."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har shard se poochne wala seller page",
+      "stem": "Scans ab `parcel_id` ke hash se 8 shards par hain. Seller page ka har view saare 8 shards se poochta hai aur sabse dheeme ka intezaar karta hai. Team chahti hai ki seller page ka view sirf 1 shard se pooche, aur tracking page ka view bhi pehle ki tarah sirf 1 se. Kaunsa badlaav ye karta hai?",
+      "passage": {
+        "id": "hld-parcel-scans",
+        "title": "Parcel ke 6 billion scans",
+        "text": "Ek parcel company har baar parcel scan hone par ek row store karti hai. Pichhle 24 mahino ki 6 billion rows hain, aur ek database server me wo nahi samaati. Unhe **8 shards** me baanta jaayega.\n\n| Column | Isme kya hai |\n|---|---|\n| `scan_id` | random, har row ke liye naya |\n| `parcel_id` | 12 random letters, booking par milte hain |\n| `seller_id` | parcel kisne bheja |\n| `hub_id` | scan kahan hua |\n| `scan_time` | scan ka time |\n\n- Row apne scan ke 1 second ke andar store ho jaati hai aur kabhi nahi badalti. Scans din raat aate hain.\n- Ek parcel ke lagbhag 15 scans hote hain, 5 ya 6 alag hubs par.\n- Sabse bada seller saare parcels ka 20% bhejta hai. Sabse bada hub saare scans ka 8% karta hai.\n- **Tracking page**, har 10 me se 9 reads: ek parcel ke saare scans. Request me sirf `parcel_id` aata hai.\n- **Seller page**: seller ke wo parcels jo raaste me hain aur jinka 48 ghante se koi scan nahi hua. Request me sirf `seller_id` aata hai. Ye 60 seconds tak peeche chal sakta hai."
+      },
+      "options": [
+        "Raaste wale har parcel ki ek row wali nayi table jodo, `seller_id` se sharded aur scans se update hoti hui",
+        "Raaste wale har parcel ki ek row wali nayi table jodo, `parcel_id` se sharded aur scans se update hoti hui",
+        "Scans ki ek hi table rakho, par use `seller_id` se shard karo taaki seller ki rows saath rahein",
+        "Scans ki ek hi table rakho, aur har shard ke andar `seller_id` aur `scan_time` par index jodo"
+      ],
+      "explanation": "Rows ek waqt me ek hi key se rakhi ja sakti hain. Dono pages alag key ke saath aate hain, `parcel_id` aur `seller_id`, isliye data ki ek copy dono ko 1 shard se jawab nahi de sakti.\n\nRaasta hai **doosri copy, jo doosre sawaal ke hisaab se bani ho**. Har row me raaste wala ek parcel, uska seller aur uske aakhri scan ka time. `seller_id` se shard karne par seller ki saari rows 1 shard par aati hain. Scans ki table waisi hi rehti hai, isliye tracking ab bhi 1 se poochta hai.\n\nKeemat hai har scan par thoda aur kaam, aur aisi copy jo thodi der se chalti hai. Brief 60 seconds tak ki chhoot deta hai, isliye scan store hone ke turant baad ise update kiya ja sakta hai.\n\nIndex shard ke andar ki khoj tez karta hai. Rows kaunse shards par hain, ye wo nahi badalta. Purani key wali nayi table me bhi wahi kami hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "table chhoti aur tez hai, par ek seller ke parcels ab bhi saare 8 shards par hain"
+        },
+        {
+          "option": 2,
+          "mistake": "tracking request me sirf `parcel_id` aata hai, isliye ab us page ko saare 8 se poochna padega"
+        },
+        {
+          "option": 3,
+          "mistake": "har shard apna hissa jaldi dhoondh leta hai, par seller ki rows ab bhi saare 8 par hain, isliye saare 8 se poochna padta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Do mukhya queries alag key laati hain: dono ek hi shard se kaise poochein?",
+        "back": "Doosri query ko jo chahiye uski doosri copy rakho, uski apni key se sharded."
+      }
+    }
+  }
+}

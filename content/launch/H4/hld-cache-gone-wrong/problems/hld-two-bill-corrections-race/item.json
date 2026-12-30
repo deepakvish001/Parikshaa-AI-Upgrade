@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-two-bill-corrections-race",
+  "version": 1,
+  "title": "Two corrections race to the cache",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-cache-gone-wrong",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "consistency"
+    ],
+    "patterns": [
+      "cache-invalidation",
+      "race-condition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "When the cache is wrong",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-electricity-bill-page",
+    "title": "The electricity bill page",
+    "text": "An electricity board shows each consumer the bill online. At the peak of the last date, 3,000 pages are opened a second. A consumer opens the page about once a day.\n\n- **App servers:** 20. Each page open goes to any one of them at random. Browsers are told never to store the page.\n- **Shared cache:** 5 nodes. A key lives on exactly one node. A node can serve 2,500 reads a second.\n- **Database:** one, with no replicas. It can serve 800 reads a second; above that, reads slow down until they time out.\n\n| Key | Read from the shared cache | Allowed to be late |\n|---|---|---|\n| `bill:<consumer>` | on every page open | 24 hours |\n| `paid:<consumer>` | on every page open | 24 hours |\n| `notice:today` | on every page open | 30 seconds |\n| `rate:home` | when a server has no copy of its own | 10 minutes |\n\n- Each app server keeps `rate:home` in its own memory for 10 minutes, counted from its own last load.\n- A new notice is put into the shared cache at once.\n- When the shared cache has no answer, the app server reads the database and stores the value in the shared cache."
+  },
+  "stem": "Two clerks, A and B, correct the same bill. The steps happen in this order:\n\n1. A saves ₹1,480 in the database.\n2. B saves ₹1,250 in the database.\n3. B's server touches the shared cache.\n4. A's server touches the shared cache.\n\n\"Touches\" means one of two ways: **delete** the `bill` key, or **write** that clerk's own amount into it. Nobody opens the page until step 4 is over. Which way should the team choose?",
+  "options": [
+    "Write: the next reader gets ₹1,250 at once, but deleting would cost a database read",
+    "Either one: B saved last in the database, so both ways end at ₹1,250",
+    "Neither one: A touches the cache last, so both ways end at ₹1,480",
+    "Delete: the next reader gets ₹1,250, but writing would leave ₹1,480"
+  ],
+  "correct": 3,
+  "explanation": "Follow the steps. After step 2 the database holds **₹1,250**, the right amount.\n\n- **Write:** step 3 puts ₹1,250 in the cache, step 4 puts ₹1,480 over it. Readers see a wrong bill until the key ends or somebody changes the bill again.\n- **Delete:** steps 3 and 4 both remove the key. The next reader finds nothing, loads ₹1,250 from the database and stores it.\n\nThe order in the cache can differ from the order in the database, because the two servers run on their own. A written amount depends on that order. Two deletes give the same result in any order. The price is one more database read.\n\nDelete is not free of every race. A slow reader may load the old bill before a change and store it after the delete. That is rarer, and a lifetime on the key limits how long it can hurt.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "A writes to the cache last, so the cache is left with ₹1,480, not ₹1,250"
+    },
+    {
+      "option": 1,
+      "mistake": "the cache follows its own order of steps, and there A comes after B"
+    },
+    {
+      "option": 2,
+      "mistake": "a delete carries no amount; the next reader loads what the database holds, ₹1,250"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ndef run(way):\n    db, cache = None, 1600\n    for who, place in [(\"A\", \"db\"), (\"B\", \"db\"), (\"B\", \"cache\"), (\"A\", \"cache\")]:\n        amount = {\"A\": 1480, \"B\": 1250}[who]\n        if place == \"db\":\n            db = amount\n        else:\n            cache = amount if way == \"write\" else None\n    return db if cache is None else cache\nresult = (run(\"delete\"), run(\"write\"))\ntable = {(1250, 1480): \"Delete: the next reader gets ₹1,250, but writing would leave ₹1,480\",\n         (1250, 1250): \"Either one: B saved last in the database, so both ways end at ₹1,250\",\n         (1480, 1480): \"Neither one: A touches the cache last, so both ways end at ₹1,480\"}\nprint(json.dumps({\"answer\": table[result]}))\n",
+  "revision_card": {
+    "front": "Why delete a cache key after an update instead of writing the new value?",
+    "back": "Two late writes can land in the wrong order and leave the older value; two deletes end the same in any order."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do sudhaar cache tak daud me",
+      "stem": "Do clerks, A aur B, ek hi bill sudhaarte hain. Steps is kram me hote hain:\n\n1. A database me ₹1,480 save karta hai.\n2. B database me ₹1,250 save karta hai.\n3. B ka server shared cache ko chhoota hai.\n4. A ka server shared cache ko chhoota hai.\n\n\"Chhoota hai\" ka matlab do tareekon me se ek: `bill` key ko **delete** karna, ya usme usi clerk ka apna amount **write** karna. Step 4 poora hone tak koi page nahi kholta. Team ko kaunsa tareeka chunna chahiye?",
+      "passage": {
+        "id": "hld-electricity-bill-page",
+        "title": "Bijli bill ka page",
+        "text": "Ek bijli board har consumer ko bill online dikhata hai. Aakhri tareekh ke peak par har second 3,000 pages khulte hain. Ek consumer din me lagbhag ek baar page kholta hai.\n\n- **App servers:** 20. Har page open inme se kisi bhi ek par random jaata hai. Browsers ko kaha gaya hai ki page kabhi store na karein.\n- **Shared cache:** 5 nodes. Ek key theek ek hi node par rehti hai. Ek node har second 2,500 reads de sakta hai.\n- **Database:** ek, bina kisi replica ke. Wo har second 800 reads de sakta hai; usse upar reads dheeme hote jaate hain aur time out ho jaate hain.\n\n| Key | Shared cache se kab padhi jaati hai | Kitni purani chal jaayegi |\n|---|---|---|\n| `bill:<consumer>` | har page open par | 24 ghante |\n| `paid:<consumer>` | har page open par | 24 ghante |\n| `notice:today` | har page open par | 30 seconds |\n| `rate:home` | jab server ke paas apni copy na ho | 10 minutes |\n\n- Har app server `rate:home` ko apni memory me 10 minutes rakhta hai; ye 10 minutes us server ke apne pichhle load se gine jaate hain.\n- Naya notice turant shared cache me daal diya jaata hai.\n- Shared cache ke paas jawab na ho, to app server database se padhta hai aur value shared cache me rakh deta hai."
+      },
+      "options": [
+        "Write: agle reader ko ₹1,250 turant milta hai, jabki delete karne se ek database read lagta hai",
+        "Koi bhi: database me B ne aakhir me save kiya, isliye dono tareeke ₹1,250 par khatam hote hain",
+        "Koi nahi: cache ko A aakhir me chhoota hai, isliye dono tareeke ₹1,480 par khatam hote hain",
+        "Delete: agle reader ko ₹1,250 milta hai, jabki write karne se ₹1,480 reh jaata hai"
+      ],
+      "explanation": "Steps ke saath chalo. Step 2 ke baad database me **₹1,250** hai, yaani sahi amount.\n\n- **Write:** step 3 cache me ₹1,250 rakhta hai, step 4 uske upar ₹1,480 likh deta hai. Readers ko galat bill dikhta hai, jab tak key khatam na ho ya koi bill phir se na badle.\n- **Delete:** step 3 aur 4 dono key hata dete hain. Agle reader ko kuch nahi milta, wo database se ₹1,250 load karke rakh deta hai.\n\nCache ka kram database ke kram se alag ho sakta hai, kyunki dono servers apni apni chaal se chalte hain. Write kiya hua amount is kram par tika hai. Do deletes ka nateeja har kram me wahi hai. Keemat hai ek aur database read.\n\nDelete har race se azaad nahi hai. Koi dheema reader change se pehle purana bill load karke use delete ke baad store kar sakta hai. Ye kam hota hai, aur key ki lifetime tay karti hai ki nuksaan kitni der rahe.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "cache me aakhri write A ka hai, isliye wahan ₹1,480 bachta hai, ₹1,250 nahi"
+        },
+        {
+          "option": 1,
+          "mistake": "cache apne steps ke kram par chalta hai, aur wahan A, B ke baad aata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "delete apne saath koi amount nahi laata; agla reader wahi load karta hai jo database me hai, ₹1,250"
+        }
+      ],
+      "revision_card": {
+        "front": "Update ke baad cache key me nayi value likhne ke bajaay delete kyun?",
+        "back": "Do writes ulte kram me pahunch kar purani value chhod sakte hain; do deletes ka nateeja har kram me wahi hai."
+      }
+    }
+  }
+}

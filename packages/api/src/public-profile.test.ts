@@ -15,7 +15,7 @@ const PAGE: ProfilePageData = {
   body: { ...EMPTY_PROFILE, headline: "Final year" },
   days: [{ day: "2026-12-29", problems: 2, quizzes: 0, lessons: 1, contests: 0 }],
   totals: { contributions: 3, activeDays: 1, contests: 0, bestRun: 4, currentRun: 1 },
-  kinds: { dsa: levels(1203), sql: levels(0), web: levels(0), ml: levels(0), fde: levels(0), lld: levels(0) },
+  kinds: { dsa: levels(1203), sql: levels(0), web: levels(0), ml: levels(0), fde: levels(0), lld: levels(0), hld: levels(0) },
   topics: [{ tag: "Graphs", solved: 2, of: 40 }, { tag: "Greedy", solved: 0, of: 9 }],
   badges: [],
   contests: null,

@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-recipe-one-time-visitors",
+  "version": 1,
+  "title": "One-time visitors push out the favourites",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-cache-patterns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching"
+    ],
+    "patterns": [
+      "eviction",
+      "lfu"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Ways to use a cache",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-home-recipe-site",
+    "title": "The home cooks' recipe site",
+    "text": "In the evening the site's database is too busy. Its work at the peak:\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers share the visitors evenly. A cache can sit in each server's memory, or be shared, 1 ms away. Either has room for 10,000 recipes.\n- The cache only keeps what the servers put in; it cannot reach the database. Nothing expires unless a time is set.\n- At the peak, 9 of 10 recipe opens go to 5,000 **favourites**, all about equally. Regulars open each one many times a day.\n- From 2 to 4 pm the regulars are away. New visitors open 30,000 other recipes, once each.\n- After an edit, every reader must get the new text within 5 seconds.\n- A crash may lose at most the last 60 seconds of votes.\n- The database can take 100 vote updates a second. One update can add many votes to a recipe. Peak votes go to about 500 recipes."
+  },
+  "stem": "By 2 pm the shared cache is full and holds all 5,000 favourites. Every recipe that is opened and not found is stored, and one entry is dropped to make room. Which rule for dropping keeps the favourites in the cache until 4 pm?",
+  "options": [
+    "Drop the recipe that was opened longest ago",
+    "Drop the recipe that was stored longest ago",
+    "Drop the recipe that was opened the fewest times",
+    "Drop any recipe, picked at random each time"
+  ],
+  "correct": 2,
+  "explanation": "What sets a favourite apart from an afternoon recipe? Not how new it is: from 2 to 4 pm the one-time recipes are always newer. It is the **count**: a favourite has been opened many times, a one-time recipe exactly once.\n\nDropping the least often opened (LFU, least frequently used) uses that. One one-time recipe pushes out another, and the favourites stay.\n\nDropping the one opened longest ago (LRU, least recently used) is a good usual choice, but it fails here: 30,000 different recipes pass through 10,000 places while no favourite is opened. By age of storing it is the same. At random, a favourite has no protection at all.\n\nLFU has its own weakness: an old hit keeps its place long after people stop opening it, so real caches let the counts fade.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the regulars are away from 2 to 4 pm, so 30,000 newer opens pass through 10,000 places and push every favourite out"
+    },
+    {
+      "option": 1,
+      "mistake": "30,000 new entries go through 10,000 places, so everything stored before 2 pm is gone, loved or not"
+    },
+    {
+      "option": 3,
+      "mistake": "a favourite is as likely to be picked as any other, and 30,000 picks among 10,000 entries reach most of them"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nimport random\nfrom collections import deque\nsize, fav, once = 1000, 500, 3000\nrng = random.Random(7)\n\ndef kept(rule):\n    ids = list(range(size))\n    if rule == \"lfu\":\n        opens = {i: 30 if i < fav else 1 for i in ids}\n        for n in range(once):\n            del opens[min(opens, key=opens.get)]\n            opens[size + n] = 1\n        return sum(i < fav for i in opens)\n    if rule == \"random\":\n        for n in range(once):\n            ids[rng.randrange(size)] = size + n\n        return sum(i < fav for i in ids)\n    q = deque(ids)\n    for n in range(once):\n        q.popleft()\n        q.append(size + n)\n    return sum(i < fav for i in q)\n\nrules = {\n    \"Drop the recipe that was opened longest ago\": \"lru\",\n    \"Drop the recipe that was stored longest ago\": \"fifo\",\n    \"Drop the recipe that was opened the fewest times\": \"lfu\",\n    \"Drop any recipe, picked at random each time\": \"random\",\n}\ngood = [name for name, r in rules.items() if kept(r) == fav]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Many entries are asked for only once. Which eviction rule protects the popular ones?",
+    "back": "LFU: drop the least often used. LRU lets a wave of one-time entries push them out."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek baar ke visitors favourites hata dete hain",
+      "stem": "2 pm tak shared cache bhar chuka hai aur usme saare 5,000 favourites hain. Jo bhi recipe khuli aur cache me nahi mili, wo store hoti hai, aur jagah banane ke liye ek entry hatayi jaati hai. Hatane ka kaunsa niyam favourites ko 4 pm tak cache me rakhta hai?",
+      "passage": {
+        "id": "hld-home-recipe-site",
+        "title": "Ghar ke khaane ki recipe site",
+        "text": "Shaam ko site ka database bahut busy ho jaata hai. Peak par uska kaam (\"one read\" = ek read ka time, \"changes\" = badlaav):\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers visitors ko barabar baant lete hain. Cache har server ki apni memory me ho sakta hai, ya sabka ek shared cache, jo 1 ms door hai. Har server ke cache me 10,000 recipes ki jagah hai, aur shared cache me bhi 10,000 ki.\n- Cache me wahi rehta hai jo servers daalte hain. Cache khud database tak nahi pahunch sakta. Jab tak team time set na kare, kuch expire nahi hota.\n- Peak par 10 me se 9 recipe opens 5,000 **favourites** ke hote hain, aur har favourite lagbhag barabar baar khulti hai. Regulars (roz aane wale) har favourite ko din me kai baar kholte hain.\n- 2 se 4 pm tak regulars nahi aate. Us waqt naye visitors 30,000 doosri recipes kholte hain, aur har recipe bas ek baar khulti hai.\n- Edit ke baad har reader ko 5 seconds ke andar naya text milna chahiye.\n- Crash ho to zyada se zyada aakhri 60 seconds ke votes khone ki ijaazat hai.\n- Database ek second me 100 vote updates le sakta hai. Ek update ek recipe me kai votes jod sakta hai. Peak par votes lagbhag 500 recipes par aate hain."
+      },
+      "options": [
+        "Wo recipe hatao jise khule sabse zyada time ho gaya hai",
+        "Wo recipe hatao jo sabse pehle store hui thi",
+        "Wo recipe hatao jo sabse kam baar khuli hai",
+        "Har baar koi bhi recipe hatao, random chun kar"
+      ],
+      "explanation": "Favourite aur dopahar ki recipe me fark kya hai? Naya hona nahi: 2 se 4 pm tak ek baar wali recipes hamesha zyada nayi hoti hain. Fark **ginti** ka hai: favourite kai baar khula hai, ek baar wali recipe bas ek hi baar.\n\nSabse kam baar khuli recipe hatana (LFU, least frequently used) isi ginti ko dekhta hai. Ek baar wali recipe doosri ek baar wali ko nikaalti hai, aur favourites bane rehte hain.\n\nJo sabse der se nahi khuli use hatana (LRU, least recently used) aam taur par achha niyam hai, par yahan fail hota hai: 30,000 alag recipes 10,000 jagahon se guzarti hain aur is beech koi favourite nahi khulta. Store hone ki umar se hatao, tab bhi yahi hota hai. Random me favourite ko koi bachaav nahi milta.\n\nLFU ki apni kamzori hai: purana hit logon ke chhod dene ke baad bhi jagah gher kar rakhta hai, isliye asli caches ginti ko dheere dheere ghatate hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "2 se 4 pm tak regulars nahi aate, isliye 30,000 naye opens 10,000 jagahon se guzarte hain aur har favourite ko nikaal dete hain"
+        },
+        {
+          "option": 1,
+          "mistake": "30,000 nayi entries 10,000 jagahon se guzarti hain, isliye 2 pm se pehle ka sab nikal jaata hai, pasandeeda ho ya nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "favourite ke chune jaane ka chance baaki sab jitna hi hai, aur 10,000 entries me 30,000 baar chunoge to zyadatar nikal jaayenge"
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut si entries bas ek baar maangi jaati hain. Popular entries ko kaunsa eviction rule bachata hai?",
+        "back": "LFU: sabse kam baar use hui entry hatao. LRU me ek baar wali entries ki lehar unhe nikaal deti hai."
+      }
+    }
+  }
+}

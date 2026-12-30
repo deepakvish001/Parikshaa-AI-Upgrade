@@ -50,16 +50,16 @@ import "./learn-problems.css";
  * The SQL screen (`sql`, K2-7) is the same list with only the SQL problems (the API names a code problem's
  * languages): no sheets, problem of the day, views or company panel there; the filters and the address are the same.
  *
- * ML Problems (`ml`), Web Problems (`web`), FDE Problems (`fde`) and LLD Problems (`lld`) are this page on their own problems (core problem-families.ts; the API gives
+ * ML Problems (`ml`), Web Problems (`web`), FDE Problems (`fde`), LLD Problems (`lld`) and HLD Problems (`hld`) are this page on their own problems (core problem-families.ts; the API gives
  * each page its own alone): the path of stages with their chapters stands above the list (family-path.tsx) in place of
  * the plans, and picks what the list shows (`?stage=m4&chapter=2`).
  */
 
-/** Which of the pages on this list: DSA Problems, its SQL ones, ML Problems, Web Problems, FDE Problems, LLD Problems. */
-export type ProblemsPage = "dsa" | "sql" | "ml" | "web" | "fde" | "lld";
-const FAMILY = { dsa: "dsa", sql: "dsa", ml: "ml", web: "web", fde: "fde", lld: "lld" } as const satisfies Record<ProblemsPage, string>;
+/** Which of the pages on this list: DSA Problems, its SQL ones, ML Problems, Web Problems, FDE Problems, LLD Problems, HLD Problems. */
+export type ProblemsPage = "dsa" | "sql" | "ml" | "web" | "fde" | "lld" | "hld";
+const FAMILY = { dsa: "dsa", sql: "dsa", ml: "ml", web: "web", fde: "fde", lld: "lld", hld: "hld" } as const satisfies Record<ProblemsPage, string>;
 const SCREEN = { ...FAMILY_SCREEN, sql: "sql" } as const satisfies Record<ProblemsPage, string>;
-const HEAD_TONE = { dsa: "blue", sql: "orange", ml: "violet", web: "teal", fde: "orange", lld: "navy" } as const satisfies Record<ProblemsPage, Tone>;
+const HEAD_TONE = { dsa: "blue", sql: "orange", ml: "violet", web: "teal", fde: "orange", lld: "navy", hld: "gold" } as const satisfies Record<ProblemsPage, Tone>;
 
 export const PB = {
   random: ["A random problem"],
@@ -103,6 +103,10 @@ export const PB = {
   lldSubNone: ["Low-level design: classes that work together, SOLID, the design patterns, and whole small systems to build."],
   lldNoneTitle: ["The first LLD problems are being checked"],
   lldNoneBody: ["Above is the whole path, stage by stage. Each stage opens here once its problems have been checked."],
+  hldSub: ["System design, from the first question to whole interview rounds: scope, numbers, data, cache, queues, failure, and designs a simulator checks. {n} problems so far."],
+  hldSubNone: ["System design, from the first question to whole interview rounds: scope, numbers, data, cache, queues, failure, and designs a simulator checks."],
+  hldNoneTitle: ["The first HLD problems are being checked"],
+  hldNoneBody: ["Above is the whole path, stage by stage. Each stage opens here once its problems have been checked."],
   mlNoneTitle: ["The first ML problems are being written"],
   mlNoneBody: ["Above is the whole path, stage by stage. Each stage opens here once its problems have been checked."],
   webNoneTitle: ["No web problems yet"],
@@ -314,7 +318,7 @@ function Frame({ children, page }: { readonly children: ReactNode; readonly page
 /** An SQL problem, as the list names it. */
 export const isSqlProblem = (p: ProblemSummary): boolean => p.languages?.includes("sql") === true;
 
-/** The problems among what is published: code. The other kinds (an MCQ, a number to work out) are quiz questions, and stand in Aptitude (those of FDE and LLD Problems stand on their own pages); a site that has nothing else lists them here. */
+/** The problems among what is published: code. The other kinds (an MCQ, a number to work out) are quiz questions, and stand in Aptitude (those of FDE, LLD and HLD Problems stand on their own pages); a site that has nothing else lists them here. */
 export function problemsOnly(all: readonly ProblemSummary[]): readonly ProblemSummary[] {
   const code = all.filter((p) => p.kind === "code");
   return code.length > 0 ? code : all;
@@ -334,7 +338,7 @@ export function Problems({ page = "dsa" }: { readonly page?: ProblemsPage }) {
   const problems = useProblemSet(FAMILY[page]);
   const tracks = useTracks(page === "dsa").data;
   // The same list while the answer is the same: the page works out its topics, companies and sections from it once.
-  const listed = useMemo(() => (problems.data === undefined ? [] : page === "sql" ? problems.data.problems.filter(isSqlProblem) : page === "fde" || page === "lld" ? problems.data.problems : problemsOnly(problems.data.problems)), [problems.data, page]);
+  const listed = useMemo(() => (problems.data === undefined ? [] : page === "sql" ? problems.data.problems.filter(isSqlProblem) : page === "fde" || page === "lld" || page === "hld" ? problems.data.problems : problemsOnly(problems.data.problems)), [problems.data, page]);
   // The sheets of DSA alone: ML's tracks are ML Problems' stages.
   const sheets = useMemo(() => (tracks ?? NO_TRACKS).filter((x) => familyOf(x.slug) === "dsa"), [tracks]);
   if (waitingForNetwork(problems)) {
@@ -360,7 +364,7 @@ export function Problems({ page = "dsa" }: { readonly page?: ProblemsPage }) {
   }
   // The language the list on show was read in: while a switch waits for the other, still the one it came in.
   const listIn = shownIn(textLang, problems.isPlaceholderData);
-  return <Bank all={listed} parts={page === "ml" || page === "web" || page === "fde" || page === "lld" ? problems.data.parts : NO_PARTS} listIn={listIn} tracks={page === "dsa" ? sheets : NO_TRACKS} page={page} />;
+  return <Bank all={listed} parts={page === "ml" || page === "web" || page === "fde" || page === "lld" || page === "hld" ? problems.data.parts : NO_PARTS} listIn={listIn} tracks={page === "dsa" ? sheets : NO_TRACKS} page={page} />;
 }
 
 /** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug, and count the tag). A topic's name is another thing: `Math` has more problems than the tag `math`. */
@@ -616,7 +620,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
   const row = useRef<HTMLUListElement | null>(null);
   // Open from the start for an address that already uses what is in it.
   const [more, setMore] = useState(view !== "all" || pattern !== "" || company !== "" || params.list === "other");
-  const subs = { dsa: null, sql: all.length > 0 ? PB.sqlSub : null, ml: all.length > 0 ? PB.mlSub : PB.mlSubNone, web: all.length > 0 ? PB.webSub : PB.webSubNone, fde: all.length > 0 ? PB.fdeSub : PB.fdeSubNone, lld: all.length > 0 ? PB.lldSub : PB.lldSubNone }[page];
+  const subs = { dsa: null, sql: all.length > 0 ? PB.sqlSub : null, ml: all.length > 0 ? PB.mlSub : PB.mlSubNone, web: all.length > 0 ? PB.webSub : PB.webSubNone, fde: all.length > 0 ? PB.fdeSub : PB.fdeSubNone, lld: all.length > 0 ? PB.lldSub : PB.lldSubNone, hld: all.length > 0 ? PB.hldSub : PB.hldSubNone }[page];
   const head = (
     <Head page={page} sub={subs === null ? undefined : fill(t(subs), { n: count(all.length) })}>
       {!dsa || plans.length === 0 ? null : (
@@ -661,6 +665,8 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
           <Empty title={t(PB.fdeNoneTitle)} body={t(PB.fdeNoneBody)} headingLevel={2} />
         ) : page === "lld" ? (
           <Empty title={t(PB.lldNoneTitle)} body={t(PB.lldNoneBody)} headingLevel={2} />
+        ) : page === "hld" ? (
+          <Empty title={t(PB.hldNoneTitle)} body={t(PB.hldNoneBody)} headingLevel={2} />
         ) : page === "web" ? (
           <Empty
             title={t(PB.webNoneTitle)}

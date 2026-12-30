@@ -5,7 +5,7 @@ import { DEFAULT_LEARN_CONFIG, FEATURES_ON, LEARN_FEATURE_IDS, type LearnFeature
 import { expectWhole } from "./whole.js";
 
 /**
- * The learner's own pages with a learner's worth in them (docs/learn/mock-v7): Today, DSA, ML, Web, FDE and LLD Problems, the problem of the day,
+ * The learner's own pages with a learner's worth in them (docs/learn/mock-v7): Today, DSA, ML, Web, FDE, LLD and HLD Problems, the problem of the day,
  * Contests, a round's leaderboard, the Leaderboard, Profile and Revision, at 1440 and 390 px in both themes. Every answer
  * is fixed here, the day too, so no date or name in the pictures moves; what the server answers is the browser tests'.
  */
@@ -115,7 +115,7 @@ const LEVELS_OF = (list: readonly { readonly difficulty: string; readonly status
 const PROGRESS = {
   solved: counts("solved"),
   available: counts("of"),
-  bySubject: { dsa: { solved: counts("solved"), available: counts("of") }, sql: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } }, mcq: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } } , ml: LEVELS_OF(LIST.slice(0, 30)), web: LEVELS_OF([]), fde: LEVELS_OF(LIST.slice(0, 30)), lld: LEVELS_OF(LIST.slice(0, 30)) },
+  bySubject: { dsa: { solved: counts("solved"), available: counts("of") }, sql: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } }, mcq: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } } , ml: LEVELS_OF(LIST.slice(0, 30)), web: LEVELS_OF([]), fde: LEVELS_OF(LIST.slice(0, 30)), lld: LEVELS_OF(LIST.slice(0, 30)), hld: LEVELS_OF(LIST.slice(0, 30)) },
   streak: 32,
   longestStreak: 32,
   activeDays: DAYS.length,
@@ -267,7 +267,7 @@ interface MlTrack {
   readonly title: string;
   readonly modules: readonly { readonly title: string }[];
 }
-const TRACKS = (JSON.parse(readFileSync(join(import.meta.dirname, "../../../docs/content/curriculum/language-tracks.json"), "utf8")) as { readonly tracks: readonly MlTrack[] }).tracks.filter((x) => x.family === "ml" || x.family === "fde" || x.family === "lld");
+const TRACKS = (JSON.parse(readFileSync(join(import.meta.dirname, "../../../docs/content/curriculum/language-tracks.json"), "utf8")) as { readonly tracks: readonly MlTrack[] }).tracks.filter((x) => x.family === "ml" || x.family === "fde" || x.family === "lld" || x.family === "hld");
 const modulesOf = (family: string) => TRACKS.filter((x) => x.family === family).flatMap((x) => x.modules.map((m) => ({ title: m.title, stage: x.title, lang: "en", id: x.folder, track: x.slug })));
 const ML_MODULES = modulesOf("ml");
 const ML_PROBLEMS = LIST.slice(0, 30).map((p, i) => ({ ...p, slug: `ml-${p.slug}`, languages: ["python"], companies: [], no: i + 1, module: Math.floor(i / 5) }));
@@ -278,13 +278,16 @@ const FDE_LIST = { problems: FDE_PROBLEMS, course: { track: "fde", total: FDE_PR
 // LLD Problems: classes in four languages, then a few choice questions.
 const LLD_PROBLEMS = LIST.slice(0, 30).map((p, i) => ({ ...p, slug: `lld-${p.slug}`, kind: i < 25 ? "code" : "mcq", languages: i < 25 ? ["java", "python", "cpp", "javascript"] : [], companies: [], no: i + 1, module: Math.floor(i / 5) }));
 const LLD_LIST = { problems: LLD_PROBLEMS, course: { track: "lld", total: LLD_PROBLEMS.length, modules: modulesOf("lld") } };
+// HLD Problems: choice questions and numbers to work out, then Python.
+const HLD_PROBLEMS = LIST.slice(0, 30).map((p, i) => ({ ...p, slug: `hld-${p.slug}`, kind: i < 5 ? "mcq" : i < 12 ? "numeric" : "code", languages: i < 12 ? [] : ["python"], companies: [], no: i + 1, module: Math.floor(i / 5) }));
+const HLD_LIST = { problems: HLD_PROBLEMS, course: { track: "hld", total: HLD_PROBLEMS.length, modules: modulesOf("hld") } };
 const EMPTY_WEB = { problems: [], course: { track: "web", total: 0, modules: [] } };
 
 const answer = (route: Route) => {
   const path = new URL(route.request().url()).pathname.split(`/practice/${SITE}`)[1]!;
   if (/^\/problems\/[^/]+\/submissions$/.test(path)) return route.fulfill({ json: { submissions: [{ id: "s1", language: "cpp", answer: "", status: "wrong_answer", passed: 22, total: 30, timeMs: 12, memoryKb: 900, createdAt: at(0, -90), inContest: false }] } });
   const family = new URL(route.request().url()).searchParams.get("family");
-  if (path === "/problems" && (family === "ml" || family === "web" || family === "fde" || family === "lld")) return route.fulfill({ json: { ml: ML_LIST, web: EMPTY_WEB, fde: FDE_LIST, lld: LLD_LIST }[family] });
+  if (path === "/problems" && (family === "ml" || family === "web" || family === "fde" || family === "lld" || family === "hld")) return route.fulfill({ json: { ml: ML_LIST, web: EMPTY_WEB, fde: FDE_LIST, lld: LLD_LIST, hld: HLD_LIST }[family] });
   const body = ANSWERS[path];
   return body === undefined ? route.fulfill({ status: 404, json: { error: "not_found", message: "Not here" } }) : route.fulfill({ json: body });
 };
@@ -296,6 +299,7 @@ const PAGES: readonly (readonly [name: string, path: string, ready: (page: Page)
   ["web", "web", (page) => expect(page.getByRole("heading", { level: 2, name: "No web problems yet" })).toBeVisible()],
   ["fde", "fde", (page) => expect(page.getByRole("region", { name: "The path" })).toBeVisible()],
   ["lld", "lld", (page) => expect(page.getByRole("region", { name: "The path" })).toBeVisible()],
+  ["hld", "hld", (page) => expect(page.getByRole("region", { name: "The path" })).toBeVisible()],
   ["potd", "potd", (page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
   ["contests", "contests", (page) => expect(page.getByRole("region", { name: "Warm up first" })).toBeVisible()],
   ["round", "contest/weekend-9/board", (page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],

@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-saree-shop-sticky-cart",
+  "version": 1,
+  "title": "Keep Each Saree Cart on Its Server",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "load-balancing",
+      "hashing"
+    ],
+    "patterns": [
+      "rendezvous-hashing",
+      "sticky-sessions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hash formula, contract and tests; the well-known idea of highest random weight (rendezvous) hashing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "A load balancer in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each of them is `visit <user>`, `up <server>` or `down <server>`.\n\n`score(user, server)` starts with `h = 0`. For each character of `user + \"/\" + server`, from left to right, it sets `h = (h + ord(character)) ** 2 % 1000003`. The last `h` is the score.",
+  "output_format": "For each `visit`, a line with the user's server, or `none`. For each `up` or `down`, a line with `moved` and then the users of the list, or `moved nobody` for an empty list.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- at most 100 lines are `up` or `down`, with at most 12 different servers\n- a name has 1 to 8 lower-case letters and digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every line gives one line of output, so there is always some.",
+    "ties": "Of equal scores, the smaller server name wins. Moved users are listed by their first visits.",
+    "no_answer": "With no server up, a visit prints `none`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-goes-back.py"
+      },
+      "expect": "WA",
+      "why": "Leaves every user where they are when a server comes up, so a server that was down for a minute stays empty while the others keep its load."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-to-the-neighbour.py"
+      },
+      "expect": "WA",
+      "why": "Sends all users of a lost server to one other server, which gets a double load at the worst moment."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remainder-of-the-hash.py"
+      },
+      "expect": "WA",
+      "why": "Takes the user's hash modulo the number of servers, so one lost server moves most users of the healthy ones too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-users-without-server.py"
+      },
+      "expect": "WA",
+      "why": "Does not remember a user who came while no server was up, so nobody hears that this user's cart has a home now."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Lets the server that comes up win when the scores are equal, so the same user gets different servers after different histories."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\nup amla\nup imli\nup kaju\nvisit asha\nvisit ravi\nvisit john\ndown kaju\nvisit asha\nvisit john\nvisit ravi\nup kaju\nvisit asha\n",
+          "expected": "moved nobody\nmoved nobody\nmoved nobody\nkaju\nimli\nkaju\nmoved asha john\nimli\namla\nimli\nmoved asha john\nkaju\n",
+          "explanation": "With `amla`, `imli`, `kaju`, `asha` scores 157431, 275107, 893900, `john` 335911, 72812, 514810 and `ravi` 496204, 781311, 476060. Without `kaju`, `asha` goes to `imli` and `john` to `amla`, each to the second best. `ravi` never moves."
+        },
+        {
+          "input": "7\nvisit ravi\nup amla\nup amla\ndown imli\nvisit ravi\nup imli\ndown amla\n",
+          "expected": "none\nmoved ravi\nmoved nobody\nmoved nobody\namla\nmoved ravi\nmoved nobody\n",
+          "explanation": "`ravi` comes while no server is up and is known from then on, so the first `up` moves him. The second `up amla` and the `down imli` change nothing. `imli` has the higher score, so `ravi` moves there, and losing `amla` moves nobody."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nvisit asha\n",
+          "note": "one visit, no server"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nup s1\nvisit u1\nvisit u2\ndown s1\nvisit u1\nup s1\nvisit u2\n",
+          "note": "the only server goes down and comes up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nup s13\nvisit u702\nup s30\nvisit u702\ndown s13\nvisit u702\n",
+          "note": "equal scores: the smaller name keeps the user"
+        },
+        {
+          "input": "6\nup s30\nvisit u702\nup s13\nvisit u702\nup s30\ndown s30\n",
+          "note": "equal scores: the smaller name takes the user"
+        },
+        {
+          "input": "10\nup s1\nvisit u9\nvisit u3\nvisit u7\nvisit u1\nvisit u9\ndown s1\nvisit u3\nvisit u5\nup s2\n",
+          "note": "the list follows the first visits, not the names or the last visits"
+        },
+        {
+          "input": "12\nup s1\nup s2\nup s3\nvisit u1\nvisit u2\nvisit u3\nvisit u4\nvisit u5\ndown s3\ndown s1\nup s3\nup s1\n",
+          "note": "a second server goes down before the first is back"
+        },
+        {
+          "input": "8\nvisit asha\nvisit tara\nup amla\nup kaju\nvisit asha\nvisit tara\ndown kaju\nvisit tara\n",
+          "note": "a known user moves without a visit, and the next visit shows it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          6,
+          4,
+          "dark"
+        ],
+        [
+          3,
+          60,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          10,
+          3,
+          "dark"
+        ],
+        [
+          5,
+          80,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          15,
+          2,
+          "dark"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          1500,
+          12,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          2000,
+          6,
+          "dark"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          300,
+          4,
+          "mix"
+        ],
+        [
+          10,
+          1500,
+          400,
+          3,
+          "dark"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one user and 3 servers with their scores. If the server with the smallest score goes down, does this user notice?",
+    "When a server goes down, only its own users look for another one. When it comes up, it can only win users for itself.",
+    "Keep a dict from user to server, filled at the first visit. In `down`, choose anew for the users of that server alone; in `up`, compare the new server with each user's present one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(u · s) per change, with u users and s servers",
+      "space": "O(u + s)",
+      "summary": "Remember no user's server. For each change work out the server of every known user before and after it, by sorting all servers, and compare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(u) per up, O(u + v · s) per down with v users on the lost server",
+      "space": "O(u + s)",
+      "summary": "Remember each user's server. A lost server sends only its own users to look again, and a new one is compared with each user's present server."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does \"highest score of user and server wins\" move so few users when a server is lost?",
+    "back": "The order of the other servers does not change for anybody. Only the lost server's users go to their second best, and they come back when it returns."
+  },
+  "related": [
+    "hld-bus-pass-servers-health",
+    "hld-gas-booking-weighted-turns",
+    "hld-video-server-least-watched"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har saree cart apne server par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line `visit <user>`, `up <server>` ya `down <server>` hai.\n\n`score(user, server)` `h = 0` se shuru hota hai. `user + \"/\" + server` ke har character ke liye, left se right, wo `h = (h + ord(character)) ** 2 % 1000003` karta hai. Aakhri `h` score hai.",
+      "output_format": "Har `visit` ke liye ek line: user ka server, ya `none`. Har `up` ya `down` ke liye ek line: `moved` aur phir list ke users, ya khaali list par `moved nobody`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- zyada se zyada 100 lines `up` ya `down` hain, zyada se zyada 12 alag servers ke saath\n- naam me 1 se 8 chhote letters aur digits hote hain",
+      "statement_rules": {
+        "output_when_empty": "Har line par output ki ek line hoti hai, isliye output hamesha hota hai.",
+        "ties": "Barabar scores me chhota server naam jeetta hai. Hile hue users pehli visit ke kram me hain.",
+        "no_answer": "Koi server up na ho to visit par `none` print hota hai."
+      },
+      "hints": [
+        "Ek user aur 3 servers unke scores ke saath lo. Sabse chhote score wala server down ho to kya is user ko pata chalta hai?",
+        "Server down ho to sirf uske apne users doosra server dhoondhte hain. Wo up ho to sirf apne liye users jeet sakta hai.",
+        "User se server tak ek dict rakho, jo pehli visit par bharta hai. `down` me sirf us server ke users ke liye phir chuno; `up` me naye server ko har user ke abhi wale server se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kisi user ka server yaad mat rakho. Har badlaav par har known user ka server pehle aur baad me nikalo, saare servers ko sort karke, aur milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har user ka server yaad rakho. Khoya hua server sirf apne users ko phir dhoondhne bhejta hai, aur naya server har user ke abhi wale server se milaya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`amla`, `imli`, `kaju` ke saath `asha` ke scores 157431, 275107, 893900 hain, `john` ke 335911, 72812, 514810 aur `ravi` ke 496204, 781311, 476060. `kaju` ke bina `asha` `imli` par aur `john` `amla` par jaata hai, har ek apne doosre best par. `ravi` kabhi nahi hilta."
+            },
+            {
+              "explanation": "`ravi` tab aata hai jab koi server up nahi, aur tab se known hai, isliye pehla `up` use hilata hai. Doosra `up amla` aur `down imli` kuch nahi badalte. `imli` ka score bada hai, isliye `ravi` wahan jaata hai, aur `amla` ke jaane se koi nahi hilta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "\"User aur server ka sabse bada score jeetta hai\" server khone par itne kam users kyun hilata hai?",
+        "back": "Baaki servers ka kram kisi ke liye nahi badalta. Sirf khoye hue server ke users apne doosre best par jaate hain, aur uske lautne par wapas aate hain."
+      }
+    }
+  }
+}

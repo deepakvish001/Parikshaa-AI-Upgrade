@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-fair-line-for-lecture-videos",
+  "version": 1,
+  "title": "A Fair Line for Lecture Videos",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "fairness"
+    ],
+    "patterns": [
+      "message-queue",
+      "round-robin",
+      "concurrency-limit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of round-robin turns among customers with a limit for each.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Queue pieces in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `cap`. Every other line is one of these:\n\n- `add <customer> <video>`\n- `take <t>`: a worker asks for a video. `t` is the name of this take, used once.\n- `done <t>` or `crash <t>`: the end of the work on take `t`. It comes at most once for a take. If take `t` got nothing, the program skips the line.",
+  "output_format": "For each `take`, a line with `t`, the customer and the video, or `t` and `nothing` for `None`. Other lines print nothing.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ cap ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "running videos of one customer at a time"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line is a `take`, nothing is printed.",
+    "ties": "There are no ties: the circle always has one order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-served-customer-stays-in-front.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the served customer at the front while it has videos, so a big institute gets turn after turn and the others wait."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-passed-over-goes-to-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Sends a customer that is at its limit to the end of the circle, so it loses its turn although it was served nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-crashed-video-goes-last.py"
+      },
+      "expect": "WA",
+      "why": "Treats a video that comes back after a crash like a new one, so it waits behind everything its customer has sent since."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-crash-keeps-the-slot.py"
+      },
+      "expect": "WA",
+      "why": "Does not lower the running count after a crash, so each dead worker takes one slot from its customer for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-comes-back-in-front.py"
+      },
+      "expect": "WA",
+      "why": "Gives a customer whose queue was empty a place at the front, so sending videos one at a time beats everyone who waits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\n2\nadd big v1\nadd big v2\nadd big v3\nadd tara v4\ntake t1\ntake t2\ntake t3\ntake t4\ndone t1\ntake t5\ntake t6\n",
+          "expected": "t1 big v1\nt2 tara v4\nt3 big v2\nt4 nothing\nt5 big v3\nt6 nothing\n",
+          "explanation": "After `v1` the customer `big` goes to the end, so `tara` is served next, ahead of `v2`. At `t4` `big` has 2 videos running, which is the cap. `done t1` frees a slot, and `t5` gets `v3`."
+        },
+        {
+          "input": "17\n1\nadd x v1\nadd x v2\nadd y v3\nadd z v4\ntake t1\ntake t2\ntake t3\nadd y v5\ncrash t1\ntake t4\ncrash t2\ntake t5\ntake t6\ndone t4\ntake t7\ntake t8\n",
+          "expected": "t1 x v1\nt2 y v3\nt3 z v4\nt4 x v1\nt5 y v3\nt6 nothing\nt7 x v2\nt8 nothing\n",
+          "explanation": "After `t1` the circle is y, z, x. `y` and `z` are served and leave it, so only `x` is left when `v5` brings `y` back behind it. The crash of `t1` frees the slot of `x` and puts `v1` ahead of `v2`; `x` keeps its place in front. After the crash of `t2`, `v3` is ahead of `v5`. At `t6` both `x` and `y` are at the cap."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\ntake t1\n",
+          "note": "nobody waits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1\nadd a v1\nadd a v2\ntake t1\ntake t2\ndone t1\ntake t3\n",
+          "note": "the cap of 1 is reached with the first video, and is free again after it ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13\n1\nadd a v1\nadd a v2\nadd b v3\nadd c v4\nadd d v5\ntake t1\ntake t2\ntake t3\nadd b v6\ndone t1\ntake t4\ntake t5\n",
+          "note": "a customer at its cap is passed over twice and is still first when its slot is free"
+        },
+        {
+          "input": "10\n5\nadd a v1\nadd b v2\nadd b v3\nadd c v4\ntake t1\nadd a v5\ntake t2\ntake t3\ntake t4\n",
+          "note": "a queue that empties and fills again joins at the end"
+        },
+        {
+          "input": "9\n3\nadd a v1\nadd a v2\nadd a v3\ntake t1\ntake t2\ncrash t1\ncrash t2\ntake t3\n",
+          "note": "two crashes of one customer: the video that crashed last is the first to go"
+        },
+        {
+          "input": "11\n1\nadd a v1\ntake t1\nadd b v2\nadd c v3\ncrash t1\ntake t2\ntake t3\ntake t4\ndone t2\ntake t5\n",
+          "note": "a crash brings a customer with an empty queue in at the end"
+        },
+        {
+          "input": "12\n1\ntake t1\nadd a v1\ndone t1\ntake t2\ncrash t2\ntake t3\ncrash t3\ntake t4\ncrash t4\ntake t5\ntake t6\n",
+          "note": "the end of a take that got nothing is skipped; three crashes of the same video"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          3,
+          "big"
+        ],
+        [
+          2,
+          40,
+          2,
+          4,
+          "crashes"
+        ],
+        [
+          3,
+          60,
+          1,
+          4,
+          "crashes"
+        ],
+        [
+          4,
+          60,
+          3,
+          3,
+          "big"
+        ],
+        [
+          5,
+          80,
+          2,
+          5,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          2000,
+          5,
+          40,
+          "big"
+        ],
+        [
+          7,
+          2000,
+          100,
+          300,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          2,
+          6,
+          "crashes"
+        ],
+        [
+          9,
+          1500,
+          1,
+          12,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One queue for all videos cannot be fair. What do you need for each customer, and what for all customers together?",
+    "Keep a queue of videos and a count of running ones for each customer, and one list of customers for the circle. Which calls change the circle?",
+    "A customer joins the circle only when its queue was empty. Write that as one small method and use it in `add` and in `crash`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "One flat list of all videos, and a stamp for each customer that says since when it stands in the circle. Each take searches everything for the smallest stamp."
+    },
+    {
+      "name": "optimal",
+      "time": "O(customers) for take, O(1) for the rest",
+      "space": "O(waiting videos + customers)",
+      "summary": "A queue and a running count for each customer, and one list of the customers that have work waiting. A take walks past the full customers without moving them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep one big customer from blocking a shared queue?",
+    "back": "Give each customer its own queue, let the customers take turns, and limit how many jobs of one customer run at the same time."
+  },
+  "related": [
+    "hld-lease-for-lab-reports",
+    "hld-leaf-photos-and-the-worker-pool",
+    "hld-wake-up-calls-on-trains"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lecture videos ke liye fair line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `cap` hai. Baaki har line inme se ek hai:\n\n- `add <customer> <video>`\n- `take <t>`: ek worker video maangta hai. `t` is take ka naam hai, jo ek hi baar aata hai.\n- `done <t>` ya `crash <t>`: take `t` ke kaam ka ant. Ek take ke liye ye zyada se zyada ek baar aata hai. Take `t` ko kuch nahi mila tha to program line chhod deta hai.",
+      "output_format": "Har `take` ke liye ek line: `t`, customer aur video, ya `None` par `t` aur `nothing`. Baaki lines kuch print nahi karti.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ cap ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line `take` nahi hai, kuch print nahi hota.",
+        "ties": "Barabari nahi hoti: circle ka hamesha ek hi order hai."
+      },
+      "hints": [
+        "Saare videos ki ek hi queue fair nahi ho sakti. Har customer ke liye kya chahiye, aur sab customers ke liye milakar kya?",
+        "Har customer ke liye videos ki ek queue aur running videos ki ginti rakho, aur circle ke liye customers ki ek list. Kaunsi calls circle ko badalti hain?",
+        "Customer circle me tabhi judta hai jab uski queue khaali thi. Ise ek chhota method banao aur `add` aur `crash` dono me use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare videos ki ek seedhi list, aur har customer par ek stamp ki wo circle me kab se khada hai. Har take sabse chhota stamp dhoondhne ke liye sab kuch dekhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har customer ki ek queue aur running ki ginti, aur un customers ki ek list jinka kaam waiting hai. Take poore bhare customers ko bina hilaye chhod kar aage badhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`v1` ke baad `big` end me jaata hai, isliye agla turn `tara` ka hai, `v2` se pehle. `t4` par `big` ke 2 videos running hain, jo cap hai. `done t1` ek slot khaali karta hai, aur `t5` ko `v3` milta hai."
+            },
+            {
+              "explanation": "`t1` ke baad circle y, z, x hai. `y` aur `z` ko turn milta hai aur wo nikal jaate hain, isliye jab `v5` `y` ko wapas laata hai tab wahan sirf `x` hai aur naya aane wala uske peeche judta hai. `t1` ka crash `x` ka slot khaali karta hai aur `v1` ko `v2` se aage rakhta hai; `x` apni jagah par, front me rehta hai. `t2` ke crash ke baad `v3` `v5` se aage hai. `t6` par `x` aur `y` dono cap par hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek bade customer ko shared queue rokne se kaise bachate ho?",
+        "back": "Har customer ko apni queue do, customers ko baari baari se turn do, aur tay karo ki ek customer ke kitne jobs ek saath chal sakte hain."
+      }
+    }
+  }
+}

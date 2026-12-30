@@ -21,6 +21,16 @@ const shown = async (language: RunRequest["language"], source: string): Promise<
   return test!.memoryKb!;
 };
 
+/**
+ * The middle of seven runs. A runtime's own memory is not the same from run to run: under gVisor an empty Node program
+ * shows 10 to 20 MB, so one run against one other missed the limits below about 4 times in 100.
+ */
+const usually = async (language: RunRequest["language"], source: string): Promise<number> => {
+  const runs: number[] = [];
+  for (let i = 0; i < 7; i++) runs.push(await shown(language, source));
+  return runs.sort((a, b) => a - b)[3]!;
+};
+
 /** A program of each language that holds and touches this many megabytes, and nothing else. */
 const HOLDS: Readonly<Record<string, (mb: number) => string>> = {
   c: (mb) => `#include <stdlib.h>\nint main(void){size_t n=${mb}u<<20;volatile char*p=malloc(n+1);for(size_t i=0;i<n;i+=4096)p[i]=1;return 0;}`,
@@ -42,11 +52,11 @@ describe.skipIf(!root)("the memory shown", () => {
   }, 30_000);
 
   it.each(Object.keys(HOLDS) as RunRequest["language"][])("%s: forty megabytes more are shown as forty megabytes more", async (language) => {
-    const none = await shown(language, HOLDS[language]!(0));
-    const forty = await shown(language, HOLDS[language]!(40));
+    const none = await usually(language, HOLDS[language]!(0));
+    const forty = await usually(language, HOLDS[language]!(40));
     expect(forty - none).toBeGreaterThan(32 * MB);
     expect(forty - none).toBeLessThan(52 * MB);
-  }, 30_000);
+  }, 120_000);
 
   it("counts what a script starts", async () => {
     expect(await shown("bash", "python3 -c 'x = b\"a\" * (60 << 20)'")).toBeGreaterThan(55 * MB);

@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-recipe-site-first-cache",
+  "version": 1,
+  "title": "What the recipe site caches first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-cache-patterns",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "databases"
+    ],
+    "patterns": [
+      "caching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Ways to use a cache",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-home-recipe-site",
+    "title": "The home cooks' recipe site",
+    "text": "In the evening the site's database is too busy. Its work at the peak:\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers share the visitors evenly. A cache can sit in each server's memory, or be shared, 1 ms away. Either has room for 10,000 recipes.\n- The cache only keeps what the servers put in; it cannot reach the database. Nothing expires unless a time is set.\n- At the peak, 9 of 10 recipe opens go to 5,000 **favourites**, all about equally. Regulars open each one many times a day.\n- From 2 to 4 pm the regulars are away. New visitors open 30,000 other recipes, once each.\n- After an edit, every reader must get the new text within 5 seconds.\n- A crash may lose at most the last 60 seconds of votes.\n- The database can take 100 vote updates a second. One update can add many votes to a recipe. Peak votes go to about 500 recipes."
+  },
+  "stem": "The team can put only one kind of data in the cache this week. Which one takes the most work off the database at the peak?",
+  "options": [
+    "The vote counts",
+    "The saved lists",
+    "The recipe text",
+    "The editors' report"
+  ],
+  "correct": 2,
+  "explanation": "Work on the database is **reads × time of one read**. For each second at the peak:\n\n- recipe text: 2,000 × 20 ms = 40,000 ms\n- vote counts: 2,000 × 1 ms = 2,000 ms\n- saved lists: 50 × 20 ms = 1,000 ms\n- report: 6,000 ms once in 3,600 s, under 2 ms\n\nThe recipe text is far ahead. It is also easy to keep: with 3 edits a day, a stored copy stays right for long, and 9 of 10 opens go to favourites that fit in the cache.\n\nLooking at one column alone misleads. The report is the slowest read, but it is rare. The vote counts are read as often, but each read is cheap and the count changes all the time.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "read just as often, but one read is only 1 ms, so all of them are 2,000 ms of work a second"
+    },
+    {
+      "option": 1,
+      "mistake": "one read costs 20 ms, but only 50 come in a second, which is 1,000 ms of work"
+    },
+    {
+      "option": 3,
+      "mistake": "the slowest single read, but it runs once an hour, so it is under 2 ms of work a second"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nwork = {\"The recipe text\": 2000 * 20, \"The vote counts\": 2000 * 1, \"The saved lists\": 50 * 20, \"The editors' report\": 6000 / 3600}\nprint(json.dumps({\"answer\": max(work, key=work.get)}))\n",
+  "revision_card": {
+    "front": "What should be cached first?",
+    "back": "The data with the most database work, reads × time of one read, that also changes rarely."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Recipe site sabse pehle kya cache kare",
+      "stem": "Is hafte team sirf ek tarah ka data cache me daal sakti hai. Peak par kaunsa data database ka sabse zyada kaam ghatayega?",
+      "passage": {
+        "id": "hld-home-recipe-site",
+        "title": "Ghar ke khaane ki recipe site",
+        "text": "Shaam ko site ka database bahut busy ho jaata hai. Peak par uska kaam (\"one read\" = ek read ka time, \"changes\" = badlaav):\n\n```text\ndata             reads      one read   changes\nrecipe text      2000/s     20 ms      3 edits a day\nvote counts      2000/s     1 ms       300 votes/s\nsaved lists      50/s       20 ms      10 a minute\neditors' report  1/hour     6000 ms    every hour\n```\n\n- 8 app servers visitors ko barabar baant lete hain. Cache har server ki apni memory me ho sakta hai, ya sabka ek shared cache, jo 1 ms door hai. Har server ke cache me 10,000 recipes ki jagah hai, aur shared cache me bhi 10,000 ki.\n- Cache me wahi rehta hai jo servers daalte hain. Cache khud database tak nahi pahunch sakta. Jab tak team time set na kare, kuch expire nahi hota.\n- Peak par 10 me se 9 recipe opens 5,000 **favourites** ke hote hain, aur har favourite lagbhag barabar baar khulti hai. Regulars (roz aane wale) har favourite ko din me kai baar kholte hain.\n- 2 se 4 pm tak regulars nahi aate. Us waqt naye visitors 30,000 doosri recipes kholte hain, aur har recipe bas ek baar khulti hai.\n- Edit ke baad har reader ko 5 seconds ke andar naya text milna chahiye.\n- Crash ho to zyada se zyada aakhri 60 seconds ke votes khone ki ijaazat hai.\n- Database ek second me 100 vote updates le sakta hai. Ek update ek recipe me kai votes jod sakta hai. Peak par votes lagbhag 500 recipes par aate hain."
+      },
+      "options": [
+        "Vote counts",
+        "Saved lists",
+        "Recipe text",
+        "Editors' report"
+      ],
+      "explanation": "Database ka kaam = **reads × ek read ka time**. Peak par har second ka hisaab:\n\n- recipe text: 2,000 × 20 ms = 40,000 ms\n- vote counts: 2,000 × 1 ms = 2,000 ms\n- saved lists: 50 × 20 ms = 1,000 ms\n- report: 3,600 s me ek baar 6,000 ms, yaani 2 ms se kam\n\nRecipe text sabse bahut aage hai. Use rakhna bhi aasaan hai: din me 3 edits hain, isliye rakhi hui copy der tak sahi rehti hai, aur 10 me se 9 opens un favourites ke hain jo cache me aa jaate hain.\n\nSirf ek column dekhoge to galti hogi. Report sabse dheema read hai, par kabhi kabhi hi chalta hai. Vote counts utni hi baar padhe jaate hain, par har read sasta hai aur ginti hamesha badalti rehti hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "utni hi baar padhe jaate hain, par ek read sirf 1 ms ka hai, isliye sab milakar second me 2,000 ms ka kaam hai"
+        },
+        {
+          "option": 1,
+          "mistake": "ek read 20 ms ka hai, par second me sirf 50 aate hain, yaani 1,000 ms ka kaam"
+        },
+        {
+          "option": 3,
+          "mistake": "akela sabse dheema read, par ghante me ek baar chalta hai, yaani second me 2 ms se bhi kam kaam"
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse pehle kya cache karein?",
+        "back": "Wo data jiska database par kaam (reads × ek read ka time) sabse zyada ho aur jo kam badalta ho."
+      }
+    }
+  }
+}

@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-uniform-shop-order-key",
+  "version": 1,
+  "title": "One Uniform Order, However Often Sent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "idempotency",
+      "retries"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "request-deduplication"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of an idempotency key sent with a request.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "The same request twice",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `keep`. Every other line is one of these:\n\n- `stock <item> <count>`: this many pieces of the item are added to the shop, which starts empty.\n- `down` or `up`: the shop stops, or works again. It starts working.\n- `ask <now> <sender> <key> <body>`: a request. The body is a JSON object without spaces, with the fields `item` and `count`.\n\nThe shop makes an order when it has `count` pieces, else it answers `sold out` and takes none, and numbers its orders 1, 2, 3 and so on.",
+  "output_format": "For each `ask`, a line with the text that `handle` returned. At the end, a line `orders` and the number of orders the shop has made.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ keep ≤ 10^6`\n- `0 ≤ now ≤ 10^6`\n- `1 ≤ count ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `ask` line, only the last line is printed.",
+    "ties": "Several requests may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-body.py"
+      },
+      "expect": "WA",
+      "why": "Gives the kept answer to any request with a known key, so a parent who asks for something else is told that it was ordered."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-texts.py"
+      },
+      "expect": "WA",
+      "why": "Compares the bodies as texts, so an honest repeat whose fields come in another order is refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-key-without-sender.py"
+      },
+      "expect": "WA",
+      "why": "Looks up the key alone, so a parent gets the answer that belongs to another family."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-success-kept.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only answers of orders that were made, so a repeat of a sold out request may order after all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeat-makes-it-longer.py"
+      },
+      "expect": "WA",
+      "why": "Counts the time from the last repeat, so an app that keeps asking never gets its key free."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n60\nstock shirt 5\nask 0 asha k1 {\"item\":\"shirt\",\"count\":2}\nask 9 asha k1 {\"item\":\"shirt\",\"count\":2}\nask 20 asha k2 {\"item\":\"shirt\",\"count\":2}\nask 21 asha k3 {\"item\":\"shirt\",\"count\":2}\nask 60 asha k1 {\"item\":\"shirt\",\"count\":1}\n",
+          "expected": "order 1\norder 1\norder 2\nsold out\norder 3\norders 3\n",
+          "explanation": "The repeat at 9 gets the first answer and no second order is made. `k2` and `k3` are new keys; for `k3` only 1 shirt is left. At 60 the answer of `k1` is 60 seconds old, so `k1` is new again and the last shirt is ordered."
+        },
+        {
+          "input": "12\n100\nstock tie 1\ndown\nask 1 ravi k1 {\"item\":\"tie\",\"count\":2}\nup\nask 2 ravi k1 {\"item\":\"tie\",\"count\":2}\nstock tie 4\nask 3 ravi k1 {\"count\":2,\"item\":\"tie\"}\nask 4 ravi k1 {\"item\":\"tie\",\"count\":1}\nask 5 meena k1 {\"item\":\"tie\",\"count\":1}\ndown\nask 6 meena k1 {\"item\":\"tie\",\"count\":1}\n",
+          "expected": "try again\nsold out\nsold out\nkey used\norder 1\norder 1\norders 1\n",
+          "explanation": "The first try reaches a closed shop, so nothing is kept. The next gets `sold out`, and that answer stays although new ties come. Another count is another body. Meena's `k1` is not Ravi's, and her repeat is answered even while the shop is down."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\nask 0 asha k1 {\"item\":\"tie\",\"count\":1}\n",
+          "note": "one request to an empty shop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n10\nstock tie 9\nask 5 asha k1 {\"item\":\"tie\",\"count\":1}\nask 14 asha k1 {\"item\":\"tie\",\"count\":1}\nask 15 asha k1 {\"item\":\"tie\",\"count\":1}\n",
+          "note": "one second before the end of the time, and exactly at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n10\nstock tie 9\nask 0 asha k1 {\"item\":\"tie\",\"count\":1}\nask 6 asha k1 {\"item\":\"tie\",\"count\":1}\nask 9 asha k1 {\"item\":\"tie\",\"count\":1}\nask 12 asha k1 {\"item\":\"tie\",\"count\":1}\n",
+          "note": "a repeat does not make the time longer"
+        },
+        {
+          "input": "7\n50\nstock tie 9\ndown\nask 0 asha k1 {\"item\":\"tie\",\"count\":1}\nup\nask 1 asha k1 {\"item\":\"tie\",\"count\":2}\nask 2 asha k1 {\"item\":\"tie\",\"count\":1}\n",
+          "note": "the shop is down at first: the key may then come with another body"
+        },
+        {
+          "input": "5\n50\nstock belt 9\nask 0 ravi k1 {\"item\":\"belt\",\"count\":1}\nask 1 ravi k1 {\"item\":\"belt\",\"count\":3}\nask 2 ravi k1 {\"count\":1,\"item\":\"belt\"}\n",
+          "note": "a refused body changes nothing: the first body still gets its answer"
+        },
+        {
+          "input": "6\n10\nask 0 ravi k1 {\"item\":\"belt\",\"count\":1}\nstock belt 3\nask 9 ravi k1 {\"item\":\"belt\",\"count\":1}\nask 10 ravi k1 {\"item\":\"belt\",\"count\":1}\nask 19 ravi k1 {\"item\":\"belt\",\"count\":1}\n",
+          "note": "sold out is kept, and is asked anew when its time is over"
+        },
+        {
+          "input": "6\n90\nstock shirt 5\nask 0 asha k1 {\"item\":\"shirt\",\"count\":1}\nask 0 ravi k1 {\"item\":\"shirt\",\"count\":2}\nask 0 meena k1 {\"item\":\"shirt\",\"count\":3}\nask 1 ravi k1 {\"item\":\"shirt\",\"count\":2}\n",
+          "note": "the same key from 3 families"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          9,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          20,
+          "few"
+        ],
+        [
+          3,
+          40,
+          12,
+          "down"
+        ],
+        [
+          4,
+          60,
+          30,
+          "few"
+        ],
+        [
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          200,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          40,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          300,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          15,
+          "down"
+        ],
+        [
+          10,
+          1500,
+          1000,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you know about the first request to judge the second? Its answer alone is not enough.",
+    "Look a request up by its sender and its key together, and keep the body, the answer and the time.",
+    "Keep something only after `work` has returned. Compare the bodies after `json.loads`, not as texts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per request",
+      "space": "O(q)",
+      "summary": "Keep a list of all requests that reached the shop and read it from the end for each new one. Right, but each request costs more than the last."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per request",
+      "space": "O(k) for k kept keys",
+      "summary": "One dictionary from sender and key to the body, the answer and the time. A look before the work, a note after it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a server keep with an idempotency key, and what does it answer to a repeat?",
+    "back": "The body and the answer, under sender and key, for a fixed time. The same body gets the first answer again; another body is refused."
+  },
+  "related": [
+    "hld-savings-group-ledger",
+    "hld-gas-cylinder-two-phones",
+    "hld-milk-slips-to-dairy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Uniform ka order ek, bheja kitni bhi baar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `keep` hai. Baaki har line inme se ek hai:\n\n- `stock <item> <count>`: item ke itne pieces shop me jud jaate hain, jo khaali shuru hoti hai.\n- `down` ya `up`: shop ruk jaati hai, ya phir chalne lagti hai. Shuru me wo chalti hai.\n- `ask <now> <sender> <key> <body>`: ek request. Body bina space ka JSON object hai, jisme fields `item` aur `count` hain.\n\nShop order tab banati hai jab uske paas `count` pieces hon, warna `sold out` kehti hai aur kuch nahi leti, aur apne orders ko 1, 2, 3 aur aage number deti hai.",
+      "output_format": "Har `ask` ke liye ek line, wo text jo `handle` ne lautaya. Ant me ek line `orders` aur shop ke banaye orders ki ginti.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ keep ≤ 10^6`\n- `0 ≤ now ≤ 10^6`\n- `1 ≤ count ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi `ask` line na ho, to sirf aakhri line print hoti hai.",
+        "ties": "Kai requests ka samay ek ho sakta hai; wo usi order me chalti hain jisme di gayi hain."
+      },
+      "hints": [
+        "Doosri request ko parakhne ke liye pehli ke baare me kya pata hona chahiye? Sirf uska jawab kaafi nahi.",
+        "Request ko uske sender aur key dono se dhoondho, aur body, jawab aur samay rakho.",
+        "Kuch bhi tabhi rakho jab `work` laut aaye. Bodies ko `json.loads` ke baad milao, text ki tarah nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shop tak pahunchi saari requests ki list rakho aur har nayi ke liye use ant se padho. Sahi hai, par har request pichhli se mehngi hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek dictionary, sender aur key se body, jawab aur samay tak. Kaam se pehle dekho, kaam ke baad likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Samay 9 wale repeat ko pehla jawab milta hai aur doosra order nahi banta. `k2` aur `k3` nayi keys hain; `k3` ke liye sirf 1 shirt bachi hai. Samay 60 par `k1` ka jawab 60 seconds purana hai, isliye `k1` phir nayi hai aur aakhri shirt order ho jaati hai."
+            },
+            {
+              "explanation": "Pehli request ke waqt shop band hai, isliye kuch nahi rakha jaata. Agli ko `sold out` milta hai, aur nayi ties aane par bhi wahi jawab rehta hai. Alag count matlab alag body. Meena ki `k1` Ravi ki nahi hai, aur uske repeat ka jawab shop band hone par bhi milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Idempotency key ke saath server kya rakhta hai, aur repeat ko kya jawab deta hai?",
+        "back": "Body aur jawab, sender aur key ke naam par, tay samay tak. Wahi body ko pehla jawab phir milta hai; alag body mana hoti hai."
+      }
+    }
+  }
+}

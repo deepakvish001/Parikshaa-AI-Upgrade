@@ -448,8 +448,8 @@ export const HARD = {
 
 /** NumPy and pandas take most of a second to start, so their problems have fewer tests, each with several cases in it. */
 export const LIBRARY = { total: 18, random_small: 5, random_large: 2, anti: 2 };
-/** FDE and LLD Problems (docs/content/SESSION-BRIEF-FDE.md, SESSION-BRIEF-LLD.md) are held to the same: each test holds many cases, whole records or a long day of calls. */
-const fewTests = (place) => place.library !== undefined || ["fde", "lld"].includes(place.of?.family);
+/** FDE, LLD and HLD Problems (docs/content/SESSION-BRIEF-FDE.md, SESSION-BRIEF-LLD.md, SESSION-BRIEF-HLD.md) are held to the same: each test holds many cases, whole records or a long day of calls. */
+const fewTests = (place) => place.library !== undefined || ["fde", "lld", "hld"].includes(place.of?.family);
 
 /** What is missing for HARD, as one line, or null. */
 export function tooEasy(level, plan, solutions, language = false, library = false) {
@@ -625,16 +625,41 @@ function dryRun(body, id) {
 /** A tolerance is never narrower than two steps of the last decimal the reference prints: content-tolerance.mjs. */
 const checkerOf = (kind = "exact", program = "") => (["exact", "tokens", "unordered"].includes(kind) ? { kind } : Number(kind) > 0 ? { kind: "numbers", tolerance: toleranceFor(Number(kind), program) } : bad(`meta: checker ${kind}`));
 
+/**
+ * A design problem (HLD Problems, docs/content/SESSION-BRIEF-HLD.md): `=== sim` holds the simulator, `simulate(need, design)`, and
+ * `report(need, design)`, which says of each need whether the design holds it. A line `#@ sim` in a Python part stands for it, so the
+ * learner's program, the brute, the generator and the checker all send the same traffic. Many designs are right: the checker
+ * (docs/content/tools/hld_checker.py) reads the design the program printed and runs it again, whatever the program says of it.
+ */
+function simulated(parts) {
+  const sim = parts.find((p) => p.name === "sim");
+  if (sim === undefined) return parts;
+  if (parts.some((p) => p.name === "checker")) bad('a "=== sim" part brings its own checker: no "=== checker"');
+  for (const name of ["simulate", "report"]) if (!new RegExp(`^def ${name}\\(need, design\\):`, "m").test(sim.body)) bad(`sim: no "def ${name}(need, design):"`);
+  const tool = (name) => readFileSync(join(ROOT, "docs", "content", "tools", name), "utf8").trimEnd();
+  const whole = `${tool("hld_kit.py")}\n\n\n${sim.body.trim()}`;
+  if (!/^#@ sim$/m.test(parts.find((p) => p.name === "py")?.body ?? "")) bad('py: no line "#@ sim" where the simulator goes');
+  const put = (body) => body.replace(/^#@ sim$/gm, () => whole);
+  return [...parts.map((p) => (["py", "brute", "wrong", "gen"].includes(p.name) ? { ...p, body: put(p.body) } : p)), { name: "checker", words: [], body: tool("hld_checker.py").replace(/^#@ sim$/m, () => whole) }];
+}
+
+/** HLD Problems: the first line of an input is the number of lines after it, in every written test. */
+function countedLines(input, where) {
+  const [first, ...rest] = input.replace(/\n$/, "").split("\n");
+  if (!/^\d+$/.test(first)) bad(`${where}: the first line is the number of lines after it, not "${first.slice(0, 30)}"`);
+  if (Number(first) !== rest.length) bad(`${where}: the first line says ${first}, and ${rest.length} lines follow`);
+}
+
 /** The item's files, by path inside its folder. `place` is its chapter's stage, module and base. */
 export function make(text, place, { runSamples = true } = {}) {
-  const parts = parse(text);
+  const parts = simulated(parse(text));
   const one = (name, optional = false) => {
     const found = parts.filter((p) => p.name === name);
     if (found.length > 1) bad(`"=== ${name}" is there ${found.length} times`);
     if (found.length === 0 && !optional) bad(`no "=== ${name}" part`);
     return found[0]?.body ?? null;
   };
-  const known = new Set(["meta", "viz", "statement.en", "statement.hg", "input.en", "input.hg", "output.en", "output.hg", "constraints", "constraints.hg", "vars", "rules.en", "rules.hg", "hints.en", "hints.hg", "brute", "optimal", "card.en", "card.hg", "editorial.en", "editorial.hg", "py", "cpp", "java", "c", "js", "sh", "wrong", "gen", "valid", "checker", "classes", "dry", "sample", "tests", "args"]);
+  const known = new Set(["meta", "viz", "statement.en", "statement.hg", "input.en", "input.hg", "output.en", "output.hg", "constraints", "constraints.hg", "vars", "rules.en", "rules.hg", "hints.en", "hints.hg", "brute", "optimal", "card.en", "card.hg", "editorial.en", "editorial.hg", "py", "cpp", "java", "c", "js", "sh", "wrong", "gen", "valid", "checker", "sim", "classes", "dry", "sample", "tests", "args"]);
   for (const p of parts) if (!known.has(p.name)) bad(`"=== ${p.name}" is not a part of the format`);
 
   const meta = keyed(one("meta"), "meta");
@@ -732,6 +757,8 @@ export function make(text, place, { runSamples = true } = {}) {
   for (const p of parts.filter((x) => x.name === "args")) {
     plan.push({ group: p.words[0], hidden: true, ...(p.words[1] === "nobrute" ? { brute: false } : {}), gen: "gen", args: lines(p.body).map((row) => row.trim().split(/\s+/).map((x) => (/^-?\d+$/.test(x) ? Number(x) : x))) });
   }
+
+  if (place.of?.family === "hld") for (const g of plan) for (const [i, t] of (g.tests ?? []).entries()) countedLines(t.input, `${g.group} ${i + 1}`);
 
   const vars = lines(one("vars")).map((row) => {
     const m = /^(\S+) (int|int64|float|string|char|bool)(?: (\S+) (\S+))?(?: # (.*))?$/.exec(row.trim()) ?? bad(`vars: "${row}" is not "name type min max # note"`);
@@ -875,8 +902,8 @@ export function trackManifest(folder) {
       ...like.manifest,
       ...(track.language === "web" ? WEB_MANIFEST : {}),
       bundle_id: track.slug,
-      title: track.family === "web" ? `Web problems: ${track.title}` : track.family === "fde" ? `FDE problems: ${track.title}` : track.family === "lld" ? `LLD problems: ${track.title}` : track.title,
-      created_on: ["fde", "lld"].includes(track.family) ? "2026-12-29" : "2026-12-28",
+      title: track.family === "web" ? `Web problems: ${track.title}` : track.family === "fde" ? `FDE problems: ${track.title}` : track.family === "lld" ? `LLD problems: ${track.title}` : track.family === "hld" ? `HLD problems: ${track.title}` : track.title,
+      created_on: ["fde", "lld", "hld"].includes(track.family) ? "2026-12-29" : "2026-12-28",
       tracks: [{ slug: track.slug, title: track.title, description: track.description, modules: track.modules.map((m) => m.title), translations: { "hi-Latn": { title: track.title_hg, description: track.description_hg, modules: track.modules.map((m) => m.title_hg) } } }],
     },
   };

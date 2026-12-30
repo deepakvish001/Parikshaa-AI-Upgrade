@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-trek-letter-never-sent",
+  "version": 1,
+  "title": "Bookings that never got a letter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-across-services",
+  "tags": {
+    "topics": [
+      "system-design",
+      "microservices",
+      "messaging"
+    ],
+    "patterns": [
+      "outbox",
+      "dual-write"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "One action, many services",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-weekend-trek",
+    "title": "A weekend trek",
+    "text": "A club sells 20 seats on each weekend trek. A booking service makes each booking by calling three other services, each with its own database. Payment and insurance belong to other companies. These are all the calls there are:\n\n- **Seat:** `take` keeps a seat until `release` gives it back.\n- **Payment:** `charge` takes the money. `refund` returns all of it, on any day.\n- **Insurance:** `issue` makes a policy, valid till the trek ends.\n- `take`, `charge` and `issue` can each be refused: trek full, card declined, health form rejected.\n- Any service can be down for a few minutes. Repeating a call with the same booking number has no second effect.\n- `issue` mostly answers in 3 seconds, but sometimes takes 10 minutes.\n- Nobody treks without a policy. The club pays the insurer for every policy made.\n- When a booking cannot be completed, the person gets all the money back without asking.\n- The booking service saves a completed booking in its own database, then sends an event to a queue. The mail service reads the queue and sends the joining letter. The queue has never lost an event that it accepted."
+  },
+  "stem": "Last month 9 completed bookings got no joining letter. All 9 are in the booking database, and none of their events is in the queue's records. Each was saved just before a restart of the booking service. A letter must also never go out for a booking that is not saved. Which change cures this?",
+  "options": [
+    "Send the event to the queue first, and save the booking once the queue accepts it",
+    "Keep the event in memory after the save, and resend it until the queue accepts it",
+    "Save the event in the booking's own transaction, and let a repeating job send it",
+    "Send the event inside the open transaction, and commit it once the queue accepts it"
+  ],
+  "correct": 2,
+  "explanation": "The booking service writes to two places, its database and the queue, and nothing joins the two writes. A restart after the first write means that the second never happens. The queue is not to blame: it never got these events.\n\nChanging the order only changes what is lost. Send first, and a restart leaves a letter without a booking. Sending inside the open transaction is the same thing: the event is out before the commit.\n\nThe cure is to write to **one** place. The booking and a row for its event go into the same database in one transaction, so both are there or neither is. This table is called an **outbox**. A job reads it, sends each event and marks it as sent.\n\nThe job may stop between sending and marking, and then send again. So the mail service should skip a booking number that it has already handled.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a restart between the two now sends a letter for a booking that is not saved"
+    },
+    {
+      "option": 1,
+      "mistake": "the restart that stops the sending also wipes the memory, so the event is lost as before"
+    },
+    {
+      "option": 3,
+      "mistake": "the queue is outside the transaction; a restart before the commit leaves a letter with no booking"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Saving a row and sending its event: how to never lose either?",
+    "back": "Save the event in the same transaction (outbox); a job sends it, maybe twice."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bookings jinka letter kabhi nahi gaya",
+      "stem": "Pichhle mahine 9 poori hui bookings ko joining letter nahi mila. Saari 9 booking database me hain, aur unme se kisi ka event queue ke records me nahi hai. Har ek booking service ke restart se theek pehle save hui thi. Jo booking save nahi hui, uska letter bhi kabhi nahi jaana chahiye. Kaunsa badlaav ise theek karta hai?",
+      "passage": {
+        "id": "hld-weekend-trek",
+        "title": "Weekend ka trek",
+        "text": "Ek club har weekend trek par 20 seats bechta hai. Booking service har booking teen doosri services ko call karke banati hai, aur har ek ka apna database hai. Payment aur insurance doosri companies ki hain. Kul itni hi calls hain:\n\n- **Seat:** `take` ek seat rakhti hai, jab tak `release` use wapas na de.\n- **Payment:** `charge` paise leti hai. `refund` poore paise lautati hai, kisi bhi din.\n- **Insurance:** `issue` policy banati hai, jo trek khatam hone tak chalti hai.\n- `take`, `charge` aur `issue`, teeno reject ho sakti hain: trek full ho, card decline ho jaaye, ya health form pass na ho.\n- Koi bhi service kuch minute ke liye band ho sakti hai. Usi booking number se call dobara karo, to bhi kaam ek hi baar hota hai.\n- `issue` aksar 3 seconds me jawab deti hai, par kabhi 10 minutes lagte hain.\n- Bina policy ke koi trek par nahi jaata. Har bani hui policy ke paise club insurer ko deta hai.\n- Booking poori na ho paaye, to customer ko bina maange saare paise wapas milte hain.\n- Booking service poori hui booking apne database me save karti hai, phir queue me ek event bhejti hai. Mail service queue padh kar joining letter bhejti hai. Queue ne jo event le liya, wo aaj tak kabhi nahi khoya."
+      },
+      "options": [
+        "Pehle event queue me bhejo, aur jab queue use le le, tab booking save karo",
+        "Save ke baad event ko memory me rakho, aur jab tak queue use na le, dobara bhejte raho",
+        "Event ko booking ke hi transaction me save karo, aur baar baar chalne wali job use bheje",
+        "Khule transaction ke andar event bhejo, aur jab queue use le le, tab commit karo"
+      ],
+      "explanation": "Booking service do jagah likhti hai, apne database me aur queue me, aur in writes ko kuch bhi nahi jodta. Pehle write ke baad restart hua, to doosra kabhi hota hi nahi. Galti queue ki nahi: use ye events mile hi nahi.\n\nOrder badalne se sirf ye badalta hai ki kya khoyega. Pehle bhejo, to restart par letter hai aur booking nahi. Khule transaction ke andar bhejna bhi wahi baat hai: event commit se pehle nikal chuka hai.\n\nIlaaj hai **ek hi** jagah likhna. Booking aur uske event ki row ek hi transaction me usi database me jaati hain, isliye ya dono hain ya koi nahi. Is table ko **outbox** kehte hain. Ek job ise padhti hai, har event bhejti hai aur sent likh deti hai.\n\nJob bhejne aur likhne ke beech ruk sakti hai, aur phir dobara bhejegi. Isliye mail service us booking number ko chhod de jise wo pehle nipta chuki hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "beech me restart hua to ab us booking ka letter jaayega jo save hi nahi hui"
+        },
+        {
+          "option": 1,
+          "mistake": "jo restart bhejna rokta hai wahi memory bhi mita deta hai, isliye event pehle ki tarah kho jaata hai"
+        },
+        {
+          "option": 3,
+          "mistake": "queue transaction ke bahar hai; commit se pehle restart hua to letter jaayega par booking nahi hogi"
+        }
+      ],
+      "revision_card": {
+        "front": "Row save karna aur event bhejna: kuch na khoye, kaise?",
+        "back": "Event ko usi transaction me save karo (outbox); job use bhejti hai, kabhi dobara bhi."
+      }
+    }
+  }
+}

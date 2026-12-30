@@ -1,5 +1,6 @@
 import type { AttemptProjection } from "./attempt.js";
 import type { Exam, ExamPolicy, McqQuestion, Question, QuestionId, Response } from "./domain.js";
+import { acceptsNumber } from "./numeric-answer.js";
 
 /**
  * Scoring, and the decision of which answers are worth a micro-viva.
@@ -59,12 +60,8 @@ export function scoreDeterministic(question: Question, answer: string): Question
       }
       return scored(chosen.size === 0 ? 0 : penalty(question.negativeMarks));
     }
-    case "numeric": {
-      const value = Number.parseFloat(answer.trim());
-      return Number.isFinite(value) && Math.abs(value - question.expected) <= question.tolerance
-        ? scored(question.maxScore)
-        : scored(penalty(question.negativeMarks));
-    }
+    case "numeric":
+      return scored(acceptsNumber(question, answer) ? question.maxScore : penalty(question.negativeMarks));
     case "short":
       // A take-home's work is behind its link, where no model can look: a person marks it.
       return question.takeHome === true

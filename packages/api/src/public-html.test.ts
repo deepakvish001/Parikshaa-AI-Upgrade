@@ -333,6 +333,21 @@ describe("the typefaces", () => {
     expect(early(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free"))).toEqual([TEXT_FONT]);
   });
 
+  it("are drawn with the header and the first section whole, not a part that moves when the rest is read", () => {
+    const waits = (html: string) => [...html.matchAll(/<link rel="expect" href="#([^"]*)" blocking="render">/g)].map((m) => m[1]);
+    const sections = (html: string) => [...html.matchAll(/<section id="([^"]*)"/g)].map((m) => m[1]);
+    const home = landingHtml(f, DEFAULT_PAGES.landing, live);
+    expect(sections(home)[0]).toBe("hero");
+    // The second section's start is the first one's end.
+    expect(waits(home)).toEqual([sections(home)[1]]);
+    expect(home.indexOf('rel="expect"')).toBeLessThan(home.indexOf("<body>"));
+    // Whichever sections staff have on; with one alone there is nothing to wait for.
+    const only = (...ids: string[]) => landingHtml(f, { ...DEFAULT_PAGES.landing, sections: DEFAULT_PAGES.landing.sections.map((s) => ({ ...s, on: ids.includes(s.id) })) }, live);
+    expect(waits(only("hero", "faq", "cta"))).toEqual(["faq"]);
+    expect(waits(only("hero", "cta"))).toEqual([]);
+    expect(waits(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free"))).toEqual([]);
+  });
+
   it("leave the landing page under 200 KB as it is sent", () => {
     const sent = gzipSync(landingHtml(f, DEFAULT_PAGES.landing, { ...live, home: full })).length + publicFont(CODE_FONT.split("/").at(-1)!)!.length;
     expect(sent).toBeLessThan(110_000);

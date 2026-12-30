@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-mandi-rates-next-page",
+  "version": 1,
+  "title": "The Next Page of Mandi Rates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "system-design",
+      "pagination",
+      "api"
+    ],
+    "patterns": [
+      "cursor-pagination",
+      "total-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of paging with a cursor over a sorted table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "API pieces in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size`. Every other line is one of these:\n\n- `add <id> <price>`: a row is added to the table.\n- `del <id>`: a row of the table is deleted.\n- `first <reader>`: the reader opens the list and gets the first page.\n- `next <reader>`: the reader asks for the next page. The program skips this line when the reader's last page was the end.",
+  "output_format": "For each page, a line with the reader's name, the ids (`-` when there are none), and `more` when a cursor came with it or `end` when `None` came. A cursor that is not a string of at most 40 characters prints `bad cursor`.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 50`\n- `1 ≤ id ≤ 10^6`, `1 ≤ price ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line asks for a page, print nothing. A page of an empty table is `-` and `end`.",
+    "ties": "Rows with equal prices stand with the smaller id first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-rows-seen.py"
+      },
+      "expect": "WA",
+      "why": "The cursor is the number of rows already shown, so a row added above shows a row twice and a deleted one hides a row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-alone-in-the-cursor.py"
+      },
+      "expect": "WA",
+      "why": "The cursor holds only the price, so the other rows with that price are never shown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-the-last-row.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the last row itself in the table and starts from the top again when that row has been deleted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n2\nadd 1 2100\nadd 2 2400\nadd 3 2100\nadd 4 1900\nadd 5 2100\nfirst ravi\ndel 2\nadd 6 2500\nnext ravi\nnext ravi\n",
+          "expected": "ravi 2 1 more\nravi 3 5 more\nravi 4 end\n",
+          "explanation": "The first page ends at row 1 with price 2100. Rows 3 and 5 have the same price and larger ids, so they come next. Row 6 was added above and is not shown to Ravi."
+        },
+        {
+          "input": "10\n2\nadd 8 1500\nadd 3 1500\nadd 9 1200\nfirst meena\ndel 8\ndel 9\nadd 5 1500\nnext meena\nfirst meena\n",
+          "expected": "meena 3 8 more\nmeena - end\nmeena 3 5 end\n",
+          "explanation": "Row 8, the last on the page, is deleted, but its place counts. Row 5 stands above that place and nothing is left below, so the page is empty. Opening the list again shows row 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\nfirst a\n",
+          "note": "a page of an empty table"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n3\nadd 1 10\nadd 2 20\nadd 3 30\nfirst a\nnext a\n",
+          "note": "the rows fill the page exactly, so there is no next page"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n2\nadd 5 7\nadd 3 7\nadd 1 7\nadd 4 7\nadd 2 7\nfirst a\nnext a\nnext a\n",
+          "note": "all prices equal, only the id orders them"
+        },
+        {
+          "input": "9\n1\nadd 1 50\nadd 2 50\nadd 3 50\nfirst a\ndel 1\nnext a\ndel 2\nnext a\n",
+          "note": "the last row of the page is deleted and the next ones have its price"
+        },
+        {
+          "input": "8\n2\nadd 1 90\nadd 2 80\nadd 3 70\nadd 4 60\nfirst a\ndel 1\nnext a\n",
+          "note": "a row above the reader's place is deleted"
+        },
+        {
+          "input": "9\n2\nadd 10 500\nadd 20 500\nadd 30 500\nfirst a\nadd 15 500\nadd 25 500\nnext a\nnext a\n",
+          "note": "rows are added just above and just below the place, with the same price"
+        },
+        {
+          "input": "10\n1\nadd 1 30\nadd 2 20\nadd 3 10\nfirst a\nnext a\nfirst b\nadd 4 25\nnext b\nnext a\n",
+          "note": "two readers stand at different places"
+        },
+        {
+          "input": "7\n1\nadd 7 1000000\nadd 8 999\nadd 9 1000\nfirst a\nnext a\nnext a\n",
+          "note": "a large price with a small one: numbers are compared, not words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          2,
+          3,
+          "top"
+        ],
+        [
+          2,
+          30,
+          1,
+          2,
+          "top"
+        ],
+        [
+          3,
+          40,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          40,
+          2,
+          1,
+          "top"
+        ],
+        [
+          5,
+          50,
+          2,
+          6,
+          "high"
+        ],
+        [
+          6,
+          30,
+          4,
+          3,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          20,
+          40,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          5,
+          1000,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          3,
+          5,
+          "top"
+        ],
+        [
+          10,
+          2000,
+          50,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose the cursor is the number of rows already seen. What does the reader see when a new row lands at the top?",
+    "The cursor has to name a place in the order, not a count. Is the price alone enough when three rows share it?",
+    "Put the price and the id of the last row into the cursor. A row belongs to the next pages when it comes after that pair in the order, whether that last row still exists or not."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · size) per page",
+      "space": "O(n)",
+      "summary": "For each place on the page, look through the whole table for the best row that comes after the last one shown."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per page",
+      "space": "O(n)",
+      "summary": "Sort by price and id, keep the rows after the pair in the cursor, and cut one page. A real table with an index in this order jumps to the place without a sort."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a page cursor hold, and why not a count of rows?",
+    "back": "The sort value and the id of the last row shown. A count points at another row as soon as one is added or deleted above; a place in the order does not move."
+  },
+  "related": [
+    "hld-portal-gateway-picks-service",
+    "hld-notice-feed-batch-loader"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandi ke bhaav ka agla page",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size` hai. Baaki har line inme se ek hai:\n\n- `add <id> <price>`: table me ek row judti hai.\n- `del <id>`: table ki ek row delete hoti hai.\n- `first <reader>`: reader list kholta hai aur use pehla page milta hai.\n- `next <reader>`: reader agla page maangta hai. Agar reader ka pichhla page hi aakhri page tha, to program is line ko chhod deta hai.",
+      "output_format": "Har page ke liye ek line: reader ka naam, ids (`-` jab koi id na ho), aur cursor aaya ho to `more`, `None` aaya ho to `end`. Jo cursor zyada se zyada 40 characters ki string nahi hai, uske liye `bad cursor` print hota hai.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ size ≤ 50`\n- `1 ≤ id ≤ 10^6`, `1 ≤ price ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line page nahi maangti, kuch print mat karo. Khaali table ka page `-` aur `end` hai.",
+        "ties": "Barabar price wali rows me chhota id pehle aata hai."
+      },
+      "hints": [
+        "Maan lo cursor ab tak dekhi rows ki ginti hai. Jab ek nayi row sabse upar aati hai, tab reader ko kya dikhta hai?",
+        "Cursor ko kram me ek jagah batani hai, ginti nahi. Jab teen rows ka price ek ho, to kya akela price kaafi hai?",
+        "Aakhri row ka price aur id cursor me rakho. Jo row kram me us pair ke baad aati hai wo agle pages ki hai, chaahe wo aakhri row ab ho ya na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Page ki har jagah ke liye poori table me wo sabse aage ki row dhoondho jo pichhli dikhayi row ke baad aati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Price aur id se sort karo, cursor ke pair ke baad ki rows rakho, aur ek page kaato. Asli table me isi kram ka index ho to wo bina sort ke seedhe us jagah pahunchti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla page row 1 par khatam hota hai, price 2100. Rows 3 aur 5 ka price wahi hai aur ids badi hain, isliye wo aage aati hain. Row 6 upar judi hai, isliye Ravi ko nahi dikhti."
+            },
+            {
+              "explanation": "Page ki aakhri row 8 delete ho gayi, par uski jagah maani jaati hai. Row 5 us jagah se upar hai aur neeche kuch nahi bacha, isliye page khaali hai. List phir se kholne par row 5 dikhti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Page cursor me kya hona chahiye, aur rows ki ginti kyun nahi?",
+        "back": "Aakhri dikhayi row ki sort value aur id. Upar koi row jude ya hate to ginti kisi aur row par pahunch jaati hai; kram me ek jagah nahi hilti."
+      }
+    }
+  }
+}

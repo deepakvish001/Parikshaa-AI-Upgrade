@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-bus-board-falls-back",
+  "version": 1,
+  "title": "The Bus Stop Board That Never Goes Blank",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "graceful-degradation",
+      "caching"
+    ],
+    "patterns": [
+      "fallback",
+      "stale-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of falling back in steps to an old copy and a default.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Failover and degradation in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `fresh stale pause`. The third has the timetable, as `stop=minutes` words. Every other line is `<now> <stop> <answer>`: somebody looks at the board of a stop. `<answer>` is what the service would say if it were called now: minutes, or `x` for a failure.",
+  "output_format": "For each look, a line with the stop, the minutes, the mark and how many times `track` was called for it.",
+  "constraints": "- `3 ≤ q ≤ 3002`, 1 to 20 stops\n- `0 ≤ fresh < stale ≤ 10000`, `1 ≤ pause ≤ 1000`\n- `0 ≤ now ≤ 10^6`, minutes from 0 to 99",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 3002,
+      "note": "lines after the first"
+    },
+    {
+      "name": "fresh",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "name": "stale",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "pause",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one look.",
+    "ties": "Several looks may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-copy-made-new.py"
+      },
+      "expect": "WA",
+      "why": "Saves the old copy again when it is shown, so its age starts from 0 and a number from the morning is shown all day as good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-kept-as-copy.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the timetable's number as if the service had said it, so the next person sees a guess with the mark `fresh`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Tests the copy with a plain `if`, so a bus that is 0 minutes away looks like no copy at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-pause.py"
+      },
+      "expect": "WA",
+      "why": "Calls the service at every look while it is ill, so each person waits for a failure and the service gets no rest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n10 60 20\nmandi=15 thana=12\n0 mandi 7\n10 mandi 6\n11 mandi x\n15 thana 4\n31 thana 5\n60 mandi x\n61 mandi 3\n",
+          "expected": "mandi 7 fresh 1\nmandi 7 fresh 0\nmandi 7 stale 1\nthana 12 default 0\nthana 5 fresh 1\nmandi 7 stale 1\nmandi 15 default 0\n",
+          "explanation": "The call at 11 fails, so nobody calls before 31, not even for `thana`. At 60 the copy of `mandi` is exactly 60 seconds old and may still be shown; at 61 it may not, and the pause that began at 60 forbids a call."
+        },
+        {
+          "input": "8\n5 30 4\nghat=20\n0 ghat 0\n6 ghat x\n9 ghat 8\n10 ghat x\n14 ghat 9\n19 ghat x\n",
+          "expected": "ghat 0 fresh 1\nghat 0 stale 1\nghat 0 stale 0\nghat 0 stale 1\nghat 9 fresh 1\nghat 9 fresh 0\n",
+          "explanation": "The copy taken at 0 says 0 minutes and is a real answer. At 9 the pause from 6 still holds, at 10 it is over. The new copy of 14 is 5 seconds old at 19, so the service is not called."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 1 1\na=9\n0 a x\n",
+          "note": "one look at a board, and the service is ill"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n3 8 2\na=40\n0 a 5\n3 a 6\n4 a x\n5 a 7\n8 a x\n9 a 1\n10 a 2\n",
+          "note": "exactly at each limit and one second after it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n10 50 5\na=33\n0 a x\n1 a 4\n5 a 4\n6 a x\n",
+          "note": "the timetable's number must not become a copy"
+        },
+        {
+          "input": "9\n2 10 1\na=25\n0 a 6\n4 a x\n7 a x\n9 a x\n10 a x\n11 a x\n12 a 3\n",
+          "note": "showing an old copy does not make it younger"
+        },
+        {
+          "input": "8\n1 20 6\na=11 b=22\n0 a x\n1 b 3\n5 b 3\n6 b 3\n7 a 2\n8 a x\n",
+          "note": "a failure for one stop stops the calls for the others"
+        },
+        {
+          "input": "5\n0 9 3\na=18\n0 a 0\n0 a 5\n2 a x\n",
+          "note": "a bus that is here, seen again as an old copy"
+        },
+        {
+          "input": "8\n0 5 4\na=10\n0 a x\n2 a x\n3 a x\n4 a 7\n5 a x\n7 a 1\n",
+          "note": "a skipped call does not start the pause again"
+        },
+        {
+          "input": "9\n1 6 3\na=30 b=31\n0 b x\n3 a 2\n5 a x\n7 b 8\n8 b 8\n9 b x\n11 a 4\n",
+          "note": "a good answer after the pause, then a new failure begins a new pause"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          1,
+          2,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          2,
+          3,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          3,
+          0,
+          9,
+          4,
+          "ill"
+        ],
+        [
+          4,
+          80,
+          2,
+          4,
+          15,
+          8,
+          "ill"
+        ],
+        [
+          5,
+          80,
+          3,
+          1,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          6,
+          80,
+          1,
+          5,
+          20,
+          12,
+          "ill"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          20,
+          30,
+          200,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          3000,
+          10,
+          5,
+          60,
+          40,
+          "ill"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2000,
+          3,
+          3,
+          14,
+          6,
+          "ill"
+        ],
+        [
+          10,
+          2000,
+          2,
+          2,
+          25,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each line of sample 1, say which of the four steps gave the answer. What had to be remembered for that?",
+    "A copy needs two things: the minutes, and the second they were taken. The pause needs one number for the whole board.",
+    "Write the steps as four `if`s from top to bottom, each with its own `return`. Look out for a bus that is 0 minutes away."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per look",
+      "space": "O(q)",
+      "summary": "Write every call of the service in a long list and search it backwards for each look. Right, but the list is read again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per look",
+      "space": "O(stops)",
+      "summary": "One copy with its second for each stop, and the second of the last failure for the whole board. The four steps are four checks in order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A service is ill. In which steps does a page fall back, and what must it always say?",
+    "back": "New copy, the service, an old copy up to an age limit, then a safe default. It must say which one was served, and must never save an old copy or a default as new."
+  },
+  "related": [
+    "hld-milk-cold-room-heartbeats",
+    "hld-temple-site-worker-shares"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus stop ka board jo khaali nahi hota",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `fresh stale pause` hai. Teesri me timetable hai, `stop=minutes` shabdon me. Baaki har line `<now> <stop> <answer>` hai: koi ek stop ka board dekhta hai. `<answer>` wo hai jo service abhi call hone par kahegi: minutes, ya failure ke liye `x`.",
+      "output_format": "Har baar dekhne par ek line: stop, minutes, mark aur uske liye `track` kitni baar call hua.",
+      "constraints": "- `3 ≤ q ≤ 3002`, 1 se 20 stops\n- `0 ≤ fresh < stale ≤ 10000`, `1 ≤ pause ≤ 1000`\n- `0 ≤ now ≤ 10^6`, minutes 0 se 99 tak",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek baar board hamesha dekha jaata hai.",
+        "ties": "Kai baar dekhne ka samay ek ho sakta hai; wo diye hue kram me hota hai."
+      },
+      "hints": [
+        "Sample 1 ki har line ke liye batao ki jawab kaunse step ne diya. Uske liye kya yaad rakhna pada?",
+        "Copy ko minutes chahiye, aur wo second bhi jab wo liye gaye. Pause ko poore board ke liye ek number chahiye.",
+        "Steps ko upar se neeche alag `if` ki tarah likho, har ek ka apna `return`. Us bus ka dhyan rakho jo 0 minutes door hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Service ki har call ek lambi list me likho aur har baar board dekhne par use peeche se khojo. Sahi hai, par list baar baar padhi jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stop ki ek copy apne second ke saath, aur poore board ke liye aakhri failure ka second. Chaaron steps kram se chaar checks hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "11 par call fail hoti hai, isliye 31 se pehle koi call nahi hoti, `thana` ke liye bhi nahi. 60 par `mandi` ki copy theek 60 seconds purani hai aur abhi dikh sakti hai; 61 par nahi, aur 60 par shuru hua pause call karne nahi deta."
+            },
+            {
+              "explanation": "0 par li gayi copy me 0 minutes hai; 0 bhi asli jawab hai. 9 par 6 wala pause abhi chal raha hai, 10 par khatam. 14 ki nayi copy 19 par 5 seconds purani hai, isliye service call nahi hoti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Service bimaar hai. Page kaunse steps me neeche utarta hai, aur use hamesha kya batana chahiye?",
+        "back": "Nayi copy, service, ek had tak purani copy, phir ek safe default. Use batana chahiye ki kaunsa diya gaya, aur purani copy ya default ko naya bana kar kabhi save nahi karna chahiye."
+      }
+    }
+  }
+}

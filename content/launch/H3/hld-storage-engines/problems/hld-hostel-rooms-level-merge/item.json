@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-hostel-rooms-level-merge",
+  "version": 1,
+  "title": "Merge the Hostel Room Lists Level by Level",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "storage-engine",
+      "lsm-tree"
+    ],
+    "patterns": [
+      "compaction",
+      "tombstone",
+      "merge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, level rule, numbers and tests; the well-known idea of leveled compaction with tombstones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Inside a storage engine",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `base grow`. Every other line is `show` or `flush` followed by one or more entries `<room>=<name>`, sorted by room; a name `-` is a delete mark (`None`).",
+  "output_format": "After each `flush`, one line with the number of entries of each level, from level 1 to the last level that is not empty. For each `show`, one line for each of these levels: its number, `:` and its entries, or `empty` if it has none. If all levels are empty, both print just `empty`. The program prints this from your `levels`; empty levels at the end of the list do no harm.",
+  "constraints": "- `2 ≤ q ≤ 1501`\n- `1 ≤ base ≤ 100`, `2 ≤ grow ≤ 10`\n- `1 ≤ room ≤ 10^6`\n- At most `20000` entries in all flush lines together\n- `name` has 1 to 8 small letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 1501,
+      "note": "lines after the first"
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "grow",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no level has an entry, a flush and a show print the word empty.",
+    "ties": "A flush may hold a delete mark for a room that was never given to anybody. The rules for marks are the same."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-marks-in-every-merge.py"
+      },
+      "expect": "WA",
+      "why": "Throws the delete marks away in every merge, so an older name on a deeper level comes back to life."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-only-the-next-level.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the level right below the target, so a name two levels down comes back when its mark is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-marks-above-anything.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every mark as long as some level below has entries at all, so marks that hide nothing fill the levels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-older-entry-wins.py"
+      },
+      "expect": "WA",
+      "why": "Takes the entry of the lower level when a room is on both sides, so a new student or a delete mark is lost in the merge."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-after-one-step.py"
+      },
+      "expect": "WA",
+      "why": "Moves level 1 into level 2 but never checks level 2, so the lower levels grow without a limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n2 2\nflush 101=asha 102=bina 103=chitra\nflush 102=- 205=dev\nflush 300=-\nshow\nflush 101=esha\nshow\n",
+          "expected": "0 3\n2 3\n2 3\n1: 102=- 205=dev\n2: 101=asha 102=bina 103=chitra\n0 3\n1: empty\n2: 101=esha 103=chitra 205=dev\n",
+          "explanation": "The levels may hold 2, 4, 8 entries. The mark of 102 stays on level 1 because level 2 goes from 101 to 103; the mark of 300 goes at once. The last flush makes level 1 too large. It is merged into level 2, and below that there is nothing, so the mark of 102 goes together with `bina`."
+        },
+        {
+          "input": "9\n1 2\nflush 10=asha 20=bina 30=chitra\nflush 20=-\nflush 25=-\nshow\nflush 5=dev\nflush 20=esha\nflush 40=-\nshow\n",
+          "expected": "0 0 3\n1 0 3\n0 2 3\n1: empty\n2: 20=- 25=-\n3: 10=asha 20=bina 30=chitra\n1 2 3\n0 0 4\n0 0 4\n1: empty\n2: empty\n3: 5=dev 10=asha 20=esha 30=chitra\n",
+          "explanation": "Level 2 is empty when the marks of 20 and 25 come there, but level 3 goes from 10 to 30, so both stay, also 25, which nobody has. The flush of 20 pushes everything into level 3, where the mark of 25 goes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2\nflush 7=-\nshow\n",
+          "note": "one mark and nothing stored"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n2 3\nflush 1=asha 2=bina\nshow\nflush 2=dev\nflush 3=esha\nshow\n",
+          "note": "exactly full, then one entry too many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n2 2\nflush 1=asha 2=bina 3=dev\nflush 1=- 2=-\nshow\nflush 3=-\nshow\nflush 4=gita\n",
+          "note": "a level becomes empty because all its rooms were given up"
+        },
+        {
+          "input": "6\n3 2\nflush 10=asha 20=bina 30=dev 40=gita\nflush 10=- 40=-\nshow\nflush 9=- 41=-\nshow\n",
+          "note": "the mark lies exactly on the first and the last room of the level below"
+        },
+        {
+          "input": "7\n1 3\nflush 5=asha 6=bina\nflush 5=-\nflush 5=dev\nshow\nflush 6=-\nshow\n",
+          "note": "a room is given up and given again before the merge"
+        },
+        {
+          "input": "8\n1 2\nflush 1=asha 2=bina 3=dev 4=gita\nflush 2=-\nflush 3=-\nshow\nflush 9=hari\nflush 8=isha\nshow\n",
+          "note": "a hole in the levels: level 2 is empty and level 3 still has the name"
+        },
+        {
+          "input": "5\n1 2\nflush 1=asha 2=bina 3=dev 4=gita 5=hari 6=isha 7=john 8=kiran 9=lata\nflush 3=- 4=- 5=-\nshow\nflush 1=lata\n",
+          "note": "one big flush runs through many levels"
+        },
+        {
+          "input": "9\n1 2\nflush 10=asha 11=bina 50=dev\nflush 30=-\nshow\nflush 31=gita\nshow\nflush 32=hari\nflush 33=isha\nshow\n",
+          "note": "a mark kept earlier becomes useless when it moves down"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          1,
+          2,
+          12,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          2,
+          2,
+          20,
+          4,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          1,
+          3,
+          25,
+          3,
+          50,
+          "zone"
+        ],
+        [
+          4,
+          40,
+          2,
+          2,
+          40,
+          5,
+          35,
+          "zone"
+        ],
+        [
+          5,
+          50,
+          1,
+          2,
+          30,
+          2,
+          45,
+          "zone"
+        ],
+        [
+          6,
+          50,
+          3,
+          2,
+          30,
+          4,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          1200,
+          20,
+          4,
+          3000,
+          16,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          1400,
+          5,
+          3,
+          1000000,
+          14,
+          30,
+          "zone"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          300,
+          2,
+          2,
+          80,
+          4,
+          45,
+          "zone"
+        ],
+        [
+          10,
+          400,
+          1,
+          3,
+          60,
+          3,
+          50,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 2 the mark of room 20 goes into level 2, where nobody has heard of room 20. What would a reader see if the mark were thrown away there?",
+    "Write one method for a merge. It needs the newer run, the older run and the levels below the target.",
+    "After a merge ask whether the target is too large now. If so, its run is the newer side of the next merge."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) per merge",
+      "space": "O(n)",
+      "summary": "Keep all entries in one flat list with their level and age. For a merge, sort the entries of the two levels by room and age, and take the first of each room."
+    },
+    {
+      "name": "optimal",
+      "time": "O(entries of the two levels) per merge",
+      "space": "O(entries)",
+      "summary": "Two fingers walk over the two sorted runs, the newer side wins a tie, and a mark is dropped only when it lies outside the ends of all levels below."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When may a compaction throw a tombstone away?",
+    "back": "When no level below the target may still hold the key. If the mark goes earlier, the older value below is no longer hidden and the deleted key comes back."
+  },
+  "related": [
+    "hld-mandi-rates-in-sorted-runs",
+    "hld-score-sheet-for-slow-readers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ke room ki lists ko level dar level milao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `base grow` hai. Baaki har line `show` hai ya `flush` aur uske baad ek ya zyada entries `<room>=<name>`, room ke hisaab se sorted; name `-` delete mark hai (`None`).",
+      "output_format": "Har `flush` ke baad ek line: har level ki entries ki ginti, level 1 se us aakhri level tak jo khaali nahi hai. Har `show` ke liye inhi levels me se har ek ki ek line: uska number, `:` aur uski entries, ya `empty` agar koi nahi. Saare levels khaali hon to dono sirf `empty` print karte hain. Program ye sab tumhare `levels` se print karta hai; list ke ant me khaali levels se koi nuksaan nahi.",
+      "constraints": "- `2 ≤ q ≤ 1501`\n- `1 ≤ base ≤ 100`, `2 ≤ grow ≤ 10`\n- `1 ≤ room ≤ 10^6`\n- Saari flush lines me milakar zyada se zyada `20000` entries\n- `name` me 1 se 8 chhote letters hain",
+      "statement_rules": {
+        "output_when_empty": "Jab kisi level me entry nahi hoti, flush aur show empty shabd print karte hain.",
+        "ties": "Flush me aise room ka delete mark ho sakta hai jo kabhi kisi ko mila hi nahi. Marks ke niyam wahi rehte hain."
+      },
+      "hints": [
+        "Sample 2 me room 20 ka mark level 2 me jaata hai, jahan room 20 ko koi nahi jaanta. Agar mark wahin phenk diya jaaye to padhne wale ko kya dikhega?",
+        "Merge ke liye ek method likho. Use naya run, purana run aur target ke neeche ke levels chahiye.",
+        "Merge ke baad poocho ki kya target ab zyada bada hai. Agar haan, to uska run agle merge ki nayi taraf hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari entries ek seedhi list me unke level aur umar ke saath rakho. Merge ke liye dono levels ki entries ko room aur umar se sort karo, aur har room ki pehli lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do ungliyan dono sorted runs par chalti hain, barabari par nayi taraf jeetti hai, aur mark tabhi hatta hai jab wo neeche ke saare levels ke ends ke bahar ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Levels me 2, 4, 8 entries ho sakti hain. 102 ka mark level 1 par rehta hai kyunki level 2 101 se 103 tak hai; 300 ka mark turant jaata hai. Aakhri flush level 1 ko zyada bada karta hai. Wo level 2 me merge hota hai, aur uske neeche kuch nahi, isliye 102 ka mark `bina` ke saath chala jaata hai."
+            },
+            {
+              "explanation": "Jab 20 aur 25 ke marks level 2 me aate hain to wo khaali hai, par level 3 10 se 30 tak hai, isliye dono rehte hain, 25 bhi, jo kisi ke paas nahi. 20 ka flush sab kuch level 3 me dhakelta hai, jahan 25 ka mark chala jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Compaction tombstone ko kab phenk sakta hai?",
+        "back": "Jab target ke neeche kisi bhi level me key ab ho hi nahi sakti. Mark pehle chala jaaye to neeche ki purani value chhupi nahi rehti aur delete hui key wapas aa jaati hai."
+      }
+    }
+  }
+}

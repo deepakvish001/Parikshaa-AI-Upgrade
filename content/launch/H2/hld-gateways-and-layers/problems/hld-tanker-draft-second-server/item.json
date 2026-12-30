@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-tanker-draft-second-server",
+  "version": 1,
+  "title": "The tanker booking that forgets itself",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-gateways-and-layers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "sessions",
+      "scaling"
+    ],
+    "patterns": [
+      "stateless-services",
+      "shared-store"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Gateways, proxies and layers",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-gulmohar-society-app",
+    "title": "The Gulmohar society app",
+    "text": "60 housing societies use one app. All its calls come to one address, and a gateway sends each call to one of six services by its path.\n\n```text\nphones, gate tablets --TLS--> gateway --plain HTTP--> services\n  /visitors   /dues     /complaints\n  /tanker     /notices  /parking\n```\n\n- After login, a caller gets a **signed token** with the flat number. Every call carries it in a header. Today each service has its own copy of the code that checks the signature and the expiry time.\n- Each service has its own database, with its records and each society's rules. The gateway can reach none of these databases.\n- A gate tablet opens one connection and keeps it for its whole 8-hour shift. For each tablet, the gateway keeps one connection to `/visitors` just as long.\n- The network between the gateway and the services is shared with other firms in the building.\n- Booking a water tanker takes three screens. The `/tanker` service keeps the half-filled booking, the **draft**, in its own memory until the last screen.\n- Every service is released once a day, at any hour. A release restarts its servers one after another."
+  },
+  "stem": "`/tanker` ran on one server. A second is added, and calls go to the two in turn. Now many residents see \"draft not found\" on the second screen, a few seconds after the first. Which change ends this error, also for a booking that is half done when a release starts?",
+  "options": [
+    "Send each resident always to the same server",
+    "Copy all drafts between the servers every minute",
+    "Let the app retry on the error until a server knows the draft",
+    "Keep drafts in a store outside both servers"
+  ],
+  "correct": 3,
+  "explanation": "The first screen puts the draft in the memory of the server that answered. The second screen may go to the other server, which has never seen it. With one server this fault was there too, but it showed only when a release restarted that server.\n\nSo there are two needs: any server can go on with a draft, and a draft outlives a restart. A store outside both servers gives both. Each screen reads the draft from there and writes it back. The servers themselves then hold nothing that matters, and a third one can be added without a thought.\n\nFixed servers and retries help only while the right server's memory lives. A copy every minute is too late for a screen that comes in seconds.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "this ends the error on normal days, but a release restarts that server and its memory, with the draft, is gone"
+    },
+    {
+      "option": 1,
+      "mistake": "the second screen comes a few seconds after the first, before the next copy"
+    },
+    {
+      "option": 2,
+      "mistake": "a retry can find the other server, but after a restart no server knows the draft"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Why is always sending a user to the same server not enough for sessions?",
+    "back": "The session still dies with that server's memory; a store outside the servers survives a restart."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tanker booking jo beech me hi kho jaati hai",
+      "stem": "`/tanker` ek server par chalti thi. Ab doosra joda gaya hai, aur calls baari-baari se dono par jaati hain. Ab kai residents ko pehli screen ke kuch second baad, doosri screen par \"draft not found\" dikhta hai. Kaunsa badlaav ye error khatam karega, us booking ke liye bhi jo release shuru hote waqt aadhi bhari hai?",
+      "passage": {
+        "id": "hld-gulmohar-society-app",
+        "title": "Gulmohar society app",
+        "text": "60 housing societies ek hi app istemal karti hain. Iski saari calls ek address par aati hain, aur ek gateway har call ko uske path ke hisaab se chhe services me se ek ko bhejta hai.\n\n```text\nphones, gate tablets --TLS--> gateway --plain HTTP--> services\n  /visitors   /dues     /complaints\n  /tanker     /notices  /parking\n```\n\n- Login ke baad caller ko ek **signed token** milta hai jisme flat number hota hai. Har call ke header me ye token jaata hai. Aaj har service ke paas signature aur expiry time jaanchne wale code ki apni copy hai.\n- Har service ka apna database hai, jisme uske records aur har society ke niyam hain. Gateway inme se kisi database tak nahi pahunch sakta.\n- Gate ka tablet ek connection kholta hai aur use poori 8 ghante ki shift tak rakhta hai. Har tablet ke liye gateway bhi `/visitors` tak ek connection utni hi der rakhta hai.\n- Gateway aur services ke beech ka network building ki doosri firms bhi istemal karti hain.\n- Water tanker book karne me teen screens lagti hain. `/tanker` service aadhi bhari booking, yaani **draft**, aakhri screen tak apni memory me rakhti hai.\n- Har service din me ek baar release hoti hai, kisi bhi waqt. Release uske servers ko ek ke baad ek restart karta hai."
+      },
+      "options": [
+        "Har resident ko hamesha usi server par bhejo",
+        "Har minute saare drafts servers ke beech copy karo",
+        "Error aane par app retry kare, jab tak koi server draft na pehchaane",
+        "Drafts ko dono servers ke bahar ek store me rakho"
+      ],
+      "explanation": "Pehli screen draft ko us server ki memory me rakhti hai jisne jawab diya. Doosri screen doosre server par ja sakti hai, jisne draft kabhi dekha hi nahi. Ek server ke waqt bhi ye kami thi, par tab dikhti thi jab release us server ko restart karta.\n\nYaani do zarooratein hain: koi bhi server draft ko aage badha sake, aur draft restart ke baad bhi bache. Dono servers ke bahar ka store dono deta hai. Har screen draft wahan se padhti hai aur wahin likhti hai. Phir servers ke andar koi zaroori cheez nahi rehti, aur teesra server bina soche joda ja sakta hai.\n\nServer baandh dena aur retry tabhi tak kaam aate hain jab tak sahi server ki memory zinda hai. Har minute ki copy us screen ke liye der se aati hai jo kuch second me aa jaati hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "aam dinon me error khatam, par release us server ko restart karta hai aur memory ke saath draft bhi chala jaata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "doosri screen pehli ke kuch second baad aati hai, agli copy hone se pehle"
+        },
+        {
+          "option": 2,
+          "mistake": "retry doosre server tak pahunch sakta hai, par restart ke baad draft kisi server ke paas nahi hota"
+        }
+      ],
+      "revision_card": {
+        "front": "User ko hamesha usi server par bhejna sessions ke liye kaafi kyun nahi?",
+        "back": "Us server ki memory ke saath session bhi jaata hai; servers ke bahar ka store restart jhel leta hai."
+      }
+    }
+  }
+}

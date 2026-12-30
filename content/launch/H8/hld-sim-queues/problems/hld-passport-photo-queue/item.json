@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-passport-photo-queue",
+  "version": 1,
+  "title": "No Passport Photo Waits Too Long",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "queue-simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common question of how many consumers keep the age of the oldest message in bounds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Queues and workers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `1 ≤` slots in `arrivals` `≤ 48`, `0 ≤ arrivals[t] ≤ 10000`, at least one photo in all\n- `1 ≤ per_worker ≤ 500`, `0 ≤ limit ≤ 10`, `1 ≤ shift ≤ 24`\n- `1 ≤ licences ≤ 120`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10,
+      "note": "cases"
+    },
+    {
+      "name": "per_worker",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "shift",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "licences",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shift-starts-at-the-peak.py"
+      },
+      "expect": "WA",
+      "why": "Starts the shift in the slot with the most photos; by then the queue may already hold photos that are too old, or the shift ends before the rush does."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-queue-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the day ends with an empty queue, so in the middle of the rush photos wait far beyond the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-day-workers-only.py"
+      },
+      "expect": "WA",
+      "why": "Buys workers for the whole day to carry a rush of an hour, where a short shift would be cheaper."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"arrivals\": [20, 20, 90, 60, 20, 0], \"per_worker\": 10, \"limit\": 1, \"shift\": 2, \"licences\": 10, \"worker_price\": 60, \"extra_price\": 25, \"budget\": 245}\n{\"arrivals\": [20, 20, 90, 60, 20, 0], \"per_worker\": 10, \"limit\": 1, \"shift\": 2, \"licences\": 6, \"worker_price\": 60, \"extra_price\": 25, \"budget\": 260}\n",
+          "expected": "{\"workers\": 2, \"extra\": 5, \"start\": 2}\noldest:ok closing:ok licences:ok cost:ok\n{\"workers\": 3, \"extra\": 3, \"start\": 2}\noldest:ok closing:ok licences:ok cost:ok\n",
+          "explanation": "In case 1 the queue holds 20, 10 and 10 photos after slots 2, 3 and 4, none older than 1 slot, and it is empty at the end. The price is 245. In case 2 only 6 licences are there, so 2 workers and 5 extra ones are too many. 3 workers and 3 extra ones hold, for 255."
+        },
+        {
+          "input": "1\n{\"arrivals\": [20, 20, 90, 60, 20, 0], \"per_worker\": 10, \"limit\": 1, \"shift\": 2, \"licences\": 5, \"worker_price\": 60, \"extra_price\": 25, \"budget\": 260}\n",
+          "expected": "null\nno design\n",
+          "explanation": "The same day with 5 licences. 4 workers and 1 extra one get the work done, but cost 265. 5 workers cost 300. 3 workers and 2 extra ones leave photos behind after the last slot. Nothing holds for 260."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [1], \"per_worker\": 1, \"limit\": 0, \"shift\": 1, \"licences\": 1, \"worker_price\": 1, \"extra_price\": 1, \"budget\": 1}\n",
+          "note": "one photo in one slot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [30, 0, 0, 30, 0, 0], \"per_worker\": 10, \"limit\": 2, \"shift\": 1, \"licences\": 1, \"worker_price\": 50, \"extra_price\": 1, \"budget\": 50}\n",
+          "note": "the age reaches the limit exactly, the licences are used up and the budget is met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [10, 10, 10, 10, 80], \"per_worker\": 10, \"limit\": 5, \"shift\": 1, \"licences\": 20, \"worker_price\": 40, \"extra_price\": 15, \"budget\": 145}\n",
+          "note": "the last slot must be cleared in the slot it comes in, though the limit would let it wait"
+        },
+        {
+          "input": "1\n{\"arrivals\": [10, 50, 60, 10, 10, 10], \"per_worker\": 10, \"limit\": 0, \"shift\": 2, \"licences\": 20, \"worker_price\": 40, \"extra_price\": 20, \"budget\": 140}\n",
+          "note": "the shift has to start before the biggest slot"
+        },
+        {
+          "input": "1\n{\"arrivals\": [40, 40, 40, 40, 40, 40], \"per_worker\": 10, \"limit\": 0, \"shift\": 3, \"licences\": 20, \"worker_price\": 40, \"extra_price\": 30, \"budget\": 160}\n",
+          "note": "a steady day: the shift is dearer than it is worth"
+        },
+        {
+          "input": "1\n{\"arrivals\": [10, 190, 10, 0], \"per_worker\": 10, \"limit\": 0, \"shift\": 1, \"licences\": 8, \"worker_price\": 10, \"extra_price\": 5, \"budget\": 100000}\n",
+          "note": "the licences, not the money, make it impossible"
+        },
+        {
+          "input": "1\n{\"arrivals\": [10, 60, 10, 10, 10, 40, 10, 0], \"per_worker\": 10, \"limit\": 1, \"shift\": 2, \"licences\": 12, \"worker_price\": 50, \"extra_price\": 20, \"budget\": 190}\n",
+          "note": "two rushes, and the shift reaches only one of them"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "small",
+          "two"
+        ],
+        [
+          3,
+          8,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "small",
+          "dear"
+        ],
+        [
+          5,
+          8,
+          "small",
+          "two"
+        ],
+        [
+          6,
+          8,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          10,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          10,
+          "large",
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          10,
+          "large",
+          "mix"
+        ],
+        [
+          10,
+          10,
+          "large",
+          "dear"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At a count, when can a photo be too old? Compare the length of the queue with the photos of the last few slots.",
+    "Fix `start`. One more worker never makes the oldest photo older, so for each `workers` there is a smallest `extra` that holds.",
+    "When `workers` goes up by one, that smallest `extra` stays or falls. Walk down with it instead of starting again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(workers · extra · start · slots)",
+      "space": "O(photos waiting)",
+      "summary": "Try every count of workers and extras that the licences allow, with every start, and run each design. Over 100,000 designs a case at the real limits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(slots² · (workers + extra))",
+      "space": "O(slots)",
+      "summary": "For each start, walk up in workers and down in extras along the edge of the designs that hold, and keep the cheapest. A design holds when the queue is never longer than the photos of the last limit + 1 slots."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What tells you that a queue is in trouble: its length or the age of its oldest message?",
+    "back": "The age. 1000 messages are nothing for 100 workers and an hour for one; the age is the promise itself."
+  },
+  "related": [
+    "hld-cylinder-booking-line",
+    "hld-tanker-log-batches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Koi passport photo zyada der na ruke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `1 ≤` `arrivals` ke slots `≤ 48`, `0 ≤ arrivals[t] ≤ 10000`, kul kam se kam ek photo\n- `1 ≤ per_worker ≤ 500`, `0 ≤ limit ≤ 10`, `1 ≤ shift ≤ 24`\n- `1 ≤ licences ≤ 120`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Ginti ke samay koi photo zyada purani kab ho sakti hai? Queue ki lambai ko pichhle kuch slots ki photos se milao.",
+        "`start` ko tay kar do. Ek aur worker sabse purani photo ko aur purana kabhi nahi karta, isliye har `workers` ke liye ek sabse chhota `extra` hota hai jo tikta hai.",
+        "`workers` ek badhe to wo sabse chhota `extra` utna hi rehta hai ya ghatta hai. Phir se shuru karne ke bajay uske saath neeche utro."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Licences jitne workers aur extra allow karein un sabko har start ke saath aazmao aur har design chalao. Asli limits par ek case me 1,00,000 se zyada design hote hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har start ke liye workers me upar aur extra me neeche chalo, aur har baar wo sabse chhota extra lo jo tik jaaye. In jodon me sabse sasta rakho. Design tab tikta hai jab queue kabhi pichhle limit + 1 slots ki photos se lambi na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 me slots 2, 3 aur 4 ke baad queue me 20, 10 aur 10 photos hain, koi 1 slot se zyada purani nahi, aur ant me queue khaali hai. Daam 245 hai. Case 2 me sirf 6 licences hain, isliye 2 workers aur 5 extra zyada ho jaate hain. 3 workers aur 3 extra tik jaate hain, daam 255."
+            },
+            {
+              "explanation": "Wahi din, par 5 licences. 4 workers aur 1 extra kaam poora kar dete hain, par daam 265 hai. 5 workers ka daam 300 hai. 3 workers aur 2 extra ho to aakhri slot ke baad bhi photos bachi rehti hain. 260 me koi design nahi tikta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Queue mushkil me hai ye kya batata hai: uski lambai ya sabse purane message ki umar?",
+        "back": "Umar. 1000 messages 100 workers ke liye kuch nahi hain aur akele worker ke liye ek ghanta; umar hi asli vaada hai."
+      }
+    }
+  }
+}

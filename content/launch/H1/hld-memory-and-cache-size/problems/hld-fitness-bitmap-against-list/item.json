@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-fitness-bitmap-against-list",
+  "version": 1,
+  "title": "When a bitmap and a list weigh the same",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-memory-and-cache-size",
+  "tags": {
+    "topics": [
+      "system-design",
+      "data-structures",
+      "estimation"
+    ],
+    "patterns": [
+      "bitmap",
+      "break-even"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "Memory and connections",
+      "position": 5
+    }
+  ],
+  "kind": "numeric",
+  "stem": "Find how many users must be active in a day for these 2 ways of marking them to take equal memory. A fitness app has given out ids 1 to 64,000,000; 16,000,000 of these accounts are deleted, and ids are never reused.\n\n- **Bitmaps:** 3 a day, for walk, run and yoga. Each has 1 bit for every id given out.\n- **List:** one a day, with 1 entry for each user active that day: an 8-byte id, 4 bytes naming the activities, 20 bytes of overhead.\n\nAnswer in thousands of users.",
+  "answer": 750,
+  "tolerance": 15,
+  "unit": "thousand users",
+  "explanation": "**Bitmaps.** Their size depends on the ids given out, not on who is active or still has an account. One bitmap: 64,000,000 bits ÷ 8 = 8,000,000 bytes. For 3 activities: 24,000,000 bytes a day, on a quiet day too.\n\n**List.** One entry is 8 + 4 + 20 = 32 bytes, so the list grows with the active users.\n\n**Equal.** Active users × 32 = 24,000,000, so 750,000 users, which is **750 thousand**.\n\nBelow that the list is smaller; above it the bitmaps are. Using only the 48,000,000 living accounts gives 562.5 thousand, but id 64,000,000 needs its own place in the bitmap, so the bits of deleted ids stay.\n\n**If you got another number**\n\n- 250: weighed the list against 1 bitmap; a day needs 3 of them, while the list has 1 entry for a user\n- 562.5: left out the deleted accounts; their ids still have a bit in each bitmap\n- 6,000: took each mark in a bitmap as 1 byte, not 1 bit\n- 2,000: counted 12 bytes for a list entry and forgot the 20 bytes of overhead",
+  "time_target_sec": 240,
+  "solver": "import json\nbitmap_bits = 3 * 64_000_000\nentry_bits = (8 + 4 + 20) * 8\nlo, hi = 0, 64_000_000\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if mid * entry_bits >= bitmap_bits:\n        hi = mid\n    else:\n        lo = mid + 1\nassert lo * entry_bits == bitmap_bits\nprint(json.dumps({\"answer\": lo / 1000}))\n",
+  "revision_card": {
+    "front": "What sets the size of a bitmap, and of a list of ids?",
+    "back": "The bitmap: all ids given out, 1 bit each. The list: the active ids, at full entry size with overhead."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bitmap aur list kab barabar jagah lete hain",
+      "stem": "Ek din ke active users ko mark karne ke 2 tareeke neeche diye hain. Nikaalo ki din me kitne users active hone par dono barabar memory lenge. Ek fitness app 1 se 64,000,000 tak ki ids de chuka hai; inme se 16,000,000 accounts delete ho gaye hain, aur ids dobara kabhi nahi di jaatin.\n\n- **Bitmaps:** roz 3 bitmaps: walk, run aur yoga ka ek-ek. Har bitmap me ab tak di gayi har id ka 1 bit hai.\n- **List:** roz ek list, jisme us din ke har active user ki 1 entry: 8-byte id, activities batane wale 4 bytes, 20 bytes overhead.\n\nJawab hazaar users me do.",
+      "unit": "hazaar users",
+      "explanation": "**Bitmaps.** Inka size ab tak di gayi ids se tay hota hai, isse nahi ki kaun active hai ya kiska account bacha hai. 1 bitmap: 64,000,000 bits ÷ 8 = 8,000,000 bytes. 3 activities ke liye: roz 24,000,000 bytes, chahe din khaali-khaali ho.\n\n**List.** Har entry 8 + 4 + 20 = 32 bytes ki hai, isliye list active users ke saath badhti hai.\n\n**Barabar.** Active users × 32 = 24,000,000, yaani 750,000 users, matlab **750 hazaar**.\n\nIsse kam users par list chhoti hai; isse zyada par bitmaps. Sirf bache hue 48,000,000 accounts lene par 562.5 hazaar aata hai, par id 64,000,000 ko bitmap me apni jagah chahiye, isliye delete hui ids ke bits bhi rehte hain.\n\n**Agar tumhara number alag aaya**\n\n- 250: list ko 1 hi bitmap se tola; din me 3 bitmaps lagte hain, jabki list me user ki 1 hi entry hai\n- 562.5: delete hue accounts hata diye; unki ids ka bit har bitmap me ab bhi hai\n- 6,000: bitmap ka har nishaan 1 bit ki jagah 1 byte maan liya\n- 2,000: list ki entry 12 bytes ki maani, 20 bytes overhead bhool gaye",
+      "revision_card": {
+        "front": "Bitmap ka size kisse tay hota hai, aur ids ki list ka?",
+        "back": "Bitmap: ab tak di gayi saari ids, har id ka 1 bit. List: sirf active ids, har entry overhead ke saath."
+      }
+    }
+  }
+}

@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-photo-feed-pushed-and-pulled",
+  "version": 1,
+  "title": "One Feed from Two Kinds of Lists",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "feeds"
+    ],
+    "patterns": [
+      "fan-out",
+      "merge",
+      "cursor-pagination"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a feed that pushes posts of small accounts and pulls those of big ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A photo feed",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `limit`. Every other line is one of `follow <person> <maker>`, `unfollow <person> <maker>`, `post <maker> <pid>`, `delete <pid>`, `page <person> <before> <size>`.",
+  "output_format": "A `post` prints `post <pid>` and the number returned. A `delete` prints `delete <pid>` and `yes` or `no`. A `page` prints the person's name with a colon, then the ids, or `-` when there are none. The other lines print nothing.",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ pid ≤ 10^6`, `0 ≤ before ≤ 10^6`, `1 ≤ size ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "pid",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "before",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A page with no posts is an empty list; the program prints `-`.",
+    "ties": "No two posts have the same id, so the order of a page is always clear."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-filters-after-cutting.py"
+      },
+      "expect": "WA",
+      "why": "Takes the newest `size` ids first and drops deleted and hidden ones afterwards, so pages come out short although more posts are there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pulls-only-from-big-now.py"
+      },
+      "expect": "WA",
+      "why": "Reads the own list only of makers that are big at this moment, so kept posts vanish when a maker loses followers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shows-after-unfollow.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that a post is not deleted, so posts pushed earlier stay in the feed of someone who has left the maker."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-the-last-post.py"
+      },
+      "expect": "WA",
+      "why": "Lets the id given as `before` in again, so the last post of one page is also the first of the next."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n2\nfollow asha board\nfollow ravi board\nfollow asha meena\npost board 1\npost meena 2\npost board 3\npost meena 4\npage asha 0 3\npage asha 2 3\nfollow ravi meena\npage ravi 0 5\ndelete 3\n",
+          "expected": "post 1 0\npost 2 1\npost 3 0\npost 4 1\nasha: 4 3 2\nasha: 1\nravi: 3 1\ndelete 3 yes\n",
+          "explanation": "`board` has 2 followers, so its posts are kept; `meena` has 1, so hers go into the list of `asha`. `ravi` follows `meena` only later, so 2 and 4 never reach him."
+        },
+        {
+          "input": "16\n2\nfollow asha board\nfollow ravi board\npost board 5\nunfollow ravi board\npost board 6\npost board 7\ndelete 6\npage asha 0 2\npage ravi 0 2\nfollow ravi board\npage ravi 0 2\ndelete 6\nunfollow asha board\npage asha 0 2\nfollow asha board\n",
+          "expected": "post 5 0\npost 6 1\npost 7 1\ndelete 6 yes\nasha: 7 5\nravi: -\nravi: 5\ndelete 6 no\nasha: -\n",
+          "explanation": "Post 5 is kept. Then `board` has 1 follower, so 6 and 7 are pushed to `asha` alone. The deleted 6 takes no place in her page. `ravi` comes back and sees the kept 5, but not 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\npage asha 0 5\n",
+          "note": "a page before anything has happened"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n2\nfollow a m\npost m 1\nfollow b m\npost m 2\npage a 0 1\npage b 0 9\npage a 2 1\npage a 1 1\n",
+          "note": "one follower below the limit, then exactly at it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n5\nfollow a m\npost m 1\nunfollow a m\npost m 2\npage a 0 5\nfollow a m\npost m 3\npage a 0 5\npage a 3 5\n",
+          "note": "left and followed again: the posts pushed earlier come back, those made in between do not"
+        },
+        {
+          "input": "13\n1\nfollow a m\npost m 1\npost m 2\npost m 3\npost m 4\npost m 5\ndelete 5\ndelete 4\ndelete 2\npage a 0 2\npage a 3 2\ndelete 5\n",
+          "note": "many deleted posts at the top must not make the page short"
+        },
+        {
+          "input": "10\n2\nfollow a m\nfollow a m\npost m 4\nunfollow b m\npost m 5\nunfollow a m\npost m 6\nfollow a m\npage a 0 9\n",
+          "note": "following twice counts once, leaving someone not followed changes nothing"
+        },
+        {
+          "input": "9\n3\nfollow a m\ndelete 7\npost m 7\npost m 20\ndelete 8\npage a 15 3\npage a 7 3\npage a 1000000 1\n",
+          "note": "deleting an id that never was, and a before that is no post"
+        },
+        {
+          "input": "13\n2\nfollow a m\nfollow b m\nfollow a k\npost m 1\npost k 2\npost m 3\npost k 4\npage a 0 2\npost m 5\npost k 6\npage a 3 2\npage a 1 2\n",
+          "note": "pages go on while new posts come in on top"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          2,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          3,
+          4,
+          2,
+          "wipe"
+        ],
+        [
+          4,
+          80,
+          3,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          80,
+          2,
+          4,
+          3,
+          "wipe"
+        ],
+        [
+          6,
+          80,
+          3,
+          5,
+          3,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          20,
+          40,
+          12,
+          "big"
+        ],
+        [
+          8,
+          3000,
+          8,
+          30,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2500,
+          6,
+          12,
+          5,
+          "wipe"
+        ],
+        [
+          10,
+          1500,
+          5,
+          9,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where does each post live after `post`? Write down the lists after each line of sample 1.",
+    "A list can hold only ids if you also remember, for each id, who made it. Then being followed and being deleted can be checked while reading.",
+    "For a page, put the person's list together with the own lists of the makers followed now. Go from the newest down, skip what may not be seen, and stop only when `size` posts are found."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per page",
+      "space": "O(q · people)",
+      "summary": "Keep every post with the set of people who followed its maker when it was made, and for each page test all posts one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(followers) per pushed post, O(m + r log m) per page with m makers followed and r ids read",
+      "space": "O(entries in all lists)",
+      "summary": "Each person has a list of pushed ids and each maker a list of kept ids. A page merges these sorted lists from the newest and checks each id while reading."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a feed serve small and very big accounts together?",
+    "back": "Push ids of small accounts into followers' lists, keep the big ones in one list each, merge both at reading, and check deleted and unfollowed there."
+  },
+  "related": [
+    "hld-direct-chat-many-devices",
+    "hld-notices-in-quiet-hours"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do tarah ki lists se ek feed",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `limit` hai. Baaki har line inme se ek hai: `follow <person> <maker>`, `unfollow <person> <maker>`, `post <maker> <pid>`, `delete <pid>`, `page <person> <before> <size>`.",
+      "output_format": "`post` par `post <pid>` aur lautayi gayi ginti chhapti hai. `delete` par `delete <pid>` aur `yes` ya `no`. `page` par vyakti ka naam colon ke saath, phir ids, ya kuch na ho to `-`. Baaki lines kuch print nahi karti.",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ pid ≤ 10^6`, `0 ≤ before ≤ 10^6`, `1 ≤ size ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Jis page me koi post nahi, wo khaali list hai; program `-` print karta hai.",
+        "ties": "Do posts ki id kabhi ek nahi hoti, isliye page ka order hamesha ek hi hota hai."
+      },
+      "hints": [
+        "`post` ke baad har post kahan rehta hai? Sample 1 ki har line ke baad lists likho.",
+        "List me sirf ids kaafi hain, agar tum har id ke liye ye bhi yaad rakho ki kisne banaya. Tab follow aur delete ki jaanch padhte waqt ho sakti hai.",
+        "Page ke liye vyakti ki list ko un makers ki apni lists ke saath milao jinhe wo abhi follow karta hai. Sabse naye se neeche jao, jo nahi dikh sakta use chhodo, aur `size` posts milne par hi ruko."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har post ke saath un logon ka set rakho jo us pal maker ko follow karte the, aur har page par saare posts ek ek karke jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har vyakti ki push hui ids ki ek list hai aur har maker ki kept ids ki ek list. Page in sorted lists ko sabse naye se milata hai aur har id ko padhte waqt jaanchta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`board` ke 2 followers hain, isliye uske posts kept hain; `meena` ka 1 hai, isliye uske posts `asha` ki list me jaate hain. `ravi` `meena` ko baad me follow karta hai, isliye 2 aur 4 use kabhi nahi milte."
+            },
+            {
+              "explanation": "Post 5 kept hai. Phir `board` ka 1 follower bachta hai, isliye 6 aur 7 sirf `asha` ko push hote hain. Delete hua 6 uske page me jagah nahi leta. `ravi` laut kar kept 5 dekhta hai, par 7 nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek feed chhote aur bahut bade accounts ko saath kaise sambhalta hai?",
+        "back": "Chhote accounts ki ids followers ki lists me push karo, bade ki ek ek list rakho, padhte waqt dono milao, aur delete aur unfollow wahin jaancho."
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+import json
+
+
+from fractions import Fraction
+
+
+def bad_design(design, limits):
+    """Why this is no design at all, or None: every name of `limits` with a whole number in its range, and no other name."""
+    if not isinstance(design, dict) or set(design) != set(limits):
+        return "a design has exactly these names: " + ", ".join(limits)
+    for name, (low, high) in limits.items():
+        if type(design[name]) is not int or not low <= design[name] <= high:
+            return f"{name} is a whole number from {low} to {high}"
+    return None
+
+
+def simulate(need, design):
+    """One second of the site at its peak. The numbers are exact fractions."""
+    servers, workers = design["servers"], design["workers"]
+    used = workers * need["worker_mb"]
+    free = max(0, need["ram_mb"] - used)
+    percent = max(p for mb, p in need["hits"] if mb <= free)
+    hits = Fraction(need["public"] * percent, 100)
+    misses = need["public"] - hits
+    work_ms = hits * need["hit_ms"] + misses * need["miss_ms"] + need["members"] * need["member_ms"]
+    busy = work_ms / (servers * workers * 1000)
+    member_ms = need["member_ms"] / (1 - busy) if busy < 1 else None  # None: they wait for ever
+    queries = misses + need["members"] * need["member_queries"]
+    return {"used_mb": used, "busy": busy, "queries": queries, "member_ms": member_ms, "cost": servers * need["server_price"]}
+
+
+def report(need, design):
+    """Each need with True when this design holds it."""
+    if bad_design(design, {"servers": (1, 200), "workers": (1, 64)}):
+        return [("design", False)]
+    m = simulate(need, design)
+    return [
+        ("memory", m["used_mb"] <= need["ram_mb"]),
+        ("workers", m["busy"] <= Fraction(70, 100)),
+        ("database", m["queries"] <= need["db_limit"]),
+        ("member_time", m["member_ms"] is not None and m["member_ms"] <= need["member_limit_ms"]),
+        ("cost", m["cost"] <= need["budget"]),
+    ]
+
+
+def first(need):
+    for servers in range(1, min(200, need["budget"] // need["server_price"]) + 1):
+        for workers in range(1, 65):
+            design = {"servers": servers, "workers": workers}
+            if all(ok for _, ok in report(need, design)):
+                return design
+    return None
+
+
+for _ in range(int(input())):
+    design = first(json.loads(input()))
+    print(json.dumps(design))
+    print("no design" if design is None else "-")

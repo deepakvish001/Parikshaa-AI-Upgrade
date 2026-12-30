@@ -358,6 +358,8 @@ function dsa(item: DsaItem, r: RuleReport) {
   const wrong = item.solutions.filter((s) => s.role === "wrong");
   if (wrong.length < 2) r.errors.push(`solutions: ${wrong.length} wrong solutions, need at least 2`);
   for (const w of wrong) if (w.expect === undefined || w.why === undefined) r.errors.push("solutions: every wrong solution needs expect and why");
+  // Threads in C++ take address space, and the judge limits it: at 256 MB a right answer cannot start its threads under gVisor (staging, 29 Dec 2026).
+  if (item.languages.join() === "cpp" && item.tags.topics.includes("concurrency") && item.limits.memory_mb < 1024) r.errors.push(`limits.memory_mb: ${item.limits.memory_mb}; a C++ problem with threads needs 1024`);
   if (item.hints.length < 3) r.errors.push(`hints: ${item.hints.length}, need 3`);
   const names = new Set((item.generators ?? []).map((g) => g.name));
   const count: Record<string, number> = {};
@@ -375,8 +377,8 @@ function dsa(item: DsaItem, r: RuleReport) {
     total += n;
   }
   // An FDE problem's tests are as few: each holds many cases, whole records and replies (docs/content/SESSION-BRIEF-FDE.md).
-  // So are an LLD problem's: each is a day of calls on the learner's objects.
-  const slow = lld || (item.languages.length === 1 && (item.tags.topics.some((t) => SLOW_START.includes(t)) || familyOf(item.slug) === "fde"));
+  // So are an LLD problem's, each a day of calls on the learner's objects, and an HLD one's, each a day of traffic.
+  const slow = lld || (item.languages.length === 1 && (item.tags.topics.some((t) => SLOW_START.includes(t)) || ["fde", "hld"].includes(familyOf(item.slug))));
   const need: Record<string, number> = slow ? { samples: 2, minimal: 1, boundary: 1, edge: 5, random_small: 5, random_large: 2, anti: 2 } : { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
   for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) r.errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
   const least = slow ? 18 : (MIN_TESTS[item.level] ?? 0);
@@ -489,7 +491,11 @@ function mcq(item: McqItem, r: RuleReport) {
     else if (item.correct >= item.options.length) r.errors.push("correct is past the last option");
     for (const d of item.distractors ?? []) if (d.option === item.correct || d.option >= (item.options?.length ?? 0)) r.errors.push(`distractors: option ${d.option} is not a wrong option`);
     if (item.options !== undefined && (item.distractors ?? []).length < item.options.length - 1) r.warnings.push("distractors: not every wrong option says which mistake leads to it");
-  } else if (item.answer === undefined) r.errors.push("a numeric question needs answer");
+  } else {
+    if (item.answer === undefined) r.errors.push("a numeric question needs answer");
+    // HLD Problems' numbers are worked out from what the statement gives: said in a unit, taken within a range, held by a solver.
+    if (familyOf(item.slug) === "hld") for (const need of ["unit", "tolerance", "solver"] as const) if (item[need] === undefined) r.errors.push(`${need}: an HLD number question needs it`);
+  }
   if (item.section.startsWith("aptitude-")) checkAptitudeHeadings(item.explanation, item.text_language, r);
   if ((item.section === "aptitude-quant" || item.variants !== undefined) && item.solver === undefined) r.errors.push("solver: required for quant items and for items with variants");
 }

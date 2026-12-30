@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-parcel-id-from-bits",
+  "version": 1,
+  "title": "Parcel Ids Without a Head Office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "unique-ids",
+      "bits"
+    ],
+    "patterns": [
+      "bit-packing",
+      "time-ordered-id"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of an id packed from time, machine and sequence bits.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Unique ids in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `epoch machine_bits seq_bits`. Every other line is one of:\n\n- `make <now> <machine>`: a parcel is stamped by this machine;\n- `read <id>`: an id is taken apart;\n- `since <time>`: the office asks for the parcels from `time` on.\n\nThe program calls `read` and `first` on the object of the machine with the highest possible number.",
+  "output_format": "For `make`, the id. For `read`, the time, the machine and the sequence number with spaces between. For `since`, the value of `first(time)` and the count of ids made so far that are not smaller than it.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `0 ≤ epoch ≤ now, time ≤ 2 * 10^12`\n- `1 ≤ machine_bits ≤ 10`, `1 ≤ seq_bits ≤ 12`\n- `0 ≤ machine < 2^machine_bits`\n- `0 ≤ id < 2^63`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "epoch",
+      "type": "int64",
+      "min": 0,
+      "max": 2000000000000
+    },
+    {
+      "name": "machine_bits",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "seq_bits",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "now",
+      "type": "int64",
+      "min": 0,
+      "max": 2000000000000
+    },
+    {
+      "name": "id",
+      "type": "int64",
+      "min": 0,
+      "max": 9200000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sequence-never-starts-again.py"
+      },
+      "expect": "WA",
+      "why": "Counts on through all milliseconds, so the sequence soon needs more bits than it has and spills into the machine number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-with-own-machine.py"
+      },
+      "expect": "WA",
+      "why": "Puts its own machine number into `first`, so the office misses the parcels of all machines with a smaller number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-machine-above-time.py"
+      },
+      "expect": "WA",
+      "why": "Puts the machine number above the time, so ids are unique but no longer sort by time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n1000 2 3\nmake 1000 1\nmake 1000 1\nmake 1000 3\nmake 1002 1\nsince 1001\nsince 1000\nread 72\n",
+          "expected": "8\n9\n24\n72\n32 1\n0 4\n1002 1 0\n",
+          "explanation": "The lower parts take 2 + 3 = 5 bits. At 1000 the time part is 0, so machine 1 makes 8 and 9 and machine 3 makes 24. At 1002 the id is 2 * 32 + 1 * 8 + 0 = 72. Only 72 is not smaller than 32."
+        },
+        {
+          "input": "8\n500 3 2\nmake 507 6\nmake 507 6\nread 255\nmake 509 6\nsince 509\nsince 507\nread 0\n",
+          "expected": "248\n249\n507 7 3\n312\n288 1\n224 3\n500 0 0\n",
+          "explanation": "Here the lower parts take 3 + 2 = 5 bits. 255 is 7 * 32 + 7 * 4 + 3, an id that machine 7 could make at 507. At 509 the sequence is 0 again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1 1\nmake 0 0\n",
+          "note": "one parcel at the epoch itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n10 1 1\nmake 11 1\nmake 11 1\nmake 12 1\nsince 12\nsince 11\nread 7\n",
+          "note": "the last sequence number of a millisecond, then the next millisecond"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n0 1 2\nmake 5 0\nmake 5 1\nmake 5 0\nmake 5 1\nmake 5 0\nsince 5\n",
+          "note": "two machines count apart in the same millisecond"
+        },
+        {
+          "input": "5\n100 3 1\nmake 104 0\nmake 104 7\nsince 104\nsince 105\n",
+          "note": "the office's own machine number must not be in the bound"
+        },
+        {
+          "input": "6\n0 2 2\nmake 1 2\nmake 1 2\nmake 2 0\nmake 9 2\nmake 9 2\n",
+          "note": "a machine that was quiet for some milliseconds"
+        },
+        {
+          "input": "6\n1700000000000 10 12\nmake 1999999999999 1023\nmake 1999999999999 1023\nmake 2000000000000 0\nsince 2000000000000\nread 9223372036854775807\n",
+          "note": "the largest settings"
+        },
+        {
+          "input": "4\n50 2 2\nsince 50\nread 15\nsince 99\n",
+          "note": "the office asks before any parcel is made"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          0,
+          1,
+          2,
+          "burst"
+        ],
+        [
+          2,
+          30,
+          1000,
+          2,
+          3,
+          "calm"
+        ],
+        [
+          3,
+          40,
+          77,
+          3,
+          2,
+          "burst"
+        ],
+        [
+          4,
+          60,
+          500,
+          2,
+          1,
+          "calm"
+        ],
+        [
+          5,
+          60,
+          1000000,
+          4,
+          5,
+          "burst"
+        ],
+        [
+          6,
+          60,
+          12,
+          1,
+          4,
+          "burst"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          1700000000000,
+          10,
+          12,
+          "burst"
+        ],
+        [
+          8,
+          2000,
+          1600000000000,
+          5,
+          8,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          0,
+          10,
+          1,
+          "calm"
+        ],
+        [
+          10,
+          1500,
+          900000,
+          3,
+          3,
+          "burst"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the first id of sample 1 in binary and mark which bits belong to which part.",
+    "By how many places must the time part move to the left, so that the machine and the sequence fit below it?",
+    "Going back, shift to the right to drop the lower parts, and keep only the bits of one part with a mask of ones. For `first`, both lower parts are 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep a list of every stamp, count the earlier ones of the same machine and millisecond, and build the id with plain multiplication."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(1)",
+      "summary": "Shift the three parts into place, and remember only the last millisecond and its sequence number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An id has time, machine and sequence bits. Why does the time sit on top?",
+    "back": "Then ids sort by time, and all ids since a moment are those not smaller than that time with zeros below it."
+  },
+  "related": [
+    "hld-toll-id-clock-steps-back",
+    "hld-milk-slip-shard-ids",
+    "hld-darshan-token-blocks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina head office ke parcel id",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `epoch machine_bits seq_bits` hai. Baaki har line inme se ek hai:\n\n- `make <now> <machine>`: ye machine ek parcel par id lagati hai;\n- `read <id>`: ek id ke hisse alag kiye jaate hain;\n- `since <time>`: office `time` ke aur uske baad ke parcels poochta hai.\n\nProgram `read` aur `first` ko us machine ke object par call karta hai jiska number itne bits me sabse bada ban sakta hai.",
+      "output_format": "`make` ke liye id. `read` ke liye samay, machine aur sequence number, beech me space. `since` ke liye `first(time)` ki value aur ab tak bani un ids ki ginti jo usse chhoti nahi hain.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `0 ≤ epoch ≤ now, time ≤ 2 * 10^12`\n- `1 ≤ machine_bits ≤ 10`, `1 ≤ seq_bits ≤ 12`\n- `0 ≤ machine < 2^machine_bits`\n- `0 ≤ id < 2^63`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo usi order me chalti hain jisme di gayi hain."
+      },
+      "hints": [
+        "Sample 1 ki pehli id binary me likho aur nishaan lagao ki kaunse bits kis hisse ke hain.",
+        "Samay ka hissa kitni jagah left jaana chahiye taaki machine aur sequence uske neeche aa jaayein?",
+        "Wapas aate samay right shift se neeche ke hisse hatao, aur ones ke mask se sirf ek hisse ke bits rakho. `first` me neeche ke dono hisse 0 hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stamp ki list rakho, usi machine aur millisecond ke pehle wale gino, aur id ko seedhe guna se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teenon hisson ko shift karke apni jagah rakho, aur sirf aakhri millisecond aur uska sequence number yaad rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Neeche ke hisse 2 + 3 = 5 bits lete hain. 1000 par samay ka hissa 0 hai, isliye machine 1 ki ids 8 aur 9 hain aur machine 3 ki 24. 1002 par id 2 * 32 + 1 * 8 + 0 = 72 hai. 32 ya usse badi id sirf 72 hai."
+            },
+            {
+              "explanation": "Yahan neeche ke hisse 3 + 2 = 5 bits lete hain. 255 yaani 7 * 32 + 7 * 4 + 3, aisi id jo machine 7, samay 507 par bana sakti hai. 509 par sequence phir 0 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Id me samay, machine aur sequence ke bits hain. Samay sabse upar kyun hota hai?",
+        "back": "Tab ids samay ke hisaab se sort hoti hain, aur kisi pal ke baad ki saari ids wo hain jo us samay aur neeche zeros wale number se chhoti nahi hain."
+      }
+    }
+  }
+}

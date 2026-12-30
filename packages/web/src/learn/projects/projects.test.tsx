@@ -96,7 +96,7 @@ describe("the list", () => {
     const config = { ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: "on" as const })) };
     const ids = (projects: boolean) => navScreens({ ...config, features: { ...config.features, projects } }).filter((s) => s.group === "main").map((s) => s.id);
     expect(ids(false)).not.toContain("build");
-    expect(ids(true)[ids(true).indexOf("fde") + 1]).toBe("build");
+    expect(ids(true)[ids(true).indexOf("hld") + 1]).toBe("build");
     at("/build");
     renderLearn();
     expect(await screen.findByRole("link", { name: /Path finder/ })).toBeInTheDocument();

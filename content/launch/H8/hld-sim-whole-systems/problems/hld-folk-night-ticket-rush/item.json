@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-folk-night-ticket-rush",
+  "version": 1,
+  "title": "Ticket Rush for a Folk Night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "capacity"
+    ],
+    "patterns": [
+      "simulation",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common design of a waiting room with seat holds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Whole systems",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 3`\n- `1 ≤ goal ≤ seats ≤ 10000`, `1 ≤ crowd ≤ 50000`, `0 ≤ late_max ≤ 10000`\n- `2 ≤ by ≤ 30`, `1 ≤ form_min ≤ 5`, `2 ≤ quit_every ≤ 20`\n- `1 ≤ per_door ≤ 50`, `1 ≤ per_slot ≤ 10`\n- `down` is `[a, b]`: `0 ≤ a < by`, `0 ≤ b ≤ by - a`\n- prices from 1 to 1000, `1 ≤ budget ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 3,
+      "note": "cases"
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "crowd",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "by",
+      "type": "int",
+      "min": 2,
+      "max": 30
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all three needs.",
+    "multiple_answers": "Any design that holds all three needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hold-as-long-as-allowed.py"
+      },
+      "expect": "WA",
+      "why": "Holds every seat for 20 minutes to be kind to buyers; the seats of the quitters are then locked until the sale is over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hold-just-for-the-form.py"
+      },
+      "expect": "WA",
+      "why": "Holds a seat only as long as the form takes; whoever waits in the payment line loses the seat there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fewest-doors-first.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the doors by the plain count of people and then looks for slots; a wider door fills the line early and often saves dearer slots."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-door-as-fast-as-the-bank.py"
+      },
+      "expect": "WA",
+      "why": "Lets in just as many people a minute as the slots can serve; after the bank's break the sale cannot catch up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"seats\": 100, \"crowd\": 300, \"goal\": 90, \"late_max\": 0, \"by\": 10, \"form_min\": 1, \"quit_every\": 5, \"per_door\": 10, \"per_slot\": 5, \"down\": [4, 2], \"door_price\": 20, \"slot_price\": 30, \"budget\": 130}\n{\"seats\": 100, \"crowd\": 300, \"goal\": 90, \"late_max\": 0, \"by\": 10, \"form_min\": 1, \"quit_every\": 5, \"per_door\": 10, \"per_slot\": 5, \"down\": [4, 2], \"door_price\": 20, \"slot_price\": 30, \"budget\": 125}\n",
+          "expected": "{\"doors\": 2, \"hold\": 5, \"slots\": 3}\nsold:ok late:ok cost:ok\nnull\nno design\n",
+          "explanation": "20 people come in each minute, so after minute 4 no seat is free: 45 are sold and 55 held. 15 pay in each of the minutes 1, 2 and 3, nobody in 4 and 5, when the bank is down. In minutes 6, 7 and 8 again 15 each: 90. Only 80 of the first 100 people are buyers: the other seats sell because each group's 4 quitters give theirs back from minute 5 on. With a hold of 4, 3 people lose their seat at the start of minute 6, just before they could pay. For 125 nothing holds."
+        },
+        {
+          "input": "1\n{\"seats\": 100, \"crowd\": 300, \"goal\": 90, \"late_max\": 0, \"by\": 10, \"form_min\": 1, \"quit_every\": 5, \"per_door\": 5, \"per_slot\": 5, \"down\": [3, 3], \"door_price\": 10, \"slot_price\": 60, \"budget\": 225}\n",
+          "expected": "{\"doors\": 4, \"hold\": 6, \"slots\": 3}\nsold:ok late:ok cost:ok\n",
+          "explanation": "3 doors could let in enough people by the end, but before the bank goes down 15 a minute can pay and only 12 reach the line, so just 84 seats are sold. The fourth door keeps the slots full: 30 pay before the bank goes down and 60 after it is back, for 220. With 3 doors you would need a fourth slot, for 270."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"seats\": 1, \"crowd\": 1, \"goal\": 1, \"late_max\": 0, \"by\": 2, \"form_min\": 1, \"quit_every\": 2, \"per_door\": 1, \"per_slot\": 1, \"down\": [0, 1], \"door_price\": 1, \"slot_price\": 1, \"budget\": 2}\n",
+          "note": "one seat, one buyer, and one minute to pay in"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"seats\": 20, \"crowd\": 19, \"goal\": 16, \"late_max\": 0, \"by\": 5, \"form_min\": 1, \"quit_every\": 5, \"per_door\": 10, \"per_slot\": 4, \"down\": [2, 1], \"door_price\": 3, \"slot_price\": 5, \"budget\": 13}\n",
+          "note": "exactly as many people as the goal needs with their quitters, and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"seats\": 60, \"crowd\": 70, \"goal\": 60, \"late_max\": 5, \"by\": 12, \"form_min\": 2, \"quit_every\": 5, \"per_door\": 5, \"per_slot\": 3, \"down\": [5, 1], \"door_price\": 10, \"slot_price\": 10, \"budget\": 100000}\n",
+          "note": "70 people with every fifth a quitter can never buy 60 seats"
+        },
+        {
+          "input": "1\n{\"seats\": 240, \"crowd\": 900, \"goal\": 228, \"late_max\": 0, \"by\": 15, \"form_min\": 2, \"quit_every\": 6, \"per_door\": 10, \"per_slot\": 3, \"down\": [4, 8], \"door_price\": 6, \"slot_price\": 20, \"budget\": 625}\n",
+          "note": "the bank is down for more than half of the sale, and nobody may be late"
+        },
+        {
+          "input": "1\n{\"seats\": 300, \"crowd\": 1200, \"goal\": 300, \"late_max\": 30, \"by\": 20, \"form_min\": 3, \"quit_every\": 3, \"per_door\": 10, \"per_slot\": 5, \"down\": [0, 0], \"door_price\": 12, \"slot_price\": 15, \"budget\": 700}\n",
+          "note": "every seat must go and every third buyer quits: the last seats come back too late"
+        },
+        {
+          "input": "1\n{\"seats\": 100, \"crowd\": 300, \"goal\": 50, \"late_max\": 100, \"by\": 8, \"form_min\": 2, \"quit_every\": 4, \"per_door\": 10, \"per_slot\": 4, \"down\": [2, 6], \"door_price\": 1, \"slot_price\": 1, \"budget\": 1000}\n",
+          "note": "the bank is down whenever somebody could pay"
+        },
+        {
+          "input": "1\n{\"seats\": 200, \"crowd\": 800, \"goal\": 170, \"late_max\": 40, \"by\": 14, \"form_min\": 1, \"quit_every\": 5, \"per_door\": 10, \"per_slot\": 4, \"down\": [5, 5], \"door_price\": 10, \"slot_price\": 25, \"budget\": 180}\n",
+          "note": "some people may be late: a middle hold still beats a long one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "small",
+          "quitters"
+        ],
+        [
+          3,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          3,
+          "small",
+          "calm"
+        ],
+        [
+          5,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          3,
+          "small",
+          "quitters"
+        ],
+        [
+          7,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          8,
+          3,
+          "small",
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          "large",
+          "mix"
+        ],
+        [
+          22,
+          3,
+          "large",
+          "quitters"
+        ],
+        [
+          23,
+          3,
+          "large",
+          "mix"
+        ],
+        [
+          24,
+          3,
+          "large",
+          "quitters"
+        ],
+        [
+          25,
+          3,
+          "large",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          "large",
+          "mix"
+        ],
+        [
+          32,
+          3,
+          "large",
+          "calm"
+        ],
+        [
+          33,
+          3,
+          "large",
+          "quitters"
+        ],
+        [
+          34,
+          3,
+          "large",
+          "mix"
+        ],
+        [
+          35,
+          3,
+          "large",
+          "calm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a long hold do for people in the payment line, and what does it do with the seat of a quitter?",
+    "Playing all 32,000 designs is too slow. The money leaves only some pairs of `doors` and `slots`, and `goal` payments in the minutes when the bank is up ask for a least number of `slots`.",
+    "More `slots` are not always better, so do not search them by halves, and no simple rule gives the hold. For each pair that is left, run the simulator with every hold from `form_min + 1` to 20."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(doors · hold · slots · by · hold)",
+      "space": "O(by)",
+      "summary": "Run the simulator for all 40 × 20 × 40 designs that the budget can pay and keep the first that holds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(pairs in the budget · hold · by · hold)",
+      "space": "O(by)",
+      "summary": "Two simple counts give the fewest doors and the fewest slots that could ever do. Run the simulator for the few pairs between these and the budget, with every hold."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a longer seat hold give, and what does it take?",
+    "back": "People in the payment line keep their seat; the seats of those who quit stay locked for as long."
+  },
+  "related": [
+    "hld-society-chat-zone-loss",
+    "hld-kabaddi-live-scores"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lok sangeet ki raat ke tickets ki bheed",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 3`\n- `1 ≤ goal ≤ seats ≤ 10000`, `1 ≤ crowd ≤ 50000`, `0 ≤ late_max ≤ 10000`\n- `2 ≤ by ≤ 30`, `1 ≤ form_min ≤ 5`, `2 ≤ quit_every ≤ 20`\n- `1 ≤ per_door ≤ 50`, `1 ≤ per_slot ≤ 10`\n- `down` yaani `[a, b]`: `0 ≤ a < by`, `0 ≤ b ≤ by - a`\n- prices 1 se 1000, `1 ≤ budget ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo teeno zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design teeno zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Lamba hold payment line me khade logon ke liye kya karta hai, aur quitter ki seat ke saath kya karta hai?",
+        "Saare 32,000 design chalana bahut dheema hai. Budget me `doors` aur `slots` ke kuch hi jode aate hain, aur jin minutes me bank khula hai unme `goal` payments ke liye `slots` ki ek sabse kam ginti chahiye.",
+        "Zyada `slots` hamesha behtar nahi hote, isliye unpar binary search mat karo, aur hold kisi seedhe niyam se nahi milta. Bache hue har jode ke liye simulator ko `form_min + 1` se 20 tak har hold ke saath chalao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "40 × 20 × 40 me se budget me aane wale saare design simulator me chalao aur pehla jo tike use rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do seedhi gintiyan batati hain ki kam se kam kitne doors aur slots ke bina kaam ho hi nahi sakta. Inke aur budget ke beech ke thode se jodon ko har hold ke saath simulator me chalao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har minute 20 log andar aate hain, yaani minute 4 ke baad koi seat khaali nahi: 45 bik chuki hain, baaki 55 hold par hain. Minute 1, 2 aur 3 me har baar 15 pay karte hain, 4 aur 5 me koi nahi, kyunki bank band hai. Minute 6, 7 aur 8 me phir 15 har baar: 90 ho gaye. Pehle 100 logon me sirf 80 buyers hain: baaki seats isliye bikti hain kyunki minute 5 se har group ke 4 quitters ki seats lautti hain. Hold 4 ho to 3 logon ki seat minute 6 ke shuru me chali jaati hai, pay karne se theek pehle. 125 me kuch nahi tikta."
+            },
+            {
+              "explanation": "3 doors bhi end tak kaafi logon ko andar le aate, par bank band hone se pehle har minute 15 log pay kar sakte hain aur line me sirf 12 pahunchte hain, isliye sirf 84 seats bikti hain. Chautha door slots ko bhara rakhta hai: bank band hone se pehle 30 aur khulne ke baad 60, daam 220. 3 doors ke saath chautha slot chahiye hota, daam 270."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Seat ka lamba hold kya deta hai aur kya leta hai?",
+        "back": "Payment line me khade logon ki seat bachi rehti hai; jo chhod kar chale gaye unki seat bhi utni hi der band rehti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-ration-cards-two-copies",
+  "version": 1,
+  "title": "Find Ration Cards That Disagree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "hashing"
+    ],
+    "patterns": [
+      "merkle-tree",
+      "anti-entropy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of comparing two copies with a Merkle tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies and shards in code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `size`. Every other line is one of these:\n\n- `both <card> <kilos>`: a change that reaches both offices.\n- `block <card> <kilos>` or `district <card> <kilos>`: a change that reaches only this office; the message to the other one was lost.\n- `compare`: the block office finds the differing cards, asking the district office.\n- `fix <card>`: the district office takes the kilos of the block office for this card.\n- `roots`: print the root hash of both.",
+  "output_format": "For `compare`, a line `cards` with the differing cards, or `cards -` when there is none, and a line `asked <count>` for this compare alone. For `roots`, a line with the root hash of the block office and then of the district office.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `size` is a power of 2, `1 ≤ size ≤ 1024`\n- `0 ≤ kilos ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1024,
+      "note": "a power of 2"
+    },
+    {
+      "name": "kilos",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without differing cards the line is `cards -`.",
+    "ties": "The cards are listed from the smallest number to the largest."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-asks-both-halves.py"
+      },
+      "expect": "WA",
+      "why": "Asks for the right half even when the left half is the same, although the answer is already known."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follows-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Goes down into the left half and forgets the right one, so it finds only one card when several differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mends-only-the-parent.py"
+      },
+      "expect": "WA",
+      "why": "After a put it mends the part above the leaf but not the way up to the root, so the root says that all is well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-every-leaf.py"
+      },
+      "expect": "WA",
+      "why": "Compares the root and then all leaves one by one, which finds the right cards but sends as many hashes as there are cards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n4\nroots\nboth 1 20\ncompare\nblock 2 35\ncompare\nfix 2\ncompare\nroots\n",
+          "expected": "194258972 194258972\ncards -\nasked 1\ncards 2\nasked 4\ncards -\nasked 1\n117523148 117523148\n",
+          "explanation": "With no lost message the root alone settles it: 1 hash. Then only card 2 differs. The root (part 1) differs, the left half (part 2) is the same, so part 3 must differ and is not asked for. Its left half, part 6, is card 2 and differs, so part 7 is asked for too: 4 hashes."
+        },
+        {
+          "input": "10\n8\nboth 0 10\nboth 7 25\nblock 0 15\ndistrict 3 5\ncompare\nfix 0\ndistrict 7 30\ncompare\nroots\n",
+          "expected": "cards 0 3\nasked 8\ncards 3 7\nasked 7\n723090964 793980885\n",
+          "explanation": "First cards 0 and 3 differ: parts 1, 2, 3, 4, 5, 8, 9 and 10 are asked for. Part 10 is the same, so part 11, card 3, is known without asking: 8 hashes. Then cards 3 and 7 differ: parts 1, 2, 3, 4, 10, 6 and 14 are asked for, 7 in all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\ncompare\n",
+          "note": "two equal offices with one card"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1\nblock 0 5\ncompare\nroots\nfix 0\ncompare\nroots\n",
+          "note": "one card only, and it differs: the root is the leaf"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n16\nblock 15 10\ncompare\nroots\n",
+          "note": "only the last card: every left half is the same"
+        },
+        {
+          "input": "4\n16\ndistrict 0 10\ncompare\nroots\n",
+          "note": "only the first card: every right half is asked for"
+        },
+        {
+          "input": "10\n8\nblock 0 1\nblock 1 1\nblock 2 1\nblock 3 1\ndistrict 4 1\ndistrict 5 1\ndistrict 6 1\ndistrict 7 1\ncompare\n",
+          "note": "all cards differ"
+        },
+        {
+          "input": "8\n4\nblock 1 20\ndistrict 2 5\ncompare\ndistrict 1 20\nblock 2 5\ncompare\nroots\n",
+          "note": "the offices part and meet again without a fix"
+        },
+        {
+          "input": "7\n4\nboth 0 5\nboth 1 10\nblock 0 10\nblock 1 5\ncompare\nroots\n",
+          "note": "two cards swap their kilos"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          4,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          40,
+          16,
+          25,
+          "cluster"
+        ],
+        [
+          4,
+          60,
+          2,
+          50,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          16,
+          60,
+          "mix"
+        ],
+        [
+          6,
+          60,
+          32,
+          20,
+          "cluster"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          1998,
+          1024,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          1998,
+          512,
+          30,
+          "cluster"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          1024,
+          1,
+          "mix"
+        ],
+        [
+          10,
+          1500,
+          256,
+          90,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When one card changes, which hashes of the tree change with it? Start at the leaf and look at who used its hash.",
+    "A part known to be different is a task: look into its halves. What does an equal left half already tell about the right one?",
+    "Keep the parts known to be different in a list, level by level. For each one, ask left, and right only when left differs. At the leaves, turn the part back into a card."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size log size) per compare",
+      "space": "O(size)",
+      "summary": "Look at both lists directly, which no real office can do, and count what the rules would ask."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log size) per put; O(d log size) per compare with d differing cards",
+      "space": "O(size)",
+      "summary": "Keep all hashes in one list, mend only the path from a leaf to the root, and walk down only into parts that differ."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do two copies find the few rows in which they differ without sending all rows?",
+    "back": "Compare the hash of the whole, then of the halves, and go down only where they differ. An equal left half already proves that the right one differs."
+  },
+  "related": [
+    "hld-cylinder-bookings-on-the-move",
+    "hld-toppers-page-from-districts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo ration cards match nahi karte",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `size` hai. Baaki har line inme se ek hai:\n\n- `both <card> <kilos>`: change jo dono offices tak pahunchta hai.\n- `block <card> <kilos>` ya `district <card> <kilos>`: change jo sirf is office tak pahunchta hai; doosre ka message gum ho gaya.\n- `compare`: block office district office se pooch kar alag cards dhoondhta hai.\n- `fix <card>`: is card ke liye district office block office ke kilos le leta hai.\n- `roots`: dono ka root hash print karo.",
+      "output_format": "`compare` ke liye ek line `cards` aur alag cards, ya koi na ho to `cards -`, aur ek line `asked <count>`, sirf isi compare ki ginti. `roots` ke liye ek line me block office ka root hash aur phir district office ka.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `size` 2 ki power hai, `1 ≤ size ≤ 1024`\n- `0 ≤ kilos ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi card alag na ho to line `cards -` hai.",
+        "ties": "Cards sabse chhote number se sabse bade tak likhe jaate hain."
+      },
+      "hints": [
+        "Ek card badle to tree ke kaunse hashes saath me badalte hain? Leaf se shuru karo aur dekho uska hash kisne use kiya.",
+        "Jo part alag hai wo ek kaam hai: uske halves me dekho. Left half same ho to wo right half ke baare me pehle hi kya bata deta hai?",
+        "Jo parts alag hain unki list rakho, level by level. Har ek ke liye left maango, aur right tabhi jab left alag ho. Leaves par part ko wapas card me badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono lists seedhe dekho, jo koi asli office nahi kar sakta, aur gino ki niyam kitna maangte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare hashes ek list me rakho, sirf leaf se root tak ka raasta theek karo, aur sirf alag parts ke andar neeche jaao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Koi message gum na ho to akela root faisla kar deta hai: 1 hash. Phir sirf card 2 alag hai. Root (part 1) alag hai, left half (part 2) same hai, isliye part 3 alag hi hoga aur uska hash nahi maanga jaata. Uska left half, part 6, card 2 hai aur alag hai, isliye part 7 bhi maanga jaata hai: 4 hashes."
+            },
+            {
+              "explanation": "Pehle cards 0 aur 3 alag hain: parts 1, 2, 3, 4, 5, 8, 9 aur 10 maange jaate hain. Part 10 same hai, isliye part 11, yaani card 3, bina maange pata hai: 8 hashes. Phir cards 3 aur 7 alag hain: parts 1, 2, 3, 4, 10, 6 aur 14 maange jaate hain, kul 7."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do copies saari rows bheje bina wo thodi rows kaise dhoondhein jo alag hain?",
+        "back": "Pehle poore ka hash milao, phir halves ka, aur sirf wahan neeche jaao jahan alag ho. Same left half pehle hi saabit karta hai ki right half alag hai."
+      }
+    }
+  }
+}

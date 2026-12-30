@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-kite-game-rough-ranks",
+  "version": 1,
+  "title": "Exact ranks for whom in the kite game",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-leaderboard",
+  "tags": {
+    "topics": [
+      "system-design",
+      "leaderboard",
+      "caching"
+    ],
+    "patterns": [
+      "sorted-set",
+      "approximate-rank"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A game's leaderboard",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-leaderboard-brief",
+    "title": "The kite game's board",
+    "text": "In a kite game, 3 crore players win points when they cut a kite and lose points when their own is cut. The board is opened 4,000 times a second.\n\n- The top 100 get prizes. Their ranks must be exact and at most 2 seconds old.\n- Everybody else sees a rank like \"about 41 lakh\". It may be wrong by 5% and may be 15 minutes old.\n- One player's score changes at most once in 5 seconds.\n- Each player also sees the 3 players just above and the 3 just below.\n- A score table on disk takes every change. Its index finds the next rows above or below a score in 3 ms. Counting all rows above a player deep down takes 4 seconds.\n- A memory server for sorted sets takes at most 5,000 score changes a second and has 1 GB for entries. An entry is 120 bytes in all.\n\n```text\nscore             players        changes a second, at the peak\n0 to 999          1,80,00,000     3,000\n1,000 to 4,999      90,00,000     9,000\n5,000 or more       30,00,000    12,000\n```"
+  },
+  "stem": "The 3 players above and below always come from the index of the score table. The team must still decide how the **ranks** are found. Which plan keeps every promise of the brief?",
+  "options": [
+    "Top 100: from one sorted set of all 3 crore players. Others: their exact rank, read from that same sorted set",
+    "Top 100: from a count of the rows above, made at each opening. Others: from the same count, made at each opening",
+    "Top 100: from a ranking of the whole score table, made every 10 minutes. Others: from that same finished ranking",
+    "Top 100: from a sorted set of the best 1,000. Others: from player counts per narrow score band, made every 10 minutes"
+  ],
+  "correct": 3,
+  "explanation": "The brief asks for two very different things under the name \"rank\".\n\n- **Top 100: exact, 2 seconds old.** A sorted set of 1,000 entries is tiny. Each of its players changes at most once in 5 seconds, so they bring at most 1,000 ÷ 5 = 200 changes a second. Why 1,000 and not 100? Scores also go down. When someone falls out of the top 100, the next one is already there.\n- **Everybody else: 5% off, 15 minutes old.** Count the players in each narrow score band every 10 minutes. A rank is then the sum of the bands above, plus a guess inside the player's own band.\n\nOne set for all pays for an exactness that nobody asked for: 3,000 + 9,000 + 12,000 = 24,000 changes a second, where one server takes 5,000.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the usual answer, but the peak brings 24,000 changes a second and one server takes 5,000; the 3.6 GB of entries do not fit either"
+    },
+    {
+      "option": 1,
+      "mistake": "a count for a player deep down takes 4 seconds, and the board is opened 4,000 times a second"
+    },
+    {
+      "option": 2,
+      "mistake": "good enough deep down, but the top 100 would see ranks up to 10 minutes old, not 2 seconds"
+    }
+  ],
+  "time_target_sec": 150,
+  "revision_card": {
+    "front": "Must a leaderboard know everyone's exact rank?",
+    "back": "Only if someone needs it. Exact near the top, counts per score band for the rest."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Patang game me exact rank kiske liye",
+      "stem": "Upar aur neeche ke 3 players hamesha score table ke index se aate hain. Team ko abhi ye tay karna hai ki **ranks** kaise nikaale jaayein. Kaunsa plan upar di gayi har shart poori karta hai?",
+      "passage": {
+        "id": "hld-leaderboard-brief",
+        "title": "Patang game ka board",
+        "text": "Ek patang game me 3 crore players patang kaatne par points paate hain aur apni patang kat jaaye to points ganwate hain. Board har second 4,000 baar khulta hai.\n\n- Top 100 ko inaam milta hai. Unka rank exact ho aur zyada se zyada 2 second purana.\n- Baaki sab ko \"lagbhag 41 lakh\" jaisa rank dikhta hai. Wo 5% galat ho sakta hai aur 15 minute purana bhi.\n- Ek player ka score 5 second me zyada se zyada ek baar badalta hai.\n- Har player theek upar ke 3 aur theek neeche ke 3 players bhi dekhta hai.\n- Disk par ek score table hai, jisme har change save hota hai. Uska index kisi score ke upar ya neeche ki agli rows 3 ms me dhoondh leta hai. Jo player bahut neeche hai, uske upar ki saari rows ginne me 4 second lagte hain.\n- Sorted sets ka ek memory server har second zyada se zyada 5,000 score changes leta hai aur entries ke liye uske paas 1 GB hai. Ek entry kul 120 bytes ki hai.\n\n```text\nscore             players        changes a second, at the peak\n0 to 999          1,80,00,000     3,000\n1,000 to 4,999      90,00,000     9,000\n5,000 or more       30,00,000    12,000\n```"
+      },
+      "options": [
+        "Top 100: saare 3 crore players ke ek sorted set se. Baaki: unka exact rank, usi sorted set se padha hua",
+        "Top 100: upar ki rows ki ginti se, jo har baar board khulne par hoti hai. Baaki: usi ginti se, har baar board khulne par",
+        "Top 100: poore score table ki ranking se, jo har 10 minute me banti hai. Baaki: usi bani hui ranking se",
+        "Top 100: best 1,000 ke ek sorted set se. Baaki: har chhote score band ke players ki ginti se, jo har 10 minute me banti hai"
+      ],
+      "explanation": "Brief \"rank\" ke naam par do bahut alag cheezein maangta hai.\n\n- **Top 100: exact, 2 second purana.** 1,000 entries ka sorted set bahut chhota hai. Uske har player ka score 5 second me zyada se zyada ek baar badalta hai, isliye har second zyada se zyada 1,000 ÷ 5 = 200 changes aate hain. 100 ki jagah 1,000 kyun? Scores neeche bhi jaate hain. Koi top 100 se girta hai, to agla pehle se wahan hota hai.\n- **Baaki sab: 5% galat, 15 minute purana.** Har 10 minute me har chhote score band ke players gino. Rank tab upar ke bands ka jod hai, saath me player ke apne band ke andar ka andaza.\n\nSabke liye ek set us exactness ka daam deta hai jo kisi ne maangi hi nahi: 3,000 + 9,000 + 12,000 = 24,000 changes har second, jabki ek server 5,000 leta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "aam jawab yahi hai, par peak par har second 24,000 changes aate hain aur ek server 5,000 leta hai; 3.6 GB ki entries bhi nahi samaati"
+        },
+        {
+          "option": 1,
+          "mistake": "bahut neeche ke player ki ginti 4 second leti hai, aur board har second 4,000 baar khulta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "neeche walon ke liye theek hai, par top 100 ko 10 minute tak purane rank dikhenge, 2 second nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya leaderboard ko sabka exact rank pata hona chahiye?",
+        "back": "Sirf tab jab kisi ko zaroorat ho. Top ke paas exact, baaki ke liye har score band ki ginti."
+      }
+    }
+  }
+}

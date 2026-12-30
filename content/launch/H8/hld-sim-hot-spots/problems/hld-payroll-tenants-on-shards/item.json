@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-payroll-tenants-on-shards",
+  "version": 1,
+  "title": "One Giant Firm Among Many on the Payroll Shards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "multi-tenant"
+    ],
+    "patterns": [
+      "tenant-placement",
+      "first-fit-decreasing",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common idea of splitting the giant tenant and packing the small ones beside it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Hot keys and skew",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 15`\n- `1 ≤` number of `firms` `≤ 200`, `1 ≤ firms[0] ≤ 2000`, every other size is 1, 2, 4, 8 or 16\n- `1 ≤` number of `kinds` `≤ 5`, `1 ≤ blocks ≤ 1000`, `1 ≤ minutes ≤ 60`\n- `100 ≤ grow_giant ≤ 400`, `100 ≤ grow_small ≤ 400`\n- `1 ≤ giant_by ≤ window_min ≤ 1440`, `1 ≤ merge_min ≤ 60`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 15,
+      "note": "cases"
+    },
+    {
+      "name": "window_min",
+      "type": "int",
+      "min": 1,
+      "max": 1440
+    },
+    {
+      "name": "merge_min",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case, with the giant in it; the other firms may be missing.",
+    "ties": "A need that is met exactly holds.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-giant-never-split.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every tenant whole, the giant too, so one shard has to be as big and as quick as the giant needs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-from-the-first-day.py"
+      },
+      "expect": "WA",
+      "why": "Fills the shards with today's sizes; the pay night holds, but within a year the firms outgrow their shards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-giant-shares-with-nobody.py"
+      },
+      "expect": "WA",
+      "why": "Gives the giant's pieces shards of their own and leaves the free room beside them empty, which costs extra shards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-firms-as-they-signed-up.py"
+      },
+      "expect": "WA",
+      "why": "Places the firms in the order of the list; the small ones leave gaps everywhere, and no shard has room for a firm of 16."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"firms\": [39, 8, 4, 4, 2, 1], \"kinds\": [[36, 5, 60], [80, 4, 200]], \"grow_giant\": 120, \"grow_small\": 150, \"window_min\": 160, \"merge_min\": 10, \"giant_by\": 130, \"budget\": 180}\n{\"firms\": [39, 8, 4, 4, 2, 1], \"kinds\": [[36, 5, 60], [80, 4, 200]], \"grow_giant\": 120, \"grow_small\": 150, \"window_min\": 160, \"merge_min\": 40, \"giant_by\": 130, \"budget\": 1000}\n",
+          "expected": "{\"kind\": 0, \"shards\": [[0, 1], [0, 2, 3], [4, 5]]}\nnight:ok giant:ok room:ok cost:ok\nnull\nno design\n",
+          "explanation": "Cut in 2, the 39 blocks of the giant are pieces of 20, rounded up: 20 * 5 = 100 minutes, and 20 to merge. After a year those 20 are 24 of 36 blocks, so 8 blocks of today fit beside it: 8 * 1.5 = 12. The last 3 blocks need a third shard, 180 in all. In the second case each piece takes 40 minutes to merge, and no number of pieces is ready by 130."
+        },
+        {
+          "input": "1\n{\"firms\": [39, 8, 4, 4, 2, 1], \"kinds\": [[36, 5, 60], [80, 4, 100]], \"grow_giant\": 120, \"grow_small\": 150, \"window_min\": 240, \"merge_min\": 40, \"giant_by\": 170, \"budget\": 110}\n",
+          "expected": "{\"kind\": 1, \"shards\": [[0, 1, 2, 3, 4, 5]]}\nnight:ok giant:ok room:ok cost:ok\n",
+          "explanation": "Here the big kind costs 100, and the giant is done on it uncut in 39 * 4 = 156 minutes. With all others the shard works 58 * 4 = 232 minutes, and after a year it holds 46.8 + 28.5 = 75.3 of 80 blocks. Cut in 2 on the small kind, the giant would need 100 + 80 = 180 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"firms\": [1], \"kinds\": [[1, 1, 1]], \"grow_giant\": 100, \"grow_small\": 100, \"window_min\": 1, \"merge_min\": 1, \"giant_by\": 1, \"budget\": 1}\n",
+          "note": "only the giant, one block"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"firms\": [20, 1, 4, 1, 4], \"kinds\": [[30, 4, 50]], \"grow_giant\": 200, \"grow_small\": 200, \"window_min\": 60, \"merge_min\": 10, \"giant_by\": 60, \"budget\": 100}\n",
+          "note": "the night, the giant's hour, the room and the budget are all met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"firms\": [10, 1, 1, 2, 4, 16], \"kinds\": [[18, 2, 40]], \"grow_giant\": 100, \"grow_small\": 100, \"window_min\": 60, \"merge_min\": 5, \"giant_by\": 60, \"budget\": 80}\n",
+          "note": "listed from small to big: placed in that order, the firm of 16 finds no room"
+        },
+        {
+          "input": "1\n{\"firms\": [20, 8, 4, 4], \"kinds\": [[21, 2, 40]], \"grow_giant\": 100, \"grow_small\": 200, \"window_min\": 100, \"merge_min\": 5, \"giant_by\": 60, \"budget\": 120}\n",
+          "note": "today everything fits on two shards, in a year it needs three"
+        },
+        {
+          "input": "1\n{\"firms\": [100, 1], \"kinds\": [[200, 3, 1]], \"grow_giant\": 100, \"grow_small\": 100, \"window_min\": 600, \"merge_min\": 20, \"giant_by\": 150, \"budget\": 1000000}\n",
+          "note": "many pieces are quick to work on but slow to merge: no number of pieces is in time"
+        },
+        {
+          "input": "1\n{\"firms\": [25, 2, 1], \"kinds\": [[15, 2, 30]], \"grow_giant\": 100, \"grow_small\": 100, \"window_min\": 30, \"merge_min\": 1, \"giant_by\": 30, \"budget\": 60}\n",
+          "note": "the last piece is rounded up: 25 blocks on 2 shards are 13 each"
+        },
+        {
+          "input": "1\n{\"firms\": [30, 4, 4, 2], \"kinds\": [[60, 9, 40], [24, 3, 45]], \"grow_giant\": 110, \"grow_small\": 110, \"window_min\": 75, \"merge_min\": 6, \"giant_by\": 70, \"budget\": 90}\n",
+          "note": "the second kind stores less but works faster, and only it is done by morning"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "growing"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "chunky"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "growing"
+        ],
+        [
+          7,
+          4,
+          "small",
+          "chunky"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          15,
+          "large",
+          "mix"
+        ],
+        [
+          9,
+          15,
+          "large",
+          "growing"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          15,
+          "large",
+          "chunky"
+        ],
+        [
+          11,
+          15,
+          "large",
+          "chunky"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Choose the kind and the number of pieces first. How many blocks of small firms then fit beside a piece, and how many on a shard without one?",
+    "All small firms grow by the same percent. So `night` and `room` become one limit in today's blocks for each shard: the smaller of the two.",
+    "Each size divides the next. Place the biggest small firms first, each on any shard with room: this loses nothing. Do it for every kind and every number of pieces."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in the number of firms",
+      "space": "O(states)",
+      "summary": "For every kind, number of shards and number of pieces, follow all ways to place the firms one by one, and remember each set of loads only once."
+    },
+    {
+      "name": "optimal",
+      "time": "O(kinds · shards² · firms)",
+      "space": "O(shards + firms)",
+      "summary": "For every kind and number of pieces, turn night and room into one free number of blocks a shard, take as many shards as the budget pays for, and place the firms, biggest first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One tenant is 20 times the size of the others. How do you put them all on shards?",
+    "back": "Split only the giant, into as many pieces as its deadline and the merge allow. Fill the room beside the pieces with small tenants, biggest first, and count sizes as they will be after a year."
+  },
+  "related": [
+    "hld-notice-push-or-pull",
+    "hld-darshan-ring-of-caches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Payroll shards par ek badi firm aur bahut si chhoti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 15`\n- `1 ≤` `firms` ki ginti `≤ 200`, `1 ≤ firms[0] ≤ 2000`, baaki har size 1, 2, 4, 8 ya 16\n- `1 ≤` `kinds` ki ginti `≤ 5`, `1 ≤ blocks ≤ 1000`, `1 ≤ minutes ≤ 60`\n- `100 ≤ grow_giant ≤ 400`, `100 ≤ grow_small ≤ 400`\n- `1 ≤ giant_by ≤ window_min ≤ 1440`, `1 ≤ merge_min ≤ 60`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur usme badi firm hoti hai; baaki firms na bhi hon.",
+        "ties": "Jo zaroorat theek hadd par poori ho wo tikti hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Pehle kind aur pieces ki ginti chuno. Tab ek piece ke saath chhoti firms ke kitne blocks aate hain, aur bina piece wale shard par kitne?",
+        "Saari chhoti firms ek hi percent se badhti hain. Isliye `night` aur `room` har shard ke liye aaj ke blocks me ek hi hadd ban jaate hain: dono me se chhoti.",
+        "Har size agle size ko poora bhaag deta hai. Chhoti firms me sabse badi pehle rakho, kisi bhi shard par jahan jagah ho: isme kuch nahi khota. Ye har kind aur pieces ki har ginti ke liye karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kind, shards ki har ginti aur pieces ki har ginti ke liye firms ko ek-ek karke rakhne ke saare tareeke dekho, aur load ke har jod ko sirf ek baar yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har kind aur pieces ki ginti ke liye night aur room ko har shard ke khaali blocks ki ek ginti me badlo, budget me jitne shards aayein utne lo, aur firms ko sabse badi pehle rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 pieces me kaatne par badi firm ke 39 blocks se 20 ke pieces bante hain, upar round karke: 20 * 5 = 100 minutes, aur merge 20. Ek saal baad ye 20 blocks 36 me se 24 lete hain, isliye us shard par chhoti firms ke aaj ke 8 blocks aur aate hain: 8 * 1.5 = 12. Aakhri 3 blocks ko teesra shard chahiye, kul 180. Doosre case me har piece ka merge 40 minutes leta hai, isliye chahe jitne pieces karo, badi firm 130 tak poori nahi hoti."
+            },
+            {
+              "explanation": "Yahan bada kind 100 ka hai, aur badi firm us par bina kaate 39 * 4 = 156 minutes me poori hoti hai. Baaki sabke saath shard 58 * 4 = 232 minutes kaam karta hai, aur ek saal baad 80 me se 46.8 + 28.5 = 75.3 blocks bhare hain. Chhote kind par 2 pieces me kaatne par badi firm ko 100 + 80 = 180 minutes lagte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek tenant baaki sab se 20 guna bada hai. Sabko shards par kaise rakhoge?",
+        "back": "Sirf bade wale ko kaato, utne pieces me jitne uski deadline aur merge allow karein. Pieces ke paas ki jagah chhote tenants se bharo, sabse bade pehle, aur sizes ek saal baad ke gino."
+      }
+    }
+  }
+}

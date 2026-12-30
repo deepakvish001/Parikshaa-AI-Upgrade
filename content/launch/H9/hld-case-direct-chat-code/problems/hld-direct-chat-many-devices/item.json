@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-direct-chat-many-devices",
+  "version": 1,
+  "title": "One Chat on Many Devices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "messaging"
+    ],
+    "patterns": [
+      "acknowledgement",
+      "idempotency",
+      "cursor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of numbered messages with one saved position for each device.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "One-to-one chat",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `batch`. The third and fourth lines are a person's name followed by that person's devices. Every other line is one of `send <device> <key> <text>` (the text is one word), `sync <device> <saved>`, `read <device> <upto>`, `mark <number>`, `unread <person>`.",
+  "output_format": "A `send` prints the device and the number. A `sync` prints the device with a colon, then each message as `number=text`, or `-` when there are none. A `mark` prints the number and the state. An `unread` prints the person and the count. A `read` prints nothing.",
+  "constraints": "- `4 ≤ q ≤ 3003`\n- `1 ≤ batch ≤ 50`\n- each person has 1 to 5 devices",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 4,
+      "max": 3003,
+      "note": "lines after the first"
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "saved",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "upto",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sync with nothing new returns an empty list; the program prints `-`.",
+    "ties": "Calls happen in the order given, so messages of different devices are numbered in the order they come in."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delivered-when-handed-out.py"
+      },
+      "expect": "WA",
+      "why": "Counts messages as saved as soon as `sync` returns them, though the answer may be lost on the way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-key-without-device.py"
+      },
+      "expect": "WA",
+      "why": "Remembers repeats by the key alone, so a message from another device with the same key is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-tablet-counts.py"
+      },
+      "expect": "WA",
+      "why": "Looks at every device, so the sender's own second device turns the message to delivered or read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-call-undoes.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last number a device said instead of the largest, so a late sync takes back a mark already shown."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "15\n2\nasha a1 a2\nravi r1 r2\nsend a1 k1 chalo\nsend a1 k1 chalo\nsend a1 k2 jaldi\nsend r1 k1 ruko\nsync r2 0\nmark 1\nsync r2 2\nmark 1\nsync a2 2\nmark 3\nread r2 1\nmark 1\n",
+          "expected": "a1 1\na1 1\na1 2\nr1 3\nr2: 1=chalo 2=jaldi\n1 sent\nr2: 3=ruko\n1 delivered\na2: 3=ruko\n3 sent\n1 read\n",
+          "explanation": "The second `send` is a repeat. `r1` uses `k1` too, but it is another device, so it gets number 3. `r2` was given message 1, but it is delivered only when `r2` says that it saved up to 2."
+        },
+        {
+          "input": "16\n1\nasha a1\nravi r1 r2\nsend a1 k1 bus\nsend a1 k2 aayi\nunread ravi\nsync r1 2\nsync r1 0\nmark 2\nread r2 1\nunread ravi\nmark 1\nmark 2\nsend r1 k1 haan\nunread ravi\nunread asha\n",
+          "expected": "a1 1\na1 2\nravi 2\nr1: -\nr1: 1=bus\n2 delivered\nravi 1\n1 read\n2 delivered\nr1 3\nravi 1\nasha 1\n",
+          "explanation": "The late `sync r1 0` gets message 1 again, yet message 2 stays delivered. `ravi` reads 1 on `r2`, and that counts for him on all devices."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1\nasha a1\nravi r1\nunread asha\n",
+          "note": "one question, no message yet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n3\nasha a1\nravi r1\nsend a1 k1 ek\nsend a1 k2 aur\nsend a1 k3 teen\nsync r1 0\nsend a1 k4 chaar\nsync r1 0\nsync r1 4\n",
+          "note": "exactly a full batch, one more, and nothing left"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n5\nasha a1 a2\nravi r1\nsend a1 k1 suno\nsync a2 0\nsync a2 1\nmark 1\nread a2 1\nmark 1\nunread ravi\n",
+          "note": "the sender's own second device saves and reads: still only sent"
+        },
+        {
+          "input": "12\n9\nasha a1 a2\nravi r1 r2\nsend a1 k1 bus\nsend a2 k1 chai\nsend r1 k1 ghar\nsend r2 k1 kal\nsend a2 k1 chai\nsend r2 k1 kal\nsync a1 0\nunread asha\nunread ravi\n",
+          "note": "the same key from every device is a new message each time"
+        },
+        {
+          "input": "13\n2\nasha a1\nravi r1 r2\nsend a1 k1 bus\nsend a1 k2 chai\nsend a1 k3 ghar\nread r1 2\nmark 2\nmark 3\nread r1 1\nmark 2\nunread ravi\nsync r2 0\n",
+          "note": "read without a sync before also means delivered, and a late read changes nothing"
+        },
+        {
+          "input": "12\n2\nasha a1\nravi r1\nsend a1 k1 bus\nsync r1 0\nmark 1\nsync r1 0\nmark 1\nsync r1 1\nmark 1\nsync r1 0\nmark 1\n",
+          "note": "handed out twice, never saved"
+        },
+        {
+          "input": "13\n4\nasha a1\nravi r1\nsend a1 k1 kahan\nsend r1 k1 ghar\nsend r1 k2 aao\nunread ravi\nunread asha\nmark 1\nread a1 2\nunread asha\nmark 2\nmark 3\n",
+          "note": "writing back does not read the other's messages"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          1,
+          2,
+          2,
+          "late"
+        ],
+        [
+          3,
+          60,
+          3,
+          2,
+          1,
+          "repeat"
+        ],
+        [
+          4,
+          80,
+          2,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          80,
+          3,
+          3,
+          2,
+          "late"
+        ],
+        [
+          6,
+          80,
+          2,
+          2,
+          2,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          50,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          3000,
+          7,
+          3,
+          4,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2000,
+          4,
+          2,
+          2,
+          "late"
+        ],
+        [
+          10,
+          2000,
+          20,
+          5,
+          1,
+          "repeat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not keep a mark on each message. Ask instead how little you must remember for each device.",
+    "Since a device saves in order, one number says everything it has saved, and one more says everything read on it. Both only grow.",
+    "For `mark`, find the sender of the message, take the devices of the other person, and compare the largest of their numbers with the message's number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep a set of devices that saved and a set of people who read for every message, and fill them one message at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for send and read, O(batch) for sync, O(devices) for mark, O(messages not read) for unread",
+      "space": "O(messages + devices)",
+      "summary": "Messages lie in one numbered list. Each device has two numbers that only grow, saved up to and read up to, and every mark is worked out from them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a chat server remember for each device?",
+    "back": "Two numbers that only grow: saved up to, and read up to. All ticks and unread counts follow from them."
+  },
+  "related": [
+    "hld-photo-feed-pushed-and-pulled",
+    "hld-notices-in-quiet-hours"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chat, kai devices",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `batch` hai. Teesri aur chauthi line me vyakti ka naam aur phir uske devices hain. Baaki har line inme se ek hai: `send <device> <key> <text>` (text ek shabd hai), `sync <device> <saved>`, `read <device> <upto>`, `mark <number>`, `unread <person>`.",
+      "output_format": "`send` par device aur number chhapta hai. `sync` par device colon ke saath, phir har message `number=text`, ya koi na ho to `-`. `mark` par number aur state. `unread` par vyakti aur ginti. `read` kuch print nahi karta.",
+      "constraints": "- `4 ≤ q ≤ 3003`\n- `1 ≤ batch ≤ 50`\n- har vyakti ke 1 se 5 devices hain",
+      "statement_rules": {
+        "output_when_empty": "Jis sync me kuch naya nahi, wo khaali list lautata hai; program `-` print karta hai.",
+        "ties": "Calls diye hue kram me hoti hain, isliye messages ko number usi order me milte hain jisme wo server tak aaye, chahe kisi bhi device se."
+      },
+      "hints": [
+        "Har message par mark mat rakho. Ye socho ki har device ke liye kam se kam kya yaad rakhna hai.",
+        "Device kram se save karta hai, isliye ek number bata deta hai ki kya kya save hua, aur ek aur number ki us par kya kya padha gaya. Dono sirf badhte hain.",
+        "`mark` ke liye message ka bhejne wala dhoondho, doosre vyakti ke devices lo, aur unka sabse bada number message ke number se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har message ke liye save karne wale devices ka ek set aur padhne wale logon ka ek set rakho, aur unhe ek ek message karke bharo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Messages ek numbered list me hain. Har device ke do numbers hain jo sirf badhte hain, kahan tak save aur kahan tak read, aur har mark unhi se nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra `send` repeat hai. `r1` bhi `k1` leta hai, par wo doosra device hai, isliye use number 3 milta hai. `r2` ko message 1 diya gaya tha, par wo delivered tabhi hota hai jab `r2` kahe ki usne 2 tak save kar liya."
+            },
+            {
+              "explanation": "Der se aaye `sync r1 0` ko message 1 phir milta hai, par message 2 delivered hi rehta hai. `ravi` `r2` par 1 padhta hai, aur wo uske liye saare devices par ginta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chat server ko har device ke liye kya yaad rakhna hai?",
+        "back": "Do numbers jo sirf badhte hain: kahan tak save, aur kahan tak read. Saare ticks aur unread ginti unhi se nikalte hain."
+      }
+    }
+  }
+}

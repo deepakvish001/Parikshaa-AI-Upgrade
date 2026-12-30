@@ -68,8 +68,8 @@ export type ShownProof = { readonly score: Proof["score"]; readonly verified: Pi
 export type ProofOf = (orgId: OrgId, learnerId: string) => Promise<ShownProof | null>;
 export type BuiltOf = (orgId: OrgId, learnerId: string) => Promise<readonly ProjectDone[]>;
 
-/** What the profile's own page tells apart: DSA, SQL, web, ML, FDE and LLD problems. */
-export type SolvedKind = "dsa" | "sql" | "web" | "ml" | "fde" | "lld";
+/** What the profile's own page tells apart: DSA, SQL, web, ML, FDE, LLD and HLD problems. */
+export type SolvedKind = "dsa" | "sql" | "web" | "ml" | "fde" | "lld" | "hld";
 type Levels = Readonly<Record<"easy" | "medium" | "hard", { solved: number; of: number }>>;
 const noLevels = (): Levels => ({ easy: { solved: 0, of: 0 }, medium: { solved: 0, of: 0 }, hard: { solved: 0, of: 0 } });
 const kindOf = (p: ProblemBrief): SolvedKind => {
@@ -455,7 +455,7 @@ export class LearnSpace implements LaneService {
     const totals = { ...activityTotals(days), bestRun: badges.longest, currentRun: badges.current };
     const solvedIds = new Set(standing.flatMap((s) => (s.solved ? [s.problemId] : [])));
     const levels = noLevels();
-    const kinds: Record<SolvedKind, Levels> = { dsa: noLevels(), sql: noLevels(), web: noLevels(), ml: noLevels(), fde: noLevels(), lld: noLevels() };
+    const kinds: Record<SolvedKind, Levels> = { dsa: noLevels(), sql: noLevels(), web: noLevels(), ml: noLevels(), fde: noLevels(), lld: noLevels(), hld: noLevels() };
     const topics = new Map<string, { solved: number; of: number }>();
     for (const p of pool.code) {
       const has = solvedIds.has(p.id);

@@ -1,0 +1,444 @@
+=== meta
+n: 3
+slug: hld-breaker-for-sms-gateway
+title: Stop Calling a Gateway That Is Down
+title_hg: Band gateway ko call karna roko
+level: L2
+rating: 1450
+topics: system-design, circuit-breaker, failure
+patterns: circuit-breaker, state-machine
+fn: Breaker
+related: hld-retry-with-backoff, hld-deadline-passed-down
+origin: Our own story, rules, numbers and tests; the well-known idea of a circuit breaker with three states.
+
+=== statement.en
+**Write a class `Breaker` that stands between a clinic's app and an SMS gateway, and stops calling the gateway while it is down.**
+
+The program makes one `Breaker(limit, rest, probes)` and calls two methods. `now` is the time in seconds; it never goes back.
+
+- `allow(now)` is asked before each message. Return `False` to refuse it at once. Return a **token** to send it: any value that counts as true, `True` itself or a number you choose.
+- `done(now, ok, token)` is called when the answer to a sent message comes. `ok` says whether the gateway took it, and `token` is the value `allow` returned for that message. Answers can come late, and in any order.
+
+The breaker is in one of three states and starts **closed**.
+
+- **Closed:** every message is sent. After `limit` failures in a row it opens. A success sets the count of failures to 0.
+- **Open:** every message is refused. When `rest` seconds or more have passed since it opened, the next `allow` makes it half open and is answered by the rules of half open.
+- **Half open:** the first `probes` messages are sent and all others are refused. When all `probes` of them have succeeded, the breaker closes, with 0 failures. One failure opens it again, and `rest` is counted anew from that moment.
+
+**Late answers count for nothing.** Ignore a `done` whose message was sent before the last change of state. The token is there to tell you.
+
+=== statement.hg
+**Ek class `Breaker` likho jo clinic ke app aur SMS gateway ke beech khadi ho, aur gateway band hone par use call karna rok de.**
+
+Program ek `Breaker(limit, rest, probes)` banata hai aur do methods call karta hai. `now` seconds me samay hai; wo kabhi peeche nahi jaata.
+
+- `allow(now)` har message se pehle poocha jaata hai. Turant mana karne ke liye `False` lautao. Bhejne ke liye ek **token** lautao: koi bhi value jo true maani jaaye, khud `True` ya tumhara chuna hua number.
+- `done(now, ok, token)` tab call hota hai jab bheje gaye message ka jawab aata hai. `ok` batata hai ki gateway ne use liya ya nahi, aur `token` wahi value hai jo `allow` ne us message ke liye lautayi thi. Jawab der se aur kisi bhi kram me aa sakte hain.
+
+Breaker teen states me se ek me hota hai aur **closed** se shuru karta hai.
+
+- **Closed:** har message jaata hai. Lagataar `limit` failures ke baad wo open ho jaata hai. Ek success failures ki ginti 0 kar deta hai.
+- **Open:** har message mana hota hai. Open hone ke baad `rest` ya zyada seconds beet jaayein, to agla `allow` use half open karta hai aur uska jawab half open ke niyam se milta hai.
+- **Half open:** pehle `probes` messages jaate hain aur baaki sab mana hote hain. Jab saare `probes` messages safal ho jaayein, breaker closed ho jaata hai, 0 failures ke saath. Ek bhi failure use phir open karta hai, aur `rest` ki ginti usi pal se nayi shuru hoti hai.
+
+**Der se aaye jawab ginti me nahi aate.** Jo message state ke pichhli baar badalne se pehle bheja gaya tha, uske `done` par kuch mat karo. Ye batane ke liye hi token hai.
+
+=== input.en
+The first line is `q`, the number of lines after it. The second line is `limit rest probes`. Every other line is `ask <now> <name>`, a message that wants to go out, or `ok <now> <name>` or `bad <now> <name>`, the gateway's answer to a message that was allowed.
+
+=== input.hg
+Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `limit rest probes` hai. Baaki har line `ask <now> <name>` hai, yaani ek message jaana chahta hai, ya `ok <now> <name>` ya `bad <now> <name>`, yaani ijaazat paaye message par gateway ka jawab.
+
+=== output.en
+For each `ask`, a line with the message's name and `sent` or `refused`. An answer to a message that was refused is skipped by the program and prints nothing.
+
+=== output.hg
+Har `ask` ke liye ek line: message ka naam aur `sent` ya `refused`. Mana kiye gaye message ke jawab ko program chhod deta hai aur kuch print nahi karta.
+
+=== constraints
+- `2 ≤ q ≤ 2001`
+- `1 ≤ limit ≤ 50`, `1 ≤ rest ≤ 1000`, `1 ≤ probes ≤ 20`
+- `0 ≤ now ≤ 10^6`
+
+=== vars
+q int 2 2001 # lines after the first
+limit int 1 50
+rest int 1 1000
+probes int 1 20
+now int 0 1e6
+
+=== rules.en
+output_when_empty: There is always at least one line after the settings.
+ties: Several lines may have the same time; they happen in the order given.
+
+=== rules.hg
+output_when_empty: Settings ke baad kam se kam ek line hamesha hoti hai.
+ties: Kai lines ka samay same ho sakta hai; unhe usi kram me lo jisme wo di gayi hain.
+
+=== hints.en
+- Write down the state, the count and the time of opening after each line of sample 1. Which of them does each state really need?
+- The breaker has no clock of its own: the way from open to half open happens inside `allow`, when somebody asks.
+- Number the changes of state. Give that number out as the token, and in `done` compare it with the number of today.
+
+=== hints.hg
+- Sample 1 ki har line ke baad state, ginti aur open hone ka samay likho. Har state ko unme se sach me kya chahiye?
+- Breaker ki apni ghadi nahi hai: open se half open ka badlaav `allow` ke andar hota hai, jab koi poochta hai.
+- State ke badlaavon ko number do. Wahi number token banakar do, aur `done` me use aaj ke number se milao.
+
+=== brute
+time: O(q) per call
+space: O(q)
+en: Keep the whole history and, for each question, play it again from the start. Right, but the price of a question grows with the day.
+hg: Poori history rakho aur har sawaal par use shuru se phir chalao. Sahi hai, par din ke saath har sawaal ka daam badhta hai.
+code:
+def replay(events, limit, rest, probes):
+    """The answers of all asks, from a list of (kind, time, name), with the state in plain variables."""
+    state, bad, opened, given, good = "closed", 0, 0, 0, 0
+    valid = set()
+    sent, out = set(), []
+    for kind, now, name in events:
+        if kind == "ask":
+            if state == "open" and now - opened >= rest:
+                state, given, good, valid = "half", 0, 0, set()
+            yes = state == "closed" or (state == "half" and given < probes)
+            if yes:
+                given += 1
+                valid.add(name)
+                sent.add(name)
+            out.append(name + (" sent" if yes else " refused"))
+        elif name in valid:
+            valid.remove(name)
+            if state == "closed":
+                bad = 0 if kind == "ok" else bad + 1
+                if bad == limit:
+                    state, opened, valid = "open", now, set()
+            elif kind == "bad":
+                state, opened, valid = "open", now, set()
+            else:
+                good += 1
+                if good == probes:
+                    state, bad, valid = "closed", 0, set()
+    return out
+
+
+q = int(input())
+settings = [int(x) for x in input().split()]
+events = []
+for _ in range(q - 1):
+    kind, now, name = input().split()
+    events.append((kind, int(now), name))
+print("\n".join(replay(events, *settings)))
+
+=== optimal
+time: O(1) per call
+space: O(1)
+en: Four numbers and a state. Each change of state gets the next number, which is also the token, so a late answer is known at a glance.
+hg: Chaar number aur ek state. State ke har badlaav ko agla number milta hai, wahi token hai, isliye der se aaya jawab turant pehchana jaata hai.
+
+=== py
+class Breaker:
+    #> def __init__(self, limit, rest, probes): ~     # TODO: the settings, and the state it starts in ~     pass ~  ~ def allow(self, now): ~     return True ~  ~ def done(self, now, ok, token): ~     pass
+    def __init__(self, limit, rest, probes):
+        self.limit, self.rest, self.probes = limit, rest, probes
+        self.round = 0
+        self.enter("closed", 0)
+
+    def enter(self, state, now):
+        """Every change of state goes through here, so no count of the old state is left over."""
+        self.state, self.since = state, now
+        self.round += 1
+        self.bad = self.good = self.given = 0
+
+    def allow(self, now):
+        if self.state == "open" and now - self.since >= self.rest:
+            self.enter("half", now)
+        if self.state == "open" or (self.state == "half" and self.given == self.probes):
+            return False
+        self.given += 1
+        return self.round
+
+    def done(self, now, ok, token):
+        if token != self.round:
+            return
+        if not ok:
+            self.bad += 1
+            if self.state == "half" or self.bad == self.limit:
+                self.enter("open", now)
+            return
+        self.bad = 0
+        self.good += 1
+        if self.state == "half" and self.good == self.probes:
+            self.enter("closed", now)
+    #<
+
+
+# ---- The program around your class. ----
+def main():
+    q = int(input())
+    breaker = Breaker(*[int(x) for x in input().split()])
+    tokens = {}
+    for _ in range(q - 1):
+        kind, now, name = input().split()
+        if kind == "ask":
+            token = breaker.allow(int(now))
+            if token:
+                tokens[name] = token
+            print(name, "sent" if token else "refused")
+        elif name in tokens:
+            breaker.done(int(now), kind == "ok", tokens.pop(name))
+
+
+main()
+
+=== wrong counts-late-answers py WA
+why: Counts every answer, also one to a message from before the breaker opened, so an old success closes a breaker whose probes are not back yet.
+<<<
+        if token != self.round:
+            return
+        if not ok:
+---
+        if self.state == "open":
+            return
+        if not ok:
+>>>
+
+=== wrong failures-not-in-a-row py WA
+why: Never sets the failures back after a success, so a healthy gateway with a rare failure is cut off in the end.
+<<<
+        self.bad = 0
+        self.good += 1
+---
+        self.good += 1
+>>>
+
+=== wrong lets-everyone-probe py WA
+why: Lets every message through once the rest is over, so the full crowd lands on a gateway that has just got up.
+<<<
+        if self.state == "open" or (self.state == "half" and self.given == self.probes):
+---
+        if self.state == "open":
+>>>
+
+=== wrong rest-from-first-failure py WA
+why: After a failed probe it keeps the old time of opening, so it asks the gateway again at once.
+<<<
+        self.state, self.since = state, now
+---
+        if state != "open" or self.round < 2:
+            self.since = now
+        self.state = state
+>>>
+
+=== gen
+seed, n, limit, rest, probes, kind = A[0], A[1], A[2], A[3], A[4], A[5]
+out, waiting, now, sick, k = [], [], 0, False, 0
+while len(out) < n:
+    now += rng.choice([0, 0, 1, 1, 2, 5] if kind != "calm" else [1, 3, 8, rest])
+    if rng.random() < 0.06:
+        sick = not sick
+    if waiting and rng.random() < (0.35 if kind == "late" else 0.55):
+        name = waiting.pop(rng.randrange(len(waiting)) if kind == "late" else 0)
+        fails = rng.random() < (0.9 if sick else 0.12)
+        out.append(f"{'bad' if fails else 'ok'} {now} {name}")
+    else:
+        k += 1
+        out.append(f"ask {now} m{k}")
+        waiting.append(f"m{k}")
+print(len(out) + 1)
+print(limit, rest, probes)
+print("\n".join(out))
+
+=== valid
+q = ints(1, 2, 2001)[0]
+s = ints(3, 1, 1000)
+need(s[0] <= 50 and s[2] <= 20, "limit or probes out of range")
+asked, last = set(), 0
+for _ in range(q - 1):
+    w = line().split(" ")
+    need(len(w) == 3 and w[0] in ("ask", "ok", "bad") and w[1].isdigit(), "ask, ok or bad, a time and a name")
+    need(last <= int(w[1]) <= 10**6, "the time goes back or is too large")
+    last = int(w[1])
+    if w[0] == "ask":
+        need(w[2] not in asked and w[2].isalnum(), "a name is used twice")
+        asked.add(w[2])
+    else:
+        need(w[2] in asked, "an answer to nobody")
+
+=== sample
+11
+2 10 1
+ask 0 a
+ask 1 b
+bad 2 a
+bad 3 b
+ask 5 c
+ask 13 d
+ask 13 e
+bad 15 d
+ask 20 f
+ask 25 g
+->
+a sent
+b sent
+c refused
+d sent
+e refused
+f refused
+g sent
+en: Two failures in a row open the breaker at 3. At 13 the rest of 10 is over: `d` is the one probe, `e` is refused. The probe fails at 15, so the next rest ends at 25.
+hg: Lagataar 2 failures se breaker 3 par open hota hai. 13 par 10 seconds poore ho jaate hain: `d` akela probe hai, `e` mana. Probe 15 par fail hota hai, isliye agla intezaar 25 par khatam hota hai.
+
+=== sample
+11
+1 5 2
+ask 0 a
+ask 0 b
+bad 1 a
+ask 6 c
+ok 7 b
+ok 8 c
+ask 9 d
+ask 9 e
+ok 10 d
+ask 10 f
+->
+a sent
+b sent
+c sent
+d sent
+e refused
+f sent
+en: The breaker opens at 1 and is half open at 6. The answer to `b` belongs to the time before and is ignored, so after `c` only one probe has succeeded. `d` is the second, `e` is one too many, and at 10 the breaker closes.
+hg: Breaker 1 par open aur 6 par half open hota hai. `b` ka jawab pehle ke samay ka hai, isliye chhoda jaata hai; `c` ke baad sirf ek probe safal hai. `d` doosra hai, `e` ek zyada, aur 10 par breaker closed ho jaata hai.
+
+=== tests minimal
+# one message, no answer yet
+2
+1 1 1
+ask 0 a
+
+=== tests boundary
+# one second before the rest is over, and exactly at its end
+5
+1 7 1
+ask 0 a
+bad 3 a
+ask 9 b
+ask 10 c
+
+=== tests edge
+# a success between two failures sets the count back
+9
+2 5 1
+ask 0 a
+bad 0 a
+ask 1 b
+ok 1 b
+ask 2 c
+bad 2 c
+ask 3 d
+ask 3 e
+---
+# an old failure must not open a half open breaker again
+9
+1 4 2
+ask 0 a
+ask 0 b
+bad 0 a
+ask 4 c
+bad 5 b
+ask 5 d
+ok 6 c
+ok 6 d
+---
+# an old success must not close a breaker
+8
+1 4 1
+ask 0 a
+ask 0 b
+bad 0 a
+ask 4 c
+ok 5 b
+ask 5 d
+ask 6 e
+---
+# closed again, the count starts from 0
+12
+2 3 1
+ask 0 a
+ask 0 b
+bad 0 a
+bad 0 b
+ask 3 c
+ok 3 c
+ask 4 d
+bad 4 d
+ask 5 e
+ask 5 f
+bad 6 e
+---
+# failures that arrive after the breaker opened do not make the rest longer
+9
+1 5 1
+ask 0 a
+ask 0 b
+ask 0 c
+bad 1 a
+bad 4 b
+bad 5 c
+ask 6 d
+ask 6 e
+
+=== args random_small
+1 30 2 5 1 mix
+2 40 1 4 2 late
+3 40 3 6 2 mix
+4 60 2 9 3 late
+5 60 1 3 1 calm
+6 60 2 8 2 late
+
+=== args random_large
+7 2000 5 60 4 late
+8 2000 50 1000 20 mix
+
+=== args anti
+9 1500 1 7 5 late
+10 1500 2 30 3 mix
+
+=== card.en
+front: What are the three states of a circuit breaker, and what ends each?
+back: Closed ends after a number of failures in a row, open after a rest, half open after its few probes all succeed (close) or one fails (open again).
+
+=== card.hg
+front: Circuit breaker ki teen states kaunsi hain, aur har ek kab khatam hoti hai?
+back: Closed lagataar kuch failures ke baad, open ek aaram ke baad, half open tab jab uske thode se probes sab safal hon (close) ya ek fail ho (phir open).
+
+=== editorial.en
+task: Decide for every message whether the gateway may be called, from what the last calls did.
+sample: `a` and `b` fail one after the other, so at 3 the breaker opens. It lets `d` through at 13 as a probe; `d` fails at 15, and the next probe has to wait until 25.
+points: - A refused message costs the clinic's app nothing: no thread waits for a gateway that will not answer.
+- The rest gives the gateway time to get up, and the few probes keep the crowd away while it does.
+- An answer can come after the state has changed. It then speaks of the old times.
+note: The change from open to half open is not made by a timer. It happens when the next message asks.
+example: a probe that comes back late
+walk: Take `limit` 1, `rest` 4, `probes` 1. `x` and `y` go out at 0. `x` fails at 1: open, number 2. At 5 `z` is the probe: half open, number 3. At 6 the answer to `y` comes, a success. Its token is 1, so it is dropped. Only the answer to `z` decides.
+why: Without the token, `y` would close the breaker, and the crowd would go to a gateway that has not answered one new call.
+brute: Keep all events and play them again for each question. With 2000 events that is up to 2000 steps for one answer, and the list grows all day.
+optimal: Keep the state, the time it began and its counts, and give every change of state the next number. Put the change in one method that also clears all counts: then no state can start with the leftovers of another. `allow` returns the number as the token, and `done` begins by comparing it.
+mistake: Treating each `done` as news about the gateway of now. In a real system slow answers are the normal case when a service is ill, so this mistake shows exactly when the breaker is needed.
+last: A breaker protects both sides, but only if it listens to answers of its present state alone.
+
+=== editorial.hg
+task: Pichhli calls ka haal dekh kar har message ke liye tay karo ki gateway ko call karna hai ya nahi.
+sample: `a` aur `b` ek ke baad ek fail hote hain, isliye 3 par breaker open hota hai. 13 par wo `d` ko probe ki tarah jaane deta hai; `d` 15 par fail hota hai, aur agle probe ko 25 tak rukna padta hai.
+points: - Mana kiya hua message clinic ke app ka kuch nahi leta: koi thread us gateway ka intezaar nahi karta jo jawab nahi dega.
+- Aaram gateway ko uthne ka samay deta hai, aur thode se probes tab tak bheed ko door rakhte hain.
+- Jawab state badalne ke baad bhi aa sakta hai. Tab wo purane samay ki baat karta hai.
+note: Open se half open ka badlaav koi timer nahi karta. Wo tab hota hai jab agla message poochta hai.
+example: ek jawab jo der se aata hai
+walk: `limit` 1, `rest` 4, `probes` 1 lo. `x` aur `y` 0 par jaate hain. `x` 1 par fail: open, number 2. 5 par `z` probe hai: half open, number 3. 6 par `y` ka jawab aata hai, safal. Uska token 1 hai, isliye chhod diya. Faisla sirf `z` ka jawab karega.
+why: Token na ho to `y` breaker ko closed kar deta, aur poori bheed us gateway par jaati jisne ek bhi nayi call ka jawab nahi diya.
+brute: Saare events rakho aur har sawaal par unhe phir chalao. 2000 events par ek jawab ke liye 2000 tak kadam, aur list din bhar badhti hai.
+optimal: State, uske shuru hone ka samay aur uski ginti rakho, aur state ke har badlaav ko agla number do. Badlaav ek hi method me rakho jo saari ginti bhi saaf kare: tab koi state doosri ka bacha hua lekar shuru nahi hoti. `allow` wahi number token ki tarah lautata hai, aur `done` sabse pehle use milata hai.
+mistake: Har `done` ko abhi ke gateway ki khabar maan lena. Asli system me service bimaar ho to dheeme jawab aam baat hain, isliye ye galti theek tab dikhti hai jab breaker ki zaroorat hoti hai.
+last: Breaker dono taraf ko bachata hai, par tabhi jab wo sirf apni abhi ki state ke jawab sune.

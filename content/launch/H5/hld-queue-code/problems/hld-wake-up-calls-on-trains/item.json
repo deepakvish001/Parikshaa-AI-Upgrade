@@ -1,0 +1,392 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-wake-up-calls-on-trains",
+  "version": 1,
+  "title": "Wake-Up Calls on a Night Train",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "scheduling"
+    ],
+    "patterns": [
+      "delay-queue",
+      "heap",
+      "lazy-deletion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a delay queue whose messages become visible at their time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Queue pieces in code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Every other line is `book <now> <seat> <at>`, `cancel <now> <seat>`, `due <now> <limit>` or `wait <now>`.",
+  "output_format": "For each `cancel`, a line `cancelled` for `True` or `no booking` for `False`. For each `due`, a line with the word `call` and then the seats, or `call -` for an empty list. For each `wait`, a line `sleep <seconds>`, or `sleep -` for `None`. A `book` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ now, at ≤ 10^6`\n- `1 ≤ limit ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When all lines are `book`, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-time-still-rings.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the seat has some booking, so a passenger who moved the call to a later time is woken at the old time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-seat-name.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the booking number out of the order, so equal times come out by the seat's name and not by who booked first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sleeps-for-a-dead-booking.py"
+      },
+      "expect": "WA",
+      "why": "Reads the top of the heap for the sleep without looking whether that booking was cancelled or moved, so the worker wakes for nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moved-call-keeps-its-place.py"
+      },
+      "expect": "WA",
+      "why": "A seat that books again keeps its first number, so on equal times it goes ahead of seats that booked before the change."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nbook 0 b12 50\nbook 5 a7 30\nwait 10\ndue 29 5\nbook 29 a7 60\ndue 50 5\ncancel 51 b12\nwait 55\ndue 61 5\nwait 61\n",
+          "expected": "sleep 20\ncall -\ncall b12\nno booking\nsleep 5\ncall a7\nsleep -\n",
+          "explanation": "At 10 the earliest call is `a7` at 30, 20 seconds away. At 29 `a7` moves its call to 60, so at 50 only `b12` is called. After that `b12` has no booking to cancel. At 61 the call for 60 is due, one second late."
+        },
+        {
+          "input": "11\nbook 0 c3 20\nbook 1 a1 20\nbook 2 b2 20\nbook 3 c3 20\nbook 4 d4 15\ndue 20 2\nwait 21\nbook 21 a9 8\ndue 21 1\ncancel 22 c3\ndue 22 9\n",
+          "expected": "call d4 a1\nsleep 0\ncall a9\ncancelled\ncall b2\n",
+          "explanation": "`c3` booked again at 3, so on the time 20 it now stands behind `a1` and `b2`. At 20 only 2 calls may go out: `d4` with time 15, then `a1`. `a9` books for 8, which is past already, and goes first. `c3` cancels in time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nwait 0\n",
+          "note": "no booking at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nbook 0 a1 7\ndue 6 1\nwait 6\ndue 7 1\nwait 7\n",
+          "note": "one second before the time, and exactly at it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nbook 0 a1 5\nbook 0 b1 90\ncancel 1 a1\nwait 2\ndue 5 3\ncancel 5 a1\n",
+          "note": "the earliest booking is cancelled, and the worker may sleep longer"
+        },
+        {
+          "input": "6\nbook 0 a1 50\nbook 1 a1 10\ndue 10 5\ndue 50 5\nwait 50\ncancel 50 a1\n",
+          "note": "a call moved to an earlier time rings once only"
+        },
+        {
+          "input": "5\nbook 0 c9 10\nbook 0 a2 10\nbook 0 b10 10\ndue 10 2\ndue 10 2\n",
+          "note": "the same time: the order of booking, not of the seat's name"
+        },
+        {
+          "input": "5\nbook 0 a1 30\nbook 1 b1 30\nbook 2 a1 99\nbook 3 a1 30\ndue 30 5\n",
+          "note": "moved away and back to the same time, the seat stands behind the other one"
+        },
+        {
+          "input": "9\nbook 0 a1 3\ndue 4 1\nbook 4 a1 6\ncancel 5 a1\nbook 5 a1 6\nwait 5\ndue 6 1\ndue 6 1\ncancel 7 a1\n",
+          "note": "called, then booked again; cancelled, then booked again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          1,
+          4,
+          "rush"
+        ],
+        [
+          3,
+          40,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          2,
+          5,
+          "rush"
+        ],
+        [
+          5,
+          60,
+          1,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          2000,
+          200,
+          300,
+          "mix"
+        ],
+        [
+          7,
+          2000,
+          900,
+          40,
+          "rush"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          1500,
+          2,
+          8,
+          "rush"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The calls do not come out in the order they were booked. Which order do they need, and what breaks a tie?",
+    "A heap gives the earliest call, but it is hard to pull an entry out of its middle. Must an old entry be removed at the moment it is replaced?",
+    "Give each booking the next number and remember the seat's latest number. An entry with another number is dead: drop it when it reaches the top."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) per due",
+      "space": "O(n)",
+      "summary": "Keep the live bookings in a plain list and sort a copy whenever somebody asks. Right, but every question pays for all bookings."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) per booking, spread over all calls",
+      "space": "O(bookings made)",
+      "summary": "A heap of (time, number, seat) and a dictionary with each seat's live number. Replaced and cancelled entries stay in the heap until they come to the top."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a delay queue built on a heap, how do you cancel or move a message?",
+    "back": "Leave the old entry where it is and note the message's live number elsewhere. An entry whose number is not the live one is thrown away when it reaches the top."
+  },
+  "related": [
+    "hld-lease-for-lab-reports",
+    "hld-retry-then-park-admit-cards",
+    "hld-leaf-photos-and-the-worker-pool"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ki train me jagane wali calls",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Baaki har line `book <now> <seat> <at>`, `cancel <now> <seat>`, `due <now> <limit>` ya `wait <now>` hai.",
+      "output_format": "Har `cancel` ke liye ek line: `True` par `cancelled` ya `False` par `no booking`. Har `due` ke liye ek line me `call` shabd aur phir seats, ya khaali list par `call -`. Har `wait` ke liye ek line `sleep <seconds>`, ya `None` par `sleep -`. `book` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ now, at ≤ 10^6`\n- `1 ≤ limit ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Jab saari lines `book` hain, kuch print nahi hota.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Calls us kram me nahi nikalti jisme wo book hui. Unhe kaunsa kram chahiye, aur barabari kaise tootti hai?",
+        "Heap sabse pehli call deta hai, par uske beech se entry nikalna mushkil hai. Kya purani entry ko badalte hi hatana zaroori hai?",
+        "Har booking ko agla number do aur seat ka sabse naya number yaad rakho. Doosre number wali entry mari hui hai: jab wo upar aaye tab use phenk do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Zinda bookings ko seedhi list me rakho aur har sawaal par uski copy sort karo. Sahi hai, par har sawaal saari bookings ka daam deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "(samay, number, seat) ka heap aur ek dictionary jisme har seat ka zinda number hai. Badli hui aur cancel hui entries heap me rehti hain jab tak wo upar na aayein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 par sabse pehli call `a7` ki 30 par hai, 20 seconds door. 29 par `a7` apni call 60 par le jaati hai, isliye 50 par sirf `b12` ko call milti hai. Uske baad `b12` ke paas cancel karne ko booking nahi hai. 61 par 60 wali call due hai, ek second der se."
+            },
+            {
+              "explanation": "`c3` ne 3 par phir book kiya, isliye samay 20 par wo ab `a1` aur `b2` ke peeche hai. 20 par sirf 2 calls ja sakti hain: samay 15 wali `d4`, phir `a1`. `a9` 8 ke liye book karti hai, jo beet chuka hai, aur sabse pehle jaati hai. `c3` samay rehte cancel karti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Heap par bani delay queue me message ko cancel ya move kaise karte hain?",
+        "back": "Purani entry wahin rehne do aur message ka zinda number alag likho. Jis entry ka number zinda nahi hai, use upar aane par phenk do."
+      }
+    }
+  }
+}

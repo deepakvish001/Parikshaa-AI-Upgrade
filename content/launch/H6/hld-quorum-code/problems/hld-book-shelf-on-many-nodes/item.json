@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-book-shelf-on-many-nodes",
+  "version": 1,
+  "title": "Find a Book's Shelf Though Nodes Are Down",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "system-design",
+      "quorum",
+      "replication"
+    ],
+    "patterns": [
+      "quorum",
+      "replication"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of read and write quorums over copies.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h6",
+      "module": "Quorum pieces in code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `n w r`, where `n` is the number of nodes. Every other line is `write <book> <shelf>`, `read <book> <start>`, `down <node>` or `up <node>`. All nodes are up at first. The program gives the writes the versions 1, 2, 3 and so on.",
+  "output_format": "For each write: `stored` or `failed`, its version, and the number of calls to nodes. For each read: the shelf and its version, or `no quorum`, and the number of calls to nodes.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ n ≤ 9`, `1 ≤ w ≤ n`, `1 ≤ r ≤ n`\n- `0 ≤ start < n`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings; lines with down and up print nothing.",
+    "ties": "Two copies with the same version are always the same copy."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-first-answer.py"
+      },
+      "expect": "WA",
+      "why": "Waits for r answers but returns the first of them, so a node that missed a write gives out the old shelf."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-node-is-no-answer.py"
+      },
+      "expect": "WA",
+      "why": "Treats a node that never got the book like a node that is down, so it asks too many nodes and reports no quorum for a new book."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-asked-nodes.py"
+      },
+      "expect": "WA",
+      "why": "Counts the nodes it asked instead of the nodes that answered, so a read with too few nodes up looks like a good one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-after-w-copies.py"
+      },
+      "expect": "WA",
+      "why": "Stops writing after w copies, so more nodes than needed are left with an old shelf."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\n3 2 2\nwrite atlas A4\ndown 2\nwrite atlas C7\nup 2\nread atlas 2\nread poems 0\ndown 0\nread atlas 0\n",
+          "expected": "stored v1 calls 3\nstored v2 calls 3\nC7 v2 calls 2\n- v0 calls 2\nC7 v2 calls 3\n",
+          "explanation": "Node 2 was down for version 2, so it still says `A4`. The first read asks node 2 and node 0 and takes the larger version. Nobody has `poems`, yet 2 nodes answered. The last read finds node 0 down and asks nodes 1 and 2 as well."
+        },
+        {
+          "input": "11\n3 2 2\nwrite maths B1\ndown 1\ndown 2\nwrite maths B9\nread maths 0\nup 1\nread maths 0\nup 2\nread maths 1\nread maths 2\n",
+          "expected": "stored v1 calls 3\nfailed v2 calls 3\nno quorum calls 3\nB9 v2 calls 2\nB1 v1 calls 2\nB9 v2 calls 2\n",
+          "explanation": "The second write reaches only node 0 and fails, but its copy stays there. So a read that meets node 0 gives `B9`, and the read from nodes 1 and 2 gives `B1`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1\nread atlas 0\n",
+          "note": "one node, one book nobody wrote"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n5 3 3\ndown 0\ndown 3\nwrite gita D2\nread gita 3\ndown 4\nwrite gita E5\nread gita 0\nread gita 4\n",
+          "note": "exactly w and exactly r nodes are up, then one fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n3 1 1\ndown 1\nwrite tales F3\nup 1\nread tales 1\nread tales 0\nread tales 2\n",
+          "note": "r + w is not larger than n: a read may be old"
+        },
+        {
+          "input": "8\n4 2 3\nwrite atlas A1\ndown 3\nwrite atlas A2\nup 3\nread atlas 3\ndown 0\nread atlas 3\n",
+          "note": "the read goes round from the last node to node 0"
+        },
+        {
+          "input": "9\n3 1 1\nwrite poems B2\ndown 0\ndown 1\ndown 2\nwrite poems B3\nread poems 1\nup 1\nread poems 2\n",
+          "note": "every node is down"
+        },
+        {
+          "input": "9\n3 2 2\nwrite maths A1\ndown 0\nwrite maths A2\nwrite maths A3\nup 0\nread maths 0\nwrite maths A4\nread maths 0\n",
+          "note": "a node that missed two writes answers first"
+        },
+        {
+          "input": "8\n3 2 1\ndown 0\nwrite gita C1\nup 0\nwrite tales C2\nread gita 0\nread tales 0\nread gita 1\n",
+          "note": "two books do not mix"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          2,
+          2,
+          "few"
+        ],
+        [
+          2,
+          40,
+          3,
+          1,
+          2,
+          "shaky"
+        ],
+        [
+          3,
+          40,
+          5,
+          3,
+          3,
+          "shaky"
+        ],
+        [
+          4,
+          50,
+          5,
+          2,
+          2,
+          "few"
+        ],
+        [
+          5,
+          40,
+          4,
+          3,
+          2,
+          "shaky"
+        ],
+        [
+          6,
+          40,
+          2,
+          2,
+          1,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          9,
+          5,
+          5,
+          "shaky"
+        ],
+        [
+          8,
+          2000,
+          7,
+          3,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          5,
+          4,
+          2,
+          "shaky"
+        ],
+        [
+          10,
+          1500,
+          5,
+          1,
+          4,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In sample 1, write down what each node holds after every line. Which nodes have an old copy?",
+    "Go over the nodes once for a write and count the `True` answers. Do not stop early.",
+    "For a read, walk with `(start + i) % n` and collect the answers that are not `None`. Pairs compare by their first part, so the largest pair is the newest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n) per read",
+      "space": "O(q)",
+      "summary": "Keep only the history. For each read, look back for the last write that each node was up for."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per call",
+      "space": "O(1) beside the nodes",
+      "summary": "One walk over the nodes for each call: a write counts who stored it, a read stops at the answer number r and takes the newest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "With n copies, when does a read of r nodes surely meet the last good write of w nodes?",
+    "back": "When r + w is larger than n: the two groups then share at least one node. The read must still take the largest version among its answers."
+  },
+  "related": [
+    "hld-mend-old-medicine-prices",
+    "hld-wedding-menu-edited-offline",
+    "hld-cricket-log-on-most-nodes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nodes band hon tab bhi kitaab ka shelf batao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `n w r` hai, jahan `n` nodes ki ginti hai. Baaki har line `write <book> <shelf>`, `read <book> <start>`, `down <node>` ya `up <node>` hai. Shuru me saare nodes chalu hain. Program writes ko version 1, 2, 3 aur aage isi tarah deta hai.",
+      "output_format": "Har write ke liye: `stored` ya `failed`, uska version, aur nodes par calls ki ginti. Har read ke liye: shelf aur uska version, ya `no quorum`, aur nodes par calls ki ginti.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ n ≤ 9`, `1 ≤ w ≤ n`, `1 ≤ r ≤ n`\n- `0 ≤ start < n`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai; down aur up wali lines kuch print nahi karti.",
+        "ties": "Ek hi version ki do copies hamesha ek jaisi hoti hain."
+      },
+      "hints": [
+        "Sample 1 me har line ke baad likho ki kis node ke paas kya hai. Kin nodes ke paas purani copy hai?",
+        "Write ke liye saare nodes par ek baar jao aur `True` jawab gino. Beech me mat ruko.",
+        "Read ke liye `(start + i) % n` se chalo aur wo jawab jama karo jo `None` nahi hain. Pairs pehle hisse se compare hote hain, isliye sabse bada pair sabse naya hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf history rakho. Har read par peeche dekho ki kaunse aakhri write ke samay har node chalu tha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har call par nodes ka ek chakkar: write ginta hai kisne rakha, read jawab number r par rukta hai aur sabse naya leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Version 2 ke samay node 2 band tha, isliye wo ab bhi `A4` kehta hai. Pehla read node 2 aur node 0 se poochta hai aur bada version leta hai. `poems` kisi ke paas nahi, phir bhi 2 nodes ne jawab diya. Aakhri read ko node 0 band milta hai, isliye wo nodes 1 aur 2 se bhi poochta hai."
+            },
+            {
+              "explanation": "Doosra write sirf node 0 tak pahunchta hai aur fail hota hai, par uski copy wahin rehti hai. Isliye jis read me node 0 jawab deta hai wahan `B9` milta hai, aur jisme sirf nodes 1 aur 2 jawab dete hain wahan `B1`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "n copies hon to r nodes ka read kab pakka w nodes ke aakhri safal write se milta hai?",
+        "back": "Jab r + w, n se bada ho: tab dono groups me kam se kam ek node common hota hai. Read ko phir bhi apne jawabon me sabse bada version lena hai."
+      }
+    }
+  }
+}

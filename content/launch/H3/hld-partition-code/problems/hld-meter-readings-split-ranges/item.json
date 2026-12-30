@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-meter-readings-split-ranges",
+  "version": 1,
+  "title": "Meter Readings in Ranges That Split",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "partitions",
+      "binary-search"
+    ],
+    "patterns": [
+      "range-partitioning",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of range partitions that split when they are full.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Spreading keys in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `limit`. Every other line is `add <meter>`, `find <meter>` or `scan <low> <high>`.",
+  "output_format": "An `add` prints a line only when it splits: `split <old> <new> <start>`. For `find`, the meter and the partition's number. For `scan`, the word `scan` and the numbers.",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ limit ≤ 100`\n- `0 ≤ meter, low, high ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "meter",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line asks and nothing splits, nothing is printed.",
+    "ties": "A meter equal to a start belongs to the partition that begins there."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-belongs-to-the-left.py"
+      },
+      "expect": "WA",
+      "why": "Sends a number that equals a start to the partition on its left, so the first meter of every new partition is not found where it lies."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-one-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Puts the new partition at the end of the directory instead of beside the old one, so the starts are not sorted and binary search goes astray."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-by-starts-only.py"
+      },
+      "expect": "WA",
+      "why": "A scan takes only partitions that start inside the span and misses the one that began earlier and covers `low`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-stays-left.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the middle meter in the old partition when the number of meters is odd, against the rule that readers use."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13\n3\nadd 40\nadd 10\nadd 70\nfind 70\nadd 20\nfind 39\nfind 40\nadd 55\nadd 90\nscan 45 75\nscan 0 5\nscan 40 40\n",
+          "expected": "70 1\nsplit 1 2 40\n39 1\n40 2\nsplit 2 3 70\nscan 2 3\nscan 1\nscan 2\n",
+          "explanation": "The fourth meter makes 10, 20, 40, 70. The two smallest stay, and partition 2 starts at 40. So 39 is still in 1. Then 40, 55, 70, 90 split at 70. The scan from 45 needs partition 2, although it starts earlier."
+        },
+        {
+          "input": "12\n2\nadd 5\nadd 9\nadd 9\nadd 7\nadd 3\nadd 1\nfind 4\nfind 7\nfind 1000\nscan 2 8\nscan 0 1000\n",
+          "expected": "split 1 2 7\nsplit 1 3 3\n4 3\n7 2\n1000 2\nscan 1 3 2\nscan 1 3 2\n",
+          "explanation": "The second `add 9` changes nothing. With 5, 7, 9 the middle meter 7 goes to the new partition 2. With 1, 3, 5 partition 1 splits again, and partition 3 stands between 1 and 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5\nfind 0\n",
+          "note": "nothing stored, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n4\nadd 0\nadd 1\nadd 2\nadd 1000000000\nfind 2\nadd 3\nfind 2\n",
+          "note": "exactly full, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1\nadd 8\nadd 4\nfind 7\nfind 8\nadd 0\nscan 0 8\nfind 3\nfind 4\n",
+          "note": "room for one meter only"
+        },
+        {
+          "input": "7\n2\nadd 5\nadd 6\nadd 5\nadd 6\nfind 6\nadd 4\n",
+          "note": "a meter that is there already does not split a full partition"
+        },
+        {
+          "input": "11\n2\nadd 10\nadd 20\nadd 30\nadd 40\nscan 21 29\nscan 20 29\nscan 19 20\nscan 31 1000000000\nscan 0 9\nscan 30 30\n",
+          "note": "a scan inside one partition, and one from a start to just before the next"
+        },
+        {
+          "input": "14\n3\nadd 1\nadd 2\nadd 3\nadd 4\nadd 5\nadd 6\nadd 7\nadd 8\nadd 9\nadd 10\nscan 0 100\nfind 5\nfind 6\n",
+          "note": "rising numbers: only the last partition ever splits"
+        },
+        {
+          "input": "12\n3\nadd 90\nadd 80\nadd 70\nadd 60\nadd 50\nadd 40\nadd 30\nadd 20\nadd 10\nscan 0 100\nfind 45\n",
+          "note": "falling numbers: the first partition splits again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          25,
+          2,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          4,
+          100,
+          "mix"
+        ],
+        [
+          4,
+          60,
+          1,
+          60,
+          "mix"
+        ],
+        [
+          5,
+          60,
+          5,
+          200,
+          "rising"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          3000,
+          6,
+          1000000000,
+          "mix"
+        ],
+        [
+          7,
+          3000,
+          100,
+          1000000000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          3000,
+          2,
+          1000000000,
+          "rising"
+        ],
+        [
+          9,
+          2500,
+          3,
+          4000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the partitions from left to right. Write their starts after each split of sample 1.",
+    "The partition of a number is the last one whose start is not larger than the number. In a sorted list of starts, binary search finds it.",
+    "For a scan, find the partition of `low` and the partition of `high`; all between them belong too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) per question, O(k) per add",
+      "space": "O(k + s)",
+      "summary": "Remember for each partition only its start, and for each meter its partition. To find one, look at all starts and take the largest that fits. Right, but it reads the whole directory each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log s) to find, O(limit + s) for a split, for s partitions",
+      "space": "O(k + s)",
+      "summary": "Three lists in the same order: the starts, the numbers and the sorted meters of each partition. One binary search on the starts serves add, find and scan."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you find the partition of a key when partitions are ranges?",
+    "back": "Keep the starts sorted and take the last start that is not larger than the key, by binary search. A key equal to a start belongs to the partition that begins there."
+  },
+  "related": [
+    "hld-fee-receipts-change-partition",
+    "hld-milk-orders-find-server",
+    "hld-khata-accounts-that-move"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter readings aur bharne par bantne wali ranges",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `limit` hai. Baaki har line `add <meter>`, `find <meter>` ya `scan <low> <high>` hai.",
+      "output_format": "`add` tabhi line print karta hai jab kuch bante: `split <old> <new> <start>`. `find` ke liye meter aur partition ka number. `scan` ke liye shabd `scan` aur wo numbers.",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ limit ≤ 100`\n- `0 ≤ meter, low, high ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi line kuch na pooche aur kuch na bante, to kuch print nahi hota.",
+        "ties": "Jo meter kisi start ke barabar hai wo us partition ka hai jo wahan se shuru hota hai."
+      },
+      "hints": [
+        "Partitions ko left se right rakho. Sample 1 me har bantwaare ke baad unke starts likho.",
+        "Kisi number ka partition wo aakhri partition hai jiska start us number se bada nahi hai. Starts ki sorted list me binary search use dhoondh leta hai.",
+        "Scan ke liye `low` ka partition aur `high` ka partition dhoondho; unke beech ke sab bhi aate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har partition ka sirf start yaad rakho, aur har meter ka partition. Dhoondhne ke liye saare starts dekho aur jo sabse bada theek baithe wo lo. Sahi hai, par har baar poori directory padhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi kram me teen lists: starts, numbers aur har partition ke sorted meters. Starts par ek hi binary search add, find aur scan teeno ke kaam aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chautha meter 10, 20, 40, 70 banata hai. Do sabse chhote wahin rehte hain, aur partition 2 ka `start` 40 hai. Isliye 39 ab bhi 1 me hai. Phir partition 2 me 40, 55, 70, 90 ho jaate hain aur wo 70 par toot jaata hai. 45 se shuru hone wale scan me partition 2 bhi aata hai, jabki wo 45 se pehle shuru hota hai."
+            },
+            {
+              "explanation": "Doosra `add 9` kuch nahi badalta. 5, 7, 9 me beech ka meter 7 naye partition 2 me jaata hai. 1, 3, 5 par partition 1 phir bantta hai, aur naya partition 3 ab partition 1 aur partition 2 ke beech me hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Partitions ranges hon to kisi key ka partition kaise dhoondhte hain?",
+        "back": "Starts ko sorted rakho aur binary search se wo aakhri start lo jo key se bada nahi hai. Start ke barabar key us partition ki hai jo wahan se shuru hota hai."
+      }
+    }
+  }
+}
