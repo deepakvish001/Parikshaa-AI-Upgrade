@@ -16,7 +16,7 @@ Owner (29 Dec 2026): "ye game add karna hai hamare platform per hamare hisab se"
 ## Niyam
 | Baat | Niyam | Kyun |
 |---|---|---|
-| Sawaal | Dono ko ek hi, jo dono ne kabhi khola ya bheja nahi. Site ke published DSA code sawaal (SQL, Web, reserved aur chalte contest ke nahi) | Barabari |
+| Sawaal | Dono ko ek hi, jo dono ne kabhi khola ya bheja nahi. Site ke published DSA code sawaal (SQL, Web, reserved aur chalte contest ke nahi) jo C++, Java aur Python teeno me hal ho sakein; ek hi bhasha ke course ke sawaal nahi | Barabari |
 | Level aur time | Easy, Medium, Hard; 10, 20, 30 ya 45 minute (level ka aam time 10, 20, 45). Ghadi server ki | |
 | Jeet | Jo pehle saare tests pass kare. Submit aane ka waqt gina jaata hai, judge ki line ka nahi | Chhote server par code ki speed ka naap bharose layak nahi |
 | Galat submit | 30 second Submit band; Run chalta rehta hai | Yahi time ka nuksaan hai; judge par bojh bhi kam |

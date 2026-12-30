@@ -90,7 +90,7 @@ beforeAll(async () => {
     await practice.addProblem(org, {
       slug: `easy-${i}`,
       title: `Easy ${i}`,
-      question: { id: `easy-${i}`, kind: "code", stem: "Print it.", maxScore: 1, rubric: [], language: "python", languages: ["python"], tests: [{ id: "t", input: "1", expected: "1", hidden: false, weight: 1 }] } as unknown as CodeQuestion,
+      question: { id: `easy-${i}`, kind: "code", stem: "Print it.", maxScore: 1, rubric: [], language: "python", languages: ["python", "cpp", "java"], tests: [{ id: "t", input: "1", expected: "1", hidden: false, weight: 1 }] } as unknown as CodeQuestion,
       difficulty: "easy",
       tags: ["arrays"],
       editorial: "",

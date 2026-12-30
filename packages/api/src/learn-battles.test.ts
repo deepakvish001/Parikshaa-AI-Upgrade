@@ -78,7 +78,7 @@ const question = (stem: string): CodeQuestion => ({
   maxScore: 100,
   rubric: [],
   language: "python",
-  languages: ["python"],
+  languages: ["python", "cpp", "java"],
   tests: [1, 2, 3, 4].map((n) => ({ id: `t${n}`, input: n === 1 ? "1" : `HIDDEN${n}`, expected: "1", hidden: n > 1, weight: 1 })),
 });
 const add = (slug: string, more: { difficulty?: "easy" | "medium"; tags?: string[]; published?: boolean; reserved?: boolean; question?: object } = {}) =>
@@ -125,10 +125,12 @@ beforeAll(async () => {
   for (let i = 1; i <= 6; i++) await add(`easy-${i}`);
   await add("stack-1", { tags: ["stack"] });
   await add("medium-1", { difficulty: "medium" });
-  // Never in a battle: kept for a stage test, not published, a query, another family's.
+  // Never in a battle: kept for a stage test, not published, a query, one language's own, another family's.
   await add("kept-1", { published: false, reserved: true });
   await add("draft-1", { published: false });
   await add("sql-1", { question: { ...question("sql-1"), language: "sql", languages: ["sql"] } });
+  await add("c-only-1", { question: { ...question("c-only-1"), language: "c", languages: ["c"] } });
+  await add("python-only-1", { question: { ...question("python-only-1"), languages: undefined } });
   await add("ml-1");
 }, 60_000);
 afterAll(() => app?.close());
