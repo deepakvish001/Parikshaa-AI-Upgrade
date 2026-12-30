@@ -1,6 +1,6 @@
 import type { ContentType } from "@parikshaa/store";
-import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, Project2Item, ProjectItem, SqlItem, WebItem } from "./content/types.js";
-import { encodeWebFiles, familyOf, nextCheckProblems, projectKitProblems, projectLanguagesOf, projectText, projectWords, runsPython, serverCheckProblems, runOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
+import type { ContentFile, DesignItem, DsaItem, LabItem, LessonItem, McqItem, Project2Item, ProjectItem, SqlItem, WebItem } from "./content/types.js";
+import { encodeWebFiles, familyOf, labKitProblems, nextCheckProblems, projectKitProblems, projectLanguagesOf, projectText, projectWords, runsPython, serverCheckProblems, runOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { extrasRules } from "./content-extras.js";
 import { isProject2 } from "./content/schema-file.js";
 import { starterRules } from "./content-starters.js";
@@ -586,6 +586,16 @@ function project2(item: Project2Item, r: RuleReport) {
   for (const g of item.groups) for (const c of g.checks) if (c.hidden && shown.includes(c.title.en)) r.errors.push(`checks ${c.id}: it is hidden, and its title stands in the brief or the readme`);
 }
 
+function lab(item: LabItem, r: RuleReport) {
+  r.errors.push(...labKitProblems(item));
+  if (!item.slug.startsWith("lab-")) r.errors.push("slug: a lab's starts with lab-");
+  // An answer in what is read before it: the learner is told what to find, not what it is.
+  for (const a of item.activities) {
+    if (a.kind === "number" && [a.ask, ...a.hints, a.nudge].some((t) => t.replaceAll(",", "").includes(String(a.answer)))) r.errors.push(`activities ${a.id}: its text says ${a.answer}`);
+    if (a.kind === "choice" && [a.ask, ...a.hints, a.nudge].some((t) => t.includes(a.options[a.correct] ?? "\u0000"))) r.errors.push(`activities ${a.id}: its text says the right option`);
+  }
+}
+
 function design(item: DesignItem, r: RuleReport) {
   rubric(item.rubric, r);
   if (item.diagram === undefined) r.errors.push("diagram: required");
@@ -635,6 +645,7 @@ export function ruleGates(type: ContentType, item: unknown, context: RuleContext
   else if (type === "lesson") lesson(item as LessonItem, r);
   else if (isProject2(item)) project2(item as Project2Item, r);
   else if (type === "project") project(item as ProjectItem, r);
+  else if (type === "lab") lab(item as LabItem, r);
   else design(item as DesignItem, r);
   // v1.2 (TP1 L4a): a problem's extras, as publishing projects them (content-extras.ts).
   extrasRules(type, item, r);

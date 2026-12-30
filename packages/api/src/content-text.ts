@@ -237,7 +237,7 @@ function textNode(file: string, schema: Record<string, unknown>, depth = 0): Tex
 
 const trees = new Map<string, TextNode | null>();
 /** The types Learn shows, and the form of a project it does (content/schema-file.ts). */
-const isLearn = (type: ContentType, item: unknown): boolean => LEARN_TYPES.includes(type) || isProject2(item);
+const isLearn = (type: ContentType, item: unknown): boolean => LEARN_TYPES.includes(type) || type === "lab" || isProject2(item);
 
 /** The type's `$defs/text` from the content schemas, as a tree: the single list of text keys (F1 §3.3). Null for a type without one. */
 function textTree(type: ContentType, item?: unknown): Extract<TextNode, { kind: "object" }> | null {

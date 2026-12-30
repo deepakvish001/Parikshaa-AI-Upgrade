@@ -14,6 +14,7 @@ import { LEARN_NOTICES_DATA } from "./learn-notice-store.js";
 import { LEARN_STAGE_TESTS_DATA } from "./learn-stage-tests-store.js";
 import { LEARN_AI_WORK_DATA } from "./learn-ai-work-store.js";
 import { LEARN_PROJECTS_DATA } from "./learn-projects-store.js";
+import { LEARN_LABS_DATA } from "./learn-labs-store.js";
 import { LEARN_BATTLES_DATA } from "./learn-battles-store.js";
 import { LEARN_FRIENDS_DATA } from "./learn-friends-store.js";
 import { LEARN_PROOF_DATA } from "./learn-proof-store.js";
@@ -56,6 +57,7 @@ export const learnerDataParts = (): readonly LearnerDataPart[] => [
   LEARN_AI_WORK_DATA,
   LEARN_PROOF_DATA,
   LEARN_PROJECTS_DATA,
+  LEARN_LABS_DATA,
   LEARN_BATTLES_DATA,
   LEARN_FRIENDS_DATA,
 ];

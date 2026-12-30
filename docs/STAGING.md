@@ -123,6 +123,8 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
   Wapas: `profile-page-off` (sirf page ka switch band: `/u/...` turant 404). Vercel ka build bhi is commit ka ho, warna `/u/...` exam app kholta hai.
 - **Projects (LEARN row 197):** pehle Actions → *Content import (VM)* → `stages: PROJECTS`, `gates: full` (asli judge har hal chala kar dekhta hai).
   Phir *Staging admin* → `command: projects-on`, pehle `dry_run` ke saath. Wapas: `projects-off` (learner ka kaam rehta hai). Page Projects ki screen `build` alag se on honi chahiye.
+- **Labs (LEARN row 198):** pehle Actions → *Content import (VM)* → `stages: LABS`, `gates: full` (judge har hal aur har galat hal chala kar dekhta hai).
+  Phir console → Learn settings → screens me "Labs" on. Ek lab hatana ho to console → Content → Labs (learner ka kaam rehta hai).
 - **Purane learners ki streak (deploy ke baad ek baar):** `command: streak-backfill`, pehle `dry_run` ke saath.
 - **Terms, Privacy, Refund:** draft console me (Content → Landing and blog). Jab tak kisi field me `[to fill]` hai, server
   publish nahi karta. Pehle vakeel padhe, phir publish, phir Learn settings → Features me us page ka switch.

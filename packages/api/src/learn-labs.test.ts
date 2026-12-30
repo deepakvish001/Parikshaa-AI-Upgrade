@@ -1,0 +1,257 @@
+import type Anthropic from "@anthropic-ai/sdk";
+import type { PGlite } from "@electric-sql/pglite";
+import type { FastifyInstance } from "fastify";
+import { spawnSync } from "node:child_process";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_LEARN_CONFIG, labFirstCells, type LabCell, type LabList, type LabPage, type LabStep, type LabVerdict, type OrgId, type ScreenState } from "@parikshaa/core";
+import { execute, RunnerUnavailable, type CodeRunner, type RunRequest } from "@parikshaa/runner";
+import { ContentStore, LEARN_LABS_DATA, learnScoped, pgliteExecutor, PracticeStore, practiceStaff, PrepStore, type SqlExecutor } from "@parikshaa/store";
+import { runGates } from "./content-gates.js";
+import { importStages } from "./content-import.js";
+import { ruleProblems } from "./content-rules.js";
+import { gateInputsHash, ContentUploads } from "./content-uploads.js";
+import type { LabItem } from "./content/types.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { labFixture } from "./testing/lab-fixture.js";
+
+/**
+ * Labs over the HTTP API, as `parikshaa_app`, so row-level security is live: a lab published through the content import,
+ * its gates and every check of its activities on the real runner (its Python needs no pandas), what is told of the
+ * answers and when, the notebook kept, the judge away, the screen off.
+ */
+const S = "/practice/nit-practice";
+const LAB = `${S}/labs/city-sales`;
+let now = Date.parse("2026-12-30T04:00:00Z");
+let down = false;
+const asked: RunRequest[] = [];
+let workRoot = "";
+const run = (request: RunRequest) => execute(request, { workRoot, slot: null });
+const runner: CodeRunner = {
+  run: async (request) => {
+    if (down) throw new RunnerUnavailable("away");
+    asked.push(request);
+    return run(request);
+  },
+};
+
+let db: PGlite;
+let sql: SqlExecutor;
+let app: FastifyInstance;
+let org: OrgId;
+let owner = "";
+let uploads: ContentUploads;
+const token: Record<string, string> = {};
+const learnerId: Record<string, string> = {};
+
+const call = (method: string, url: string, who: string | null, body?: object) => app.inject({ method: method as "GET", url, headers: who === null ? {} : bearer(who), ...(body === undefined ? {} : { payload: body }) });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const ok = async <A = any>(method: string, url: string, who: string | null, body?: object): Promise<A> => {
+  const res = await call(method, url, who, body);
+  expect(res.statusCode, `${method} ${url}: ${res.payload}`).toBeLessThan(300);
+  return res.json() as A;
+};
+const refused = async (status: number, error: string, method: string, url: string, who: string | null, body?: object) => {
+  const res = await call(method, url, who, body);
+  expect([res.statusCode, (res.json() as { error: string }).error], `${method} ${url}: ${res.payload}`).toEqual([status, error]);
+};
+const screen = async (state: ScreenState) => {
+  const { version } = await ok("GET", "/practice-admin/learn-config", owner);
+  await ok("PUT", "/practice-admin/learn-config", owner, { version, config: { ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (s.id === "labs" ? { ...s, state } : s)) } });
+};
+const publish = async (item: LabItem) => {
+  const folder = await mkdtemp(join(tmpdir(), "labs-"));
+  await cp(fileURLToPath(new URL("../../../content/labs/manifest.json", import.meta.url)), join(folder, "manifest.json"));
+  await mkdir(join(folder, "lab"));
+  await writeFile(join(folder, "lab", "item.json"), JSON.stringify(item));
+  const report = await importStages({ uploads, actor: { orgId: org, id: "import", name: "Import" }, folders: [folder], publish: true, gates: "full", wait: { ms: 0, tries: 2 }, sleep: async () => undefined });
+  await rm(folder, { recursive: true });
+  expect(report, JSON.stringify(report)).toMatchObject({ ok: true, stages: [{ published: 1 }] });
+};
+const ITEM = labFixture();
+const cells = (big: string): readonly LabCell[] => labFirstCells(ITEM).map((c) => (c.id === "big" ? { ...c, source: big } : c));
+const check = (id: string, body: object, who = "Asha", query = "") => ok<LabVerdict>("POST", `${LAB}/activities/${id}/check${query}`, token[who]!, body);
+const hint = (id: string, n: number) => ok<LabStep>("POST", `${LAB}/activities/${id}/hint`, token["Asha"]!, { hint: n });
+const page = (who: string | null, query = "") => ok<LabPage>("GET", `${LAB}${query}`, who === null ? null : token[who]!);
+const GOOD = "big = [n for _, n in rows if n > 85]";
+
+beforeAll(async () => {
+  workRoot = await mkdtemp(join(tmpdir(), "lab-runs-"));
+  db = await freshDatabase();
+  sql = pgliteExecutor(db);
+  const wired = await wire(sql, { client: {} as unknown as Anthropic, runner, now: () => now });
+  app = wired.app;
+  org = await addOrganisation(wired.identity, "org-a", "NIT");
+  await addStaff(wired.identity, org, "owner@nit.test", "owner");
+  await db.exec(`SET ROLE parikshaa_app`);
+  owner = await signIn(app, "owner@nit.test");
+  await enrolTotp(app, owner, now);
+  await ok("PUT", "/practice-admin/site", owner, { slug: "nit-practice", title: "NIT", welcome: "", open: true });
+  for (const name of ["Asha", "Bala"]) {
+    const made = await ok("POST", `${S}/signup`, null, { name, email: `${name.toLowerCase()}@example.com`, password: "a long enough password" });
+    token[name] = made.token;
+    learnerId[name] = made.learner.id;
+  }
+  uploads = new ContentUploads({ store: new ContentStore(sql), practice: new PracticeStore(sql), prep: new PrepStore(sql), run });
+  await publish(ITEM);
+  await screen("on");
+}, 120_000);
+afterAll(async () => {
+  await app.close();
+  await db.close();
+  await rm(workRoot, { recursive: true, force: true });
+});
+beforeEach(async () => {
+  now += 60 * 60_000;
+  asked.length = 0;
+  for (const name of ["Asha", "Bala"]) await learnScoped(sql, practiceStaff(org), (tx) => LEARN_LABS_DATA.erase(tx, org, learnerId[name]!));
+});
+
+describe("the list and a lab's page", () => {
+  it("are open to anyone, in the language asked for, and tell nothing of the answers or of the second table", async () => {
+    expect((await ok<LabList>("GET", `${S}/labs`, null)).labs).toEqual([{ slug: "city-sales", title: "City sales", summary: "Six rows of sales. Find the big ones and add them up.", textLanguage: "en", subject: "python", level: "L0", minutes: 10, activities: 4, done: null }]);
+    expect((await ok<LabList>("GET", `${S}/labs?textLang=hi-Latn`, null)).labs[0]).toMatchObject({ title: "Shehar ki bikri", textLanguage: "hi-Latn" });
+    const res = await call("GET", LAB, null);
+    expect(res.json()).toMatchObject({ version: 1, work: null, data: [{ file: "sales.csv", rows: 6 }], list: [{ id: "big", kind: "variable", name: "big", starter: "big = []", hints: 3 }, { id: "total", kind: "number", name: null }, { options: ["Pune", "Agra", "Kochi"] }, {}] });
+    for (const secret of ["n > 85", "Surat", "650", "correct", "Add the sales of every row", "Look at every row", "reads each row once", "by-hand"]) expect(res.payload).not.toContain(secret);
+    expect(await page(null, "?textLang=hi-Latn")).toMatchObject({ list: [{ title: "Badi wali" }, {}, {}, {}], parts: [{ title: "Rows dhoondhein", cells: [{ id: "read" }, { activity: "big" }, {}] }] });
+    await refused(404, "not_found", "GET", `${S}/labs/none`, null);
+  });
+
+  it("give the learner's table as plain text, kept for a year under its version", async () => {
+    const got = await call("GET", `${LAB}/files/sales.csv?v=1`, null);
+    expect([got.payload, got.headers["content-type"], got.headers["cache-control"]]).toEqual([ITEM.data[0]!.content, "text/plain; charset=utf-8", "public, max-age=31536000, immutable"]);
+    expect((await call("GET", `${LAB}/files/sales.csv?v=7`, null)).headers["cache-control"]).toBe("no-store");
+    await refused(404, "not_found", "GET", `${LAB}/files/other.csv`, null);
+  });
+
+  it("are off with the screen, and one staff took off is gone", async () => {
+    await screen("soon");
+    for (const [method, url, body] of [["GET", `${S}/labs`], ["GET", LAB], ["GET", `${LAB}/files/sales.csv`], ["POST", `${LAB}/activities/big/check`, { cells: [] }], ["PUT", `${LAB}/cells`, { cells: [], saves: 0 }]] as const) await refused(403, "off", method, url, token["Asha"]!, body);
+    await screen("on");
+    await refused(401, "sign_in_required", "POST", `${LAB}/activities/big/check`, null, { cells: [] });
+    expect((await ok("GET", "/practice-admin/labs", owner)).labs).toEqual([{ slug: "city-sales", title: "City sales", subject: "python", level: "L0", minutes: 10, activities: 4, version: 1, published: true, learners: 0, finished: 0 }]);
+    await ok("PUT", "/practice-admin/labs/city-sales", owner, { published: false });
+    await refused(404, "not_found", "GET", LAB, null);
+    await ok("PUT", "/practice-admin/labs/city-sales", owner, { published: true });
+    await refused(404, "not_found", "PUT", "/practice-admin/labs/none", owner, { published: true });
+    await refused(401, "staff_auth_required", "GET", "/practice-admin/labs", token["Asha"]!);
+  });
+});
+
+describe("a variable", () => {
+  it("is checked on the judge on both tables, and right only on both", async () => {
+    expect(await check("big", { cells: cells("big = [n for _, n in rows]") })).toMatchObject({ right: false, tables: { shown: false, other: null }, say: { en: "`big` has 6 values. It should have 3." }, step: { tries: 1, right: false, explain: null, answer: null } });
+    expect(await check("big", { cells: cells("big = [120, 90, 300]") })).toMatchObject({ right: false, tables: { shown: true, other: false }, say: { en: expect.stringContaining("not on a second one") }, step: { tries: 2 } });
+    const right = await check("big", { cells: cells(GOOD) });
+    expect(right).toMatchObject({ right: true, tables: { shown: true, other: true }, say: null, finished: false, step: { tries: 3, right: true, helped: false, explain: expect.stringContaining("reads each row once"), answer: { source: GOOD, number: null, choice: null } } });
+    // Our answer never went to the judge: only the learner's cells and the name asked for.
+    expect(asked).toHaveLength(3);
+    expect(JSON.stringify(asked.slice(0, 2))).not.toContain("n > 85");
+    expect(asked[0]).toMatchObject({ language: "python", tests: [{ id: "shown" }, { id: "other" }], stop: { timeLimits: 1 } });
+  });
+
+  it("is told where its cells stopped, and counts no try for an empty cell or a judge that is away", async () => {
+    expect(await check("big", { cells: cells("\nbig = [n for _, n in row]") })).toMatchObject({ right: false, error: { cell: "big", line: 2, name: "NameError" } });
+    await refused(422, "invalid", "POST", `${LAB}/activities/big/check`, token["Asha"]!, { cells: cells("  ") });
+    await refused(422, "invalid", "POST", `${LAB}/activities/big/check`, token["Asha"]!, {});
+    down = true;
+    expect((await call("POST", `${LAB}/activities/big/check`, token["Asha"]!, { cells: cells(GOOD) })).statusCode).toBe(503);
+    down = false;
+    expect((await page("Asha")).work?.steps).toMatchObject([{ id: "big", tries: 1 }]);
+  });
+
+  it("takes the cells a learner added above it", async () => {
+    const [read, big, ...rest] = cells("big = [n for n in keep if n > 85]");
+    expect(await check("big", { cells: [read, { id: "c-1", source: "keep = [n for _, n in rows]", after: "read" }, big, ...rest] })).toMatchObject({ right: true });
+  });
+});
+
+describe("a number and a choice", () => {
+  it("are held against ours here, a wrong one told where to look, in the learner's language", async () => {
+    expect(await check("total", { number: 510 })).toMatchObject({ right: false, tables: null, say: { en: "Add the sales of every row, not of the big ones alone." }, step: { tries: 1 } });
+    expect((await check("total", { number: 1 }, "Asha", "?textLang=hi-Latn")).say?.hg).toBe("Har row ki bikri jodein, sirf badi wali nahi.");
+    expect(await check("total", { number: 650 })).toMatchObject({ right: true, step: { tries: 3, answer: { number: 650, source: "sum(n for _, n in rows)" } } });
+    expect(await check("best", { choice: 0 })).toMatchObject({ right: false });
+    expect(await check("best", { choice: 2 })).toMatchObject({ right: true, step: { tries: 2, answer: { choice: 2, source: null } } });
+    await refused(422, "invalid", "POST", `${LAB}/activities/best/check`, token["Asha"]!, { choice: 3 });
+    await refused(422, "invalid", "POST", `${LAB}/activities/best/check`, token["Asha"]!, { number: 2 });
+    await refused(404, "not_found", "POST", `${LAB}/activities/none/check`, token["Asha"]!, { choice: 0 });
+    expect(asked).toEqual([]);
+  });
+});
+
+describe("hints and our answer", () => {
+  it("open in turn, the answer after the last, and the activity is then marked as helped", async () => {
+    await refused(409, "not_yet", "POST", `${LAB}/activities/total/answer`, token["Asha"]!);
+    expect(await hint("total", 1)).toMatchObject({ hints: ["Look at every row."], tries: 0, answer: null });
+    await hint("total", 2);
+    await refused(409, "not_yet", "POST", `${LAB}/activities/total/answer`, token["Asha"]!);
+    expect((await hint("total", 3)).hints).toHaveLength(3);
+    await refused(400, "invalid_request", "POST", `${LAB}/activities/total/hint`, token["Asha"]!, { hint: 4 });
+    expect(await ok<LabStep>("POST", `${LAB}/activities/total/answer`, token["Asha"]!)).toMatchObject({ right: false, helped: true, answer: { number: 650 }, explain: expect.any(String) });
+    expect((await check("total", { number: 650 })).step).toMatchObject({ right: true, helped: true, tries: 1 });
+  });
+});
+
+describe("a learner's notebook", () => {
+  it("is kept with their account, is theirs alone, and the lab ends with its last activity", async () => {
+    const mine = cells("big = 7");
+    expect(await ok("PUT", `${LAB}/cells`, token["Asha"]!, { cells: [...mine, { id: "gone", source: "x" }], saves: 0 })).toEqual({ saves: 1 });
+    await refused(409, "changed_elsewhere", "PUT", `${LAB}/cells`, token["Asha"]!, { cells: mine, saves: 0 });
+    expect((await page("Asha")).work).toMatchObject({ cells: mine, saves: 1, steps: [], finishedAt: null });
+    expect([(await page("Bala")).work, (await page(null)).work]).toEqual([null, null]);
+    await check("big", { cells: cells(GOOD) });
+    await check("total", { number: 650 });
+    await check("best", { choice: 2 });
+    expect((await check("why", { choice: 0 })).finished).toBe(true);
+    expect((await ok<LabList>("GET", `${S}/labs`, token["Asha"]!)).labs[0]?.done).toBe(4);
+    expect(await page("Asha")).toMatchObject({ done: 4, work: { finishedAt: new Date(now).toISOString() } });
+    expect((await ok("GET", "/practice-admin/labs", owner)).labs[0]).toMatchObject({ learners: 1, finished: 1 });
+  });
+
+  it("goes on with a new version: what was right stays, and words alone run nothing again", async () => {
+    await check("big", { cells: cells(GOOD) });
+    asked.length = 0;
+    const next = labFixture({ version: 2, summary: "Six rows of sales, and four questions to ask of them." });
+    expect(gateInputsHash("lab", next)).toBe(gateInputsHash("lab", ITEM));
+    expect(gateInputsHash("lab", labFixture({ data: [{ ...ITEM.data[0]!, other: "city,sales\nA,1\n" }] }))).not.toBe(gateInputsHash("lab", ITEM));
+    await publish(next);
+    expect(await page("Asha")).toMatchObject({ version: 2, done: 1, summary: next.summary });
+    expect(await check("big", { cells: cells(GOOD) }, "Bala")).toMatchObject({ right: true });
+  });
+});
+
+describe("a lab's gates", () => {
+  const gate = async (more: (item: LabItem) => Partial<LabItem>) => (await runGates("lab", labFixture(more(ITEM)), run)).problems.map((p) => `${p.gate}: ${p.message}`).join("\n");
+  const big = (change: object) => (item: LabItem) => ({ activities: item.activities.map((a) => (a.id === "big" ? { ...a, ...change } : a)) }) as Partial<LabItem>;
+
+  it("pass a whole one, and keep what our answer makes of both tables", async () => {
+    expect(ruleProblems("lab", ITEM).errors).toEqual([]);
+    const out = await runGates("lab", ITEM, run);
+    expect(out.problems).toEqual([]);
+    expect(out.built.lab).toMatchObject({ big: { shown: { t: "list", n: 3 }, other: { t: "list", n: 3 } } });
+  });
+  it.each<[string, (item: LabItem) => Partial<LabItem>, string]>([
+    ["a starter that already passes", big({ starter: GOOD }), "starter: activities big: the notebook as it comes already passes"],
+    ["an answer that stops", big({ solution: "big = nowhere" }), "solution: activities big: our answer does not make big on the learner's table (NameError"],
+    ["an answer that is not the same each run", big({ solution: "import random\nbig = [random.random()]" }), "a second time"],
+    ["a wrong answer that passes", big({ wrong: [{ id: "x", why: "the same", source: "big = list(n for _, n in rows if n >= 86)", caught: "shown" }] }), "the wrong answer x (the same) passes"],
+    ["a wrong answer caught elsewhere", big({ wrong: [{ id: "x", why: "all", source: "big = [n for _, n in rows]", caught: "other" }] }), "caught on the learner's table, not where it says"],
+    ["a number that is not ours", (i) => ({ activities: i.activities.map((a) => (a.kind === "number" ? { ...a, answer: 651 } : a)) }), "our answer's cell gives 650, not 651"],
+  ])("say no to %s", async (_, change, problem) => expect(await gate(change)).toContain(problem));
+});
+
+/** The labs learners get. Their pandas is not in every place these tests run: CI checks them on the judge's own image (ci.yml, docker). */
+const pandas = spawnSync("python3", ["-c", "import pandas"]).status === 0;
+it.skipIf(!pandas)("Mandi prices passes its rules and its gates", async () => {
+  const at = (file: string) => fileURLToPath(new URL(`../../../content/labs/mandi-prices/${file}`, import.meta.url));
+  const item = JSON.parse(await readFile(at("item.json"), "utf8")) as LabItem;
+  const data = await Promise.all(item.data.map(async (d) => ({ ...d, content: await readFile(at("mandi.csv"), "utf8"), other: await readFile(at("other.csv"), "utf8") })));
+  const whole = { ...item, data };
+  expect(ruleProblems("lab", whole).errors).toEqual([]);
+  expect((await runGates("lab", whole, run)).problems).toEqual([]);
+}, 120_000);

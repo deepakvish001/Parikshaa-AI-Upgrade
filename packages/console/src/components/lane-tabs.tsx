@@ -49,6 +49,7 @@ const PAGES: Readonly<Record<LaneTab, ComponentType<LaneTabProps>>> = {
   // ---- Verified solves and the Pramaan Score ----
   "score-appeals": lazy(() => import("./ScoreAppeals.tsx").then((m) => ({ default: m.ScoreAppeals }))),
   // ---- Projects ----
+  labs: lazy(() => import("./LabsAdmin.tsx").then((m) => ({ default: m.LabsAdmin }))),
   projects: lazy(() => import("./ProjectsAdmin.tsx").then((m) => ({ default: m.ProjectsAdmin }))),
   // ---- end lanes ----
 };
