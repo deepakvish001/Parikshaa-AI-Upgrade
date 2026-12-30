@@ -11,3 +11,8 @@ The program makes one `Healthy(names, n, m)`: `names` is the list of servers. At
 `pick()` returns the server for one request. Begin at the server where the turn stands and go along the list, after the last to the first, until you find a server that is in. Return its name; the turn then stands at the server **right after it in the list**, in or out. `check` never moves the turn.
 
 **When all servers are out, `pick()` acts as if all were in:** it returns the server where the turn stands and moves the turn by 1. This changes no server's state or count.
+
+**In Java, C++ and JavaScript.**
+
+- `names` is a `List<String>` in Java, a `vector<string>` in C++ and an array in JavaScript.
+- `ok` is `true` for a good answer and `false` for a bad one.

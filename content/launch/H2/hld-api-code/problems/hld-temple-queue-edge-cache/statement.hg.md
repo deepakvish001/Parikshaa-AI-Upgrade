@@ -17,3 +17,11 @@ Program ek `Edge(fetch, refresh)` banata hai aur `get(now, path, headers)` call 
 **Jab `done` aaye:** agar is beech kisi miss ne wo copy hata di hai, to response ko chhod do. Agar wo `None` hai, to copy waisi hi rehti hai, aur agla stale jawab naya refresh shuru karta hai. Warna response copy ki jagah leta hai, aur `done` ke saath aaye `now` par store hota hai.
 
 **`no_store`:** aisa response kabhi store mat karo. Refresh se aaye to bhi wo purani copy ko hata deta hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `headers` strings ka map hai: Java me `Map<String, String>`, C++ me `map<string, string>`, JavaScript me `Map` (`headers.get(name)`).
+- Response me wahi naam hain jo upar likhe hain: Java me `response.max_age()`, C++ aur JavaScript me `response.max_age`.
+- `get` Java aur C++ me `Answer` lautata hai, aur JavaScript me `[mark, body]` array.
+- Java: functions ko `fetch.call(path, headers)` aur `refresh.call(path, headers, done)` likhkar call karo; `done` `now` aur `response` wala lambda ho sakta hai.
+- Refresh fail hua ho to `response` Java aur JavaScript me `null` hai, aur C++ me `nullopt`.

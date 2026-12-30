@@ -9,3 +9,10 @@ Program ek `Sticky()` banata hai. Shuru me koi server up nahi hai aur koi user *
 - `down(server)`: ye server ab up nahi hai.
 
 `up` aur `down` un **known** users ki list lautate hain jinka server is call se badal gaya; `None` se server par, ya server se `None` par jaana bhi gina jaata hai. List users ki **pehli visit** ke kram me hai. Koi na hile to `[]` lautao. Jo server up hai uska `up`, ya jo up nahi hai uska `down`, kuch nahi badalta aur `[]` lautata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `visit` Java aur JavaScript me `null` lautata hai, C++ me `nullopt` (wahan wo `optional<string>` lautata hai).
+- `up` aur `down` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautate hain.
+- Chhota naam wo hai jise Java me `compareTo` pehle rakhta hai, aur C++ aur JavaScript me `<`.
+- Java me `score` `Sticky` ka static method hai: `score(user, server)` call karo.

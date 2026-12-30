@@ -14,3 +14,10 @@ Return a pair `(ids, next_cursor)`:
 - `next_cursor` is `None` when no row of `rows` comes after this page. Otherwise it is a string of at most 40 characters, and you choose what is in it.
 
 The function must remember nothing between two calls: many readers use it at the same time.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `page` is a static method of `Rates`. `rows` is a `List<Row>` with `row.id()` and `row.price()`; return a `Page`.
+- C++: `rows` is a `vector<Row>` with `row.id` and `row.price`; return a `Page`, `{ids, next_cursor}`.
+- JavaScript: `rows` is an array of pairs `[id, price]`; return an array `[ids, nextCursor]`.
+- For `None`, a cursor is `null` in Java and JavaScript, and `nullopt` in C++.

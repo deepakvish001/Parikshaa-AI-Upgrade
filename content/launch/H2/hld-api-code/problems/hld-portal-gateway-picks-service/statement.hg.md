@@ -14,3 +14,9 @@ Program ek `Gateway(routes)` banata hai. `routes` `(prefix, methods, service)` k
 4. Agar koi nahi karta, to `405` lautao aur uske baad in routes ke saare methods, alphabetical kram me, beech me space ke saath: `405 GET PUT`. Chhote prefix par wapas mat jao, chaahe wo us method ko list karta ho.
 
 Same prefix wale saare routes me milakar koi method ek se zyada baar nahi aata.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `routes` ek `List<Route>` hai, jisme `route.prefix()`, `route.methods()` (ek `List<String>`) aur `route.service()` hain.
+- C++: `routes` ek `vector<Route>` hai, jisme `route.prefix`, `route.methods` (ek `vector<string>`) aur `route.service` hain.
+- JavaScript: `routes` `[prefix, methods, service]` arrays ka array hai, aur `methods` strings ka array hai.

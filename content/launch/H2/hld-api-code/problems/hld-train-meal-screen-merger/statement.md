@@ -14,3 +14,11 @@
 - `why`: for each field without a value, `late`, `failed` or `skipped`.
 - `partial`: `True` if `why` has an entry, else `False`.
 - `ms`: the time at which every call has answered or failed; `deadline` if any call is late.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `screen` is a static method of `Merger`. Ask a service with `services.call(service, names, given)`, which returns an `Answer` with `answer.ms()` and `answer.data()`.
+- C++: `call(service, names, given)` returns an `Answer` with `answer.ms` and `answer.data`. The `data` you return is a list of pairs of field and value.
+- Java and C++: every value is a string, also a number. Return a `Screen`; in Java its `data` is a `LinkedHashMap`, so that the order stays.
+- JavaScript: `call` returns an array `[ms, data]`. `needs` and both `data` are objects; return `{ data, why, partial, ms }`.
+- `None` is `null` in Java and JavaScript, and `nullopt` in C++: for `given`, for the `data` of a failed service and for a field without a value.
