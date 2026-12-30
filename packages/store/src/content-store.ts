@@ -1,5 +1,6 @@
 import { codeLimitsProblems, type CodeLimits, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { LearnProjectsStore } from "./learn-projects-store.js";
+import { LearnLabsStore } from "./learn-labs-store.js";
 import { LearnStageTestsStore } from "./learn-stage-tests-store.js";
 import { z } from "zod";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
@@ -28,8 +29,8 @@ import { VisualStore, type StoredVisualKind, type VisualAlt, type VisualFrom, ty
  */
 
 export type ContentNamespace = "problem" | "lesson";
-export type ContentType = "dsa-problem" | "sql-problem" | "web-problem" | "mcq" | "lesson" | "project" | "system-design";
-export const CONTENT_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq", "lesson", "project", "system-design"];
+export type ContentType = "dsa-problem" | "sql-problem" | "web-problem" | "mcq" | "lesson" | "project" | "system-design" | "lab";
+export const CONTENT_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq", "lesson", "project", "system-design", "lab"];
 export const namespaceOf = (type: ContentType): ContentNamespace => (type === "lesson" ? "lesson" : "problem");
 
 export type UploadItemStatus = "pending" | "checking" | "passed" | "failed" | "skipped";
@@ -555,12 +556,14 @@ export class ContentStore {
   readonly stageTests: LearnStageTestsStore;
   /** Projects (migration 0155): publishing writes each version. */
   readonly projects: LearnProjectsStore;
+  readonly labs: LearnLabsStore;
 
   constructor(sql: SqlExecutor, options: { readonly newId?: () => string } = {}) {
     this.#sql = sql;
     this.#newId = options.newId ?? (() => crypto.randomUUID());
     this.stageTests = new LearnStageTestsStore(sql, options);
     this.projects = new LearnProjectsStore(sql, options);
+    this.labs = new LearnLabsStore(sql);
   }
 
   // --- uploads --------------------------------------------------------------------------------

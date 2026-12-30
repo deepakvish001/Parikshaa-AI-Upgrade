@@ -1,0 +1,273 @@
+import {
+  cellsUpTo,
+  holdLab,
+  labFirstCells,
+  LAB_LIMITS,
+  layCells,
+  type LabActivity,
+  type LabActivityView,
+  type LabCard,
+  type LabCell,
+  type LabHeld,
+  type LabList,
+  type LabPage,
+  type LabStep,
+  type LabVariable,
+  type LabVerdict,
+  type LabWork,
+  type TextLanguage,
+} from "@parikshaa/core";
+import { LearnLabsStore, PracticeStore, type LabRow, type LabStepChange, type LabStepRow, type LabWorkRow, type Learner, type PracticeSite } from "@parikshaa/store";
+import { LAB_RUN, labRuns, labTests, type LabBuilt } from "./content-lab.js";
+import { localizeItem } from "./content-text.js";
+import type { LabItem } from "./content/types.js";
+import type { LaneBase, LaneService } from "./learn-lane-base.js";
+import { PracticeError } from "./practice.js";
+
+/**
+ * Labs (docs/learn/DATA-LABS.md DL2): a real table and activities on it, done in a notebook in the learner's browser.
+ * Built once in learn-lanes.ts, its routes in learn-labs-routes.ts, its rows in store learn-labs-store.ts (migration
+ * 0156). Open while the site's screen `labs` is on (the routes).
+ *
+ * - **A variable is checked on the code judge**, never by what the browser says: the learner's cells down to the
+ *   activity's run there, on their table and on a second one, and what comes out is held against ours here.
+ * - **What is kept back:** the second table and our answers. An answer opens once the activity is right, or after its
+ *   three hints; one opened first is marked as help.
+ * - **A notebook has no clock.** It goes on with the newest version of the lab, and what was right stays right.
+ */
+const ID = "lab-";
+const slugOf = (id: string): string => id.slice(ID.length);
+
+interface Version {
+  readonly item: LabItem;
+  readonly built: LabBuilt;
+}
+export interface LabGiven {
+  readonly cells?: readonly LabCell[] | undefined;
+  readonly number?: number | undefined;
+  readonly choice?: number | undefined;
+}
+export interface LabStaffRow {
+  readonly slug: string;
+  readonly title: string;
+  readonly subject: string;
+  readonly level: string;
+  readonly minutes: number;
+  readonly activities: number;
+  readonly version: number;
+  readonly published: boolean;
+  readonly learners: number;
+  readonly finished: number;
+}
+
+export class LearnLabs implements LaneService {
+  readonly name = "labs";
+  readonly base: LaneBase;
+  readonly store: LearnLabsStore;
+  readonly #practice: PracticeStore;
+  /** Versions read, which never change: the newest asked for are kept. One is a few megabytes. */
+  readonly #versions = new Map<string, Promise<Version | null>>();
+
+  constructor(base: LaneBase) {
+    this.base = base;
+    this.store = new LearnLabsStore(base.sql);
+    this.#practice = new PracticeStore(base.sql);
+  }
+
+  #version(site: Pick<PracticeSite, "orgId">, row: LabRow): Promise<Version | null> {
+    const key = `${site.orgId}/${row.id}/${row.version}`;
+    const kept = this.#versions.get(key);
+    if (kept !== undefined) return kept;
+    const read = this.store.version(site.orgId, row.id, row.version) as Promise<Version | null>;
+    this.#versions.set(key, read);
+    read.then((v) => v === null && this.#versions.delete(key), () => this.#versions.delete(key));
+    if (this.#versions.size > 8) this.#versions.delete(this.#versions.keys().next().value!);
+    return read;
+  }
+
+  async #find(site: PracticeSite, slug: string): Promise<Version & { readonly row: LabRow }> {
+    const row = (await this.store.labs(site.orgId)).find((l) => l.id === ID + slug);
+    const version = row === undefined ? null : await this.#version(site, row);
+    if (row === undefined || version === null) throw noLab();
+    return { ...version, row };
+  }
+
+  // --- the list and a lab's page ----------------------------------------------------------------------------------------------
+
+  async list(site: PracticeSite, learner: Learner | null, want?: TextLanguage): Promise<LabList> {
+    const labs = await this.store.labs(site.orgId);
+    const [work, steps] = learner === null ? [[], []] : await Promise.all([this.store.work(site.orgId, learner.id), this.store.steps(site.orgId, learner.id)]);
+    return { labs: labs.map((l) => this.#card(l, work.some((w) => w.labId === l.id) ? steps.filter((s) => s.labId === l.id) : null, want)) };
+  }
+
+  #card(l: LabRow, steps: readonly LabStepRow[] | null, want: TextLanguage | undefined): LabCard {
+    const own = want === undefined ? undefined : l.texts[want];
+    return {
+      slug: slugOf(l.id),
+      title: own?.title ?? l.title,
+      summary: own?.summary ?? l.summary,
+      textLanguage: own === undefined ? l.textLanguage : want!,
+      subject: l.subject,
+      level: l.level,
+      minutes: l.minutes,
+      activities: l.activities.length,
+      done: steps === null ? null : steps.filter((s) => s.rightAt !== null && l.activities.includes(s.activityId)).length,
+    };
+  }
+
+  async page(site: PracticeSite, learner: Learner | null, slug: string, want?: TextLanguage): Promise<LabPage> {
+    const { row, item } = await this.#find(site, slug);
+    const [[work], steps] = learner === null ? [[], []] : await Promise.all([this.store.work(site.orgId, learner.id, row.id), this.store.steps(site.orgId, learner.id, row.id)]);
+    const shown = localized(item, want);
+    return {
+      ...this.#card(row, work === undefined ? null : steps, want),
+      version: row.version,
+      learn: shown.learn,
+      data: shown.data.map((d) => ({ file: d.file, rows: d.rows, bytes: Buffer.byteLength(d.content), columns: d.columns, note: d.note })),
+      parts: shown.parts,
+      list: shown.activities.map(viewOf),
+      work: work === undefined ? null : workView(item, shown, work, steps),
+    };
+  }
+
+  /** The learner's table, as it is read in their notebook. The second one is never served. */
+  async file(site: PracticeSite, slug: string, file: string): Promise<{ readonly text: string; readonly version: number }> {
+    const { row, item } = await this.#find(site, slug);
+    const data = item.data.find((d) => d.file === file);
+    if (data === undefined) throw new PracticeError("not_found", "There is no such file");
+    return { text: data.content, version: row.version };
+  }
+
+  // --- a learner's work ---------------------------------------------------------------------------------------------------------
+
+  async save(site: PracticeSite, learner: Learner, slug: string, given: { readonly cells: readonly LabCell[]; readonly saves: number }): Promise<{ readonly saves: number }> {
+    const { row, item } = await this.#find(site, slug);
+    const kept = await this.store.saveCells(site.orgId, learner.id, row.id, { cells: laid(item, given.cells), saves: given.saves }, this.#at());
+    if (kept === null) throw new PracticeError("changed_elsewhere", "This notebook was changed on another page or device: read it again");
+    return { saves: kept.saves };
+  }
+
+  #at = (): Date => new Date(this.base.now());
+
+  /** Holds an activity's answer against ours, and counts the try. What cannot be a try (an empty cell, a judge with no room) counts none. */
+  async check(site: PracticeSite, learner: Learner, slug: string, id: string, given: LabGiven, want?: TextLanguage): Promise<LabVerdict> {
+    const { row, item, built } = await this.#find(site, slug);
+    const activity = item.activities.find((a) => a.id === id);
+    if (activity === undefined) throw noActivity();
+    if (!learner.emailVerified && (await this.#practice.signInSettings(site.orgId)).requireVerified) {
+      throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
+    }
+    const shown = localized(item, want);
+    const own = shown.activities.find((a) => a.id === id)!;
+    const cells = given.cells === undefined ? labFirstCells(item) : laid(item, given.cells);
+    let held: Pick<LabHeld, "right" | "say" | "error"> & { readonly tables: LabHeld["tables"] | null };
+    if (activity.kind === "variable") {
+      if (given.cells === undefined) throw new PracticeError("invalid", "The notebook's cells are needed to check a variable");
+      held = await this.#held(learner, item, built, activity, cells);
+    } else {
+      const answer = activity.kind === "number" ? given.number : given.choice;
+      if (answer === undefined) throw new PracticeError("invalid", activity.kind === "number" ? "This activity's answer is a number" : "This activity's answer is one of its options");
+      if (activity.kind === "choice" && answer >= activity.options.length) throw new PracticeError("invalid", "There is no such option");
+      const right = activity.kind === "number" ? Math.abs(answer - activity.answer) <= Math.max(activity.tolerance ?? 0, Math.abs(activity.answer) * 1e-9) : answer === activity.correct;
+      const nudge = own.kind === "variable" ? "" : own.nudge;
+      held = { right, tables: null, say: right ? null : { en: nudge, hg: nudge }, error: null };
+    }
+    const { step, finishedAt } = await this.#step(site, learner, row, item, id, { check: held.right }, cells);
+    return { ...held, step: stepView(activity, own, step), finished: finishedAt !== null };
+  }
+
+  async #held(learner: Learner, item: LabItem, built: LabBuilt, activity: LabVariable, cells: readonly LabCell[]): Promise<LabHeld> {
+    const ours = built[activity.id];
+    if (ours === undefined) throw noActivity();
+    const upTo = cellsUpTo(cells, activity.id);
+    if (upTo.at(-1)?.id !== activity.id) throw new PracticeError("invalid", "Write your code in this activity's cell first");
+    if (upTo.reduce((n, c) => n + c.source.length, 0) > LAB_LIMITS.sources) throw new PracticeError("invalid", "There is too much code in the notebook to check it: take out what you do not need");
+    // A program that does not end is not run on the second table too.
+    const result = await this.base.practice.judgeLab(learner, { ...LAB_RUN, tests: labTests(item, upTo, activity.name), stop: { timeLimits: 1 } });
+    return holdLab(item, activity, upTo, labRuns(result), ours);
+  }
+
+  #step(site: PracticeSite, learner: Learner, row: LabRow, item: LabItem, id: string, change: LabStepChange, cells: readonly LabCell[]) {
+    return this.store.step(site.orgId, learner.id, row.id, id, change, item.activities.map((a) => a.id), cells, this.#at());
+  }
+
+  /** Opens an activity's hint number `n`, and those before it. */
+  async hint(site: PracticeSite, learner: Learner, slug: string, id: string, n: number, want?: TextLanguage): Promise<LabStep> {
+    const { row, item } = await this.#find(site, slug);
+    const activity = item.activities.find((a) => a.id === id);
+    if (activity === undefined) throw noActivity();
+    if (n > activity.hints.length) throw new PracticeError("not_found", "There is no such hint");
+    const { step } = await this.#step(site, learner, row, item, id, { hint: n }, labFirstCells(item));
+    return stepView(activity, localized(item, want).activities.find((a) => a.id === id)!, step);
+  }
+
+  /** Opens our answer: after every hint, or once theirs is right. */
+  async answer(site: PracticeSite, learner: Learner, slug: string, id: string, want?: TextLanguage): Promise<LabStep> {
+    const { row, item } = await this.#find(site, slug);
+    const activity = item.activities.find((a) => a.id === id);
+    if (activity === undefined) throw noActivity();
+    const mine = (await this.store.steps(site.orgId, learner.id, row.id)).find((s) => s.activityId === id);
+    if (mine === undefined || (mine.rightAt === null && mine.hints < activity.hints.length)) throw new PracticeError("not_yet", "The answer opens after the last hint");
+    const { step } = await this.#step(site, learner, row, item, id, { answer: true }, labFirstCells(item));
+    return stepView(activity, localized(item, want).activities.find((a) => a.id === id)!, step);
+  }
+
+  // --- staff --------------------------------------------------------------------------------------------------------------------------
+
+  async staffList(orgId: PracticeSite["orgId"]): Promise<readonly LabStaffRow[]> {
+    const [labs, use] = await Promise.all([this.store.labs(orgId, { all: true }), this.store.use(orgId)]);
+    return labs.map((l) => {
+      const u = use.find((x) => x.id === l.id);
+      return { slug: slugOf(l.id), title: l.title, subject: l.subject, level: l.level, minutes: l.minutes, activities: l.activities.length, version: l.version, published: l.published, learners: u?.learners ?? 0, finished: u?.finished ?? 0 };
+    });
+  }
+
+  /** Puts a lab on learners' list, or takes it off: their work in it stays. */
+  async publish(orgId: PracticeSite["orgId"], slug: string, published: boolean): Promise<void> {
+    if (!(await this.store.publish(orgId, ID + slug, published))) throw noLab();
+  }
+}
+
+const localized = (item: LabItem, want: TextLanguage | undefined): LabItem => (want === undefined ? null : localizeItem("lab", item, want)) ?? item;
+const laid = (item: LabItem, cells: readonly LabCell[]) => layCells(labFirstCells(item), cells);
+
+const viewOf = (a: LabActivity): LabActivityView => ({
+  id: a.id,
+  part: a.part,
+  kind: a.kind,
+  title: a.title,
+  ask: a.ask,
+  name: a.kind === "variable" ? a.name : null,
+  starter: a.kind === "variable" ? a.starter : "",
+  options: a.kind === "choice" ? a.options : [],
+  hints: a.hints.length,
+});
+
+/** Where a learner stands in an activity, with what of it is open to them. `shown`: the activity in their language. */
+function stepView(a: LabActivity, shown: LabActivity, s: LabStepRow): LabStep {
+  const open = s.rightAt !== null || s.answerAt !== null;
+  return {
+    id: a.id,
+    tries: s.tries,
+    right: s.rightAt !== null,
+    helped: s.answerAt !== null,
+    hints: shown.hints.slice(0, s.hints),
+    explain: open ? shown.explain : null,
+    answer: open ? { source: a.solution ?? null, number: a.kind === "number" ? a.answer : null, choice: a.kind === "choice" ? a.correct : null } : null,
+  };
+}
+
+function workView(item: LabItem, shown: LabItem, work: LabWorkRow, steps: readonly LabStepRow[]): LabWork {
+  return {
+    cells: laid(item, work.cells),
+    saves: work.saves,
+    steps: item.activities.flatMap((a, i) => {
+      const s = steps.find((x) => x.activityId === a.id);
+      return s === undefined ? [] : [stepView(a, shown.activities[i]!, s)];
+    }),
+    finishedAt: work.finishedAt,
+  };
+}
+
+const noLab = () => new PracticeError("not_found", "There is no such lab");
+const noActivity = () => new PracticeError("not_found", "There is no such activity");

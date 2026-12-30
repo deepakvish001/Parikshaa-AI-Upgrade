@@ -5,7 +5,7 @@
  *   node scripts/content-validate.mjs <folder | bundle.json | bundle.zip | item.json>... [options]
  *
  *   --no-run           schema and rule gates only: nothing in the bundle runs
- *   --only a,b         only these types (dsa-problem, sql-problem, web-problem, mcq, lesson, project, system-design)
+ *   --only a,b         only these types (dsa-problem, sql-problem, web-problem, mcq, lesson, project, system-design, lab)
  *   --references       of a DSA problem, run the reference solutions only: a quick look at their times
  *   --mutate           also mutate each DSA item's Python reference and report how many mutants the tests kill
  *   --json             print the report as JSON
@@ -1133,6 +1133,14 @@ async function runWeb(type, item, judge, report, g) {
   report.stats.checks = type === "project" ? item.groups.reduce((n, x) => n + x.checks.length, 0) : item.checks.length;
 }
 
+/** A lab on the code runner: the upload's own gate (content-gates.ts), whose Run is the runner given. */
+async function runLab(item, runner, report, g) {
+  const out = await g.runGates("lab", item, ({ limits, ...request }) => runner.run({ ...request, timeMs: limits.timeMs, memoryMb: limits.memoryMb }));
+  report.errors.push(...out.problems.map((p) => `${p.gate}: ${p.message}`));
+  report.warnings.push(...out.warnings);
+  report.stats.activities = item.activities.length;
+}
+
 /** The web judge, for a bundle with web problems. */
 async function startWebJudge(options, log) {
   const url = process.env.WEB_RUNNER_URL ?? "";
@@ -1277,6 +1285,7 @@ export async function validate(paths, options = {}) {
         else if (report.type === "sql-problem") await runSql(item, runner, report);
         else if (report.type === "mcq") await runMcq(item, runner, report, options);
         else if (report.type === "lesson") await runLesson(item, runner, report);
+        else if (report.type === "lab") await runLab(item, runner, report, g);
         else if (report.type === "project") await runProject(item, runner, report);
         else await runDesign(item, runner, report, options);
         report.stats.seconds = Math.round((Date.now() - started) / 100) / 10;

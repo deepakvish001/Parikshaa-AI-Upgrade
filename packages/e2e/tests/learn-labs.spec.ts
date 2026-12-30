@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { hashPassword } from "@parikshaa/api/passwords";
 import { seedOrganisation } from "../src/database.js";
 import { ownAddress, turnOnTwoStep } from "./support.js";
+import { answerOf, seedLab, wrongOf } from "./learn-labs-seed.js";
 import { pasteOver } from "./web-studio-seed.js";
 
 /**
@@ -17,10 +18,11 @@ async function ok(res: Promise<APIResponse>, status = 200) {
   expect(got.status(), await got.text()).toBe(status);
   return (await got.json()) as Record<string, any>;
 }
-async function seed(request: APIRequestContext, labs: "on" | "off"): Promise<{ readonly site: string; readonly token: string }> {
+async function seed(request: APIRequestContext, labs: "on" | "off"): Promise<{ readonly site: string; readonly org: string; readonly token: string }> {
   const name = Math.random().toString(36).slice(2, 8);
   const site = `learn-labs-${name}`;
-  const owner = await seedOrganisation(hashPassword, `e2e-learn-labs-${name}`, "Nalanda Institute of Technology");
+  const org = `e2e-learn-labs-${name}`;
+  const owner = await seedOrganisation(hashPassword, org, "Nalanda Institute of Technology");
   const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
   await turnOnTwoStep(request, signedIn["token"], owner.password);
   const headers = { authorization: `Bearer ${signedIn["token"]}` };
@@ -29,7 +31,7 @@ async function seed(request: APIRequestContext, labs: "on" | "off"): Promise<{ r
   const screens = config.screens.map((s: { id: string }) => (s.id === "labs" ? { ...s, state: labs } : s));
   await ok(request.put("/api/practice-admin/learn-config", { headers, data: { version, config: { ...config, launch: false, screens } } }));
   const learner = await ok(request.post(`/api/practice/${site}/signup`, { headers: ownAddress(), data: { name: "Asha Verma", email: `asha.${name}@example.com`, password: "a long enough password" } }), 201);
-  return { site, token: learner["token"] };
+  return { site, org, token: learner["token"] };
 }
 
 const shots = process.env["LB_SHOTS"];
@@ -37,6 +39,9 @@ async function fits(page: Page, name: string) {
   for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await page.setViewportSize({ width, height });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), { message: `${name} at ${width}`, timeout: 3000 }).toBeLessThanOrEqual(0);
+    // Nor may a pane of a lab scroll sideways, which the page's own width does not tell.
+    expect(await page.locator(".dl-scroll:visible").evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth + 1).length), `${name} at ${width}: panes`).toBe(0);
+    expect(await page.evaluate(() => (document.querySelector(".ln-focus") === null ? 0 : document.documentElement.scrollHeight - window.innerHeight)), `${name} at ${width}: a focus screen stands still`).toBeLessThanOrEqual(0);
     // From its top: scrolled, the bar that stays covers what is passing under it, and axe takes that for a small button.
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
@@ -47,12 +52,12 @@ async function fits(page: Page, name: string) {
 }
 const begin = async (page: Page, request: APIRequestContext, theme: "dark" | "light") => {
   page.setDefaultTimeout(15_000);
-  const { site, token } = await seed(request, "on");
+  const { site, org, token } = await seed(request, "on");
   await page.addInitScript(([key, value, t]) => {
     localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
   }, [`parikshaa.practice.${site}.session`, token, theme]);
-  return { site, main: page.getByRole("main"), open: (path: string) => page.goto(`/practice/${site}/${path}?learn_v2=1`) };
+  return { site, org, main: page.getByRole("main"), open: (path: string) => page.goto(`/practice/${site}/${path}?learn_v2=1`) };
 };
 const cell = (page: Page, n: number) => page.getByRole("region", { name: `Cell ${n}`, exact: true });
 const write = (page: Page, n: number, code: string) => pasteOver(page, cell(page, n).getByRole("textbox"), code);
@@ -60,13 +65,135 @@ const run = (page: Page, n: number) => cell(page, n).getByRole("button", { name:
 /** The first start of Python: seconds, and more on a busy machine in three browsers at once. */
 const UP = { timeout: 90_000 };
 
+test("a lab, from its first activity to its result: right only on the judge's word, on both tables", async ({ page, request }) => {
+  test.setTimeout(300_000);
+  const { org, open, main } = await begin(page, request, "dark");
+  await seedLab(org);
+  await open("labs");
+  await expect(main.getByText("10 activities, about 40 minutes")).toBeVisible();
+  await main.getByRole("link", { name: "Start Mandi prices" }).click();
+  await expect(main.getByRole("heading", { level: 1, name: "Mandi prices" })).toBeVisible();
+  const mine = main.getByRole("tabpanel");
+  const one = (title: string) => mine.getByRole("listitem").filter({ has: page.getByRole("button", { name: title }) });
+  const own = (id: string) => main.locator(`[data-cell="${id}"]`);
+  const code = (id: string, source: string) => pasteOver(page, own(id).getByRole("textbox"), source);
+  const check = (title: string) => one(title).getByRole("button", { name: "Check", exact: true }).click();
+  /** The judge starts Python and pandas afresh for each table. */
+  const JUDGED = { timeout: 45_000 };
+
+  await main.getByRole("button", { name: "Start Python" }).click();
+  await expect(own("head").getByRole("table")).toBeVisible(UP);
+  await fits(page, "lab-dark");
+
+  // Not right yet, and why; a value written by hand is right on the learner's table alone.
+  const onions = "Keep only the onions";
+  await check(onions);
+  await expect(one(onions)).toContainText("Write your code in this activity's cell first.");
+  await code("onion", wrongOf("onion", "small-o"));
+  await check(onions);
+  await expect(one(onions)).toContainText("onion has 0 rows. It should have 4,772.", JUDGED);
+  await code("onion", `${answerOf("onion")}\nonion.tail(2)`);
+  await own("onion").getByRole("button", { name: /^Run/ }).click();
+  await expect(own("onion")).toContainText("2 rows × 6 columns");
+  await check(onions);
+  await expect(one(onions)).toContainText("Right, in 2 tries.", JUDGED);
+  await one(onions).getByRole("button", { name: "Next" }).click();
+  const states = "Two states";
+  await code("two", wrongOf("two", "the-word-or"));
+  await check(states);
+  await expect(one(states)).toContainText("ValueError", JUDGED);
+  await code("two", wrongOf("two", "mandis-by-hand"));
+  await check(states);
+  await expect(one(states)).toContainText("Right on your table, but not on a second one", JUDGED);
+  await fits(page, "lab-second-table");
+  await code("two", answerOf("two"));
+  await check(states);
+  await expect(one(states)).toContainText("Right, in 3 tries.", JUDGED);
+
+  // Hints one by one, then our answer, put in the cell.
+  const three = "Three columns";
+  await one(three).getByRole("button", { name: three }).click();
+  for (const name of ["Hint", "Hint 2 of 3", "Hint 3 of 3", "Show the answer"]) await one(three).getByRole("button", { name, exact: true }).click();
+  await expect(one(three).getByRole("list", { name: "Hints" }).getByRole("listitem")).toHaveCount(3);
+  await one(three).getByRole("button", { name: "Put it in the cell" }).click();
+  await expect(own("short")).toContainText('two[["date", "mandi", "price"]]');
+  await check(three);
+  await expect(one(three)).toContainText("Right, with help.", JUDGED);
+
+  for (const [id, title] of [["high", "High price, low supply"], ["clean", "Fill them fairly"], ["monthly", "One price a month"]] as const) {
+    await one(title).getByRole("button", { name: title }).click();
+    await code(id, answerOf(id));
+    await check(title);
+    await expect(one(title)).toContainText("Right, first try.", JUDGED);
+  }
+  // Our answers are right in the browser's own pandas too: every cell runs, to the chart.
+  await main.getByRole("button", { name: "Run all" }).click();
+  await expect(own("chart").getByRole("img", { name: "Chart: Onion, average price in each month" })).toBeVisible(UP);
+  await expect(main.getByRole("region").getByRole("alert")).toHaveCount(0);
+
+  const top = "The highest of them";
+  await one(top).getByRole("button", { name: top }).click();
+  await one(top).getByRole("textbox", { name: "Your answer" }).fill("₹3,870");
+  await one(top).getByRole("button", { name: "Check" }).click();
+  await expect(one(top)).toContainText("Right, first try.");
+  for (const [title, option] of [["How many gaps?", "464"], ["When do onions cost the most?", "November"]] as const) {
+    await one(title).getByRole("button", { name: title }).click();
+    if (option === "464") {
+      await one(title).getByRole("button", { name: "120" }).click();
+      await expect(one(title)).toContainText("how many are not empty");
+    }
+    await one(title).getByRole("button", { name: option }).click();
+    await expect(one(title)).toContainText("Right,");
+  }
+
+  // All of it is with the account: another visit, on a device that kept nothing.
+  await expect(main.getByText("Saved to your account")).toBeVisible();
+  await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes("notebook")).forEach((k) => localStorage.removeItem(k)));
+  await page.reload();
+  await expect(main.getByText("9 of 10")).toBeVisible();
+  await expect(own("onion")).toContainText("onion.tail(2)");
+  const why = "Why not one average?";
+  await one(why).getByRole("button", { name: "Garlic and onion prices are far apart" }).click();
+  await one(why).getByRole("button", { name: "See your result" }).click();
+  await expect(main.getByText("Finished")).toBeVisible();
+  await expect(main.getByText("6 of 10")).toBeVisible();
+  await fits(page, "lab-result");
+  await main.getByRole("link", { name: "All labs" }).click();
+  await expect(main.getByText("10 of 10 activities done")).toBeVisible();
+});
+
+test("a lab in Hinglish and light, on a phone, and signed out", async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const { site, org, open, main } = await begin(page, request, "light");
+  await seedLab(org);
+  await page.addInitScript(() => localStorage.setItem("parikshaa.learn.text", "hi-Latn"));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open("labs/mandi-prices");
+  await expect(main.getByRole("heading", { level: 1, name: "Mandi ke bhaav" })).toBeVisible();
+  await main.getByRole("button", { name: "Kitni jagah khaali?" }).click();
+  await main.getByRole("button", { name: "4,772" }).click();
+  await expect(main.getByText("12,000 me se kitni bhari hain?")).toBeVisible();
+  await main.getByRole("tab", { name: "Notebook" }).click();
+  await expect(main.getByText("Writing code is easier on a laptop.")).toBeVisible();
+  await fits(page, "lab-light");
+  // The answers and the second table are never in what the page is given.
+  const given = await (await request.get(`/api/practice/${site}/labs/mandi-prices`)).text();
+  for (const secret of ["isin([\"", "Solapur", "3870", "correct"]) expect(given).not.toContain(secret);
+
+  await page.addInitScript((key) => localStorage.removeItem(key), `parikshaa.practice.${site}.session`);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open("labs/mandi-prices");
+  await expect(main.getByText("to check your answer and get hints")).toBeVisible();
+  await expect(main.getByRole("button", { name: "Check", exact: true })).toHaveCount(0);
+});
+
 test("a notebook: the table read, a chart, an error in plain words, Stop, and the cells kept", async ({ page, request }) => {
   test.setTimeout(240_000);
   const { open, main } = await begin(page, request, "dark");
   await open("labs");
   await expect(main.getByRole("heading", { level: 1, name: "Labs" })).toBeVisible();
   await fits(page, "home-dark");
-  await main.getByRole("link", { name: "Open Mandi prices" }).click();
+  await main.getByRole("link", { name: "Open Mandi prices, the free notebook" }).click();
   await expect(main.getByRole("heading", { level: 1, name: "Mandi prices" })).toBeVisible();
   await expect(cell(page, 1).getByRole("button", { name: "Run cell 1" })).toBeDisabled();
   const from = Date.now();
@@ -128,7 +255,7 @@ test("what a notebook runs reaches nothing: no session, no site, no network", as
   await new Promise<void>((done) => outside.listen(0, "127.0.0.1", done));
   const there = `http://127.0.0.1:${(outside.address() as AddressInfo).port}`;
   expect(await (await fetch(`${there}/hello`)).text()).toBe("0");
-  await open("labs/mandi");
+  await open("labs/notebook/mandi");
   await main.getByRole("button", { name: "Start Python" }).click();
   await expect(cell(page, 2).getByRole("table")).toBeVisible(UP);
   await write(
@@ -176,7 +303,7 @@ print(", ".join(out))`,
   // Only the notebook's own frame may run WebAssembly; Learn's page and a contest's are as they were.
   const policy = async (path: string) => (await request.get(path, { headers: { accept: "text/html" } })).headers()["content-security-policy"]!;
   expect(await policy("/notebook-frame.html")).toMatch(/^sandbox allow-scripts; .*'wasm-unsafe-eval'.*connect-src 'none'/);
-  for (const path of [`/practice/${site}/labs/mandi`, `/practice/${site}/contest/weekly-1`, "/"]) expect(await policy(path), path).not.toContain("unsafe-eval");
+  for (const path of [`/practice/${site}/labs/notebook/mandi`, `/practice/${site}/contest/weekly-1`, "/"]) expect(await policy(path), path).not.toContain("unsafe-eval");
   expect((await request.get("/python/none/pyodide.js")).status()).toBe(404);
 });
 
