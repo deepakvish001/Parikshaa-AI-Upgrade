@@ -1,0 +1,400 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-wedding-card-short-links",
+  "version": 1,
+  "title": "Short Links on Wedding Cards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "sharding"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common design of a short-link service.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Whole systems",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤` rows of `day` `≤ 6`, `1 ≤ hours ≤ 24`, `0 ≤ reads ≤ 200000`, `0 ≤ writes ≤ 5000`\n- `1 ≤` rows of `hits` `≤ 6`, `gb` at most 256, `percent` at most 99\n- `100 ≤ server_units ≤ 20000`, `1 ≤ miss_units ≤ 10`\n- `100 ≤ shard_rps ≤ 20000`, `1 ≤ shard_gb ≤ 4000`\n- `1 ≤ link_bytes ≤ 2000`, `1 ≤ keep_days ≤ 1500`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "reads",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "writes",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "keep_days",
+      "type": "int",
+      "min": 1,
+      "max": 1500
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cache-chosen-for-the-database-alone.py"
+      },
+      "expect": "WA",
+      "why": "Picks the cache that makes cache and shards cheapest and adds servers afterwards; the servers that hits save never enter the choice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-disk-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Counts shards by requests a second only; a service with few writes a second still fills its disks over the years."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sized-for-the-mean-hour.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the servers for the mean of the day; the busiest part, when everybody opens the invitation, is far above it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-miss-counted-like-a-hit.py"
+      },
+      "expect": "WA",
+      "why": "Gives every request the same 1 unit on the server, although a miss keeps the server waiting for the database."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"day\": [[6, 200, 5], [12, 3000, 40], [6, 6000, 20]], \"hits\": [[0, 0], [8, 70], [16, 85]], \"server_units\": 2000, \"miss_units\": 4, \"shard_rps\": 1000, \"shard_gb\": 200, \"link_bytes\": 500, \"keep_days\": 400, \"server_price\": 10, \"gb_price\": 5, \"shard_price\": 40, \"budget\": 300}\n{\"day\": [[6, 200, 5], [12, 3000, 40], [6, 6000, 20]], \"hits\": [[0, 0], [8, 70], [16, 85]], \"server_units\": 2000, \"miss_units\": 4, \"shard_rps\": 1000, \"shard_gb\": 200, \"link_bytes\": 500, \"keep_days\": 400, \"server_price\": 10, \"gb_price\": 5, \"shard_price\": 40, \"budget\": 280}\n",
+          "expected": "{\"servers\": 9, \"cache_gb\": 8, \"shards\": 4}\nservers:ok shards:ok disk:ok cost:ok\nnull\nno design\n",
+          "explanation": "The links fill 453.6 GB, and a shard may hold 150 GB, 75% of its 200, so 4 shards are needed whatever the cache is. With 8 GB of cache the busiest part (6000 reads) sends the shards 1820 requests and the servers 11480 units a second. A server may do 1400, 70% of its 2000: 9 servers, price 290. With 16 GB, 7 servers do, but the price is 310. For 280 nothing holds."
+        },
+        {
+          "input": "1\n{\"day\": [[6, 200, 5], [12, 3000, 40], [6, 6000, 20]], \"hits\": [[0, 0], [8, 70], [16, 85]], \"server_units\": 2000, \"miss_units\": 4, \"shard_rps\": 1000, \"shard_gb\": 200, \"link_bytes\": 500, \"keep_days\": 30, \"server_price\": 10, \"gb_price\": 5, \"shard_price\": 40, \"budget\": 235}\n",
+          "expected": "{\"servers\": 7, \"cache_gb\": 16, \"shards\": 2}\nservers:ok shards:ok disk:ok cost:ok\n",
+          "explanation": "Now links live for only 30 days, so 1 shard would do for the disk; the requests need more. A shard may take 800 a second, 80% of its 1000. With 8 GB the busiest part's 1820 requests need 3 shards, price 250. With 16 GB, 920 requests need 2 shards and 7 servers, price 230."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"day\": [[24, 0, 0]], \"hits\": [[0, 0]], \"server_units\": 100, \"miss_units\": 1, \"shard_rps\": 100, \"shard_gb\": 1, \"link_bytes\": 1, \"keep_days\": 1, \"server_price\": 1, \"gb_price\": 1, \"shard_price\": 1, \"budget\": 2}\n",
+          "note": "one quiet part, no traffic at all: the smallest design"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"day\": [[24, 700, 100]], \"hits\": [[0, 0]], \"server_units\": 4000, \"miss_units\": 7, \"shard_rps\": 1000, \"shard_gb\": 1152, \"link_bytes\": 1000, \"keep_days\": 100, \"server_price\": 7, \"gb_price\": 1, \"shard_price\": 9, \"budget\": 23}\n",
+          "note": "exactly 70% on the servers, 80% on the shards, 75% on the disk, and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"day\": [[10, 400, 60], [14, 2000, 50]], \"hits\": [[0, 0], [4, 60], [16, 90]], \"server_units\": 3000, \"miss_units\": 2, \"shard_rps\": 1000, \"shard_gb\": 100, \"link_bytes\": 500, \"keep_days\": 365, \"server_price\": 10, \"gb_price\": 10, \"shard_price\": 30, \"budget\": 380}\n",
+          "note": "the disk needs so many shards that no cache pays for itself"
+        },
+        {
+          "input": "1\n{\"day\": [[4, 500, 900], [14, 1500, 100], [6, 5000, 10]], \"hits\": [[0, 0], [8, 75], [32, 92]], \"server_units\": 1500, \"miss_units\": 5, \"shard_rps\": 700, \"shard_gb\": 500, \"link_bytes\": 200, \"keep_days\": 30, \"server_price\": 15, \"gb_price\": 6, \"shard_price\": 50, \"budget\": 350}\n",
+          "note": "the writes peak in the morning, the reads at night"
+        },
+        {
+          "input": "1\n{\"day\": [[24, 1000, 800]], \"hits\": [[0, 0], [8, 80]], \"server_units\": 5000, \"miss_units\": 3, \"shard_rps\": 5000, \"shard_gb\": 100, \"link_bytes\": 1000, \"keep_days\": 365, \"server_price\": 5, \"gb_price\": 1, \"shard_price\": 1, \"budget\": 1000000}\n",
+          "note": "no budget helps: the disks would need more than 64 shards"
+        },
+        {
+          "input": "1\n{\"day\": [[20, 300, 1], [4, 4000, 2]], \"hits\": [[0, 0], [4, 80]], \"server_units\": 1000, \"miss_units\": 8, \"shard_rps\": 6000, \"shard_gb\": 500, \"link_bytes\": 300, \"keep_days\": 100, \"server_price\": 20, \"gb_price\": 10, \"shard_price\": 60, \"budget\": 385}\n",
+          "note": "the cache saves no shard, only servers, and that is enough to pay for it"
+        },
+        {
+          "input": "1\n{\"day\": [[12, 9000, 200], [12, 100, 2]], \"hits\": [[0, 0], [2, 40], [4, 55], [8, 70]], \"server_units\": 6000, \"miss_units\": 3, \"shard_rps\": 2000, \"shard_gb\": 10, \"link_bytes\": 500, \"keep_days\": 1, \"server_price\": 30, \"gb_price\": 9, \"shard_price\": 40, \"budget\": 275}\n",
+          "note": "links live for one day only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "disk"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "dear"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "disk"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "disk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "dear"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The disk does not care about the cache. Find first how many shards the stored links need.",
+    "A hit saves work in two places: no request to a shard, and fewer units on a server.",
+    "For each row of `hits`, work out the fewest servers and the fewest shards, then compare the whole prices."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(gb · shards · parts)",
+      "space": "O(1)",
+      "summary": "Try every cache size with every number of shards, and spend the rest of the budget on servers. Fine for a small town's cards, slow for the full ranges."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows of hits · parts of the day)",
+      "space": "O(1)",
+      "summary": "Work out the shards for the disk once. Then, for each cache size of the table, take the fewest servers and shards that carry the worst part of the day, and keep the cheapest whole design."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What can force more shards when the cache already takes most of the reads?",
+    "back": "The disk. Links pile up for as long as they are kept, and a cache stores none of them for good."
+  },
+  "related": [
+    "hld-annual-day-photo-service",
+    "hld-society-chat-zone-loss"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaadi ke card par short links",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤` `day` ki rows `≤ 6`, `1 ≤ hours ≤ 24`, `0 ≤ reads ≤ 200000`, `0 ≤ writes ≤ 5000`\n- `1 ≤` `hits` ki rows `≤ 6`, `gb` zyada se zyada 256, `percent` zyada se zyada 99\n- `100 ≤ server_units ≤ 20000`, `1 ≤ miss_units ≤ 10`\n- `100 ≤ shard_rps ≤ 20000`, `1 ≤ shard_gb ≤ 4000`\n- `1 ≤ link_bytes ≤ 2000`, `1 ≤ keep_days ≤ 1500`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Disk ko cache se koi matlab nahi. Pehle nikaalo ki rakhe hue links ko kitne shards chahiye.",
+        "Hit do jagah kaam bachata hai: shard par request nahi jaati, aur server par kam units lagte hain.",
+        "`hits` ki har row ke liye sabse kam servers aur sabse kam shards nikaalo, phir poore daam milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cache size ko shards ki har ginti ke saath aazmao, aur bacha hua budget servers par lagao. Chhote sheher ke cards ke liye theek, poori ranges ke liye dheema."
+        },
+        {
+          "name": "optimal",
+          "summary": "Disk ke liye shards ek baar nikaalo. Phir table ke har cache size ke liye utne hi servers aur shards lo jo din ka sabse bhaari hissa utha lein, aur sabse sasta poora design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Links 453.6 GB lete hain aur ek shard 150 GB rakh sakta hai, apne 200 ka 75%, isliye cache kuch bhi ho, 4 shards chahiye. 8 GB cache ke saath din ke sabse busy hisse (6000 reads) me har second shards par 1820 requests aur servers par 11480 units aate hain. Ek server 1400 kar sakta hai, apne 2000 ka 70%: 9 servers, daam 290. 16 GB par 7 servers kaafi hain, par daam 310 hai. 280 me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab links sirf 30 din rehte hain, isliye disk ke hisaab se 1 shard kaafi hota; par requests ke liye zyada chahiye. Ek shard har second 800 le sakta hai, apne 1000 ka 80%. 8 GB par sabse busy hisse ki 1820 requests ko 3 shards chahiye, daam 250. 16 GB par 920 requests ko 2 shards aur 7 servers chahiye, daam 230."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cache zyada tar reads le raha ho, tab bhi zyada shards kyun lag sakte hain?",
+        "back": "Disk ki wajah se. Links jitne din rakhe jaate hain utne jama hote hain, aur cache unhe hamesha ke liye nahi rakhta."
+      }
+    }
+  }
+}

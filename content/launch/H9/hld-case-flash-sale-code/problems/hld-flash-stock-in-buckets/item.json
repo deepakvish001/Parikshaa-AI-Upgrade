@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-flash-stock-in-buckets",
+  "version": 1,
+  "title": "One Stock of Lamps in Several Buckets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "scaling",
+      "concurrency"
+    ],
+    "patterns": [
+      "sharded-counter",
+      "expiring-hold"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of splitting a hot counter into several rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A flash sale",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `total k keep pace`. Every other line is `hold <now> <buyer>`, `pay <now> <buyer>`, `cancel <now> <buyer>` or `free <now>`.",
+  "output_format": "For each line after the second, one line: the buyer and the answer, or for `free` the word `free` and then the `k` counts, bucket 0 first, with spaces between.",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ total ≤ 2000`, `1 ≤ k ≤ 50`\n- `1 ≤ keep ≤ 1000`, `1 ≤ pace ≤ 100`\n- `0 ≤ now ≤ 10^6`, `0 ≤ buyer ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "total",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "pace",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "buyer",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line after the settings.",
+    "ties": "Several lines may have the same second; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-paid-lamp-comes-back.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the hold's clock running after the payment, so a paid lamp goes back on sale when the time is over and is sold twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-clock-ends-new-hold.py"
+      },
+      "expect": "WA",
+      "why": "Looks only whether the buyer has a hold, so the clock of a cancelled hold ends the new hold of the same buyer too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-own-bucket.py"
+      },
+      "expect": "WA",
+      "why": "Says wait as soon as the buyer's own bucket is empty, so lamps in the other buckets stay unsold."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hold-lasts-a-second-longer.py"
+      },
+      "expect": "WA",
+      "why": "Ends a hold only after its last second has passed, so a buyer can pay at the very second when the lamp is free for others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-return-lowers-the-pace.py"
+      },
+      "expect": "WA",
+      "why": "Takes a cancelled lamp off the number handed out in this second, although the row has already done that work."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n5 2 10 2\nhold 0 4\nhold 0 6\nhold 0 8\nhold 1 8\nhold 1 2\npay 3 4\nfree 9\nfree 10\npay 10 6\nfree 11\n",
+          "expected": "4 held\n6 held\n8 busy\n8 held\n2 held\n4 paid\nfree 0 1\nfree 1 1\n6 no hold\nfree 3 1\n",
+          "explanation": "The buckets start with 3 and 2. At 1 bucket 0 is empty when `2` asks: half of the 2 lamps in bucket 1 is 1, and it is moved over. The hold of `6` runs out at 10, those of `8` and `2` at 11."
+        },
+        {
+          "input": "15\n2 2 5 1\nhold 0 1\ncancel 0 1\nhold 0 1\nhold 1 1\nfree 5\nhold 5 3\nhold 5 2\npay 5 1\nhold 6 1\npay 9 3\nhold 9 2\ncancel 9 3\nfree 20\npay 20 1\n",
+          "expected": "1 held\n1 freed\n1 busy\n1 held\nfree 1 0\n3 held\n2 wait\n1 paid\n1 again\n3 paid\n2 sold out\n3 no hold\nfree 0 0\n1 again\n",
+          "explanation": "Bucket 1 has handed out its one lamp of second 0, so `1` is `busy` although the lamp came back. The new hold of `1` runs from 1 to 6, so at 5 it still stands. At 5 both lamps are held and `2` must wait; at 9 both are paid for."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 5 1\nfree 0\n",
+          "note": "one look at the full shelves, more buckets than lamps"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 1 4 1\nhold 3 5\nhold 6 6\nhold 7 6\npay 7 5\npay 10 6\nhold 11 5\n",
+          "note": "one second before the hold runs out, and exactly at its end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n2 1 5 5\nhold 0 1\npay 2 1\nhold 3 2\nfree 5\nfree 8\nfree 9\n",
+          "note": "a paid lamp must not come back when the time of its hold is over"
+        },
+        {
+          "input": "9\n3 1 5 9\nhold 0 7\ncancel 0 7\nhold 0 7\ncancel 2 7\nhold 3 7\nfree 5\npay 7 7\nfree 8\n",
+          "note": "cancel and hold again in the same second: only the newer hold counts"
+        },
+        {
+          "input": "12\n9 3 50 9\nhold 0 2\nhold 0 5\nhold 0 8\nfree 0\nhold 0 11\nfree 0\nhold 0 14\nhold 0 17\nfree 0\nhold 1 20\nfree 1\n",
+          "note": "the fullest bucket gives half, rounded up, and the lowest number wins among equals"
+        },
+        {
+          "input": "10\n3 3 10 1\nhold 0 0\nhold 0 3\nfree 0\nhold 1 3\nfree 1\nhold 1 1\nhold 1 6\nhold 2 0\nfree 2\n",
+          "note": "a busy bucket does not take lamps from others, and wait is said before busy"
+        },
+        {
+          "input": "9\n2 2 3 2\nhold 0 0\nhold 0 2\npay 1 0\npay 1 2\nhold 1 4\nhold 5 0\ncancel 5 2\nfree 9\n",
+          "note": "everything paid, then late questions"
+        },
+        {
+          "input": "9\n6 4 7 3\nhold 0 1\nhold 1 5\nhold 2 9\nhold 3 2\nfree 6\nfree 500\nhold 500 1\nfree 507\n",
+          "note": "many holds run out together after a long silence"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          2,
+          4,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          60,
+          5,
+          3,
+          6,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          60,
+          4,
+          4,
+          3,
+          1,
+          9,
+          "slow"
+        ],
+        [
+          4,
+          80,
+          7,
+          3,
+          5,
+          2,
+          15,
+          "rush"
+        ],
+        [
+          5,
+          80,
+          6,
+          2,
+          8,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          100,
+          12,
+          5,
+          6,
+          1,
+          25,
+          "slow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          1500,
+          50,
+          300,
+          5,
+          100000,
+          "rush"
+        ],
+        [
+          8,
+          3000,
+          200,
+          20,
+          40,
+          3,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          60,
+          8,
+          20,
+          2,
+          90,
+          "mix"
+        ],
+        [
+          10,
+          1500,
+          300,
+          10,
+          9,
+          4,
+          40,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A lamp is always in exactly one place: free in a bucket, on hold, or paid for. Which method moves it from where to where?",
+    "Begin every method by giving back the holds that have run out. All holds last equally long, so they run out in the order they were made.",
+    "A line of holds in order of time also has old ones that were paid or cancelled. Give each hold a number, so that an old one is not taken for the buyer's new hold."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total) per call",
+      "space": "O(total)",
+      "summary": "Keep every lamp as an object of its own with its bucket, its state and its buyer, and look through all lamps at each call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call, O(k) when lamps are moved",
+      "space": "O(k + holds)",
+      "summary": "A count for each bucket, a map of live holds and a line of holds in order of time. Each call first gives back what has run out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does splitting a hot stock count into buckets bring, and what does it cost?",
+    "back": "Several rows take changes at the same time. In return an empty bucket must fetch stock from another, in one step, so that no piece is counted twice."
+  },
+  "related": [
+    "hld-wallet-with-two-sides",
+    "hld-train-seats-by-segment"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lamps ka ek stock, kai buckets me",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `total k keep pace` hai. Baaki har line `hold <now> <buyer>`, `pay <now> <buyer>`, `cancel <now> <buyer>` ya `free <now>` hai.",
+      "output_format": "Doosri line ke baad ki har line ke liye ek line: buyer aur jawab, ya `free` par shabd `free` aur phir `k` buckets ki ginti, bucket 0 se shuru, beech me space.",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ total ≤ 2000`, `1 ≤ k ≤ 50`\n- `1 ≤ keep ≤ 1000`, `1 ≤ pace ≤ 100`\n- `0 ≤ now ≤ 10^6`, `0 ≤ buyer ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Settings ke baad kam se kam ek line hamesha hoti hai.",
+        "ties": "Kai lines ka second ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Ek lamp hamesha theek ek jagah hota hai: bucket me free, hold par, ya bika hua. Kaunsa method use kahan se kahan le jaata hai?",
+        "Har method ki shuruaat me khatam ho chuke holds lautao. Saare holds barabar chalte hain, isliye wo usi kram me khatam hote hain jisme bane the.",
+        "Samay ke kram wali holds ki line me wo purane bhi hain jinke paise aa gaye ya jo cancel hue. Har hold ko ek number do, taaki purana hold buyer ka naya hold na samjha jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har lamp ko alag object ki tarah rakho, uske bucket, state aur buyer ke saath, aur har call par saare lamps dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har bucket ki ek ginti, zinda holds ka map aur samay ke kram me holds ki line. Har call pehle khatam ho chuke holds lautati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Buckets 3 aur 2 se shuru hote hain. 1 par `2` maangta hai to bucket 0 khaali hai: bucket 1 ke 2 lamps ka aadha 1 hai, wahi idhar aata hai. `6` ka hold 10 par khatam hota hai, `8` aur `2` ke 11 par."
+            },
+            {
+              "explanation": "Bucket 1 second 0 ka apna ek lamp de chuka hai, isliye lamp wapas aane par bhi `1` ko `busy` milta hai. `1` ka naya hold 1 se 6 tak hai, isliye 5 par wo zinda hai. 5 par dono lamps hold par hain aur `2` ko rukna hai; 9 par dono ke paise aa chuke hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bheed wali stock ginti ko buckets me baantne se kya milta hai, aur kya dena padta hai?",
+        "back": "Kai rows ek saath badlaav leti hain. Badle me khaali bucket ko doosre se stock lana padta hai, ek hi kadam me, taaki koi piece do baar na gina jaaye."
+      }
+    }
+  }
+}

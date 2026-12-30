@@ -33,7 +33,7 @@ const withScreens = (on: readonly string[], off: readonly string[] = []) => ({
   ...DEFAULT_LEARN_CONFIG,
   screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: on.includes(s.id) ? "on" : off.includes(s.id) ? "off" : s.state })),
 });
-const ALL_ON = withScreens(["practice", "ml", "web", "fde", "lld", "study-plans", "sql", "sheet", "roadmap", "potd"]);
+const ALL_ON = withScreens(["practice", "ml", "web", "fde", "lld", "hld", "study-plans", "sql", "sheet", "roadmap", "potd"]);
 
 let api: FakeApi;
 /** Every address fetched, in order, as the page asked for it. */
@@ -75,6 +75,7 @@ describe("what an address reads first", () => {
     ["/web", /^Web Problems$/],
     ["/fde", /^FDE Problems$/],
     ["/lld", /^LLD Problems$/],
+    ["/hld", /^HLD Problems$/],
     ["/study-plans", /^Study Plans$/],
     ["/sheet/dsa-cp", new RegExp(SHEET.title)],
     ["/sheet", new RegExp(SHEET.title)],

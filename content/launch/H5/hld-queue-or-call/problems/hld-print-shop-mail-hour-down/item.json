@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-print-shop-mail-hour-down",
+  "version": 1,
+  "title": "The mail service is gone for an hour",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-queue-or-call",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "reliability"
+    ],
+    "patterns": [
+      "async-work",
+      "failure-isolation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Now or later",
+      "position": 4
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-photo-print-shop",
+    "title": "The photo print shop",
+    "text": "An online shop prints photo books. When a customer presses **Order**, the web server does 4 steps, in this order, inside the same request. The page waits for all of them.\n\n```text\nstep    time    what it does\npay     2 s     charges the card; the bank may refuse it\nPDF     25 s    makes the print file from the saved design\nprint   20 s    a press in the shop prints the PDF\nmail    3 s     an outside mail service sends the receipt\n```\n\n- If any step fails, the server stops there and the page says \"Order failed\". Steps already done are not undone.\n- Every press of the button is a new order and a new charge.\n\nWhat the owner wants:\n\n- The page must answer within 10 s.\n- If the bank refuses the card, the customer must learn it on that same page, to try another card.\n- The book must be printed the same day. The receipt may come some hours late.\n\nThe team plans to put some steps in a queue. A **worker** is a program that takes a job from the queue, finishes it, and only then takes the next."
+  },
+  "stem": "From 11:00 to 12:00 the mail service refuses every call; all else works. Compare the shop's present code with a new one. In the new one only pay runs in the request, and mail jobs have a queue and a worker of their own. That worker tries a refused job again every minute, and removes it only when the mail service accepts it. What happens to an order placed at 11:20?",
+  "options": [
+    "Present: \"Order failed\", card not charged. New: order accepted, receipt after 12:00",
+    "Present: \"Order failed\", card charged. New: order accepted, receipt never sent",
+    "Present: \"Order failed\", card charged. New: page waits, order accepted after 12:00",
+    "Present: \"Order failed\", card charged. New: order accepted, receipt after 12:00"
+  ],
+  "correct": 3,
+  "explanation": "**Present code.** Pay, PDF and print are done, then the mail step is refused. The page says \"Order failed\", yet the card is charged and the book is even printed. A customer who believes the page orders again and pays again. The least important step has spoiled the whole order.\n\n**New code.** The request ends after pay, so the page answers as on any other day. The mail job fails, stays in the queue and is tried again each minute. Soon after 12:00 it is accepted. The brief allows a receipt some hours late, so nobody is hurt.\n\nThe queue did not mend the mail service. It turned its **failure** into a **delay**, and kept that delay away from the steps that do not need mail.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "pay is the first step and is not undone when the mail step fails"
+    },
+    {
+      "option": 1,
+      "mistake": "the job leaves the queue only when the mail service accepts it, so it is still there at 12:00"
+    },
+    {
+      "option": 2,
+      "mistake": "in the new code the request holds only pay; no page waits for a mail job"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "What does a queue do when the service behind it is down?",
+    "back": "It turns the failure into a delay: jobs wait and are tried again, and the user's request goes on."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mail service ek ghanta band",
+      "stem": "11:00 se 12:00 tak mail service har call mana karti hai; baaki sab chalta hai. Dukaan ke abhi ke code ko naye code se milao. Naye me request ke andar sirf pay chalta hai, aur mail jobs ki apni queue aur apna worker hai. Mail service jis job ko mana kar de, wo worker use har minute phir try karta hai, aur use tabhi hatata hai jab mail service le le. 11:20 par diye order ka kya hota hai?",
+      "passage": {
+        "id": "hld-photo-print-shop",
+        "title": "Photo print ki dukaan",
+        "text": "Ek online dukaan photo books chhaapti hai. Customer **Order** dabata hai to web server usi request ke andar 4 steps karta hai, isi kram me. Page un sabka intezaar karta hai.\n\n```text\nstep    time    what it does\npay     2 s     charges the card; the bank may refuse it\nPDF     25 s    makes the print file from the saved design\nprint   20 s    a press in the shop prints the PDF\nmail    3 s     an outside mail service sends the receipt\n```\n\n- Koi bhi step fail ho to server wahin ruk jaata hai aur page \"Order failed\" kehta hai. Jo steps ho chuke, wo wapas nahi hote.\n- Button har baar dabane par naya order banta hai aur card se phir paise kat jaate hain.\n\nMaalik kya chahta hai:\n\n- Page ko 10 s ke andar jawab dena hai.\n- Agar bank card ko mana kar de, to customer ko usi page par pata chalna chahiye, taaki wo doosra card try kare.\n- Book usi din chhapni chahiye. Receipt kuch ghante late aa sakti hai.\n\nTeam kuch steps ko queue me daalna chahti hai. **Worker** ek program hai jo queue se ek job leta hai, use poora karta hai, aur tabhi agla leta hai."
+      },
+      "options": [
+        "Abhi: \"Order failed\", paise nahi kate. Naya: order le liya, receipt 12:00 ke baad",
+        "Abhi: \"Order failed\", paise kat gaye. Naya: order le liya, receipt kabhi nahi jaati",
+        "Abhi: \"Order failed\", paise kat gaye. Naya: page intezaar karta rehta hai, order 12:00 ke baad liya jaata hai",
+        "Abhi: \"Order failed\", paise kat gaye. Naya: order le liya, receipt 12:00 ke baad"
+      ],
+      "explanation": "**Abhi ka code.** Pay, PDF aur print ho jaate hain, phir mail step mana hota hai. Page \"Order failed\" kehta hai, jabki paise kat chuke hain aur book chhap bhi chuki hai. Jo customer page par yakeen kare, wo phir order karta hai aur phir paise deta hai. Sabse kam zaroori step ne poora order bigaad diya.\n\n**Naya code.** Request pay ke baad khatam ho jaati hai, isliye page roz ki tarah jawab deta hai. Mail job fail hota hai, queue me rehta hai aur har minute phir try hota hai. 12:00 ke thodi der baad wo le liya jaata hai. Brief receipt ko kuch ghante late aane deta hai, isliye kisi ka nuksaan nahi.\n\nQueue ne mail service ko theek nahi kiya. Usne uski **failure** ko **deri** bana diya, aur us deri ko un steps se door rakha jinhe mail nahi chahiye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "pay pehla step hai aur mail step fail hone par wapas nahi hota"
+        },
+        {
+          "option": 1,
+          "mistake": "job queue se tabhi hat-ta hai jab mail service le le, isliye 12:00 par wo wahin hai"
+        },
+        {
+          "option": 2,
+          "mistake": "naye code me request ke andar sirf pay hai; koi page mail job ka intezaar nahi karta"
+        }
+      ],
+      "revision_card": {
+        "front": "Queue ke peeche ki service band ho to queue kya karti hai?",
+        "back": "Failure ko deri bana deti hai: jobs rukte hain, phir try hote hain, aur user ki request chalti rehti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-ward-parking-permits",
+  "version": 1,
+  "title": "Parking Permits From a Ward Office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "idempotency",
+      "storage"
+    ],
+    "patterns": [
+      "idempotency-key",
+      "atomic-write"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of a request id and one atomic write.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that build the core",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. Each line is `issue <now> <request> <plate> <days>`, `check <now> <plate>`, `cancel <now> <permit>`, `down` or `lost`. After `down` the next `write` saves nothing and raises the error. After `lost` the next `write` saves everything and raises the error. If no `write` has come since an earlier `down` or `lost`, a new `down` or `lost` takes its place.",
+  "output_format": "For each `issue`, `check` and `cancel`, a line with what your method returned, or `no answer` when `StoreDown` came out of it. A call with more than 4 reads ends the program with `too many reads`.",
+  "constraints": "- `1 ≤ q ≤ 4000`\n- `0 ≤ now ≤ 10^6`, `1 ≤ days ≤ 365`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "lines after the first"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 365
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no line asks anything, nothing is printed.",
+    "ties": "Several lines may have the same day; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-number-in-its-own-write.py"
+      },
+      "expect": "WA",
+      "why": "Saves the new number first and the permit in a second write, so a failure between the two burns a number and leaves half a permit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-valid-on-the-last-day.py"
+      },
+      "expect": "WA",
+      "why": "Counts the day `now + days` as valid too, so every permit lives one day too long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeat-looks-like-a-new-request.py"
+      },
+      "expect": "WA",
+      "why": "Does not know a request it has already served, so an app that lost the answer hears `already` instead of its own permit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-old-requests.py"
+      },
+      "expect": "WA",
+      "why": "Remembers a request only while its permit is valid, so a late repeat makes a second permit that nobody asked for."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\nlost\nissue 3 r1 KA5 10\nissue 3 r1 KA5 10\nissue 4 r2 KA5 30\ndown\nissue 5 r3 KA8 2\nissue 5 r3 KA8 2\ncheck 6 KA8\ncheck 7 KA8\nissue 13 r2 KA5 30\n",
+          "expected": "no answer\nP1\nalready P1\nno answer\nP2\nP2\nnone\nP3\n",
+          "explanation": "The first `issue` was saved but its answer got lost, so the repeat of `r1` finds `P1`. `r3` failed and saved nothing, so its repeat gets `P2`. That permit is given on day 5 for 2 days: valid on 6, over on 7. On day 13 `P1` is over, and `r2`, refused before, is judged anew."
+        },
+        {
+          "input": "8\nissue 0 a1 KA1 5\nissue 0 a1 KA1 6\ncancel 2 P1\ncancel 2 P1\nissue 2 a1 KA1 5\nissue 2 a2 KA1 5\ncancel 2 P9\ncheck 2 KA1\n",
+          "expected": "P1\nmismatch\ncancelled\nnot valid\nP1\nP2\nnot valid\nP2\n",
+          "explanation": "The same request id with other days is a `mismatch`. After the cancel, the repeat of `a1` still names `P1`, though it is no longer valid; the new request `a2` gets `P2` on the same day."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncheck 0 KA1\n",
+          "note": "one question on an empty store"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nissue 10 a KA1 1\ncheck 10 KA1\ncheck 11 KA1\ncancel 11 P1\nissue 11 b KA1 3\ncancel 13 P2\ncheck 13 KA1\n",
+          "note": "the last valid day and the first day after it, for check, cancel and issue"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nissue 0 a KA1 9\ndown\ncancel 1 P1\ncheck 1 KA1\nlost\ncancel 1 P1\ncheck 1 KA1\ncancel 1 P1\n",
+          "note": "a cancel whose answer is lost was done; one that failed was not"
+        },
+        {
+          "input": "9\nissue 0 a KA1 9\ndown\ncheck 0 KA1\nissue 0 a KA1 9\nissue 0 b KA1 9\ncancel 0 P5\nissue 1 c KA2 4\ncheck 1 KA2\nissue 1 c KA2 4\n",
+          "note": "a call that changes nothing must not write: the failure waits for the next real change"
+        },
+        {
+          "input": "7\ndown\nissue 0 a KA1 2\ndown\nissue 0 a KA1 2\nissue 0 a KA1 2\nissue 0 b KA2 2\nissue 0 c KA3 2\n",
+          "note": "two failures of one request in a row use no number"
+        },
+        {
+          "input": "5\nissue 0 a KA1 2\nissue 50 a KA1 2\ncheck 50 KA1\nissue 50 b KA1 2\nissue 51 a KA2 2\n",
+          "note": "a request repeated long after its permit is over"
+        },
+        {
+          "input": "5\nissue 0 a KA1 2\nissue 1 b KA1 7\nissue 2 b KA1 3\nissue 2 b KA1 7\ncheck 5 KA1\n",
+          "note": "a refused request is not remembered: it may come back with other days"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          3,
+          "sick"
+        ],
+        [
+          3,
+          60,
+          3,
+          "sick"
+        ],
+        [
+          4,
+          60,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          80,
+          5,
+          "sick"
+        ],
+        [
+          6,
+          80,
+          3,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          4000,
+          60,
+          "sick"
+        ],
+        [
+          8,
+          4000,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          3000,
+          8,
+          "sick"
+        ],
+        [
+          10,
+          3000,
+          200,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There is no way to list the keys. For each question a method asks, decide which key answers it: a request id, a plate, a permit id, the last number.",
+    "Think of a `write` whose answer is lost. What must already be in the store so that the repeated request finds its own permit?",
+    "One dict can hold the new last number, the permit, the plate's newest permit and the request. Saved together, they can never disagree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep one plain list of all permits and walk through it for every question. Right, but each call gets slower as the ward grows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per call",
+      "space": "O(q)",
+      "summary": "One key for each question that is asked, and one `write` that saves the number, the permit, the plate and the request together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An app lost the answer to \"give me a permit\". How does the service avoid giving two?",
+    "back": "The app repeats the call with the same request id, and the service saved that id together with the permit in one write, so it can return the first answer again."
+  },
+  "related": [
+    "hld-society-group-chat-core",
+    "hld-tehsil-land-records",
+    "hld-mandi-price-api-platform"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward office ke parking permits",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Har line `issue <now> <request> <plate> <days>`, `check <now> <plate>`, `cancel <now> <permit>`, `down` ya `lost` hai. `down` ke baad agla `write` kuch save nahi karta aur error deta hai. `lost` ke baad agla `write` sab save karta hai aur error deta hai. Agar pichhle `down` ya `lost` ke baad ab tak koi `write` nahi hua, to naya `down` ya `lost` uski jagah le leta hai.",
+      "output_format": "Har `issue`, `check` aur `cancel` ke liye ek line: tumhare method ne jo lautaya, ya `no answer` jab usse `StoreDown` bahar aaya. 4 se zyada reads wali call program ko `too many reads` ke saath rok deti hai.",
+      "constraints": "- `1 ≤ q ≤ 4000`\n- `0 ≤ now ≤ 10^6`, `1 ≤ days ≤ 365`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi line kuch nahi poochti, to kuch print nahi hota.",
+        "ties": "Kai lines ka din ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Keys ki list nikalne ka koi tareeka nahi hai. Method ke har sawaal ke liye tay karo ki kaunsi key jawab degi: request id, plate, permit id, aakhri number.",
+        "Us `write` ko socho jiska jawab kho gaya. Store me pehle se kya hona chahiye ki dohrayi hui request ko apna hi permit mile?",
+        "Ek hi dict me naya aakhri number, permit, plate ka sabse naya permit aur request aa sakte hain. Saath save hue, to unme kabhi matbhed nahi hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare permits ki ek seedhi list rakho aur har sawaal par poori dekho. Sahi hai, par ward badhne ke saath har call dheemi hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pooche jaane wale sawaal ki ek key, aur ek `write` jo number, permit, plate aur request ko saath save karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla `issue` save ho gaya tha par jawab kho gaya, isliye `r1` dohrane par `P1` milta hai. `r3` fail hua aur kuch save nahi hua, isliye dohrane par `P2` milta hai. Wo permit din 5 par 2 dino ke liye hai: 6 par valid, 7 par khatam. Din 13 par `P1` khatam hai, aur pehle mana hui `r2` naye sire se dekhi jaati hai."
+            },
+            {
+              "explanation": "Wahi request id doosre dino ke saath `mismatch` hai. Cancel ke baad bhi `a1` dohrane par `P1` hi milta hai, jabki wo ab valid nahi; nayi request `a2` ko usi din `P2` milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "App ko \"permit do\" ka jawab nahi mila. Service do permit dene se kaise bachti hai?",
+        "back": "App wahi request id lekar call dohrata hai, aur service ne wo id permit ke saath ek hi write me save ki thi, isliye wo pehla jawab phir lauta sakti hai."
+      }
+    }
+  }
+}

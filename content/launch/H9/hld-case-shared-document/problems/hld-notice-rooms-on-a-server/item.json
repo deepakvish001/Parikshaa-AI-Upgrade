@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-notice-rooms-on-a-server",
+  "version": 1,
+  "title": "How many notice rooms fit one server",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-shared-document",
+  "tags": {
+    "topics": [
+      "system-design",
+      "collaboration",
+      "estimation"
+    ],
+    "patterns": [
+      "fan-out",
+      "estimation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A document edited together",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-shared-document-brief",
+    "title": "Tomorrow's school notice",
+    "text": "Every evening the teachers of a school write tomorrow's notice together, on their phones, in one shared page. It is printed at 8 pm, and the last ten minutes are the busiest.\n\n- In a room (one notice that is open), **5 teachers** type at the same time, mostly in the same paragraph. **35 others** keep the page open and only read.\n- All five must be able to type whenever they want to.\n- The phones are slow, and near the hostel the network drops for up to 40 seconds. A teacher goes on typing through that.\n- No typed word may vanish, unless somebody deletes it.\n- When the typing stops and every phone is connected, all 40 screens and the printed page must show the same text.\n\nMeasured in a trial, with all five typing:\n\n- Each of the 5 phones sends 2 messages a second to the server.\n- For each message that comes in, the server sends 1 message to **every** phone in the room, also to the one it came from."
+  },
+  "stem": "A server can handle at most 90,000 messages a second, those that come in and those that go out counted together. The team lets the messages reach at most 60% of that limit. Apart from this, the server can keep at most 10,000 phones connected; here the full number may be used.\n\nEvery room is like the one described above, with all five teachers typing. How many whole rooms can one server hold, at most?",
+  "answer": 131,
+  "tolerance": 0,
+  "unit": "rooms",
+  "explanation": "**One room, in one second:**\n\n- in: 5 phones × 2 = 10 messages\n- out: each of the 10 goes to all 40 phones, 10 × 40 = 400\n- together: 410\n\n**One server:** 60% of 90,000 is 54,000 messages a second.\n\n54,000 / 410 = 131.7, so **131** whole rooms.\n\n**Check the other limit:** 131 rooms have 131 × 40 = 5,240 phones, below 10,000. So the messages decide, not the connections.\n\nThe readers type nothing, yet they cause 350 of the 410 messages. If the phones of readers got the changes once a second in one bundle, far more rooms would fit.\n\n**If you got another number**\n\n- 250: looked only at the connected phones, 10,000 / 40; the messages run out first\n- 219: used all 90,000 messages and forgot the limit of 60%\n- 135: counted only the 400 messages that go out and left out the 10 that come in\n- 900: sent the changes to the 5 who type and forgot the 35 who read",
+  "time_target_sec": 180,
+  "solver": "import json\ntyping, reading, rate = 5, 35, 2\nrooms = 0\nwhile True:\n    n = rooms + 1\n    load = sum(rate * (1 + typing + reading) for _ in range(typing)) * n\n    if load * 100 > 90000 * 60 or n * (typing + reading) > 10000:\n        break\n    rooms = n\nprint(json.dumps({\"answer\": rooms}))\n",
+  "revision_card": {
+    "front": "What does one message cost in a room of N phones?",
+    "back": "1 in and N out when everybody gets it. Readers count as much as writers on the way out."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek server par kitne notice rooms",
+      "stem": "Ek server zyada se zyada 90,000 messages per second sambhal sakta hai, aane wale aur jaane wale dono milakar. Team messages ko is limit ke zyada se zyada 60% tak hi jaane deti hai. Iske alawa, server zyada se zyada 10,000 phones ko connected rakh sakta hai; yahan poori ginti istemal ho sakti hai.\n\nHar room upar bataye gaye room jaisa hai, aur har room me paanchon teachers type kar rahe hain. Ek server zyada se zyada kitne poore rooms rakh sakta hai?",
+      "passage": {
+        "id": "hld-shared-document-brief",
+        "title": "School ka kal ka notice",
+        "text": "Har shaam ek school ke teachers kal ka notice milkar likhte hain, apne phones par, ek hi shared page me. Wo 8 pm par print hota hai, aur aakhri das minute me sabse zyada bheed hoti hai.\n\n- Ek room (yaani khula hua ek notice) me **5 teachers** ek saath type karte hain, zyada tar ek hi paragraph me. **35 aur log** page khula rakhte hain aur sirf padhte hain.\n- Paanchon jab chaahein tab type kar sakein.\n- Phones dheeme hain, aur hostel ke paas network 40 seconds tak chala jaata hai. Teacher us beech bhi type karta rehta hai.\n- Type kiya hua koi shabd gaayab nahi hona chahiye, jab tak koi use delete na kare.\n- Jab typing ruk jaaye aur har phone connected ho, to saari 40 screens aur print hua page ek hi text dikhayein.\n\nEk trial me naapa gaya, jab paanchon type kar rahe the:\n\n- Type karne wale 5 phones me se har ek server ko 2 messages per second bhejta hai.\n- Aane wale har message ke liye server room ke **har** phone ko 1 message bhejta hai, us phone ko bhi jisse wo aaya tha."
+      },
+      "unit": "rooms",
+      "explanation": "**Ek room, ek second me:**\n\n- aane wale: 5 phones × 2 = 10 messages\n- jaane wale: 10 me se har ek saare 40 phones ko jaata hai, 10 × 40 = 400\n- milakar: 410\n\n**Ek server:** 90,000 ka 60% matlab 54,000 messages per second.\n\n54,000 / 410 = 131.7, yaani **131** poore rooms.\n\n**Doosri limit bhi dekho:** 131 rooms me 131 × 40 = 5,240 phones hain, 10,000 se kam. Isliye faisla messages karte hain, connections nahi.\n\nPadhne wale kuch type nahi karte, phir bhi 410 me se 350 messages unki wajah se hain. Agar padhne walon ke phones ko badlaav har second ek bundle me milte, to kaafi zyada rooms aa jaate.\n\n**Agar tumhara number alag aaya**\n\n- 250: sirf connected phones dekhe, 10,000 / 40; messages pehle khatam hote hain\n- 219: poore 90,000 messages le liye aur 60% ki limit bhool gaye\n- 135: sirf jaane wale 400 messages gine aur aane wale 10 chhod diye\n- 900: badlaav sirf type karne wale 5 ko bheje aur padhne wale 35 ko bhool gaye",
+      "revision_card": {
+        "front": "N phones ke room me ek message kitne ka padta hai?",
+        "back": "1 aata hai aur N jaate hain, jab sabko milta ho. Jaane wale hisse me padhne wale bhi likhne walon jitne gine jaate hain."
+      }
+    }
+  }
+}

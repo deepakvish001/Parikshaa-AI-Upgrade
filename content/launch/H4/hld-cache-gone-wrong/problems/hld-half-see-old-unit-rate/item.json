@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-half-see-old-unit-rate",
+  "version": 1,
+  "title": "Half the bills show the old rate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-cache-gone-wrong",
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "consistency"
+    ],
+    "patterns": [
+      "cache-invalidation",
+      "local-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "When the cache is wrong",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-electricity-bill-page",
+    "title": "The electricity bill page",
+    "text": "An electricity board shows each consumer the bill online. At the peak of the last date, 3,000 pages are opened a second. A consumer opens the page about once a day.\n\n- **App servers:** 20. Each page open goes to any one of them at random. Browsers are told never to store the page.\n- **Shared cache:** 5 nodes. A key lives on exactly one node. A node can serve 2,500 reads a second.\n- **Database:** one, with no replicas. It can serve 800 reads a second; above that, reads slow down until they time out.\n\n| Key | Read from the shared cache | Allowed to be late |\n|---|---|---|\n| `bill:<consumer>` | on every page open | 24 hours |\n| `paid:<consumer>` | on every page open | 24 hours |\n| `notice:today` | on every page open | 30 seconds |\n| `rate:home` | when a server has no copy of its own | 10 minutes |\n\n- Each app server keeps `rate:home` in its own memory for 10 minutes, counted from its own last load.\n- A new notice is put into the shared cache at once.\n- When the shared cache has no answer, the app server reads the database and stores the value in the shared cache."
+  },
+  "stem": "At 10:00 the home rate changes from ₹6 to ₹7 a unit in the database, and `rate:home` is deleted from the shared cache at the same moment. At 10:05 about half of all page opens still show ₹6. One consumer reloads and sees ₹7, then ₹6 again. Where does the old rate come from?",
+  "options": [
+    "From one shared cache node that still holds `rate:home`",
+    "From a database replica that has not caught up yet",
+    "From the memory of app servers that loaded it before 10:00",
+    "From the browsers of consumers who opened the page earlier"
+  ],
+  "correct": 2,
+  "explanation": "There are two layers of cache: the shared one, and the memory of each app server. The delete at 10:00 cleaned only the first.\n\nEach server keeps its own copy for 10 minutes from its own last load. These loads fall at different times. By 10:05, 5 of the 10 minutes are over, so about half of the 20 servers have loaded again and show ₹7. The others still hold ₹6. A reload may land on any server, so one person can see ₹7 and then ₹6.\n\nAn old key in the shared cache would give ₹6 to everybody. There is no replica to lag, and the browsers store nothing.\n\nBy 10:10 every copy is over. If 10 minutes is too long, shorten it, or tell all servers to drop their copy when the rate changes.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the key lives on one node only and was deleted there; if it still held ₹6, every server that loads again would show ₹6 and nobody would see ₹7"
+    },
+    {
+      "option": 1,
+      "mistake": "the board has one database and no replicas"
+    },
+    {
+      "option": 3,
+      "mistake": "browsers never store this page, and a reload went from ₹7 back to ₹6"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nopts = [\"From the memory of app servers that loaded it before 10:00\",\n        \"From one shared cache node that still holds `rate:home`\",\n        \"From a database replica that has not caught up yet\",\n        \"From the browsers of consumers who opened the page earlier\"]\n# servers' last loads before the change are spread over the 10 minutes; look 5 minutes after the change\nloads = [-(i + 0.5) * 10 / 20 for i in range(20)]\nold = sum(1 for t in loads if t + 10 > 5)\nshare = [old / 20, 1.0, 0.0, 0.0]  # shared key old: all old; no replica; browsers store nothing\nassert [abs(s - 0.5) < 0.01 for s in share].count(True) == 1\nprint(json.dumps({\"answer\": opts[[abs(s - 0.5) < 0.01 for s in share].index(True)]}))\n",
+  "revision_card": {
+    "front": "A value was deleted from the shared cache, yet some users see the old one. Where to look?",
+    "back": "In the other layers: each server's own memory runs out at its own time."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadhe bills par purana rate",
+      "stem": "10:00 baje database me ghar ka rate ₹6 se ₹7 per unit ho jaata hai, aur usi pal `rate:home` shared cache se delete kar di jaati hai. 10:05 par lagbhag aadhe page opens abhi bhi ₹6 dikhate hain. Ek consumer reload karta hai to ₹7 dikhta hai, phir se ₹6. Purana rate kahan se aa raha hai?",
+      "passage": {
+        "id": "hld-electricity-bill-page",
+        "title": "Bijli bill ka page",
+        "text": "Ek bijli board har consumer ko bill online dikhata hai. Aakhri tareekh ke peak par har second 3,000 pages khulte hain. Ek consumer din me lagbhag ek baar page kholta hai.\n\n- **App servers:** 20. Har page open inme se kisi bhi ek par random jaata hai. Browsers ko kaha gaya hai ki page kabhi store na karein.\n- **Shared cache:** 5 nodes. Ek key theek ek hi node par rehti hai. Ek node har second 2,500 reads de sakta hai.\n- **Database:** ek, bina kisi replica ke. Wo har second 800 reads de sakta hai; usse upar reads dheeme hote jaate hain aur time out ho jaate hain.\n\n| Key | Shared cache se kab padhi jaati hai | Kitni purani chal jaayegi |\n|---|---|---|\n| `bill:<consumer>` | har page open par | 24 ghante |\n| `paid:<consumer>` | har page open par | 24 ghante |\n| `notice:today` | har page open par | 30 seconds |\n| `rate:home` | jab server ke paas apni copy na ho | 10 minutes |\n\n- Har app server `rate:home` ko apni memory me 10 minutes rakhta hai; ye 10 minutes us server ke apne pichhle load se gine jaate hain.\n- Naya notice turant shared cache me daal diya jaata hai.\n- Shared cache ke paas jawab na ho, to app server database se padhta hai aur value shared cache me rakh deta hai."
+      },
+      "options": [
+        "Shared cache ke ek node se jisme `rate:home` abhi bhi hai",
+        "Database ki ek replica se jo abhi tak peeche chal rahi hai",
+        "Un app servers ki memory se jinhone ise 10:00 se pehle load kiya tha",
+        "Un consumers ke browsers se jinhone page pehle khola tha"
+      ],
+      "explanation": "Yahan cache ki do parat hain: shared cache, aur har app server ki apni memory. 10:00 wale delete ne sirf pehli parat saaf ki.\n\nHar server apni copy ko apne pichhle load se 10 minutes tak rakhta hai. Ye loads alag alag waqt par hote hain. 10:05 tak 10 me se 5 minutes nikal chuke hain, isliye 20 me se lagbhag aadhe servers dobara load karke ₹7 dikha rahe hain. Baaki ke paas abhi ₹6 hai. Reload kisi bhi server par ja sakta hai, isliye ek hi insaan ko ₹7 aur phir ₹6 dikh sakta hai.\n\nShared cache me purani key hoti to sabko ₹6 dikhta. Peeche rehne wali koi replica hai nahi, aur browsers kuch store nahi karte.\n\n10:10 tak har copy khatam ho jaayegi. Agar 10 minutes zyada hain, to unhe kam karo, ya rate badalne par saare servers ko apni copy hatane ko kaho.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "key sirf ek node par rehti hai aur wahan se delete ho chuki; agar wahan ₹6 hota, to dobara load karne wala har server ₹6 dikhata aur ₹7 kisi ko nahi dikhta"
+        },
+        {
+          "option": 1,
+          "mistake": "board ka ek hi database hai, koi replica nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "browsers ye page store karte hi nahi, aur reload par ₹7 se wapas ₹6 aaya"
+        }
+      ],
+      "revision_card": {
+        "front": "Value shared cache se delete ho gayi, phir bhi kuch users ko purani dikhti hai. Kahan dekhein?",
+        "back": "Baaki paraton me: har server ki apni memory wali copy apne waqt par khatam hoti hai."
+      }
+    }
+  }
+}

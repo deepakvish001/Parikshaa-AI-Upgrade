@@ -84,10 +84,10 @@ const courseHeadings = z
   .object({
     track: z.string(),
     total: z.number().int().describe("How many problems have a number."),
-    modules: z.array(z.object({ title: z.string(), stage: z.string().nullable(), lang: z.enum(TEXT_LANGUAGES), id: z.string().optional().describe("With `family` ml, web, fde or lld: its stage's short name (`M4`)."), track: z.string().optional().describe("With `family` ml, web, fde or lld: the track its stage is.") })).readonly().describe("In the course's order, each with its stage's title; `lang` is the language of the module's title."),
+    modules: z.array(z.object({ title: z.string(), stage: z.string().nullable(), lang: z.enum(TEXT_LANGUAGES), id: z.string().optional().describe("With `family` ml, web, fde, lld or hld: its stage's short name (`M4`)."), track: z.string().optional().describe("With `family` ml, web, fde, lld or hld: the track its stage is.") })).readonly().describe("In the course's order, each with its stage's title; `lang` is the language of the module's title."),
   })
   .optional()
-  .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off. With `family` ml, web, fde or lld: that page's stages and chapters, those with no problem yet too.");
+  .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off. With `family` ml, web, fde, lld or hld: that page's stages and chapters, those with no problem yet too.");
 
 export const problemView = z.object({
   slug: z.string(),
@@ -97,6 +97,7 @@ export const problemView = z.object({
   question: S.candidateQuestion.describe("The question as a candidate sees it: no answer key, no hidden test."),
   editorial: z.string().nullable().describe("Markdown; null until solved, or tried enough times, and never during a contest. Its markers as `embeds` says."),
   editorialLocked: z.boolean(),
+  rightAnswer: z.object({ value: z.number(), from: z.number(), to: z.number() }).optional().describe("A number question's right answer and the two ends of what is accepted, both included. Only once the editorial is open; left out until then, and for every other kind."),
   visuals: visualListSchema.describe("Each a doc at …/visuals/<key>. Its `scene`, the interactive picture under the statement, whenever the problem is readable (signed out and during a contest too); the editorial's dry runs and other visuals ([[visual:<key>]] in it) only while the editorial is open."),
   media: mediaListSchema,
   seo: pageSeo,
@@ -137,7 +138,7 @@ export const runBody = z.object({
 });
 
 export const submitBody = z.object({
-  answer: z.string().max(256 * 1024).describe("The source for code; an option's position, or several comma-separated, or a number."),
+  answer: z.string().max(256 * 1024).describe("The source for code; an option's position, or several comma-separated, or a number (`1200`, `1,200` and `1200 QPS` are the same)."),
   language: z.string().min(1).optional(),
   contest: z.string().max(80).optional(),
 });
@@ -201,8 +202,8 @@ const progress = z.object({
   solved: counts,
   available: counts,
   bySubject: z
-    .object({ dsa: subjectCounts, sql: subjectCounts, mcq: subjectCounts, ml: subjectCounts, web: subjectCounts, fde: subjectCounts, lld: subjectCounts })
-    .describe("The same split by subject: dsa (code problems but SQL), sql (SQL problems), mcq (multiple choice, short and numeric answers, lesson quizzes included), ml (ML Problems), web (Web Problems), fde (FDE Problems, its choice questions too), lld (LLD Problems, its choice questions too)."),
+    .object({ dsa: subjectCounts, sql: subjectCounts, mcq: subjectCounts, ml: subjectCounts, web: subjectCounts, fde: subjectCounts, lld: subjectCounts, hld: subjectCounts })
+    .describe("The same split by subject: dsa (code problems but SQL), sql (SQL problems), mcq (multiple choice, short and numeric answers, lesson quizzes included), ml (ML Problems), web (Web Problems), fde (FDE Problems, its choice questions too), lld (LLD Problems, its choice questions too), hld (HLD Problems, its choice and number questions too)."),
   streak: z.number().describe("Consecutive days, ending today or yesterday (IST), with an accepted submission."),
   longestStreak: z.number(),
   activeDays: z.number(),
@@ -415,7 +416,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       schema: {
         tags: PRACTICE,
         summary: "The problem set",
-        description: "With `family`, one page's problems alone: `dsa` (DSA Problems: every one that is not of the others), `ml` (ML Problems), `web` (Web Problems), `fde` (FDE Problems) or `lld` (LLD Problems), the last four in their own order. Without, every problem. With `textLang`, each title in that language where the problem has one, and each problem's languages.",
+        description: "With `family`, one page's problems alone: `dsa` (DSA Problems: every one that is not of the others), `ml` (ML Problems), `web` (Web Problems), `fde` (FDE Problems), `lld` (LLD Problems) or `hld` (HLD Problems), the last five in their own order. Without, every problem. With `textLang`, each title in that language where the problem has one, and each problem's languages.",
         security: OPEN,
         params: siteParams,
         querystring: readingQuery.extend({ family: z.enum(PROBLEM_FAMILIES).optional() }),

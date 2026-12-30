@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-eight-to-twelve-shards",
+  "version": 1,
+  "title": "Four new shards, no closed hour",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-sharding",
+  "tags": {
+    "topics": [
+      "system-design",
+      "sharding",
+      "migration"
+    ],
+    "patterns": [
+      "resharding",
+      "double-write"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Sharding",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-parcel-buckets",
+    "title": "Moving buckets to the new shards",
+    "text": "Two years later the parcel company goes from 8 to 12 shards. Its scans are kept in 1,200 buckets by a hash of `parcel_id`, and a **map** says which shard holds each bucket. To even things out, 400 buckets move to the 4 new, empty shards. Scans keep arriving all the time.\n\nEach bucket goes through five steps. A step is complete on every server before the next one starts.\n\n- `copy`: puts into the new shard the rows that the old shard has at the moment the copy starts. It takes 10 minutes. A `scan_id` that is already there is skipped.\n- `check`: compares the rows that `copy` read with the new shard. It looks at no other rows.\n- `double`: from now until `switch`, each new scan is stored in both the old and the new shard.\n- `switch`: changes the map. From now on, reads and writes of the bucket use only the new shard. Before it, reads use only the old shard, and so do writes unless `double` is on.\n- `delete`: removes the bucket's rows from the old shard.\n\n**The promise:** at every moment, a tracking page shows every stored scan of its parcel."
+  },
+  "stem": "In which order must the five steps run for a bucket, so that the promise holds the whole time?",
+  "options": [
+    "`copy`, `check`, `double`, `switch`, `delete`",
+    "`double`, `copy`, `check`, `switch`, `delete`",
+    "`double`, `switch`, `copy`, `check`, `delete`",
+    "`double`, `copy`, `check`, `delete`, `switch`"
+  ],
+  "correct": 1,
+  "explanation": "Follow three groups of scans in the right order.\n\n- **Stored before `double`:** they are in the old shard when `copy` starts, so `copy` takes them.\n- **Stored between `double` and the start of `copy`:** in both shards already. `copy` meets them again and skips them by `scan_id`, so nothing shows twice.\n- **Stored while `copy` runs or later:** `double` puts them in both.\n\nSo at `switch` the new shard has everything, and only then is the old one emptied.\n\nEach other order opens a gap. With `copy` before `double`, the scans of those 10 minutes never reach the new shard, and `check` still passes. With `switch` before `copy`, pages lack the older scans for 10 minutes. With `delete` before `switch`, pages read a shard that was just emptied.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "scans stored after the copy started and before `double` are only in the old shard; `check` does not look at them, and `delete` removes them for good"
+    },
+    {
+      "option": 2,
+      "mistake": "after `switch` the pages read the new shard, which lacks the older scans until the 10 minutes of copying are over"
+    },
+    {
+      "option": 3,
+      "mistake": "between `delete` and `switch` the pages still read the old shard, whose rows are gone"
+    }
+  ],
+  "time_target_sec": 210,
+  "solver": "import json\norders = [\n    [\"double\", \"copy\", \"check\", \"switch\", \"delete\"],\n    [\"copy\", \"check\", \"double\", \"switch\", \"delete\"],\n    [\"double\", \"switch\", \"copy\", \"check\", \"delete\"],\n    [\"double\", \"copy\", \"check\", \"delete\", \"switch\"],\n]\ndef keeps(order):\n    old, new, stored = {0}, set(), {0}\n    double = switched = False\n    def scan():\n        n = len(stored)\n        stored.add(n)\n        if switched or double:\n            new.add(n)\n        if not switched:\n            old.add(n)\n        return (new if switched else old) == stored\n    good = scan()\n    for step in order:\n        if step == \"copy\":\n            seen = set(old)\n            good &= scan()\n            new |= seen\n        elif step == \"double\":\n            double = True\n        elif step == \"switch\":\n            switched = True\n        elif step == \"delete\":\n            old.clear()\n        good &= (new if switched else old) == stored\n        good &= scan()\n    return good\nright = [o for o in orders if keeps(o)]\nassert len(right) == 1\nprint(json.dumps({\"answer\": \", \".join(\"`%s`\" % s for s in right[0])}))\n",
+  "revision_card": {
+    "front": "What is the safe order for moving data to a new shard while writes go on?",
+    "back": "Write to both, copy the old rows, check, switch the reads, and delete the old rows last."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaar naye shards, bina band kiye",
+      "stem": "Ek bucket ke liye paanchon steps kis order me chalne chahiye, taaki vaada poore waqt bana rahe?",
+      "passage": {
+        "id": "hld-parcel-buckets",
+        "title": "Buckets ko naye shards par le jaana",
+        "text": "Do saal baad parcel company 8 se 12 shards par jaati hai. Uske scans `parcel_id` ke hash se 1,200 buckets me rakhe hain, aur ek **map** batata hai ki kaunsa bucket kis shard par hai. Barabari ke liye 400 buckets 4 naye, khaali shards par jaate hain. Scans lagataar aate rehte hain.\n\nHar bucket paanch steps se guzarta hai. Ek step har server par poora hota hai, tabhi agla shuru hota hai.\n\n- `copy`: naye shard me wo rows daalta hai jo copy shuru hone ke pal purane shard me hain. Isme 10 minutes lagte hain. Jo `scan_id` naye shard me pehle se hai, use dobara nahi daalta.\n- `check`: `copy` ne jo rows padhi unhe naye shard se milata hai. Aur koi row nahi dekhta.\n- `double`: ab se `switch` tak har naya scan purane aur naye, dono shards me store hota hai.\n- `switch`: map badalta hai. Ab se bucket ke reads aur writes sirf naye shard par jaate hain. Isse pehle reads sirf purane shard par jaate hain. Writes bhi sirf purane shard par jaate hain, jab tak `double` chalu na ho.\n- `delete`: purane shard se bucket ki rows hatata hai.\n\n**Vaada:** har pal, tracking page apne parcel ka har store kiya hua scan dikhaye."
+      },
+      "options": [
+        "`copy`, `check`, `double`, `switch`, `delete`",
+        "`double`, `copy`, `check`, `switch`, `delete`",
+        "`double`, `switch`, `copy`, `check`, `delete`",
+        "`double`, `copy`, `check`, `delete`, `switch`"
+      ],
+      "explanation": "Sahi order me scans ke teen groups ko dekho.\n\n- **`double` se pehle store hue:** `copy` shuru hote waqt purane shard me hain, isliye `copy` unhe le leta hai.\n- **`double` aur `copy` ki shuruaat ke beech store hue:** pehle se dono shards me hain. `copy` ko ye phir milte hain aur wo `scan_id` dekh kar chhod deta hai, isliye kuch do baar nahi dikhta.\n- **`copy` ke dauran ya baad me store hue:** `double` unhe dono me daalta hai.\n\nIsliye `switch` ke waqt naye shard me sab kuch hai, aur purana uske baad hi khaali hota hai.\n\nBaaki har order me ek chhed hai. `copy` agar `double` se pehle ho, to un 10 minutes ke scans naye shard tak pahunchte hi nahi, aur `check` phir bhi paas hota hai. `switch` agar `copy` se pehle ho, to pages me 10 minutes tak purane scans nahi dikhte. `delete` agar `switch` se pehle ho, to pages abhi abhi khaali hue shard ko padhte hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "copy shuru hone ke baad aur `double` se pehle store hue scans sirf purane shard me hain; `check` unhe dekhta nahi, aur `delete` unhe hamesha ke liye hata deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "`switch` ke baad pages naya shard padhte hain, jisme purane scans tab tak nahi hain jab tak copy ke 10 minutes poore na hon"
+        },
+        {
+          "option": 3,
+          "mistake": "`delete` aur `switch` ke beech pages ab bhi purana shard padhte hain, jiski rows ja chuki hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Writes chalte hue data naye shard par le jaane ka surakshit order kya hai?",
+        "back": "Dono me likho, purani rows copy karo, check karo, reads switch karo, aur purani rows sabse aakhir me delete karo."
+      }
+    }
+  }
+}

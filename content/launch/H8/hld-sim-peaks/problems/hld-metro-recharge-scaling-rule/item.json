@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-metro-recharge-scaling-rule",
+  "version": 1,
+  "title": "A Scaling Rule That Does Not Flap",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "scaling",
+      "capacity"
+    ],
+    "patterns": [
+      "autoscaling",
+      "hysteresis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common threshold rule for adding and removing servers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Peaks and scaling",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your rule as JSON (`null` for `None`), then each of the three needs with `ok` or `fail` (`no design` for `None`). Only the rule is judged: the judge runs it again. The expected output shows one rule of many.",
+  "constraints": "- `1 ≤ t ≤ 6`\n- `1 ≤` slots in `load` `≤ 48`, `0 ≤ load[i] ≤ 200000`\n- `100 ≤ server_rps ≤ 5000`\n- `1 ≤ least ≤ start ≤ most ≤ 200`\n- `0 ≤ max_turns ≤ 20`, `1 ≤ price ≤ 1000`, `1 ≤ budget ≤ 10^7`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 6,
+      "note": "cases"
+    },
+    {
+      "name": "load",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "server_rps",
+      "type": "int",
+      "min": 100,
+      "max": 5000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "most",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "max_turns",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case, and load has at least one slot.",
+    "no_answer": "Return None when no rule holds all three needs.",
+    "multiple_answers": "Any rule that holds all three needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-down-just-under-up.py"
+      },
+      "expect": "WA",
+      "why": "Sets the two limits next to each other; an added step makes the servers less busy than the lower limit, and the rule removes it at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blind-to-flapping.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the cheapest rule without overload and never counts how often the fleet turns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-server-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Always moves by 1 server because it looks gentle; the morning rush grows faster than that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-scales-down.py"
+      },
+      "expect": "WA",
+      "why": "Never removes a server, so the fleet of the rush is paid until midnight."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"load\": [500, 600, 900, 1300, 1800, 2300, 2400, 2000, 1500, 1000, 700, 500], \"server_rps\": 500, \"start\": 2, \"least\": 1, \"most\": 8, \"max_turns\": 1, \"price\": 10, \"budget\": 510}\n{\"load\": [500, 600, 3000, 3000, 600, 500], \"server_rps\": 500, \"start\": 2, \"least\": 1, \"most\": 8, \"max_turns\": 0, \"price\": 10, \"budget\": 330}\n",
+          "expected": "{\"up\": 80, \"down\": 40, \"step\": 2}\noverload:ok turns:ok cost:ok\nnull\nno design\n",
+          "explanation": "The first day grows slowly, so the rule adds in time and turns only 1 time, when the rush is over. The second day jumps to 3000 in slot 2, so 6 servers must be there by then, and every rule without overload has added servers. With `max_turns` 0 it may never give one back. The cheapest such rule costs 340, more than 330."
+        },
+        {
+          "input": "1\n{\"load\": [1300, 1350, 1300, 1400, 1350, 1300, 1400, 1300], \"server_rps\": 500, \"start\": 3, \"least\": 1, \"most\": 10, \"max_turns\": 0, \"price\": 5, \"budget\": 120}\n",
+          "expected": "{\"up\": 95, \"down\": 0, \"step\": 1}\noverload:ok turns:ok cost:ok\n",
+          "explanation": "3 servers are 87% to 93% busy all the time, and that is allowed. A rule with `up` 70, `down` 65 and `step` 2 would go to 5 servers, find them only 54% busy, and go back to 3, in slot after slot."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"load\": [0], \"server_rps\": 100, \"start\": 1, \"least\": 1, \"most\": 1, \"max_turns\": 0, \"price\": 1, \"budget\": 1}\n",
+          "note": "1 slot, so the rule never acts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"load\": [200, 200, 100, 100, 100, 100], \"server_rps\": 100, \"start\": 2, \"least\": 1, \"most\": 2, \"max_turns\": 0, \"price\": 1, \"budget\": 9}\n",
+          "note": "exactly 100% busy is no overload, and exactly at a limit nothing changes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"load\": [900, 100, 100], \"server_rps\": 100, \"start\": 5, \"least\": 1, \"most\": 20, \"max_turns\": 5, \"price\": 1, \"budget\": 10000}\n",
+          "note": "overload in slot 0: no rule can help"
+        },
+        {
+          "input": "1\n{\"load\": [600, 610, 600, 590, 600, 610, 600, 600], \"server_rps\": 200, \"start\": 4, \"least\": 2, \"most\": 9, \"max_turns\": 0, \"price\": 3, \"budget\": 96}\n",
+          "note": "the load is steady and any change is a waste"
+        },
+        {
+          "input": "1\n{\"load\": [300, 700, 1700, 2500, 2400, 1900, 1600, 2300, 2500, 1500, 600, 300], \"server_rps\": 300, \"start\": 4, \"least\": 1, \"most\": 15, \"max_turns\": 1, \"price\": 2, \"budget\": 285}\n",
+          "note": "a big step up is needed, and it must stay for the second rush"
+        },
+        {
+          "input": "1\n{\"load\": [300, 700, 1100, 1500, 1900, 1500], \"server_rps\": 300, \"start\": 3, \"least\": 1, \"most\": 6, \"max_turns\": 9, \"price\": 2, \"budget\": 10000}\n",
+          "note": "the top of the fleet is too low for the peak"
+        },
+        {
+          "input": "1\n{\"load\": [200, 210, 200, 190, 200, 210, 220, 200], \"server_rps\": 300, \"start\": 12, \"least\": 1, \"most\": 12, \"max_turns\": 0, \"price\": 10, \"budget\": 200}\n",
+          "note": "the site starts with far too many servers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "small",
+          "bumpy"
+        ],
+        [
+          3,
+          3,
+          "small",
+          "steep"
+        ],
+        [
+          4,
+          3,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          3,
+          "small",
+          "bumpy"
+        ],
+        [
+          6,
+          3,
+          "small",
+          "steep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          6,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          6,
+          "large",
+          "bumpy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          6,
+          "large",
+          "steep"
+        ],
+        [
+          10,
+          6,
+          "large",
+          "bumpy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 4 servers that are 70% busy and add 2. How busy are they now? What does the rule say if `down` is 50?",
+    "A rule is only 3 numbers. How many rules are there in the ranges?",
+    "There are 4000 rules and a day has at most 48 slots, so trying all is fine. Send the day through each and keep the cheapest that holds the other two needs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rules · slots)",
+      "space": "O(1)",
+      "summary": "Ask the report about every rule in turn, from the calmest to the most nervous, and stop at the first that holds. It never learns which rule is cheap, only that one is allowed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rules · slots)",
+      "space": "O(1)",
+      "summary": "Play the day for each of the 4000 rules, drop those that overload a server or turn too often, and keep the cheapest that is left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must the limit for removing servers lie well below the limit for adding them?",
+    "back": "After an add the same load makes each server less busy. If that falls under the lower limit, the rule removes them again at once: it flaps."
+  },
+  "related": [
+    "hld-tiffin-fleet-by-hour",
+    "hld-power-cut-line-three-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scaling rule jo baar baar palte nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara rule JSON me (`None` ke liye `null`), phir teeno zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf rule ki hoti hai: judge use phir se chalata hai. Expected output kai sahi rules me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 6`\n- `1 ≤` `load` ke slots `≤ 48`, `0 ≤ load[i] ≤ 200000`\n- `100 ≤ server_rps ≤ 5000`\n- `1 ≤ least ≤ start ≤ most ≤ 200`\n- `0 ≤ max_turns ≤ 20`, `1 ≤ price ≤ 1000`, `1 ≤ budget ≤ 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai, aur load me kam se kam ek slot.",
+        "no_answer": "Agar ek bhi rule aisa na ho jo teeno zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi rule teeno zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "4 servers lo jo 70% busy hain aur 2 jodo. Ab wo kitne busy hain? `down` 50 ho to rule kya kahega?",
+        "Rule bas 3 numbers hai. Ranges me kul kitne rules hain?",
+        "Kul 4000 rules hain aur din me zyada se zyada 48 slots, isliye sabko aazmana theek hai. Har rule se poora din guzaaro aur jo baaki do zarooratein poori kare unme sabse sasta rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Report se har rule ke baare me baari baari poochho, sabse shaant se sabse bechain tak, aur pehle tikne wale par ruko. Isse ye pata nahi chalta ki sasta kaunsa hai, bas itna ki ek chalega."
+        },
+        {
+          "name": "optimal",
+          "summary": "4000 me se har rule ke liye din chalao, jo server ko overload karein ya zyada palte unhe hatao, aur bache hue me sabse sasta rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle din load dheere badhta hai, isliye rule samay rehte servers badha leta hai, aur sirf 1 turn hota hai, jab bheed khatam hoti hai. Doosre din load slot 2 me 3000 par uchhalta hai, isliye tab tak 6 servers hone chahiye, aur bina overload wala har rule servers jod chuka hota hai. `max_turns` 0 ke saath wo ek bhi wapas nahi kar sakta. Aisa sabse sasta rule 340 ka hai, jo 330 se zyada hai."
+            },
+            {
+              "explanation": "3 servers poore samay 87% se 93% busy hain, aur ye chalega. `up` 70, `down` 65 aur `step` 2 wala rule 5 servers par jaata, unhe sirf 54% busy paata, aur phir 3 par laut aata, aur har slot me yahi chalta rehta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Servers hatane ki limit, jodne ki limit se kaafi neeche kyun honi chahiye?",
+        "back": "Jodne ke baad usi load par har server kam busy hota hai. Agar wo neeche wali limit se kam ho jaaye, to rule unhe turant hata deta hai: wo flap karta hai."
+      }
+    }
+  }
+}

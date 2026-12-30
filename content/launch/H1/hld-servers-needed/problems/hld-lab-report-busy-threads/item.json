@@ -1,0 +1,60 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-lab-report-busy-threads",
+  "version": 1,
+  "title": "Threads busy with lab reports",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-servers-needed",
+  "tags": {
+    "topics": [
+      "system-design",
+      "capacity-estimation",
+      "concurrency"
+    ],
+    "patterns": [
+      "littles-law"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "How many servers",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "stem": "On average, how many threads are busy at the same time in a hospital's lab report service? At the peak, 240 report requests arrive every second, and the service keeps up with them. Each request holds one thread from start to end: first 50 ms of work on the CPU, then 300 ms of waiting for the file store. A waiting thread cannot take another request. 1 second = 1,000 ms.",
+  "answer": 84,
+  "tolerance": 0,
+  "unit": "threads",
+  "explanation": "Little's law: number inside at once = arrivals per second × seconds each one stays.\n\n1. **Time a thread is held:** 50 + 300 = 350 ms = 0.35 seconds.\n2. **Busy threads:** 240 × 0.35 = **84**.\n\nYou can see it this way: a thread that needs 0.35 seconds for each request finishes about 2.86 requests in a second. To finish 240 in a second, you need 240 / 2.86, about 84 such threads.\n\nOnly 12 of the 84 are working on the CPU at a given moment (240 × 0.05). The other 72 are waiting for the file store. They use almost no CPU, yet each one is taken. So a pool of 12 threads would be far too small, although the CPU looks nearly idle.\n\n**If you got another number**\n\n- 12: counted only the 50 ms of CPU work, but a waiting thread is held too\n- 72: counted only the 300 ms of waiting and left out the work before it\n- 240: took the requests of one second as the number at one moment, as if each lasted a full second\n- 84,000: multiplied by 350 without turning milliseconds into seconds",
+  "time_target_sec": 75,
+  "solver": "import json\n# requests arrive evenly; count those still inside at one moment, in microseconds\nstay = (50 + 300) * 1000\nnow = 10 * 1000000\ninside = sum(1 for i in range(240 * 11) if i * 1000000 <= now * 240 and i * 1000000 > (now - stay) * 240)\nprint(json.dumps({\"answer\": inside}))\n",
+  "revision_card": {
+    "front": "How many requests are in flight at once?",
+    "back": "Little's law: requests per second × seconds each one stays, waiting time included."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab reports me lage hue threads",
+      "stem": "Ek hospital ki lab report service me ek hi waqt par average kitne threads busy rehte hain? Peak par har second 240 report requests aati hain, aur service unhe time par sambhal leti hai, queue nahi banti. Har request shuru se ant tak ek thread pakde rakhti hai: pehle CPU par 50 ms ka kaam, phir file store ka 300 ms intezaar. Intezaar karta thread doosri request nahi le sakta. 1 second = 1,000 ms.",
+      "unit": "threads",
+      "explanation": "Little's law: ek waqt par andar kitne = har second kitne aaye × har ek kitne seconds ruka.\n\n1. **Thread kitni der pakda hai:** 50 + 300 = 350 ms = 0.35 second.\n2. **Busy threads:** 240 × 0.35 = **84**.\n\nAise bhi dekh sakte ho: jis thread ko har request me 0.35 second lagte hain, wo ek second me lagbhag 2.86 requests nipta-ta hai. Ek second me 240 niptane ke liye 240 / 2.86, yaani lagbhag 84 threads chahiye.\n\nIn 84 me se kisi ek pal par sirf 12 CPU par kaam kar rahe hain (240 × 0.05). Baaki 72 file store ka intezaar kar rahe hain. Wo CPU na ke barabar lete hain, phir bhi har ek ghira hua hai. Isliye 12 threads ka pool bahut chhota padega, chahe CPU lagbhag khaali dikhe.\n\n**Agar tumhara number alag aaya**\n\n- 12: sirf CPU ke 50 ms gine, par intezaar karta thread bhi pakda hua hai\n- 72: sirf 300 ms ka intezaar gina, usse pehle ka kaam chhod diya\n- 240: ek second ki requests ko ek pal ki ginti maan liya, jaise har request poora second chalti ho\n- 84,000: milliseconds ko seconds me badle bina 350 se guna kar diya",
+      "revision_card": {
+        "front": "Ek waqt par kitni requests andar hoti hain?",
+        "back": "Little's law: requests per second × har ek ke seconds, intezaar ka time milakar."
+      }
+    }
+  }
+}

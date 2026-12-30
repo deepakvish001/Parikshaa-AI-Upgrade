@@ -1,0 +1,71 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-kite-game-score-ranges",
+  "version": 1,
+  "title": "Servers when every rank is exact",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-case-leaderboard",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "sharding"
+    ],
+    "patterns": [
+      "range-sharding",
+      "capacity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A game's leaderboard",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-leaderboard-brief",
+    "title": "The kite game's board",
+    "text": "In a kite game, 3 crore players win points when they cut a kite and lose points when their own is cut. The board is opened 4,000 times a second.\n\n- The top 100 get prizes. Their ranks must be exact and at most 2 seconds old.\n- Everybody else sees a rank like \"about 41 lakh\". It may be wrong by 5% and may be 15 minutes old.\n- One player's score changes at most once in 5 seconds.\n- Each player also sees the 3 players just above and the 3 just below.\n- A score table on disk takes every change. Its index finds the next rows above or below a score in 3 ms. Counting all rows above a player deep down takes 4 seconds.\n- A memory server for sorted sets takes at most 5,000 score changes a second and has 1 GB for entries. An entry is 120 bytes in all.\n\n```text\nscore             players        changes a second, at the peak\n0 to 999          1,80,00,000     3,000\n1,000 to 4,999      90,00,000     9,000\n5,000 or more       30,00,000    12,000\n```"
+  },
+  "stem": "Next season **every** rank must be exact: all players go into sorted sets, sharded by score range. Each shard holds scores of only one row of the table. Inside a row, players and changes are spread evenly over its shards. The table's changes already include moves between shards, on both sides. Each shard has 1 copy, with the same entries and changes. Every shard and every copy needs a server of its own. With 1 GB = 1,000,000,000 bytes, how many memory servers are needed, at least?",
+  "answer": 16,
+  "tolerance": 0,
+  "unit": "servers",
+  "explanation": "Each row has two needs, and the larger one decides.\n\n- **0 to 999:** 1,80,00,000 × 120 bytes = 2.16 GB, so 3 shards. 3,000 changes need 1. Take **3**.\n- **1,000 to 4,999:** 90,00,000 × 120 bytes = 1.08 GB, so 2 shards. 9,000 changes need 2. Take **2**.\n- **5,000 or more:** 30,00,000 × 120 bytes = 0.36 GB, so 1 shard. 12,000 changes need 3. Take **3**.\n\nThat is 3 + 2 + 3 = 8 shards, and with a copy of each 8 × 2 = **16** servers.\n\nAt the bottom, memory decides; at the top, the changes do. A sum over all players hides this: 24,000 ÷ 5,000 gives only 5 shards. It is also the price of the promise: this season, one small set is enough.\n\n**If you got another number**\n\n- 12: looked at memory only (3 + 2 + 1 shards); the top row is small but takes 12,000 changes a second\n- 10: divided the total of 24,000 changes by 5,000, as if the load could be spread over all score ranges\n- 8: found the shards but forgot that each one has a copy on another server",
+  "time_target_sec": 240,
+  "solver": "import json\nservers = 0\nfor players, changes in [(18_000_000, 3000), (9_000_000, 9000), (3_000_000, 12000)]:\n    n = 1\n    while players * 120 > n * 10**9 or changes > n * 5000:\n        n += 1\n    servers += 2 * n\nprint(json.dumps({\"answer\": servers}))\n",
+  "revision_card": {
+    "front": "How many shards does one score range need?",
+    "back": "The larger of two numbers: by its memory and by its changes a second. Work it out range by range."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har rank exact ho to kitne servers",
+      "stem": "Agle season me **har** rank exact hona chahiye: saare players sorted sets me rakhe jaayenge, jo score range ke hisaab se shards me bante honge. Har shard me table ki sirf ek row ke scores hote hain. Ek row ke andar players aur changes uske shards par barabar bante hain. Ek shard se doosre me jaane wale scores table ke changes me pehle se gine hue hain, dono taraf. Har shard ki 1 copy hai, wahi entries aur wahi changes ke saath. Har shard aur har copy ko apna alag server chahiye. 1 GB = 1,000,000,000 bytes lo. Kam se kam kitne memory servers chahiye?",
+      "passage": {
+        "id": "hld-leaderboard-brief",
+        "title": "Patang game ka board",
+        "text": "Ek patang game me 3 crore players patang kaatne par points paate hain aur apni patang kat jaaye to points ganwate hain. Board har second 4,000 baar khulta hai.\n\n- Top 100 ko inaam milta hai. Unka rank exact ho aur zyada se zyada 2 second purana.\n- Baaki sab ko \"lagbhag 41 lakh\" jaisa rank dikhta hai. Wo 5% galat ho sakta hai aur 15 minute purana bhi.\n- Ek player ka score 5 second me zyada se zyada ek baar badalta hai.\n- Har player theek upar ke 3 aur theek neeche ke 3 players bhi dekhta hai.\n- Disk par ek score table hai, jisme har change save hota hai. Uska index kisi score ke upar ya neeche ki agli rows 3 ms me dhoondh leta hai. Jo player bahut neeche hai, uske upar ki saari rows ginne me 4 second lagte hain.\n- Sorted sets ka ek memory server har second zyada se zyada 5,000 score changes leta hai aur entries ke liye uske paas 1 GB hai. Ek entry kul 120 bytes ki hai.\n\n```text\nscore             players        changes a second, at the peak\n0 to 999          1,80,00,000     3,000\n1,000 to 4,999      90,00,000     9,000\n5,000 or more       30,00,000    12,000\n```"
+      },
+      "unit": "servers",
+      "explanation": "Har row ki do zarooratein hain, aur badi wali faisla karti hai.\n\n- **0 to 999:** 1,80,00,000 × 120 bytes = 2.16 GB, yaani 3 shards. 3,000 changes ko 1 chahiye. Lo **3**.\n- **1,000 to 4,999:** 90,00,000 × 120 bytes = 1.08 GB, yaani 2 shards. 9,000 changes ko 2 chahiye. Lo **2**.\n- **5,000 ya zyada:** 30,00,000 × 120 bytes = 0.36 GB, yaani 1 shard. 12,000 changes ko 3 chahiye. Lo **3**.\n\nYe 3 + 2 + 3 = 8 shards hue, aur har ek ki copy ke saath 8 × 2 = **16** servers.\n\nNeeche memory faisla karti hai, upar changes. Saare players ka ek jod ise chhupa deta hai: 24,000 ÷ 5,000 se sirf 5 shards nikalte hain. Yahi is vaade ka daam bhi hai: is season me ek chhota set kaafi hai.\n\n**Agar tumhara number alag aaya**\n\n- 12: sirf memory dekhi (3 + 2 + 1 shards); sabse upar ka range chhota hai par har second 12,000 changes leta hai\n- 10: kul 24,000 changes ko 5,000 se bhaag diya, jaise load saari score ranges par baant sakte hon\n- 8: shards nikaal liye par bhool gaye ki har ek ki copy doosre server par hai",
+      "revision_card": {
+        "front": "Ek score range ko kitne shards chahiye?",
+        "back": "Do numbers me se bada: uski memory se aur uske har second ke changes se. Har range ka alag hisaab karo."
+      }
+    }
+  }
+}

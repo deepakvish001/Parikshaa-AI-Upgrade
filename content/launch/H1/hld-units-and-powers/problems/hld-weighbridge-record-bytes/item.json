@@ -1,0 +1,60 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-weighbridge-record-bytes",
+  "version": 1,
+  "title": "The true size of a weighbridge record",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-units-and-powers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation",
+      "storage"
+    ],
+    "patterns": [
+      "estimation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "Units, powers and time",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "stem": "How many bytes does one record of this weighbridge take on disk? It has 6 fields:\n\n- vehicle number: 10 bytes\n- time in and time out: 8 bytes each\n- loaded weight and empty weight: 4 bytes each\n- material name: a fixed field of 30 bytes; shorter names are filled up with blanks, and the average name has 12 letters\n\nThe database adds 20 bytes to every record, and 1 byte more for every field.",
+  "answer": 90,
+  "tolerance": 0,
+  "unit": "bytes",
+  "explanation": "1. Fields: 10 + 8 + 8 + 4 + 4 + 30 = 64 bytes.\n2. Added by the database: 20 for the record and 6 × 1 = 6 for the fields, so 26 bytes.\n3. Together: 64 + 26 = **90** bytes.\n\nThe name takes 30 bytes even when it is \"sand\". In a fixed field, blanks fill the rest, so the average of 12 letters changes nothing. It would count in a field of variable length.\n\nThe overhead is 26 bytes on 64 bytes of data, about 40% more. With small records this is normal, so an estimate from the fields alone comes out too low. With a record of many kilobytes the same 26 bytes would hardly show.\n\n**If you got another number**\n\n- 64: added the fields only and left out what the database adds\n- 84: added the 20 bytes of the record but not the 1 byte for each of the 6 fields\n- 72: used the average name of 12 letters, but a fixed field takes its full 30 bytes\n- 78: counted 8 and 4 bytes once each, though there are two times and two weights",
+  "time_target_sec": 90,
+  "solver": "import json, struct\nrow = struct.pack(\"<10sqqii30s\", b\"MP09AB1234\", 1, 2, 30000, 12000, b\"sand\")\nfields = len(struct.unpack(\"<10sqqii30s\", row))\nprint(json.dumps({\"answer\": len(bytes(20) + bytes(fields) + row)}))\n",
+  "revision_card": {
+    "front": "What besides the fields goes into a record's size?",
+    "back": "The overhead for each record and field. A fixed field always counts at its full length."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dharam kaante ke record ka asli size",
+      "stem": "Is dharam kaante ka ek record disk par kitne bytes leta hai? Isme 6 fields hain:\n\n- gaadi ka number: 10 bytes\n- andar aane ka time aur bahar jaane ka time: har ek 8 bytes\n- bhari gaadi ka wazan aur khaali gaadi ka wazan: har ek 4 bytes\n- maal ka naam: 30 bytes ka fixed field; naam chhota ho to baaki jagah spaces se bhar di jaati hai, aur naam me average 12 letters hote hain\n\nDatabase har record par 20 bytes jodta hai, aur har field ke liye 1 byte aur.",
+      "unit": "bytes",
+      "explanation": "1. Fields: 10 + 8 + 8 + 4 + 4 + 30 = 64 bytes.\n2. Database ka joda hua: record ke 20 aur fields ke 6 × 1 = 6, yaani 26 bytes.\n3. Kul: 64 + 26 = **90** bytes.\n\nNaam \"sand\" ho tab bhi 30 bytes lagte hain. Fixed field me baaki jagah blanks bharte hain, isliye 12 letters ke average se kuch nahi badalta. Variable length wale field me wo ginti me aata.\n\n64 bytes data par 26 bytes overhead hai, yaani lagbhag 40% zyada. Chhote records me ye aam baat hai, isliye sirf fields se kiya estimate kam nikalta hai. Kai kilobytes ke record me yahi 26 bytes mushkil se dikhte.\n\n**Agar tumhara number alag aaya**\n\n- 64: sirf fields jode, database jo jodta hai wo chhod diya\n- 84: record ke 20 bytes jode, par 6 fields ka 1 byte har ek nahi joda\n- 72: average naam ke 12 letters liye, par fixed field poore 30 bytes leta hai\n- 78: 8 aur 4 bytes ek ek baar gine, jabki do time aur do wazan hain",
+      "revision_card": {
+        "front": "Record ke size me fields ke alawa kya aata hai?",
+        "back": "Har record aur field ka overhead. Fixed field hamesha poori length ka gina jaata hai."
+      }
+    }
+  }
+}

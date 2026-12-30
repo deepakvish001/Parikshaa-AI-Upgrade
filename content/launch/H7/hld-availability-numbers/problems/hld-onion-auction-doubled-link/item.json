@@ -1,0 +1,62 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-onion-auction-doubled-link",
+  "version": 1,
+  "title": "Only the bidding server gets a double",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-availability-numbers",
+  "tags": {
+    "topics": [
+      "system-design",
+      "availability",
+      "redundancy"
+    ],
+    "patterns": [
+      "availability",
+      "redundancy",
+      "chain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Availability numbers",
+      "position": 4
+    }
+  ],
+  "kind": "numeric",
+  "stem": "An onion market runs its auction online. Every bid passes through 3 steps:\n\n- a gateway, up 99.5% of the time\n- the bidding step: 2 servers, each up 92%; one working server is enough, and the switch takes no time\n- a database, up 98%\n\nAll failures are independent. What percentage of the time can a bid go through? Round only at the end, to 2 decimals.",
+  "answer": 96.89,
+  "tolerance": 0.05,
+  "unit": "%",
+  "explanation": "First make the pair into one step, then multiply the chain.\n\n1. **The pair.** Both servers are down together 0.08 × 0.08 = 0.0064 of the time. So the bidding step is up 1 − 0.0064 = 0.9936.\n2. **The chain.** 0.995 × 0.9936 × 0.98 = 0.96886, which is **96.89%**.\n\nWith a single bidding server it would be 0.995 × 0.92 × 0.98 = 89.71%, so the second server is worth about 7 points.\n\nNow look at what is left. Even a bidding step that never fails would give only 0.995 × 0.98 = 97.51%. A third bidding server can add very little. The weakest step is now the database at 98%, so that is where the next copy helps most.\n\n**If you got another number**\n\n- 82.53: put both bidding servers into the chain, as if a bid needed the two of them\n- 89.71: counted a single bidding server and lost the gain from the second\n- 97.51: took the doubled step as never down, but both servers are down together 0.64% of the time\n- 98.94: doubled the whole chain; the gateway and the database have no second copy",
+  "time_target_sec": 150,
+  "solver": "import json\nfrom fractions import Fraction\nfrom itertools import product\nup = [Fraction(995, 1000), Fraction(92, 100), Fraction(92, 100), Fraction(98, 100)]\ntotal = Fraction(0)\n# Every state of the four machines, with its chance.\nfor state in product([True, False], repeat=4):\n    chance = Fraction(1)\n    for alive, p in zip(state, up):\n        chance *= p if alive else 1 - p\n    gateway, first, second, database = state\n    if gateway and (first or second) and database:\n        total += chance\nprint(json.dumps({\"answer\": round(float(total * 100), 2)}))\n",
+  "revision_card": {
+    "front": "How do you work out a chain with one doubled link?",
+    "back": "Turn the pair into one step, 1 − (down × down), then multiply all steps."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf bidding ke liye do servers",
+      "stem": "Ek pyaaz mandi apni auction online chalati hai. Har bid 3 steps se guzarti hai:\n\n- ek gateway, 99.5% time chalu\n- bidding step: 2 servers, har ek 92% time chalu; ek chalu server kaafi hai, aur switch me koi time nahi lagta\n- ek database, 98% time chalu\n\nSaare failures independent hain. Kitne percent time bid poori ho sakti hai? Sirf aakhir me round karo, 2 decimals tak.",
+      "unit": "%",
+      "explanation": "Pehle jodi ko ek step bana lo, phir chain ka guna karo.\n\n1. **Jodi.** Dono servers saath me 0.08 × 0.08 = 0.0064 time band hote hain. Yaani bidding step 1 − 0.0064 = 0.9936 time chalu hai.\n2. **Chain.** 0.995 × 0.9936 × 0.98 = 0.96886, yaani **96.89%**.\n\nEk hi bidding server hota to 0.995 × 0.92 × 0.98 = 89.71% milta, yaani doosra server lagbhag 7 points deta hai.\n\nAb dekho kya bacha hai. Bidding step kabhi fail na ho, tab bhi sirf 0.995 × 0.98 = 97.51% milega. Teesra bidding server bahut kam jodega. Ab sabse kamzor step 98% wala database hai, isliye agli copy wahan sabse zyada kaam aayegi.\n\n**Agar tumhara number alag aaya**\n\n- 82.53: dono bidding servers chain me daal diye, jaise bid ko dono chahiye\n- 89.71: ek hi bidding server gina, doosre ka fayda chhoot gaya\n- 97.51: double wale step ko kabhi band na hone wala maana, par dono servers 0.64% time saath band hote hain\n- 98.94: poori chain ko double maan liya; gateway aur database ki doosri copy hai hi nahi",
+      "revision_card": {
+        "front": "Chain me ek kadi double ho to hisaab kaise?",
+        "back": "Pehle jodi ko ek step banao, 1 − (band × band), phir saare steps guna karo."
+      }
+    }
+  }
+}

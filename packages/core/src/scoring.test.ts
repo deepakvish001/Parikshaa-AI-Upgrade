@@ -81,6 +81,7 @@ describe("scoreDeterministic", () => {
     expect(scoreOf(numeric, "9.75").score).toBe(5);
     expect(scoreOf(numeric, "9.6").score).toBe(0);
     expect(scoreOf(numeric, "NaN").score).toBe(0);
+    expect(scoreOf({ ...numeric, expected: 1200, tolerance: 0 }, "1,200 requests").score).toBe(5);
   });
 
   it("returns null for questions that need a rubric grader", () => {

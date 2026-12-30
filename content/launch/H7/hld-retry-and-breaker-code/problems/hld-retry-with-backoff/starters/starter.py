@@ -1,0 +1,37 @@
+def deliver(call, sleep, jitter, base, cap, limit):
+    # TODO: wait and call again when it is worth it
+    return call()
+
+
+# ---- The program around your function. ----
+def main():
+    q = int(input())
+    base, cap, limit = [int(x) for x in input().split()]
+    numbers = [int(x) for x in input().split()]
+    clock, used = 0, 0
+
+    def sleep(ms):
+        nonlocal clock
+        clock += ms
+
+    def jitter():
+        nonlocal used
+        used += 1
+        return numbers[(used - 1) % len(numbers)]
+
+    for _ in range(q - 2):
+        name, *plan = input().split()
+        begins = []
+
+        def call():
+            nonlocal clock
+            status, ms = plan[min(len(begins), len(plan) - 1)].split(":")
+            begins.append(clock)
+            clock += int(ms)
+            return status
+
+        status = deliver(call, sleep, jitter, base, cap, limit)
+        print(name, status, "calls", *begins, "end", clock)
+
+
+main()

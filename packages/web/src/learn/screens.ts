@@ -16,6 +16,7 @@ import {
   Layers,
   LifeBuoy,
   Map as MapIcon,
+  Network,
   Newspaper,
   NotebookPen,
   RotateCcw,
@@ -91,6 +92,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "web", group: "main", icon: AppWindow, tone: "teal", title: ["Web Problems"], desc: ["Pages, servers and whole sites to build: HTML to Next.js"] }),
   s({ id: "fde", group: "main", icon: Handshake, tone: "orange", title: ["FDE Problems"], desc: ["Forward deployed engineering: customer data, APIs, AI apps, cases"] }),
   s({ id: "lld", group: "main", icon: Shapes, tone: "navy", title: ["LLD Problems"], desc: ["Low-level design: classes, SOLID, patterns, machine coding"] }),
+  s({ id: "hld", group: "main", icon: Network, tone: "gold", title: ["HLD Problems"], desc: ["System design: scope, numbers, data, failure, case studies"] }),
   s({ id: "courses", group: "main", icon: GraduationCap, tone: "green", title: ["Courses"], desc: ["Every course by goal and subject"] }),
   s({ id: "labs", group: "main", icon: FlaskConical, tone: "pink", title: ["Labs"], desc: ["Real tables in a Python notebook, in your browser"] }),
   s({ id: "study-plans", group: "main", icon: Layers, tone: "violet", title: ["Study Plans"], desc: ["Short lists to follow, and company-style mocks"] }),
@@ -218,7 +220,7 @@ export const navScreens = (config: LearnConfig): readonly LearnScreen[] => {
   return withProjects(config, untouched ? listed.sort((a, b) => place(a) - place(b)) : listed);
 };
 
-const PROBLEM_PAGES: ReadonlySet<string> = new Set(["practice", "ml", "web", "fde"]);
+const PROBLEM_PAGES: ReadonlySet<string> = new Set(["practice", "ml", "web", "fde", "lld", "hld"]);
 /** With the switch `projects` on, Projects is among what a learner comes for, after the pages of problems (PROJECTS-PLAN.md §12, 1); off, it is under More. */
 function withProjects(config: LearnConfig, screens: readonly LearnScreen[]): readonly LearnScreen[] {
   const build = config.features.projects ? screens.find((s) => s.id === "build") : undefined;
@@ -258,9 +260,9 @@ export const EDITORIAL_SCREEN: LearnScreen = {
   desc: ["The editorial, step by step"],
 };
 
-/** A problem's screens belong to the page its problem is on: DSA, ML, Web, FDE or LLD Problems. */
+/** A problem's screens belong to the page its problem is on: DSA, ML, Web, FDE, LLD or HLD Problems. */
 const ON_PAGE = new Map(
-  [PROBLEM_SCREEN, EDITORIAL_SCREEN].map((screen) => [screen, { dsa: screen, ml: { ...screen, under: FAMILY_SCREEN.ml }, web: { ...screen, under: FAMILY_SCREEN.web }, fde: { ...screen, under: FAMILY_SCREEN.fde }, lld: { ...screen, under: FAMILY_SCREEN.lld } }] as const),
+  [PROBLEM_SCREEN, EDITORIAL_SCREEN].map((screen) => [screen, { dsa: screen, ml: { ...screen, under: FAMILY_SCREEN.ml }, web: { ...screen, under: FAMILY_SCREEN.web }, fde: { ...screen, under: FAMILY_SCREEN.fde }, lld: { ...screen, under: FAMILY_SCREEN.lld }, hld: { ...screen, under: FAMILY_SCREEN.hld } }] as const),
 );
 const onPageOf = (screen: LearnScreen, slug: string): LearnScreen => ON_PAGE.get(screen)![familyOf(slug)];
 

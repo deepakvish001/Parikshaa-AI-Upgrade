@@ -7,8 +7,8 @@ import { ok } from "./learn-planner-seed.js";
 import { turnOnTwoStep } from "./support.js";
 
 /**
- * DSA, ML, Web, FDE and LLD Problems (packages/web/src/learn/LearnProblems.tsx, family-path.tsx) on the real API and database: each
- * page lists its own problems alone, ML, FDE and LLD Problems by their stages and chapters; a problem opens in its page's order; and a
+ * DSA, ML, Web, FDE, LLD and HLD Problems (packages/web/src/learn/LearnProblems.tsx, family-path.tsx) on the real API and database: each
+ * page lists its own problems alone, ML, FDE, LLD and HLD Problems by their stages and chapters; a problem opens in its page's order; and a
  * site whose settings have the new screens off has no link to them and no page. In both themes, at a laptop's and a
  * phone's width.
  */
@@ -42,6 +42,10 @@ async function seedPages(request: APIRequestContext, site: string, on: readonly 
   const choice = { problemId: (await ok(request, "post", "/practice-admin/problems", { bankQuestionId: arrow["id"], title: "Which arrow is it", slug: "lld-which-arrow" }, staff))["id"] as string };
   await track("lld-d0", "OOP foundations", [{ title: "Classes and objects", items: [await problem("lld-tiffin-box", "A tiffin box that counts", "easy", ["classes"])] }]);
   await track("lld-d10", "The interview, end to end", [{ title: "Requirements and class diagrams", items: [choice] }]);
+  const reads = await ok(request, "post", "/bank", { question: { kind: "numeric", stem: "How many reads reach the server each second at the peak?\n\nGive the answer in reads per second.", maxScore: 1, rubric: [], expected: 1200, tolerance: 120, passage: { id: "canteen", title: "The canteen's menu", text: "14,400 students open the menu in the 12 seconds after the bell." } }, difficulty: "easy", tags: ["traffic"] }, staff);
+  const number = { problemId: (await ok(request, "post", "/practice-admin/problems", { bankQuestionId: reads["id"], title: "The menu at lunch", slug: "hld-peak-reads", editorial: "14,400 reads over 12 seconds are 1,200 a second." }, staff))["id"] as string };
+  await track("hld-h1", "Numbers first", [{ title: "Requests a second", items: [number] }]);
+  await track("hld-h2", "Building blocks", [{ title: "Load balancers", items: [await problem("hld-hash-ring", "Who holds the key", "medium", ["hashing"])] }]);
   await track("ml-m4", "Data and measuring", [{ title: "Cleaning data", items: cleaning }]);
   await ok(request, "put", "/practice-admin/learn-config", { version: 0, config: { ...DEFAULT_LEARN_CONFIG, launch: false, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => (on.includes(s.id) ? { ...s, state: "on" } : s)) } }, staff);
 }
@@ -49,7 +53,7 @@ async function seedPages(request: APIRequestContext, site: string, on: readonly 
 test.beforeAll(async ({ request, browserName }) => {
   SITE = `e2e-pages-${browserName}`;
   OFF = `e2e-pages-off-${browserName}`;
-  await seedPages(request, SITE, ["practice", "ml", "web", "fde", "lld"]);
+  await seedPages(request, SITE, ["practice", "ml", "web", "fde", "lld", "hld"]);
   await seedPages(request, OFF, ["practice"]);
 });
 
@@ -145,6 +149,20 @@ for (const [width, height, theme] of [
     await expect(page).toHaveURL(/\/problems\/lld-tiffin-box\?order=lld$/);
     if (width <= 860) await page.getByRole("tab", { name: "Problem", exact: true }).click();
     await expect(page.getByRole("link", { name: "Next problem" }).filter({ visible: true }).first()).toHaveAttribute("href", /\/problems\/lld-which-arrow\?order=lld$/);
+
+    // HLD Problems: 11 stages, its numbers to work out and its programs in one order; a number has its case and its unit.
+    await page.goto(`/practice/${SITE}/hld?learn_v2=1`);
+    await expect(page.getByRole("heading", { level: 1, name: "HLD Problems" })).toBeVisible();
+    await expect(path.getByRole("button", { name: /^H\d+ / })).toHaveCount(11);
+    await expect(table.getByRole("link")).toHaveText(["Number 1. The menu at lunch", "Number 2. Who holds the key"]);
+    await sound(page, "HLD Problems");
+    await page.getByRole("link", { name: "Start: #1 The menu at lunch" }).click();
+    await expect(page).toHaveURL(/\/problems\/hld-peak-reads\?order=hld$/);
+    await expect(page.getByText("14,400 students open the menu").filter({ visible: true }).first()).toBeVisible();
+    if (width <= 860) await page.getByRole("tab", { name: "Answer", exact: true }).click();
+    await page.getByRole("textbox", { name: /^Your answer/ }).fill("1.2 thousand");
+    await expect(page.getByText("We read this as 1.2.")).toBeVisible();
+    await sound(page, "an HLD number");
   });
 }
 
@@ -156,11 +174,12 @@ test("screens that are off have no link and no page", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Web Problems" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "FDE Problems" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "LLD Problems" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "HLD Problems" })).toHaveCount(0);
   // Its own list has no ML problem either.
   await expect(page.getByRole("table").getByRole("link")).toHaveText(["Count to ten", "The shortest lane"]);
-  for (const screen of ["ml", "web", "fde", "lld"]) {
+  for (const screen of ["ml", "web", "fde", "lld", "hld"]) {
     await page.goto(`/practice/${OFF}/${screen}?learn_v2=1`);
     await expect(page).not.toHaveURL(new RegExp(`/${OFF}/${screen}(\\?|$)`));
-    await expect(page.getByRole("heading", { level: 1, name: /ML Problems|Web Problems|FDE Problems|LLD Problems/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1, name: /ML Problems|Web Problems|FDE Problems|LLD Problems|HLD Problems/ })).toHaveCount(0);
   }
 });

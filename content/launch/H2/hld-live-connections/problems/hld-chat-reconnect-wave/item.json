@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-chat-reconnect-wave",
+  "version": 1,
+  "title": "Every chat line breaks at once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sd-hld",
+  "topic": "hld-live-connections",
+  "tags": {
+    "topics": [
+      "system-design",
+      "real-time-updates",
+      "overload"
+    ],
+    "patterns": [
+      "jitter",
+      "backoff"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h2",
+      "module": "Polling, long polling, streams and sockets",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-doctor-chat",
+    "title": "The doctor chat",
+    "text": "The hospitals' product now has a chat between doctors and patients.\n\n- **40 chat servers** hold 300,000 open WebSocket lines at the peak. A line lives on one server, and only that server can write to it.\n- The load balancer puts each new line on whichever server has the fewest lines at that moment.\n- One person may be connected from up to 3 devices, and each device has a line of its own. Every device must get every message.\n- A phone that changes networks connects again, often on another server.\n- At the peak, people send 5,000 messages a second in all. Besides its own lines, a server can handle at most 2,000 messages a second coming from other servers.\n- All servers share one fast key-value store, with plenty of room for the load of this chat.\n- A server can accept at most **125 new lines a second**. Attempts above that time out, and the client has to try again.\n- **Promise:** after a line breaks, a user is connected again within 2 minutes."
+  },
+  "stem": "A release changes the message format, so at the peak all 300,000 lines are cut in the same second. 40 new servers are already running and empty, and the load balancer spreads attempts evenly over them. Which rule for the clients keeps the servers within their limit **and** keeps the promise?",
+  "options": [
+    "Wait a random time between 0 and 20 seconds, then connect",
+    "Wait a random time between 0 and 300 seconds, then connect",
+    "Wait a random time between 0 and 100 seconds, then connect",
+    "Wait 1 second, then 2, 4, 8 and so on after each failed attempt"
+  ],
+  "correct": 2,
+  "explanation": "**What the servers can take.** 40 × 125 = 5,000 new lines a second. So 300,000 lines need at least 300,000 ÷ 5,000 = 60 seconds. The promise allows 120.\n\nThe random wait must therefore be spread over more than 60 and less than 120 seconds:\n\n- 20 seconds: 15,000 a second, three times too many.\n- 100 seconds: 3,000 a second, or 75 for each server. The limit is 125, and 20 seconds are left for a second try.\n- 300 seconds: 1,000 a second, but far too late for many.\n\nDoubling the wait makes tries rarer, but does not separate clients that started together. Six rounds fit into 2 minutes, and they let in only about 30,000. A real client uses both: a random first wait, then growing waits that are random too.\n\nWhen the format allows it, also cut the old servers' lines a few at a time.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "300,000 over 20 seconds is 15,000 attempts a second, and the servers can accept 5,000 in all"
+    },
+    {
+      "option": 1,
+      "mistake": "1,000 a second is easy for the servers, but many users wait longer than the promised 2 minutes"
+    },
+    {
+      "option": 3,
+      "mistake": "every client counts the same seconds, so they all come back together each time; only 5,000 get in per round"
+    }
+  ],
+  "time_target_sec": 210,
+  "solver": "import json\nlines, room, promise = 300000, 40 * 125, 120\ngood = []\nfor top in (100, 20, 300):\n    left, late = 0, 0\n    for second in range(max(top, promise)):\n        came = lines // top if second < top else 0\n        left = max(0, left + came - room) if came <= room else left + came - room\n        if second >= promise and came:\n            late += came\n    if lines / top <= room and late == 0 and left == 0:\n        good.append(\"Wait a random time between 0 and %d seconds, then connect\" % top)\nat, wait, outside = 0, 1, lines\nwhile at + wait <= promise:\n    at += wait\n    wait *= 2\n    outside -= min(room, outside)\nif outside == 0:\n    good.append(\"Wait 1 second, then 2, 4, 8 and so on after each failed attempt\")\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "How long should the random wait after a mass disconnect be?",
+    "back": "Longer than clients ÷ new connections the servers can accept a second, and shorter than the promised time."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat ki har line ek saath tooti",
+      "stem": "Ek release message ka format badalta hai, isliye peak par saari 300,000 lines ek hi second me kaat di jaati hain. 40 naye servers pehle se khaali chal rahe hain, aur load balancer koshishon ko un par barabar baant deta hai. Clients ka kaunsa niyam servers ko limit me rakhta hai **aur** vaada bhi nibhata hai?",
+      "passage": {
+        "id": "hld-doctor-chat",
+        "title": "Doctor chat",
+        "text": "Hospitals ke product me ab doctors aur mareezon ke beech chat bhi hai.\n\n- **40 chat servers** peak par 300,000 khuli WebSocket lines rakhte hain. Ek line ek hi server par rehti hai, aur sirf wahi server us par likh sakta hai.\n- Load balancer har nayi line us server par daalta hai jis par us waqt sabse kam lines hon.\n- Ek insaan 3 devices tak se juda ho sakta hai, aur har device ki apni line hoti hai. Har device ko har message milna chahiye.\n- Network badalne wala phone phir se judta hai, aksar kisi aur server par.\n- Peak par log kul 5,000 messages per second bhejte hain. Apni lines ke alawa ek server doosre servers se aane wale zyada se zyada 2,000 messages per second sambhal sakta hai.\n- Saare servers ek tez key-value store saajha karte hain, jisme is chat ke load ke liye kaafi jagah hai.\n- Ek server zyada se zyada **125 nayi lines per second** le sakta hai. Usse upar ki koshishein time out hoti hain, aur client ko phir koshish karni padti hai.\n- **Vaada:** line tootne ke baad user 2 minute ke andar phir juda ho."
+      },
+      "options": [
+        "0 se 20 second ke beech ka random time ruko, phir judo",
+        "0 se 300 second ke beech ka random time ruko, phir judo",
+        "0 se 100 second ke beech ka random time ruko, phir judo",
+        "1 second ruko, phir judo; har fail koshish ke baad 2, 4, 8 second ruko, aur aise hi aage"
+      ],
+      "explanation": "**Servers kitna le sakte hain.** 40 × 125 = 5,000 nayi lines per second. Yaani 300,000 lines ko kam se kam 300,000 ÷ 5,000 = 60 second chahiye. Vaada 120 deta hai.\n\nIsliye random wait 60 se zyada aur 120 se kam second me phaila hona chahiye:\n\n- 20 second: 15,000 per second, teen guna zyada.\n- 100 second: 3,000 per second, yaani har server par 75. Limit 125 hai, aur doosri koshish ke liye 20 second bachte hain.\n- 300 second: 1,000 per second, par kai logon ke liye bahut der.\n\nWait ko double karne se koshishein kam hoti hain, par saath shuru hue clients alag nahi hote. 2 minute me chhe round aate hain, aur unme sirf kareeb 30,000 andar aate hain. Asli client dono karta hai: pehle random wait, phir badhte hue wait, wo bhi random.\n\nJab format ijaazat de, to purane servers ki lines bhi thodi thodi karke kaato.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "20 second me 300,000 matlab 15,000 koshishein per second, aur saare servers milkar 5,000 hi le sakte hain"
+        },
+        {
+          "option": 1,
+          "mistake": "1,000 per second servers ke liye aasan hai, par kai users vaade ke 2 minute se zyada rukte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "har client wahi second ginta hai, isliye sab har baar saath wapas aate hain; ek baar me sirf 5,000 andar aate hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Sabki line ek saath toote to random wait kitna lamba ho?",
+        "back": "Clients ÷ servers ek second me jitne naye connections le sakein, us se lamba, aur vaade ke time se chhota."
+      }
+    }
+  }
+}

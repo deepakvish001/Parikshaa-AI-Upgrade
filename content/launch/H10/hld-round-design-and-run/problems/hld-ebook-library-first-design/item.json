@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-ebook-library-first-design",
+  "version": 1,
+  "title": "First Design for a School E-book Library",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "system-design",
+      "caching",
+      "capacity"
+    ],
+    "patterns": [
+      "capacity-planning",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice between memory for popular files and more file servers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h10",
+      "module": "Rounds that must run",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `0 ≤ searches ≤ 50000`, `1 ≤ opens ≤ 5000`\n- `100 ≤ server_rps ≤ 5000`, `100 ≤ link_mbps ≤ 10000`\n- `1 ≤ books ≤ 10^6`, `1 ≤ book_mb ≤ 50`, `100 ≤ disk_gb ≤ 20000`\n- `1 ≤` rows of `hits` `≤ 8`, `gb` at most 256, `percent` at most 99, both rising\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "searches",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "opens",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "books",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-disk-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the file servers by what they send and forgets that two copies of every book must also fit on their disks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-file-server-may-fail.py"
+      },
+      "expect": "WA",
+      "why": "Counts all file servers as working at the peak, so the loss of one overloads the rest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cache-paid-once.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the cache as if it were bought once; every app server has its own, so a big cache costs that many times more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-biggest-cache.py"
+      },
+      "expect": "WA",
+      "why": "Takes the biggest cache on offer, also when the disks ask for the same number of file servers anyway."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"searches\": 1000, \"opens\": 100, \"server_rps\": 500, \"books\": 100000, \"book_mb\": 5, \"disk_gb\": 500, \"link_mbps\": 1000, \"hits\": [[0, 0], [4, 40], [16, 70]], \"server_price\": 10, \"gb_price\": 1, \"file_price\": 50, \"budget\": 310}\n{\"searches\": 1000, \"opens\": 100, \"server_rps\": 500, \"books\": 100000, \"book_mb\": 5, \"disk_gb\": 500, \"link_mbps\": 1000, \"hits\": [[0, 0], [4, 40], [16, 70]], \"server_price\": 10, \"gb_price\": 1, \"file_price\": 50, \"budget\": 250}\n",
+          "expected": "{\"servers\": 4, \"cache_gb\": 16, \"file_servers\": 3}\nservers:ok disk:ok network:ok cost:ok\nnull\nno design\n",
+          "explanation": "1100 requests need 3 working app servers, so 4. The two copies fill 1000 GB: 2 disks. Without a cache, 4000 megabits a second need 6 working file servers, so 7, and the price is 390. With 16 GB, 1200 need 2 working ones, so 3, at 254. With 4 GB it takes 5, at 306: also right within 310. Nothing holds within 250."
+        },
+        {
+          "input": "1\n{\"searches\": 1000, \"opens\": 100, \"server_rps\": 500, \"books\": 500000, \"book_mb\": 5, \"disk_gb\": 500, \"link_mbps\": 1000, \"hits\": [[0, 0], [4, 40], [16, 70]], \"server_price\": 10, \"gb_price\": 1, \"file_price\": 50, \"budget\": 550}\n",
+          "expected": "{\"servers\": 4, \"cache_gb\": 0, \"file_servers\": 10}\nservers:ok disk:ok network:ok cost:ok\n",
+          "explanation": "Now there are five times as many books: 5000 GB need 10 disks. Ten file servers send 4000 megabits a second with ease, so a cache would only add to the price of 540."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"searches\": 0, \"opens\": 1, \"server_rps\": 100, \"books\": 1, \"book_mb\": 1, \"disk_gb\": 100, \"link_mbps\": 100, \"hits\": [[0, 0]], \"server_price\": 1, \"gb_price\": 1, \"file_price\": 1, \"budget\": 4}\n",
+          "note": "one open a second and one small book: two of each kind are still needed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"searches\": 725, \"opens\": 25, \"server_rps\": 500, \"books\": 75000, \"book_mb\": 7, \"disk_gb\": 350, \"link_mbps\": 1000, \"hits\": [[0, 0]], \"server_price\": 7, \"gb_price\": 1, \"file_price\": 9, \"budget\": 48}\n",
+          "note": "exactly 75%, a full disk, exactly 70%, and the budget met to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"searches\": 300, \"opens\": 50, \"server_rps\": 500, \"books\": 1000, \"book_mb\": 5, \"disk_gb\": 500, \"link_mbps\": 3000, \"hits\": [[0, 0], [2, 50]], \"server_price\": 20, \"gb_price\": 5, \"file_price\": 40, \"budget\": 100}\n",
+          "note": "the budget pays for the servers but not for a spare"
+        },
+        {
+          "input": "1\n{\"searches\": 9000, \"opens\": 200, \"server_rps\": 500, \"books\": 20000, \"book_mb\": 5, \"disk_gb\": 1000, \"link_mbps\": 1000, \"hits\": [[0, 0], [8, 50], [32, 80]], \"server_price\": 10, \"gb_price\": 3, \"file_price\": 40, \"budget\": 860}\n",
+          "note": "many app servers, so each GB of cache is paid many times: more file servers win"
+        },
+        {
+          "input": "1\n{\"searches\": 300, \"opens\": 400, \"server_rps\": 1000, \"books\": 20000, \"book_mb\": 5, \"disk_gb\": 1000, \"link_mbps\": 1000, \"hits\": [[0, 0], [8, 50], [32, 80]], \"server_price\": 10, \"gb_price\": 1, \"file_price\": 40, \"budget\": 360}\n",
+          "note": "few app servers and a hot library: the big cache wins"
+        },
+        {
+          "input": "1\n{\"searches\": 100, \"opens\": 10, \"server_rps\": 1000, \"books\": 1000000, \"book_mb\": 50, \"disk_gb\": 400, \"link_mbps\": 1000, \"hits\": [[0, 0], [8, 50]], \"server_price\": 1000, \"gb_price\": 1000, \"file_price\": 10, \"budget\": 10000}\n",
+          "note": "more disks are needed than may be rented"
+        },
+        {
+          "input": "1\n{\"searches\": 1500, \"opens\": 150, \"server_rps\": 800, \"books\": 150000, \"book_mb\": 6, \"disk_gb\": 400, \"link_mbps\": 1200, \"hits\": [[0, 0], [4, 45], [8, 60], [16, 75]], \"server_price\": 15, \"gb_price\": 2, \"file_price\": 60, \"budget\": 430}\n",
+          "note": "the middle cache brings the network down to what the disks need anyway; the next one is a waste"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "hot"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "disk"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "hot"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "disk"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The number of app servers depends on the requests alone. Work it out first, with one server down.",
+    "The file servers are needed for two reasons: room on the disks, and megabits a second. Count both and see which one asks for more.",
+    "Only the cache sizes in `hits` are worth a look. For each, count the file servers and the price; the cache is paid on every app server."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(servers · gb · file servers)",
+      "space": "O(1)",
+      "summary": "Try every design that the budget can pay for and keep the first that holds. Fine for a small library, but there are over 5 million designs in all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows of hits)",
+      "space": "O(1)",
+      "summary": "Take the fewest app servers that survive a loss. For each cache size of the table, take the larger of the file servers needed for the disk and for the network, and keep the cheapest design."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a cache of popular books not save a single file server?",
+    "back": "When the disks ask for that many file servers anyway: a cache takes away sending, not storage."
+  },
+  "related": [
+    "hld-audiobook-five-times-traffic",
+    "hld-petrol-pump-payment-gateway",
+    "hld-mess-booking-handover"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School e-book library ka pehla design",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `0 ≤ searches ≤ 50000`, `1 ≤ opens ≤ 5000`\n- `100 ≤ server_rps ≤ 5000`, `100 ≤ link_mbps ≤ 10000`\n- `1 ≤ books ≤ 10^6`, `1 ≤ book_mb ≤ 50`, `100 ≤ disk_gb ≤ 20000`\n- `1 ≤` `hits` ki rows `≤ 8`, `gb` zyada se zyada 256, `percent` zyada se zyada 99, dono badhte hue\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "App servers ki ginti sirf requests par nirbhar hai. Use pehle nikaalo, ek server band maan kar.",
+        "File servers do wajah se chahiye: disk par jagah, aur har second ke megabits. Dono gino aur dekho kaun zyada maangta hai.",
+        "Sirf `hits` ke cache sizes dekhne layak hain. Har ek ke liye file servers aur daam gino; cache ka paisa har app server par lagta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budget me aane wala har design aazmao aur pehla jo tike use rakho. Chhoti library ke liye theek hai, par kul 50 lakh se zyada design hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse kam app servers lo jo ek ke jaane par bhi sambhal lein. Table ke har cache size ke liye disk aur network me se jo zyada file servers maange wo lo, aur sabse sasta design rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1100 requests ko 3 chalte app servers chahiye, yaani 4. Do copies 1000 GB leti hain: 2 disks. Cache ke bina har second 4000 megabits bhejne hain: 6 chalte file servers, yaani kul 7, daam 390. 16 GB cache ke saath 1200 megabits bachte hain: 2 chalte file servers, yaani kul 3, daam 254. 4 GB ke saath 5 lagte hain, daam 306: 310 ke andar wo bhi sahi hai. 250 me kuch nahi tikta."
+            },
+            {
+              "explanation": "Ab kitaabein paanch guna hain: 5000 GB ko 10 disks chahiye. Das file servers har second 4000 megabits aaram se bhejte hain, isliye cache lagane se 540 ka daam sirf badhega."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Popular kitaabon ka cache kab ek bhi file server nahi bachata?",
+        "back": "Jab disks waise bhi utne hi file servers maangti hain: cache bhejne ka kaam kam karta hai, storage ka nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-hours-to-text-loan-offer",
+  "version": 1,
+  "title": "Hours to send a loan offer by SMS",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-case-notifications",
+  "tags": {
+    "topics": [
+      "system-design",
+      "estimation"
+    ],
+    "patterns": [
+      "rate-limit",
+      "estimation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Notifications",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "passage": {
+    "id": "hld-notifications-brief",
+    "title": "The bank's message service",
+    "text": "All teams of a bank send push, SMS and mail through one service. A team hands over its messages, they wait in a **queue**, and **workers** pass them on to an outside provider for each channel.\n\n- The bank has 90 lakh (9,000,000) customers.\n- In the app's settings a customer can switch marketing off for any channel. 40% have switched it off for SMS. OTPs cannot be switched off.\n- **Promise 1:** from 5 minutes after the switch, no marketing message goes out to that customer on that channel.\n- **Promise 2:** a customer gets at most 2 marketing messages a day, all teams and all three channels counted together.\n- A marketing campaign is handed over in one go. Its last messages wait in the queue for hours.\n- The SMS provider takes at most 400 SMS **parts** a second from the bank. 100 of these are always kept free for OTPs, even when there are none. The workers are faster than the provider."
+  },
+  "stem": "The bank sends a loan offer once by SMS to every customer who has not switched off marketing for SMS. The text is in Hindi, so each message takes 2 parts. No other marketing goes out, nobody has reached the daily limit, no setting changes, and a message that is not sent uses no parts. How many hours does the provider need, at least, for the whole campaign?",
+  "answer": 10,
+  "tolerance": 0.2,
+  "unit": "hours",
+  "explanation": "1. **Who gets it:** 60% of 9,000,000 = 5,400,000 customers.\n2. **Parts:** 5,400,000 × 2 = 10,800,000.\n3. **Speed for marketing:** 400 − 100 = 300 parts a second.\n4. **Time:** 10,800,000 / 300 = 36,000 s, and 36,000 / 3,600 = **10 hours**.\n\nMore workers would not help: the provider's limit decides. And in 10 hours many customers can change their settings, so an old check is not enough.\n\nThe quick sum \"customers divided by the provider's rate\" forgets that the limit counts parts, and that OTPs have their own share of it.\n\n**If you got another number**\n\n- 7.5: used all 400 parts a second, but 100 are always kept free for OTPs\n- 5: counted one part for each message, but the Hindi text takes 2\n- 16.67: sent to all 90 lakh customers, also to the 40% who switched it off\n- 6.67: took the 40% who switched it off as the ones who get it",
+  "time_target_sec": 150,
+  "solver": "import json\nparts_left = 9_000_000 * (100 - 40) // 100 * 2\nhours = 0\nwhile parts_left > 0:\n    parts_left -= (400 - 100) * 3600\n    hours += 1\nassert parts_left == 0\nprint(json.dumps({\"answer\": hours}))\n",
+  "revision_card": {
+    "front": "How long does a campaign take behind a provider's limit?",
+    "back": "Units to send (parts, not people) divided by the limit minus the share kept for urgent messages."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Loan offer ka SMS bhejne me kitne ghante",
+      "stem": "Bank ek loan offer SMS se ek baar har us customer ko bhejta hai jisne SMS par marketing band nahi ki. Text Hindi me hai, isliye har message 2 parts leta hai. Koi aur marketing nahi jaati, kisi ki din ki limit poori nahi hui, koi setting nahi badalti, aur jo message nahi bheja jaata wo koi part nahi leta. Poore campaign ke liye provider ko kam se kam kitne ghante chahiye?",
+      "passage": {
+        "id": "hld-notifications-brief",
+        "title": "Bank ki message service",
+        "text": "Bank ki saari teams push, SMS aur mail ek hi service se bhejti hain. Team apne messages saunpti hai, wo **queue** me rukte hain, aur **workers** har message ko uske channel ke external provider ko dete hain.\n\n- Bank ke 90 lakh (9,000,000) customers hain.\n- App ki settings me customer kisi bhi channel par marketing band kar sakta hai. 40% ne SMS par band kar rakhi hai. OTP band nahi ho sakta.\n- **Vaada 1:** band karne ke 5 minute baad se us customer ko us channel par koi marketing message nahi jaata.\n- **Vaada 2:** ek customer ko din me zyada se zyada 2 marketing messages milte hain, saari teams aur teeno channels milakar.\n- Marketing campaign ek saath saunpa jaata hai. Uske aakhri messages queue me ghanton rukte hain.\n- SMS provider bank se ek second me zyada se zyada 400 SMS **parts** leta hai. Inme se 100 hamesha OTP ke liye khaali rakhe jaate hain, chahe koi OTP na ho. Workers provider se tez hain."
+      },
+      "unit": "ghante",
+      "explanation": "1. **Kisko milega:** 9,000,000 ka 60% = 5,400,000 customers.\n2. **Parts:** 5,400,000 × 2 = 10,800,000.\n3. **Marketing ki speed:** 400 − 100 = 300 parts ek second me.\n4. **Samay:** 10,800,000 / 300 = 36,000 s, aur 36,000 / 3,600 = **10 ghante**.\n\nAur workers lagane se fayda nahi: provider ki limit hi tay karti hai. Aur 10 ghante me bahut se customers apni settings badal sakte hain, isliye purani jaanch kaafi nahi.\n\n\"Customers ko provider ke rate se bhaag do\" wala jaldi ka hisaab bhool jaata hai ki limit parts ginti hai, aur usme OTP ka apna hissa hai.\n\n**Agar tumhara number alag aaya**\n\n- 7.5: ek second ke saare 400 parts le liye, par 100 hamesha OTP ke liye khaali rehte hain\n- 5: har message ka ek hi part gina, par Hindi text 2 leta hai\n- 16.67: saare 90 lakh customers ko bheja, un 40% ko bhi jinhone band kar rakha hai\n- 6.67: jin 40% ne band kiya hai unhi ko paane wala maan liya",
+      "revision_card": {
+        "front": "Provider ki limit ke peeche campaign kitna samay leta hai?",
+        "back": "Bhejne ki units (log nahi, parts) ko us limit se bhaag do jisme se zaroori messages ka hissa ghat chuka ho."
+      }
+    }
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-ration-shops-second-region",
+  "version": 1,
+  "title": "Move the Ration Shops to the Second Region",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "failover",
+      "health-checks"
+    ],
+    "patterns": [
+      "failover",
+      "hysteresis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of failover with a hold time against flapping.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h7",
+      "module": "Failover and degradation in code",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `slow bad_for good_for hold`. Every other line is `<now> <home> <second>`, one round of checks: milliseconds, or `x` for no answer.",
+  "output_format": "For each round, a line with `now` and the serving region, and the word `moved` if it is not the region of the round before (`home` before the first round).",
+  "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ slow ≤ 5000`, `1 ≤ bad_for, good_for, hold ≤ 10000`\n- `0 ≤ now ≤ 10^6`, milliseconds from 1 to 9999",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 3001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "slow",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "bad_for",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "good_for",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "hold",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one round.",
+    "ties": "If the rules for escape and return both hold, they name the same region, `home`; it is one move."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-back-without-hold.py"
+      },
+      "expect": "WA",
+      "why": "Returns as soon as `home` has been good long enough and forgets the last move, so a region that is ill every few minutes drags the shops to and fro."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hold-blocks-escape.py"
+      },
+      "expect": "WA",
+      "why": "Lets the hold stop every move, so the shops stay in a dead region although the other one answers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-into-a-dead-region.py"
+      },
+      "expect": "WA",
+      "why": "Leaves an ill region without looking at the other one, so with both ill the traffic swings between two dead places."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-bad-check-moves.py"
+      },
+      "expect": "WA",
+      "why": "Escapes at the first bad check, so one lost packet makes every shop log in again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slow-is-fine.py"
+      },
+      "expect": "WA",
+      "why": "Calls only a missing answer bad, so a region that needs many seconds for each bill keeps the traffic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\n300 20 30 60\n0 120 90\n10 x 90\n20 450 95\n30 x 100\n40 200 90\n70 210 90\n80 x 90\n90 180 90\n110 190 90\n120 170 90\n",
+          "expected": "0 home\n10 home\n20 home\n30 second moved\n40 second\n70 second\n80 second\n90 second\n110 second\n120 home moved\n",
+          "explanation": "`home` is bad from 10 to 30, 20 seconds: escape. At 70 it has been good for 30, but only 40 of the 60 seconds of hold have passed. The bad check at 80 starts its count anew; at 120 it has been good since 90 and the move is 90 seconds old."
+        },
+        {
+          "input": "9\n200 10 20 100\n5 x 201\n15 x x\n25 x 200\n30 x x\n40 201 x\n45 150 x\n50 150 150\n150 150 150\n",
+          "expected": "5 home\n15 home\n25 second moved\n30 second\n40 second\n45 home moved\n50 home\n150 home\n",
+          "explanation": "At 15 `home` has been bad for 10 seconds, but `second` is bad too, so nothing moves until 25. `second` is bad from 30 on. At 45 `home` answers again, and the escape does not ask for the hold, which would last until 125."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1 1\n0 x x\n",
+          "note": "one round, both bad"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n100 10 7 30\n0 101 100\n9 101 100\n10 101 100\n11 100 100\n17 100 100\n18 100 100\n39 100 100\n40 100 100\n",
+          "note": "one second before each limit, and exactly at it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n50 6 5 5\n0 x 10\n4 x 10\n5 50 10\n6 x 10\n11 x 10\n12 x 10\n13 x 10\n",
+          "note": "a single good check starts the bad run anew"
+        },
+        {
+          "input": "8\n50 5 5 5\n0 x x\n10 x x\n50 x 60\n90 x 51\n95 x 50\n96 x x\n200 x x\n",
+          "note": "both ill for a long time, then the other one answers first"
+        },
+        {
+          "input": "9\n80 4 50 1000\n0 x 20\n4 x 20\n5 x x\n8 x x\n9 10 x\n10 10 10\n20 x 10\n24 x 10\n",
+          "note": "second falls ill inside the hold: escape at once to a home that has just come back"
+        },
+        {
+          "input": "8\n80 10 5 40\n0 x 20\n10 x 20\n11 20 20\n20 20 20\n30 20 x\n39 20 20\n50 20 20\n",
+          "note": "home is well for long, second is ill: the return must wait for the hold, the escape must not"
+        },
+        {
+          "input": "6\n80 3 1 1\n0 80 x\n5 80 x\n10 80 80\n15 81 x\n20 81 x\n",
+          "note": "home is good at first and was never left: no move at all"
+        },
+        {
+          "input": "7\n90 5 100 100\n0 x 10\n3 x 10\n6 x x\n7 x 10\n8 x 10\n9 10 10\n",
+          "note": "the serving region is bad for long, but the other is good only in the round after"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          200,
+          10,
+          15,
+          30,
+          "flap"
+        ],
+        [
+          2,
+          60,
+          200,
+          8,
+          10,
+          25,
+          "both"
+        ],
+        [
+          3,
+          60,
+          500,
+          15,
+          20,
+          40,
+          "calm"
+        ],
+        [
+          4,
+          80,
+          100,
+          5,
+          10,
+          60,
+          "both"
+        ],
+        [
+          5,
+          80,
+          100,
+          6,
+          5,
+          30,
+          "flap"
+        ],
+        [
+          6,
+          80,
+          300,
+          12,
+          30,
+          20,
+          "flap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          3000,
+          800,
+          30,
+          60,
+          300,
+          "both"
+        ],
+        [
+          8,
+          3000,
+          400,
+          15,
+          40,
+          120,
+          "flap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          2000,
+          250,
+          10,
+          8,
+          90,
+          "flap"
+        ],
+        [
+          10,
+          2000,
+          250,
+          9,
+          25,
+          200,
+          "both"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each region write down two things after every round: is it good or bad, and since when?",
+    "A time of start changes only when the kind of check changes. A second bad check does not start the run again.",
+    "Two moves with two different needs: one is an emergency and asks only that the other region answers now, the other is a wish and can wait."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per round",
+      "space": "O(q)",
+      "summary": "Keep all rounds and walk back through them to find how long each region has been as it is. Right, but a quiet month makes the walk long."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per round",
+      "space": "O(1)",
+      "summary": "For each region its present kind and the second it began, plus the serving region and the second of the last move."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Failover must be quick and must not flap. Which move waits for the hold time and which does not?",
+    "back": "The return to a region that has recovered waits: a good run and the hold. The escape from an ill region waits only for its bad run and for the other region to be good now."
+  },
+  "related": [
+    "hld-milk-cold-room-heartbeats",
+    "hld-admit-card-rolling-release"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ration shops ko doosre region par bhejo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `slow bad_for good_for hold` hai. Baaki har line `<now> <home> <second>` hai, checks ka ek round: milliseconds, ya jawab na milne par `x`.",
+      "output_format": "Har round ke liye ek line: `now` aur serve karta region, aur shabd `moved` agar wo pichhle round ka region nahi hai (pehle round se pehle `home`).",
+      "constraints": "- `2 ≤ q ≤ 3001`\n- `1 ≤ slow ≤ 5000`, `1 ≤ bad_for, good_for, hold ≤ 10000`\n- `0 ≤ now ≤ 10^6`, milliseconds 1 se 9999 tak",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek round hamesha hota hai.",
+        "ties": "Agar escape aur return dono ke niyam sach hon, to dono ek hi region kehte hain, `home`; wo ek hi move hai."
+      },
+      "hints": [
+        "Har round ke baad har region ke liye ye likho: wo good hai ya bad, aur kab se?",
+        "Shuru hone ka samay sirf tab badalta hai jab check ki kism badalti hai. Agla bad check run ko phir se shuru nahi karta.",
+        "Dono moves ki zaroorat alag hai: escape emergency hai aur sirf itna maangta hai ki doosra region abhi jawab de, return ek ichchha hai aur ruk sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare rounds rakho aur peeche chal kar dekho ki har region kab se aisa hai. Sahi hai, par shaant mahine me ye chaal lambi ho jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har region ki abhi ki kism aur wo second jab wo shuru hui, saath me serve karta region aur aakhri move ka second."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`home` 10 se 30 tak bad hai, 20 seconds: escape. 70 par use good hue 30 seconds ho gaye, par hold ke 60 me se 40 seconds hi beete hain. 80 ka bad check uski ginti phir shuru karta hai; second 90 se wo phir good hai, isliye 120 par `home` par wapas jaate hain; move 90 seconds purana hai."
+            },
+            {
+              "explanation": "15 par `home` 10 seconds se bad hai, par `second` bhi bad hai, isliye 25 tak kuch nahi hilta. `second` 30 se bad hai. 45 par `home` phir jawab deta hai, aur escape hold ka intezaar nahi karta, jo 125 tak chalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Failover tez hona chahiye aur flapping nahi honi chahiye. Kaunsa move hold time ka intezaar karta hai aur kaunsa nahi?",
+        "back": "Theek ho chuke region par return intezaar karta hai: good run aur hold. Bimaar region se escape sirf uske bad run aur doosre region ke abhi good hone ka intezaar karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-pharmacy-forty-shop-check",
+  "version": 1,
+  "title": "One medicine, forty shops to ask",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-slow-and-tail",
+  "tags": {
+    "topics": [
+      "system-design",
+      "latency",
+      "probability"
+    ],
+    "patterns": [
+      "fan-out",
+      "tail-latency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h4",
+      "module": "Slow, and the slowest one in a hundred",
+      "position": 2
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A pharmacy counter app shows where a medicine is in stock. For each page it asks 40 shops at the same time and waits for all 40 answers. Each call has a 1% chance of taking longer than 500 ms, and the calls are independent of each other. What percent of pages have at least one call longer than 500 ms? Round to one decimal place.",
+  "answer": 33.1,
+  "tolerance": 1.324,
+  "unit": "percent of pages",
+  "explanation": "Count the good pages first, because a good page is simple: all 40 calls are quick.\n\n1. One call is quick with chance 0.99.\n2. The calls are independent, so all 40 are quick with chance 0.99^40 ≈ 0.669.\n3. The rest have at least one slow call: 1 − 0.669 = 0.331, so **33.1%**.\n\nA delay that is rare for one shop meets 1 page in 3. This is why a page that asks many places needs each of them to be good far beyond its p99. To keep slow pages at 1%, each call could be slow only about 0.025% of the time.\n\nIn real systems calls are often not independent: a shared network makes them slow together, and then the share is different.\n\n**If you got another number**\n\n- 40: added 1% forty times; pages with two or more slow calls are then counted more than once\n- 1: took the share for one call as the share for a whole page\n- 66.9: this is the share of pages with no slow call; it still has to be taken from 100",
+  "time_target_sec": 150,
+  "solver": "import json\nfrom math import comb\nshare = sum(comb(40, k) * 0.01 ** k * 0.99 ** (40 - k) for k in range(1, 41))\nprint(json.dumps({\"answer\": round(100 * share, 1)}))\n",
+  "revision_card": {
+    "front": "A page waits for n independent calls, each slow with chance p. How many pages are slow?",
+    "back": "1 − (1 − p)^n. With p = 1% and n = 40 it is about 33%."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dawa, chaalees dukaanon se sawaal",
+      "stem": "Pharmacy counter ka ek app dikhata hai ki dawa kis dukaan me hai. Har page ke liye wo ek saath 40 dukaanon se poochta hai aur saare 40 jawabon ka intezaar karta hai. Har call ke 500 ms se zyada lene ka chance 1% hai, aur calls ek doosre se independent hain. Kitne percent pages me kam se kam ek call 500 ms se lambi hogi? Ek decimal tak round karo.",
+      "unit": "percent pages",
+      "explanation": "Pehle achhe pages gino, kyunki achha page seedha hai: saari 40 calls tez.\n\n1. Ek call ke tez hone ka chance 0.99 hai.\n2. Calls independent hain, isliye saari 40 tez hone ka chance 0.99^40 ≈ 0.669.\n3. Baaki me kam se kam ek dheemi call hai: 1 − 0.669 = 0.331, yaani **33.1%**.\n\nJo deri ek dukaan ke liye kam hoti hai, wo 3 me se 1 page ko milti hai. Isliye jo page bahut jagah poochta hai, use har jagah p99 se bhi kaafi aage tak achhi chahiye. Dheeme pages 1% par rakhne hon, to har call sirf lagbhag 0.025% baar dheemi ho sakti hai.\n\nAsli systems me calls aksar independent nahi hotin: saajha network unhe ek saath dheema karta hai, aur tab hissa alag hota hai.\n\n**Agar tumhara number alag aaya**\n\n- 40: 1% ko chaalees baar jod diya; jis page me do ya zyada dheemi calls hain wo ek se zyada baar gina gaya\n- 1: ek call ka hissa hi poore page ka hissa maan liya\n- 66.9: ye un pages ka hissa hai jinme koi dheemi call nahi; ise abhi 100 me se ghatana hai",
+      "revision_card": {
+        "front": "Page n independent calls ka intezaar karta hai, har ek ke dheeme hone ka chance p. Kitne pages dheeme?",
+        "back": "1 − (1 − p)^n. p = 1% aur n = 40 par lagbhag 33%."
+      }
+    }
+  }
+}

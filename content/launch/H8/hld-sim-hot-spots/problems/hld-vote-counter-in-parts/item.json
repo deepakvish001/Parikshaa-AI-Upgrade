@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-vote-counter-in-parts",
+  "version": 1,
+  "title": "Split the Vote Counter of a Talent Show",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "counters",
+      "hot-keys"
+    ],
+    "patterns": [
+      "sharded-counter",
+      "write-batching",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common idea of a counter split into parts, with sums held back for a moment.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Hot keys and skew",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the four needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 15`\n- `1 ≤ votes ≤ 100000`, `1 ≤ servers ≤ 500`\n- `1 ≤ write_ms ≤ 50`, `1 ≤ read_ms ≤ 50`\n- `100 ≤ max_age_ms ≤ 10000`, `0 ≤ max_loss ≤ 10000`\n- prices from 1 to 1000, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 15,
+      "note": "cases"
+    },
+    {
+      "name": "votes",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "servers",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "max_age_ms",
+      "type": "int",
+      "min": 100,
+      "max": 10000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "ties": "A need that is met exactly holds.",
+    "no_answer": "Return None when no design holds all four needs.",
+    "multiple_answers": "Any design that holds all four needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-vote-its-own-write.py"
+      },
+      "expect": "WA",
+      "why": "Splits the counter but never holds votes back, so it buys parts for writes that a short pause would have joined."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hold-as-long-as-allowed.py"
+      },
+      "expect": "WA",
+      "why": "Holds votes back as long as the loss permits, and leaves too little of the age for the refresh, so the readers wear the parts out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-readers-load.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the writes on a part; each round of the readers visits every part too, however many parts there are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-reader-for-all-parts.py"
+      },
+      "expect": "WA",
+      "why": "Lets a single reader walk through all parts, so a counter with many parts is summed too slowly for the screen."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"votes\": 6000, \"servers\": 50, \"write_ms\": 5, \"read_ms\": 20, \"max_age_ms\": 1000, \"max_loss\": 25, \"part_price\": 40, \"reader_price\": 30, \"budget\": 110}\n{\"votes\": 6000, \"servers\": 50, \"write_ms\": 5, \"read_ms\": 20, \"max_age_ms\": 1000, \"max_loss\": 0, \"part_price\": 40, \"reader_price\": 30, \"budget\": 270}\n",
+          "expected": "{\"parts\": 2, \"readers\": 1, \"hold_ms\": 200, \"refresh_ms\": 700}\nbusy:ok age:ok loss:ok cost:ok\nnull\nno design\n",
+          "explanation": "6000 votes as single writes would need 30000 ms of work a second. Held for 200 ms, 50 servers make 250 writes, 625 ms on each of 2 parts, and the rounds add 28.6 ms. The age is 200 + 700 + 40 = 940 and a crash loses 24 votes. When no vote may be lost, about 45 parts are needed, and 270 does not pay for them."
+        },
+        {
+          "input": "1\n{\"votes\": 2000, \"servers\": 50, \"write_ms\": 5, \"read_ms\": 20, \"max_age_ms\": 600, \"max_loss\": 0, \"part_price\": 40, \"reader_price\": 30, \"budget\": 700}\n",
+          "expected": "{\"parts\": 16, \"readers\": 2, \"hold_ms\": 0, \"refresh_ms\": 400}\nbusy:ok age:ok loss:ok cost:ok\n",
+          "explanation": "No vote may be lost, so all 2000 are written one by one: 10000 ms of work, 625 on each of 16 parts. With 1 reader a round takes 320 ms and leaves 280 for the refresh, so 200 as a multiple of 100. That adds 100 ms, and 725 is over 700. 2 readers need 160 ms, the refresh gets 400, and 625 + 50 = 675 holds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"votes\": 1, \"servers\": 1, \"write_ms\": 1, \"read_ms\": 1, \"max_age_ms\": 101, \"max_loss\": 0, \"part_price\": 1, \"reader_price\": 1, \"budget\": 2}\n{\"votes\": 1, \"servers\": 1, \"write_ms\": 1, \"read_ms\": 1, \"max_age_ms\": 100, \"max_loss\": 0, \"part_price\": 1, \"reader_price\": 1, \"budget\": 9}\n",
+          "note": "one vote a second; an age of 101 ms is just enough for a refresh and a round, 100 is not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"votes\": 2000, \"servers\": 20, \"write_ms\": 6, \"read_ms\": 20, \"max_age_ms\": 420, \"max_loss\": 20, \"part_price\": 10, \"reader_price\": 5, \"budget\": 15}\n",
+          "note": "exactly 700 ms busy, exactly the age, exactly the loss and exactly the budget"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"votes\": 3000, \"servers\": 30, \"write_ms\": 4, \"read_ms\": 10, \"max_age_ms\": 900, \"max_loss\": 0, \"part_price\": 30, \"reader_price\": 20, \"budget\": 560}\n",
+          "note": "not one vote may be lost: every vote is a write, and only parts help"
+        },
+        {
+          "input": "1\n{\"votes\": 500, \"servers\": 300, \"write_ms\": 5, \"read_ms\": 10, \"max_age_ms\": 500, \"max_loss\": 1, \"part_price\": 30, \"reader_price\": 20, \"budget\": 140}\n",
+          "note": "so many app servers that short holds make more writes than the votes themselves"
+        },
+        {
+          "input": "1\n{\"votes\": 5000, \"servers\": 10, \"write_ms\": 5, \"read_ms\": 50, \"max_age_ms\": 460, \"max_loss\": 5000, \"part_price\": 30, \"reader_price\": 20, \"budget\": 50}\n",
+          "note": "the refresh wears the parts out unless it gets most of the age"
+        },
+        {
+          "input": "1\n{\"votes\": 8000, \"servers\": 200, \"write_ms\": 4, \"read_ms\": 20, \"max_age_ms\": 600, \"max_loss\": 0, \"part_price\": 10, \"reader_price\": 30, \"budget\": 640}\n",
+          "note": "many parts, summed in time only by several readers"
+        },
+        {
+          "input": "1\n{\"votes\": 90000, \"servers\": 100, \"write_ms\": 5, \"read_ms\": 5, \"max_age_ms\": 300, \"max_loss\": 3, \"part_price\": 1, \"reader_price\": 5, \"budget\": 120}\n",
+          "note": "the votes need more than the 100 parts there may be"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "small",
+          "loose"
+        ],
+        [
+          4,
+          4,
+          "small",
+          "reads"
+        ],
+        [
+          5,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small",
+          "reads"
+        ],
+        [
+          7,
+          4,
+          "small",
+          "loose"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          15,
+          "large",
+          "mix"
+        ],
+        [
+          9,
+          15,
+          "large",
+          "loose"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          15,
+          "large",
+          "reads"
+        ],
+        [
+          11,
+          15,
+          "large",
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Holding votes and refreshing seldom both make the parts less busy. Which need stops you from doing both as long as you like?",
+    "Take the parts, the readers and the hold as chosen. Which `refresh_ms` is then the best, and why is no other worth a look?",
+    "Loop over parts, readers and hold. Give all that is left of `max_age_ms` to the refresh, rounded down to a multiple of 100, and test `busy`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(parts · readers · holds · refreshes)",
+      "space": "O(1)",
+      "summary": "Try each split that the budget pays for with every hold and every refresh, and ask the simulator each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(parts · readers · holds)",
+      "space": "O(1)",
+      "summary": "For given parts, readers and hold, the longest refresh that the age allows is the best one, because it only makes the parts less busy. So one loop falls away, and the rest is tried completely."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A counter gets more writes than one row can take. Which three moves help, and what does each cost?",
+    "back": "Split it into parts (the sum takes longer), let servers write sums (a crash loses the held votes), and make the total less often (the screen is older)."
+  },
+  "related": [
+    "hld-copies-for-topper-pages",
+    "hld-notice-push-or-pull"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Talent show ka vote counter baanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir chaaron zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 15`\n- `1 ≤ votes ≤ 100000`, `1 ≤ servers ≤ 500`\n- `1 ≤ write_ms ≤ 50`, `1 ≤ read_ms ≤ 50`\n- `100 ≤ max_age_ms ≤ 10000`, `0 ≤ max_loss ≤ 10000`\n- prices 1 se 1000, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "ties": "Jo zaroorat theek hadd par poori ho wo tikti hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo chaaron zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design chaaron zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Votes ko rokna aur refresh kam karna, dono parts ko kam busy karte hain. Kaunsi zaroorat dono ko man chaha lamba karne se rokti hai?",
+        "Parts, readers aur hold ko tay maan lo. Tab kaunsa `refresh_ms` sabse achha hai, aur koi doosra dekhne layak kyun nahi?",
+        "Parts, readers aur hold par loop chalao. `max_age_ms` me se jo bacha wo sab refresh ko do, 100 ke multiple tak neeche round karke, aur `busy` jaancho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budget me aane wale har split ko har hold aur har refresh ke saath aazmao, aur har baar simulator se poocho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Parts, readers aur hold tay hon to age jitna lamba refresh deti hai wahi sabse achha hai, kyunki wo parts ko sirf kam busy karta hai. Isliye ek loop hat jaata hai, aur baaki sab poora aazmaya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "6000 votes alag-alag writes hon to har second 30000 ms ka kaam hai. 200 ms rokne par 50 servers 250 writes karte hain, yaani 2 parts me har ek par 625 ms. Reads se 28.6 ms aur lagte hain. Age 200 + 700 + 40 = 940 hai aur crash me 24 votes jaate hain. Jab ek bhi vote nahi kho sakta, tab lagbhag 45 parts chahiye, jo 270 me nahi aate."
+            },
+            {
+              "explanation": "Ek bhi vote nahi kho sakta, isliye saare 2000 ek-ek karke likhe jaate hain: 10000 ms ka kaam, 16 parts me har ek par 625. 1 reader ho to round 320 ms leta hai aur refresh ke liye 280 bachte hain, yaani 100 ka multiple rakhne par 200. Isse har part par 100 ms aur lagte hain, aur 725 hadd 700 se zyada hai. 2 readers ko 160 ms chahiye, refresh ko 400 milta hai, aur 625 + 50 = 675 tikta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek counter par itne writes hain jo ek row nahi le sakti. Kaunse teen kadam madad karte hain, aur har ek ka daam kya hai?",
+        "back": "Use parts me baanto (jod nikaalne me der), servers ek saath jod likhein (crash par roke hue votes gaye), aur total kam baar banao (screen purani)."
+      }
+    }
+  }
+}

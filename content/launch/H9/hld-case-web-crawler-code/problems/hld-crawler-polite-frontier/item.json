@@ -1,0 +1,455 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-crawler-polite-frontier",
+  "version": 1,
+  "title": "Which Page the Archive Fetches Next",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "crawler",
+      "queues"
+    ],
+    "patterns": [
+      "frontier",
+      "priority-queue",
+      "politeness"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a crawler's frontier with a delay for each server.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "A web crawler",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `gap deep limit`. Then come the `host <site> <machine>` lines, one for each site. Every other line is `add <url> <priority> <depth>`, `take <now>`, `ok <now>` or `busy <now>`. The last two end the fetch of the page that has been out the longest; the program skips them when no page is out.",
+  "output_format": "For each `add`, the word it returned. For each `take`, the url, or `-` for `None`.",
+  "constraints": "- `3 ≤ q ≤ 2001`, at most 60 sites\n- `1 ≤ gap ≤ 100`, `0 ≤ deep ≤ 20`, `1 ≤ limit ≤ 1000`\n- `0 ≤ priority ≤ 9`, `0 ≤ depth ≤ 30`, `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 3,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "deep",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "priority",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    },
+    {
+      "name": "depth",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one `add` or `take`.",
+    "ties": "Among pages of the same priority the one queued first is taken. Lines with the same time happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pause-for-each-site.py"
+      },
+      "expect": "WA",
+      "why": "Keeps queue and pause by site name, so all the sites of one shared machine ask it at the same time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-the-best-page.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the best page of all and lets the worker go empty when that page's machine is not free, though other machines are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-a-deep-url.py"
+      },
+      "expect": "WA",
+      "why": "Marks a url as seen even when it was refused as too deep, so a good page is lost when a shorter way to it is found later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busy-page-goes-to-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Puts a page that met a busy machine behind the others of its priority, so it loses its old place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pause-starts-at-the-take.py"
+      },
+      "expect": "WA",
+      "why": "Counts the pause from the moment the page was handed out, so a slow machine is asked again the moment it answers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\n3 2 5\nhost school.in m1\nhost gram.in m2\nadd school.in/fees 5 1\nadd school.in/home 9 0\nadd gram.in/map 1 0\nadd school.in/fees 7 1\nadd school.in/old 8 3\ntake 0\ntake 0\ntake 1\nok 4\ntake 6\ntake 7\n",
+          "expected": "queued\nqueued\nqueued\nseen\ndeep\nschool.in/home\ngram.in/map\n-\n-\nschool.in/fees\n",
+          "explanation": "At 0 `school.in/home` has the highest priority. Machine `m1` is then not free, so the second worker gets `gram.in/map`. The fetch of `school.in/home` ends at 4, and with a pause of 3 its machine is free from 7 on."
+        },
+        {
+          "input": "20\n2 1 3\nhost a.in m1\nhost b.in m1\nhost c.in m2\nadd a.in/x 5 2\nadd a.in/y 5 1\nadd b.in/z 5 0\nadd a.in/x 5 1\nadd a.in/v 1 1\nadd a.in/w 9 1\ntake 0\ntake 0\nbusy 3\ntake 6\ntake 7\nok 8\ntake 9\ntake 10\nok 10\ntake 12\n",
+          "expected": "deep\nqueued\nqueued\nqueued\nqueued\nfull\na.in/y\n-\n-\na.in/y\n-\nb.in/z\na.in/x\n",
+          "explanation": "`a.in/x` was too deep at first and is queued when it comes by a shorter way. Sites `a.in` and `b.in` share `m1`, so nothing is free at the second `take`. After `busy` at 3 the pause is 4: `m1` is free from 7 on, and `a.in/y` is still first among equals. After `ok` at 8 the pause is 2 again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0 1\nhost a.in m1\ntake 0\n",
+          "note": "one site and an idle worker with nothing to do"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "14\n5 2 2\nhost a.in m1\nadd a.in/p 1 2\nadd a.in/q 1 3\nadd a.in/q 1 2\nadd a.in/r 1 0\nadd a.in/p 1 0\ntake 0\nok 0\ntake 4\ntake 5\nok 9\ntake 100\ntake 100\n",
+          "note": "depth and limit exactly met, and the pause one second short and just over"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "21\n1 3 9\nhost a.in m1\nadd a.in/p 4 0\nadd a.in/q 4 0\ntake 0\nbusy 0\ntake 2\nbusy 2\ntake 6\nbusy 6\ntake 13\ntake 14\nbusy 14\ntake 21\ntake 22\nok 22\ntake 22\ntake 23\nbusy 23\ntake 24\ntake 25\n",
+          "note": "the pause doubles only up to 8 times the gap, and one good fetch sets it back"
+        },
+        {
+          "input": "13\n2 5 9\nhost a.in m1\nadd a.in/one 3 0\nadd a.in/two 3 0\ntake 0\nadd a.in/three 3 0\nbusy 5\ntake 9\nok 9\ntake 11\nok 11\ntake 13\ntake 13\n",
+          "note": "a busy page keeps its place, also before pages queued while it was out"
+        },
+        {
+          "input": "12\n1 1 2\nhost a.in m1\nhost b.in m1\nadd a.in/p 1 0\nadd a.in/q 1 0\nadd a.in/r 1 0\nadd a.in/p 1 0\nadd a.in/p 1 2\ntake 0\nok 1\nadd a.in/p 9 0\nadd b.in/p 1 1\n",
+          "note": "a full site still says seen for its old urls, and deep comes before both"
+        },
+        {
+          "input": "16\n4 5 9\nhost a.in m1\nhost b.in m1\nhost c.in m1\nhost d.in m2\nadd a.in/p 9 0\nadd b.in/p 8 0\nadd c.in/p 7 0\nadd d.in/p 0 0\ntake 0\ntake 0\ntake 0\nok 2\ntake 5\ntake 6\ntake 6\n",
+          "note": "three sites on one machine, one on another: the second worker goes to the other"
+        },
+        {
+          "input": "10\n3 5 9\nhost a.in m1\nok 0\nbusy 1\nadd a.in/p 5 0\ntake 1\nok 1\nok 2\ntake 4\nbusy 5\n",
+          "note": "ends with nobody out are skipped"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          3,
+          2,
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          50,
+          4,
+          2,
+          3,
+          3,
+          6,
+          "busy"
+        ],
+        [
+          3,
+          60,
+          3,
+          3,
+          2,
+          2,
+          4,
+          "trap"
+        ],
+        [
+          4,
+          60,
+          5,
+          3,
+          4,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          70,
+          4,
+          3,
+          1,
+          2,
+          8,
+          "busy"
+        ],
+        [
+          6,
+          80,
+          6,
+          2,
+          3,
+          3,
+          5,
+          "trap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          2000,
+          40,
+          12,
+          6,
+          8,
+          60,
+          "mix"
+        ],
+        [
+          8,
+          2000,
+          60,
+          25,
+          20,
+          12,
+          40,
+          "busy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          1500,
+          12,
+          2,
+          5,
+          3,
+          200,
+          "busy"
+        ],
+        [
+          10,
+          1500,
+          8,
+          5,
+          3,
+          6,
+          100,
+          "trap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two sites on one machine share one pause. What is the key of each thing you store: the url, the site or the machine?",
+    "The best page of all may belong to a machine that is not free. A worker must not wait for it while another machine is free.",
+    "Keep a small heap of waiting pages for each machine and the time it is free from. In `take`, compare only the tops of the heaps of free machines."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "Keep one flat list of pages and a log of all takes and ends. For each question read the log again to learn which machines are free, then look through all pages."
+    },
+    {
+      "name": "optimal",
+      "time": "O(M + log q) per take, for M machines",
+      "space": "O(q)",
+      "summary": "A heap of waiting pages and a free time for each machine. An idle worker compares only the best page of every free machine."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a crawler's frontier keep for each server machine?",
+    "back": "The waiting pages by priority and the time from which it may be asked again. An idle worker takes the best page among free machines; seen, too deep and over the site's limit never get in."
+  },
+  "related": [
+    "hld-jobs-with-leases",
+    "hld-suggestions-that-fade"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Archive agla page kaunsa laaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `gap deep limit` hai. Phir `host <site> <machine>` lines aati hain, har site ke liye ek line. Baaki har line `add <url> <priority> <depth>`, `take <now>`, `ok <now>` ya `busy <now>` hai. Aakhri dono us page ka fetch khatam karti hain jo sabse lambe samay se out hai; koi page out na ho to program unhe chhod deta hai.",
+      "output_format": "Har `add` ke liye uska lautaya hua shabd. Har `take` ke liye url, ya `None` ke liye `-`.",
+      "constraints": "- `3 ≤ q ≤ 2001`, zyada se zyada 60 sites\n- `1 ≤ gap ≤ 100`, `0 ≤ deep ≤ 20`, `1 ≤ limit ≤ 1000`\n- `0 ≤ priority ≤ 9`, `0 ≤ depth ≤ 30`, `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `add` ya `take` hamesha hota hai.",
+        "ties": "Same priority ke pages me jo pehle queue hua wo liya jaata hai. Same samay wali lines diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Ek machine ki do sites ka pause saajha hai. Jo bhi tum rakhte ho uski key kya hai: url, site ya machine?",
+        "Sabse achha page aisi machine ka ho sakta hai jo free nahi hai. Doosri machine free ho to worker ko uska intezaar nahi karna chahiye.",
+        "Har machine ke liye intezaar karte pages ka chhota heap rakho aur wo samay jab se wo free hai. `take` me sirf free machines ke heaps ke top milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pages ki ek seedhi list aur saare take aur end ka log rakho. Har sawaal par log phir padho ki kaunsi machines free hain, phir saare pages dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har machine ke liye intezaar karte pages ka heap aur free hone ka samay. Khaali worker sirf har free machine ka sabse achha page milata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0 par `school.in/home` ki priority sabse badi hai. Ab machine `m1` free nahi, isliye doosre worker ko `gram.in/map` milta hai. `school.in/home` ka fetch 4 par khatam hota hai, aur 3 ke pause ke saath uski machine 7 se free hai."
+            },
+            {
+              "explanation": "`a.in/x` pehle bahut deep tha aur chhote raaste se aane par queue hota hai. Sites `a.in` aur `b.in` ek hi `m1` par hain, isliye doosre `take` par kuch free nahi. 3 par `busy` ke baad pause 4 hai: `m1` 7 se free hai, aur `a.in/y` barabar walon me ab bhi pehla hai. 8 par `ok` ke baad pause phir 2 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Crawler ka frontier har server machine ke liye kya rakhta hai?",
+        "back": "Intezaar karte pages priority ke kram me, aur wo samay jab se use phir poocha ja sakta hai. Khaali worker free machines ka sabse achha page leta hai; seen, bahut deep aur site ki limit se zyada andar aate hi nahi."
+      }
+    }
+  }
+}

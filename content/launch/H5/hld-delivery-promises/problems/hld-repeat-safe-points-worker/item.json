@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-repeat-safe-points-worker",
+  "version": 1,
+  "title": "A worker that can take a repeat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-delivery-promises",
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "idempotency"
+    ],
+    "patterns": [
+      "idempotent-consumer",
+      "transaction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Delivery promises",
+      "position": 3
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-sweet-shop-points",
+    "title": "Points on every bill",
+    "text": "A chain of 140 sweet shops keeps a points balance for every customer card.\n\n- Each bill puts 1 message on a queue: `bill_id` (never used for another bill), `customer_id` (1 for each card), `shop_id` and `change`, such as `+40` or `-200`.\n- 12 workers read the queue, and the next message goes to any free worker. The worker commits the change to the balance in the points database, then acknowledges the message. It keeps nothing on its own disk.\n- The queue deletes a message when it is acknowledged. If no acknowledgement comes within 30 seconds, it gives the message out again. It gives out a message at most 5 times; what happens after the 5th failure is not decided yet.\n- At the evening peak 300 messages arrive each second. One worker finishes 40 messages a second.\n- A family shares one card, so 2 shops may bill the same card in the same minute.\n- The chain promises that every bill counts exactly once in the balance. A delay of a few minutes is fine. Nothing compares bills with balances later, and most customers never check their points."
+  },
+  "stem": "The worker acknowledges last, as in the brief. Now it first looks for the message's `bill_id` among the saved ids. If the id is there, it only acknowledges. If not, it must save the id and change the balance. A worker may lose power at any moment. Which way of saving makes every bill count exactly once?",
+  "options": [
+    "Add the id to a table of unique ids and commit, then change the balance in a second transaction",
+    "Change the balance and commit, then add the id to a table of unique ids in a second transaction",
+    "Write the id over the last id on the customer's row and change the balance, both in one transaction",
+    "Add the id to a table of unique ids and change the balance, both in one transaction"
+  ],
+  "correct": 3,
+  "explanation": "Test each way with a power cut, then a repeat 30 seconds later.\n\n- **Id first, balance second:** cut in between. The id is saved, the points are not. The repeat sees the id and skips: points lost.\n- **Balance first, id second:** cut in between. The points are saved, the id is not. The repeat adds them again.\n- **Only the last id on the row:** the memory is too short. A family may bill at another shop within the 30 seconds. That id replaces the first, and the repeat looks new.\n- **One transaction, every id kept:** either both are saved or neither. After a cut the repeat finds both, or starts from nothing.\n\nUnique ids also help when 2 workers hold the same message at once: the second insert fails, and its balance change is undone with it.\n\nThe queue still delivers at least once. The **effect** is exactly once.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a power cut between the two leaves the id without the points; the repeat finds the id and skips the bill"
+    },
+    {
+      "option": 1,
+      "mistake": "a power cut between the two leaves the points without the id; the repeat finds no id and adds them again"
+    },
+    {
+      "option": 2,
+      "mistake": "another bill of the same card can come within the 30 seconds and write over the id, so the repeat is not recognised"
+    }
+  ],
+  "time_target_sec": 150,
+  "revision_card": {
+    "front": "How does a consumer take a repeat safely?",
+    "back": "It saves the message's id and the change in one transaction, and skips an id it already has."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Message dobara aaye, points ek hi baar",
+      "stem": "Worker brief ki tarah acknowledge sabse aakhir me karta hai. Ab wo pehle message ka `bill_id` save kiye hue ids me dhoondta hai. Id mil jaaye to sirf acknowledge karta hai. Na mile to use id save karni hai aur balance badalna hai. Worker ki bijli kisi bhi pal ja sakti hai. Save karne ka kaunsa tareeka har bill ko theek ek baar ginta hai?",
+      "passage": {
+        "id": "hld-sweet-shop-points",
+        "title": "Har bill par points",
+        "text": "140 mithai ki dukaanon ki ek chain har customer card ka points balance rakhti hai.\n\n- Har bill queue me 1 message daalta hai: `bill_id` (doosre bill ko kabhi nahi milta), `customer_id` (har card ka 1), `shop_id` aur `change`, jaise `+40` ya `-200`.\n- 12 workers queue padhte hain, aur agla message kisi bhi khaali worker ko jaata hai. Worker points database me balance ka badlav commit karta hai, phir message ko acknowledge karta hai. Wo apni disk par kuch nahi rakhta.\n- Acknowledge hote hi queue message delete kar deti hai. 30 seconds me acknowledgement na aaye to wo message phir se deti hai. Ek message zyada se zyada 5 baar diya jaata hai; 5th failure ke baad kya hoga, ye abhi tay nahi hai.\n- Shaam ke peak par har second 300 messages aate hain. Ek worker ek second me 40 messages poore karta hai.\n- Ek poora parivaar ek hi card use karta hai, isliye 2 dukaanein ek hi minute me us par bill bana sakti hain.\n- Chain ka vaada hai ki har bill balance me theek ek baar gina jaaye. Kuch minute ki deri chalegi. Baad me bills aur balance ka milaan koi nahi karta, aur zyadatar customers points kabhi nahi dekhte."
+      },
+      "options": [
+        "Id ko unique ids ki table me daalo aur commit karo, phir doosre transaction me balance badlo",
+        "Balance badlo aur commit karo, phir doosre transaction me id ko unique ids ki table me daalo",
+        "Customer ki row me pichhli id hata kar ye id likho aur balance badlo, dono ek hi transaction me",
+        "Id ko unique ids ki table me daalo aur balance badlo, dono ek hi transaction me"
+      ],
+      "explanation": "Har tareeke ko bijli cut se jaancho, phir 30 seconds baad ka dohraav.\n\n- **Pehle id, phir balance:** beech me cut. Id save hai, points nahi. Dohraav id dekh kar chhod deta hai: points kho gaye.\n- **Pehle balance, phir id:** beech me cut. Points save hain, id nahi. Dohraav unhe phir jod deta hai.\n- **Row par sirf aakhri id:** yaaddasht chhoti hai. Parivaar 30 seconds ke andar doosri dukaan par bill bana sakta hai. Wo id pehli ki jagah le leti hai, aur dohraav naya lagta hai.\n- **Ek transaction, har id rakhi hui:** ya to dono save hote hain ya koi nahi. Cut ke baad dohraav ko dono milte hain, ya wo shuru se karta hai.\n\nUnique ids tab bhi kaam aati hain jab 2 workers ke paas ek saath wahi message ho: doosra insert fail hota hai, aur uske saath uska balance ka badlav bhi wapas ho jaata hai.\n\nQueue ab bhi at least once hi deti hai. **Asar** exactly once hota hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dono ke beech bijli gayi to id hai par points nahi; dohraav ko id mil jaati hai aur wo bill chhod deta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "dono ke beech bijli gayi to points hain par id nahi; dohraav ko id nahi milti aur wo points phir jod deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "30 seconds ke andar usi card ka doosra bill aakar id ke upar likh sakta hai, isliye dohraav pehchana nahi jaata"
+        }
+      ],
+      "revision_card": {
+        "front": "Consumer dohraav ko surakshit kaise jhelta hai?",
+        "back": "Message ki id aur badlav ek hi transaction me save karta hai, aur jo id pehle se ho use chhod deta hai."
+      }
+    }
+  }
+}

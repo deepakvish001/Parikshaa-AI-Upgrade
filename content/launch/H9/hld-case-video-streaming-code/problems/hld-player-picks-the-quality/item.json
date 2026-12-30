@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-player-picks-the-quality",
+  "version": 1,
+  "title": "A player that seldom changes the quality",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "system-design",
+      "video-streaming",
+      "simulation"
+    ],
+    "patterns": [
+      "adaptive-bitrate",
+      "hysteresis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known idea of a video player that adapts its quality to the network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h9",
+      "module": "Video streaming",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `secs low high calm`; `length` is `secs` × 1000. The third line holds the `rates`. Then come all the lines `net <at> <kbps>`: from ms `at` on, until the `at` of the next `net` line, the network carries `kbps` kbits a second. After them come all the lines `piece <wait> <top>`: the program waits `wait` ms after the last arrival and then calls `pick`.",
+  "output_format": "For each piece, a line with the time of its `pick` and the quality returned.",
+  "constraints": "- `4 ≤ q ≤ 2001`\n- `1 ≤ secs ≤ 10`, `0 ≤ low ≤ high ≤ 60000`, `1 ≤ calm ≤ 20`\n- `1 ≤ len(rates) ≤ 8`, `100 ≤ rates[i] ≤ 20000`, `rates[i] < rates[i + 1]`\n- `50 ≤ kbps ≤ 100000`, `0 ≤ at ≤ 10^8`\n- `0 ≤ wait ≤ 60000`, `0 ≤ top < len(rates)`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 4,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "secs",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "calm",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "rates",
+      "type": "int",
+      "min": 100,
+      "max": 20000
+    },
+    {
+      "name": "kbps",
+      "type": "int",
+      "min": 50,
+      "max": 100000
+    },
+    {
+      "name": "at",
+      "type": "int",
+      "min": 0,
+      "max": 100000000
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 0,
+      "max": 7
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one piece.",
+    "ties": "The first `net` line is at 0 and the others have growing times. A piece takes whole ms, rounded up by the program."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-the-speeds.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain average of the three speeds, so one small piece that came quickly hides a long slow one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-at-the-first-dip.py"
+      },
+      "expect": "WA",
+      "why": "Goes down as soon as the speed falls, although a full reserve would carry the video over the dip, so the quality jumps about."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reserve-in-debt.py"
+      },
+      "expect": "WA",
+      "why": "Lets the reserve fall below 0 while the video stands still, so after a stop the player believes it has less video than it has."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-never-broken.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the count when the speed was low in between, so good picks far apart add up and the quality rises on a shaky network."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-for-what-is-not-ready.py"
+      },
+      "expect": "WA",
+      "why": "Stays at the old quality on a full reserve without looking whether this piece is ready in it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\n4 3000 10000 2\n400 1000 2500\nnet 0 5000\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 1\npiece 0 2\n",
+          "expected": "0 0\n320 0\n640 1\n1440 1\n2240 2\n4240 1\n5040 1\n",
+          "explanation": "The speed is always 5000, so quality 2 fits: 2500 × 5 = 12500 is not above 5000 × 4 = 20000. With `calm` 2, the picks at 320 and 640 lead to 1, and those at 1440 and 2240 to 2. The piece at 4240 is ready only up to 1. At 5040 the count is at 1 again."
+        },
+        {
+          "input": "12\n4 3000 6000 1\n400 1000\nnet 0 2000\nnet 6800 500\npiece 0 1\npiece 0 1\npiece 0 1\npiece 0 1\npiece 0 1\npiece 0 1\npiece 0 1\npiece 2000 1\n",
+          "expected": "0 0\n800 1\n2800 1\n4800 1\n6800 1\n14800 1\n22800 0\n28000 0\n",
+          "explanation": "From 6800 on the network is slow. At 14800 the speed is 1000 and the goal 0, but the reserve is 6000, so the player stays at 1. That piece takes 8000 ms: the video stands still for 2000 ms, and at 22800 the reserve is 4000. That is below `high`, so the player goes down to 0. At 28000 the reserve is 2800, below `low`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 0 0 1\n100\nnet 0 50\npiece 0 0\n",
+          "note": "one piece"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n2 2000 2000 1\n400 800 1600\nnet 0 1000\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\npiece 1200 2\n",
+          "note": "the rate is exactly four fifths of the speed, and the reserve exactly at low"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n4 4000 9000 1\n400 1000 2000\nnet 0 1500\nnet 5000 300\nnet 20000 6000\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\n",
+          "note": "after a stop the reserve is one whole piece, not less"
+        },
+        {
+          "input": "11\n4 0 0 1\n400 1000 2500\nnet 0 4000\nnet 2400 700\nnet 8000 4000\npiece 0 2\npiece 0 2\npiece 0 0\npiece 0 2\npiece 0 2\npiece 0 2\n",
+          "note": "a small quick piece beside a long slow one"
+        },
+        {
+          "input": "12\n2 0 1000 1\n200 300 400\nnet 0 9000\nnet 500 300\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 0\npiece 0 1\npiece 0 2\npiece 0 1\npiece 0 0\n",
+          "note": "a full reserve, but the piece is not ready in the old quality"
+        },
+        {
+          "input": "13\n2 0 60000 3\n200 300 400\nnet 0 9000\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 0\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\npiece 0 2\n",
+          "note": "the count starts again when a pick in between is not counted"
+        },
+        {
+          "input": "10\n4 2000 8000 1\n400 1000 2500\nnet 0 20000\npiece 0 2\npiece 0 2\npiece 0 2\npiece 60000 2\npiece 0 2\npiece 2001 2\npiece 0 2\n",
+          "note": "a long wait empties the reserve and sends a good player to 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          4,
+          2,
+          "dips"
+        ],
+        [
+          3,
+          40,
+          3,
+          2,
+          "poor"
+        ],
+        [
+          4,
+          50,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          50,
+          4,
+          1,
+          "waits"
+        ],
+        [
+          6,
+          60,
+          3,
+          3,
+          "steady"
+        ],
+        [
+          7,
+          60,
+          4,
+          2,
+          "dips"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          9,
+          1500,
+          8,
+          2,
+          "dips"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          10,
+          1200,
+          5,
+          2,
+          "dips"
+        ],
+        [
+          11,
+          1200,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          1200,
+          4,
+          2,
+          "waits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the reserve beside every `pick` and `got` of sample 2. At which moment does the video stand still?",
+    "The reserve changes at two kinds of moments only. Remember when you last brought it up to date, and take off the time since then.",
+    "Let one helper bring the reserve up to date and another find the goal. Then `pick` is four short rules, and the count is 0 unless rule 3 sets it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per call",
+      "space": "O(n)",
+      "summary": "Keep every arrival and every answer. For each pick, work out from the whole list when the video would end, the speed, and how many picks in a row were counted."
+    },
+    {
+      "name": "optimal",
+      "time": "O(number of qualities) per call",
+      "space": "O(number of qualities)",
+      "summary": "Keep the reserve with the moment it was right, the last three pieces, the last answer and one count. Each call brings the reserve up to date first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a video player look at before it changes the quality, and why are up and down treated differently?",
+    "back": "The reserve and the measured speed. It climbs one step at a time after several good picks, holds through a dip while the reserve is full, and drops at once when the reserve is nearly empty."
+  },
+  "related": [
+    "hld-results-all-at-once",
+    "hld-ride-offers-near-you"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Player jo quality kam hi badle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `secs low high calm` hai; `length` yaani `secs` × 1000. Teesri line me `rates` hain. Phir saari `net <at> <kbps>` lines aati hain: ms `at` se, agli `net` line ke `at` tak, network ek second me `kbps` kbits laata hai. Unke baad saari `piece <wait> <top>` lines aati hain: program pichhle piece ke aane ke baad `wait` ms rukta hai aur phir `pick` call karta hai.",
+      "output_format": "Har piece ke liye ek line: uske `pick` ka samay aur lautayi gayi quality.",
+      "constraints": "- `4 ≤ q ≤ 2001`\n- `1 ≤ secs ≤ 10`, `0 ≤ low ≤ high ≤ 60000`, `1 ≤ calm ≤ 20`\n- `1 ≤ len(rates) ≤ 8`, `100 ≤ rates[i] ≤ 20000`, `rates[i] < rates[i + 1]`\n- `50 ≤ kbps ≤ 100000`, `0 ≤ at ≤ 10^8`\n- `0 ≤ wait ≤ 60000`, `0 ≤ top < len(rates)`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek piece hamesha hota hai.",
+        "ties": "Pehli `net` line 0 par hai aur baaki ke samay badhte jaate hain. Piece poore ms leta hai, program upar round karta hai."
+      },
+      "hints": [
+        "Sample 2 ke har `pick` aur `got` ke saath reserve likho. Video kis pal ruka khada hai?",
+        "Reserve ka hisaab sirf do tarah ke palon par badalna hota hai. Yaad rakho ki use pichhli baar kab theek kiya tha, aur tab se beeta samay ghatao.",
+        "Ek helper reserve ko abhi tak le aaye aur doosra goal dhoondhe. Phir `pick` chaar chhote niyam hai, aur ginti 0 hai jab tak niyam 3 use na badhaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har piece ka aana aur har jawab rakho. Har pick par poori list se nikalo ki video kab khatam hoga, speed kya hai, aur lagataar kitne picks gine gaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Reserve ko us pal ke saath rakho jab wo sahi tha, aur aakhri teen pieces, pichhla jawab aur ek ginti. Har call pehle reserve ko abhi tak laata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Speed hamesha 5000 hai, isliye quality 2 chalti hai: 2500 × 5 = 12500, 5000 × 4 = 20000 se upar nahi. `calm` 2 hai, to 320 aur 640 ke picks 1 tak le jaate hain, aur 1440 aur 2240 ke picks 2 tak. 4240 wala piece sirf 1 tak taiyaar hai. 5040 par ginti phir 1 par hai."
+            },
+            {
+              "explanation": "6800 se network dheema hai. 14800 par speed 1000 aur goal 0 hai, par reserve 6000 hai, isliye player 1 par rehta hai. Wo piece 8000 ms leta hai: video 2000 ms ruka rehta hai, aur 22800 par reserve 4000 hai. Ye `high` se kam hai, isliye player 0 par utarta hai. 28000 par reserve 2800 hai, `low` se kam."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Quality badalne se pehle video player kya dekhta hai, aur upar aur neeche jaane ke niyam alag kyun hain?",
+        "back": "Reserve aur naapi hui speed. Kai achhe picks ke baad ek ek step upar jaata hai, reserve bhara ho to dip me tika rehta hai, aur reserve lagbhag khaali ho to turant neeche aata hai."
+      }
+    }
+  }
+}

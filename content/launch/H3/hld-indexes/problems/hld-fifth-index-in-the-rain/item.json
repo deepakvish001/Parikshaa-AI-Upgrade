@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-fifth-index-in-the-rain",
+  "version": 1,
+  "title": "The fifth index in heavy rain",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-indexes",
+  "tags": {
+    "topics": [
+      "system-design",
+      "indexes",
+      "capacity"
+    ],
+    "patterns": [
+      "write-amplification"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Indexes",
+      "position": 5
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-city-complaints",
+    "title": "The city's complaints table",
+    "text": "One table holds a city's complaints: **80,000,000 rows**, 200 wards. In every ward 1 complaint in 50 is open, and at least 2,000 are open.\n\n```text\nQ1  SELECT * FROM complaints WHERE ward_id = ? AND status = 'open'\n    ORDER BY created_at DESC LIMIT 20\nQ2  SELECT * FROM complaints WHERE phone = ?\nQ3  SELECT * FROM complaints WHERE landmark LIKE '%mandir%'\nQ4  SELECT category, COUNT(*) FROM complaints\n    WHERE created_at >= ? AND created_at < ? GROUP BY category\n```\n\n- An index is a list sorted by its first column, then by the second among equal firsts, and so on. The database jumps to one place in it and reads on from there, up or down.\n- `Q1` runs 50,000 times a day, for officers who are waiting.\n- `Q2` has an index on `phone` (30,000,000 different numbers) and takes 5 ms.\n- `Q4` runs once a month at night. It takes 40 minutes without an index; 2 hours are allowed.\n- An insert writes the row and one entry in **every** index, each of them one disk write. The disk can do 4,000 a second.\n- In heavy rain, 700 new complaints come in a second."
+  },
+  "stem": "The table now has four indexes: one for `Q1`, one for `Q2`, and two that keep `id` and `complaint_no` unique. A teammate wants a fifth, on `(created_at, category)`, to make `Q4` fast. Count only the disk writes of inserts. What happens in heavy rain with the fifth index, and what should the team do?",
+  "options": [
+    "4,200 writes a second are needed and the disk falls behind; drop the index of `Q1` for it",
+    "3,500 writes a second are needed and the disk keeps up; add the index for `Q4`",
+    "700 writes a second are needed and the disk keeps up; add the index for `Q4`",
+    "4,200 writes a second are needed and the disk falls behind; leave `Q4` without an index"
+  ],
+  "correct": 3,
+  "explanation": "**Today.** An insert writes the row and 4 index entries, 5 writes. In heavy rain that is 700 × 5 = 3,500 a second. The disk can do 4,000, so it keeps up.\n\n**With the fifth index.** An insert is 6 writes: 700 × 6 = 4,200 a second. That is above 4,000, so new complaints pile up just when the city needs them most.\n\n**What would it buy?** `Q4` runs once a month at night and takes 40 minutes of the 2 hours allowed. Nobody is waiting for it.\n\nDropping the index of `Q1` would bring the writes back to 3,500, but it would hurt 50,000 screens a day to help one report a month.\n\nAn index is paid for on every write, and earns only when a query uses it.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "`Q1` runs 50,000 times a day for waiting officers, while `Q4` runs once a month and is within its 2 hours"
+    },
+    {
+      "option": 1,
+      "mistake": "counts the five index entries but not the row itself, which is a write too"
+    },
+    {
+      "option": 2,
+      "mistake": "counts one write for an insert, but every index gets an entry too"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nrain, disk = 700, 4000\ndef need(indexes):\n    return rain * (1 + indexes)\nassert need(4) <= disk < need(5)\nprint(json.dumps({\"answer\": f\"{need(5):,} writes a second are needed and the disk falls behind; leave `Q4` without an index\"}))\n",
+  "revision_card": {
+    "front": "What does one more index cost?",
+    "back": "One more write for every insert, all day, whether or not a query uses it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tez baarish me paanchva index",
+      "stem": "Table par ab chaar indexes hain: ek `Q1` ka, ek `Q2` ka, aur do jo `id` aur `complaint_no` ko unique rakhte hain. Ek saathi `Q4` ko tez karne ke liye paanchva chahta hai, `(created_at, category)` par. Sirf inserts ke disk writes gino. Paanchve index ke saath tez baarish me kya hoga, aur team ko kya karna chahiye?",
+      "passage": {
+        "id": "hld-city-complaints",
+        "title": "Shehar ki complaints table",
+        "text": "Ek table me shehar ki saari complaints hain: **80,000,000 rows**, 200 wards. Har ward me 50 me se 1 complaint open hai, aur kam se kam 2,000 open hain.\n\n```text\nQ1  SELECT * FROM complaints WHERE ward_id = ? AND status = 'open'\n    ORDER BY created_at DESC LIMIT 20\nQ2  SELECT * FROM complaints WHERE phone = ?\nQ3  SELECT * FROM complaints WHERE landmark LIKE '%mandir%'\nQ4  SELECT category, COUNT(*) FROM complaints\n    WHERE created_at >= ? AND created_at < ? GROUP BY category\n```\n\n- Index ek list hai jo pehle column se sorted hoti hai, phir pehla barabar ho to doosre se, aur aise hi aage. Database usme ek jagah seedha pahunchta hai aur wahan se upar ya neeche padhta jaata hai.\n- `Q1` din me 50,000 baar chalti hai, un officers ke liye jo intezaar kar rahe hain.\n- `Q2` ke liye `phone` par index hai (30,000,000 alag numbers) aur wo 5 ms leti hai.\n- `Q4` mahine me ek baar raat ko chalti hai. Bina index ke 40 minute leti hai; 2 ghante ki chhoot hai.\n- Har insert table me row likhta hai aur **har** index me ek entry. Row ek disk write hai, aur har entry bhi ek. Disk ek second me 4,000 kar sakti hai.\n- Tez baarish me ek second me 700 nayi complaints aati hain."
+      },
+      "options": [
+        "Ek second me 4,200 writes chahiye aur disk peeche reh jaati hai; iske liye `Q1` ka index hata do",
+        "Ek second me 3,500 writes chahiye aur disk saath chalti hai; `Q4` ke liye index jod do",
+        "Ek second me 700 writes chahiye aur disk saath chalti hai; `Q4` ke liye index jod do",
+        "Ek second me 4,200 writes chahiye aur disk peeche reh jaati hai; `Q4` ko bina index ke rehne do"
+      ],
+      "explanation": "**Aaj.** Ek insert row aur 4 index entries likhta hai, yaani 5 writes. Tez baarish me 700 × 5 = 3,500 ek second me. Disk 4,000 kar sakti hai, isliye saath chalti hai.\n\n**Paanchve index ke saath.** Ek insert 6 writes ka: 700 × 6 = 4,200 ek second me. Ye 4,000 se upar hai, isliye nayi complaints theek tab atakti hain jab shehar ko unki sabse zyada zaroorat hai.\n\n**Badle me kya milta?** `Q4` mahine me ek baar raat ko chalti hai aur 2 ghante ki chhoot me se 40 minute leti hai. Uska koi intezaar nahi kar raha.\n\n`Q1` ka index hatane se writes wapas 3,500 ho jaate, par mahine ki ek report ke liye din ki 50,000 screens dheemi padti.\n\nIndex ki keemat har write par lagti hai, aur fayda tabhi jab koi query use kare.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "`Q1` din me 50,000 baar intezaar karte officers ke liye chalti hai, jabki `Q4` mahine me ek baar chalti hai aur apne 2 ghante ke andar hai"
+        },
+        {
+          "option": 1,
+          "mistake": "paanch index entries gini, par row ko nahi gina, jabki row bhi ek write hai"
+        },
+        {
+          "option": 2,
+          "mistake": "ek insert ka ek hi write gina, par har index me bhi ek entry jaati hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek aur index ki keemat kya hai?",
+        "back": "Har insert par ek aur write, din bhar, chahe koi query use kare ya nahi."
+      }
+    }
+  }
+}

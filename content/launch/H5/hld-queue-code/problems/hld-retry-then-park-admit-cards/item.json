@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-retry-then-park-admit-cards",
+  "version": 1,
+  "title": "Retry Admit Cards, Then Park Them",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "retries"
+    ],
+    "patterns": [
+      "message-queue",
+      "exponential-backoff",
+      "dead-letter-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the well-known ideas of a growing retry delay and a dead-letter queue.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Queue pieces in code",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `q`, the number of lines after it. The second line is `first cap tries`. Every other line is one of these:\n\n- `add <now> <name>`\n- `take <now>`\n- `ok <now>`, `busy <now>` or `wrong <now>`: a result. It belongs to the card that was taken **earliest** among those still without a result. If there is no such card, the program skips the line.\n- `parked <now>`\n- `again <now>`",
+  "output_format": "For each `take`, a line `try <name>`, or `try -` for `None`. For each `parked`, a line with the word `parked` and then the names, or `parked -` when there are none.",
+  "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ first ≤ cap ≤ 10^4`, `1 ≤ tries ≤ 20`\n- `0 ≤ now ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 2,
+      "max": 2001,
+      "note": "lines after the first"
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line is `take` or `parked`, nothing is printed.",
+    "ties": "Several lines may have the same time; they happen in the order given."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-try-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the tries after the first one, so each hopeless card is tried once more than the college allows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retries-a-wrong-address.py"
+      },
+      "expect": "WA",
+      "why": "Treats an address that does not exist like a busy server and tries it again and again, though no wait can mend it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-failures-remembered.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the old count when parked cards come back, so a mended card waits too long or is never parked again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wait-without-a-cap.py"
+      },
+      "expect": "WA",
+      "why": "Lets the wait double without end, so a card that failed a few times comes back long after the server is well."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "14\n2 3 3\nadd 0 a\ntake 0\nbusy 1\nadd 2 b\ntake 2\ntake 2\nok 3\ntake 3\nbusy 4\ntake 6\ntake 7\nbusy 9\nparked 9\n",
+          "expected": "try a\ntry b\ntry -\ntry a\ntry -\ntry a\nparked a\n",
+          "explanation": "Failure 1 of `a` comes at 1, so it is ready at 1 + 2 = 3. Failure 2 comes at 4; the wait would be 4, but the cap is 3, so it is ready at 7. Failure 3 is the last allowed one and `a` is parked."
+        },
+        {
+          "input": "17\n3 8 2\nadd 0 a\nadd 0 b\ntake 0\ntake 0\nbusy 1\nwrong 1\ntake 4\nbusy 5\nparked 5\nagain 6\nparked 6\ntake 6\ntake 6\nbusy 7\nok 7\ntake 10\n",
+          "expected": "try a\ntry b\ntry a\nparked b a\nparked -\ntry b\ntry a\ntry b\n",
+          "explanation": "`b` has a wrong address and is parked at 1, before `a`, which fails for the second time at 5. After `again` both are ready at 6, `b` first. The count of `b` began anew, so its failure at 7 is number 1 and it is ready at 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1\ntake 0\n",
+          "note": "nothing to try"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n5 5 1\nadd 0 a\ntake 0\nbusy 0\nparked 0\ntake 5\n",
+          "note": "only one try is allowed, so the first failure parks the card"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n4 9 5\nadd 0 a\ntake 0\nbusy 3\ntake 6\ntake 7\nbusy 7\n",
+          "note": "one second before the ready time, and exactly at it"
+        },
+        {
+          "input": "10\n3 9 4\nadd 0 a\ntake 0\nbusy 2\nadd 5 b\ntake 5\ntake 5\nbusy 5\nbusy 5\nparked 5\n",
+          "note": "a failed card and a new card are ready at the same time; the failed one got its ready time first"
+        },
+        {
+          "input": "11\n6 6 4\nadd 0 a\nadd 0 b\ntake 0\ntake 0\nbusy 1\nadd 3 c\nok 3\ntake 9\ntake 9\ntake 9\n",
+          "note": "an older ready time goes ahead of a card that joined earlier"
+        },
+        {
+          "input": "15\n2 50 3\nadd 0 a\ntake 0\nbusy 0\ntake 2\nwrong 2\nparked 2\nagain 4\ntake 4\nbusy 4\ntake 6\nbusy 6\ntake 9\ntake 10\nparked 10\n",
+          "note": "a wrong address on the second try, then mended and busy again"
+        },
+        {
+          "input": "8\n1 1 2\nbusy 0\nagain 0\nadd 1 a\ntake 1\nok 1\nwrong 2\nparked 2\n",
+          "note": "a result that belongs to nobody, and again with an empty parked list"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          2,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          40,
+          1,
+          4,
+          2,
+          "sick"
+        ],
+        [
+          3,
+          60,
+          3,
+          20,
+          4,
+          "sick"
+        ],
+        [
+          4,
+          60,
+          2,
+          5,
+          3,
+          "calm"
+        ],
+        [
+          5,
+          80,
+          1,
+          10,
+          5,
+          "sick"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          2000,
+          5,
+          60,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          2000,
+          100,
+          10000,
+          20,
+          "sick"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1500,
+          2,
+          9,
+          4,
+          "sick"
+        ],
+        [
+          9,
+          1500,
+          1,
+          30,
+          3,
+          "calm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow one card that is always busy, with `tries` 3. How many times is it tried, and how many waits lie between the tries?",
+    "A new card, a failed card and a card that comes back from the parked list all do the same thing: they get a ready time and join the waiting cards.",
+    "Give each joining card the next number. The smallest pair (ready time, number) is the card to try."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per call",
+      "space": "O(q)",
+      "summary": "A plain list of waiting cards in the order they joined, searched from the front for the earliest ready time. Right, but every take looks at every card."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) per call",
+      "space": "O(n)",
+      "summary": "One heap of (ready time, joining number, name) and one count of failures a card. All three ways into the heap go through the same small method."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What belongs in a dead-letter queue, and when?",
+    "back": "A message that failed its last allowed try, and at once a message that no retry can mend, such as a wrong address. People look at it, mend it and send it in again."
+  },
+  "related": [
+    "hld-lease-for-lab-reports",
+    "hld-wake-up-calls-on-trains",
+    "hld-leaf-photos-and-the-worker-pool"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Admit card phir bhejo, warna alag rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `q` hai, uske baad ki lines ki ginti. Doosri line `first cap tries` hai. Baaki har line inme se ek hai:\n\n- `add <now> <name>`\n- `take <now>`\n- `ok <now>`, `busy <now>` ya `wrong <now>`: ek result. Ye us card ka hai jo bina result wale cards me **sabse pehle** liya gaya tha. Aisa koi card na ho to program line chhod deta hai.\n- `parked <now>`\n- `again <now>`",
+      "output_format": "Har `take` ke liye ek line `try <name>`, ya `None` par `try -`. Har `parked` ke liye ek line me `parked` shabd aur phir naam, ya koi na ho to `parked -`.",
+      "constraints": "- `2 ≤ q ≤ 2001`\n- `1 ≤ first ≤ cap ≤ 10^4`, `1 ≤ tries ≤ 20`\n- `0 ≤ now ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line `take` ya `parked` nahi hai, kuch print nahi hota.",
+        "ties": "Kai lines ka samay ek ho sakta hai; wo diye hue kram me hoti hain."
+      },
+      "hints": [
+        "Ek aise card ko dekho jo har baar busy paata hai, `tries` 3 ke saath. Wo kitni baar try hota hai, aur tries ke beech kitne intezaar hain?",
+        "Naya card, fail hua card aur parked list se lauta card, sab ek hi kaam karte hain: unhe ready time milta hai aur wo waiting cards me judte hain.",
+        "Har judne wale card ko agla number do. Sabse chhota pair (ready time, number) hi agla card hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Waiting cards ki seedhi list, judne ke kram me, jisme shuru se sabse pehla ready time dhoondha jaata hai. Sahi hai, par har take har card ko dekhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek heap (ready time, judne ka number, naam) ka aur har card ki failures ki ek ginti. Heap me aane ke saare raaste ek hi chhote method se jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a` ki failure 1 samay 1 par aati hai, isliye wo 1 + 2 = 3 par ready hai. Failure 2 samay 4 par aati hai; intezaar 4 hota, par cap 3 hai, isliye wo 7 par ready hai. Failure 3 ke saath saari tries khatam ho jaati hain aur `a` park ho jaata hai."
+            },
+            {
+              "explanation": "`b` ka address wrong hai aur wo 1 par hi park hota hai. `a` uske baad, 5 par doosri baar fail hokar park hota hai. `again` ke baad dono 6 par ready hain, `b` pehle. `b` ki ginti naye sire se shuru hui, isliye 7 par uski failure number 1 hai aur wo 10 par ready hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Dead-letter queue me kya jaata hai, aur kab?",
+        "back": "Wo message jo apne aakhri allowed try me fail hua, aur jise koi retry theek nahi kar sakta, jaise wrong address, wo turant. Log use dekhte hain, theek karte hain aur phir bhejte hain."
+      }
+    }
+  }
+}

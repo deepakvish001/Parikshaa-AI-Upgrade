@@ -1,0 +1,106 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-fee-payer-sees-paid",
+  "version": 1,
+  "title": "The cheapest way to show your own payment",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-replication",
+  "tags": {
+    "topics": [
+      "system-design",
+      "replication",
+      "consistency"
+    ],
+    "patterns": [
+      "read-your-writes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Copies of the data",
+      "position": 2
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-hostel-fee-portal",
+    "title": "The hostel fee portal",
+    "text": "A state runs one fee portal for all its college hostels. The database is a primary `P` and 2 replicas, `R1` and `R2`. Each machine holds all the data.\n\n- Every write goes to `P`. It stores the write on its own disk, shows \"Paid\", and only then sends the write to the replicas.\n- Every read goes to `R1` or `R2`, picked at random. A replica is usually 2 s behind `P`, and never more than 8 s.\n- Browsers keep no copy of a page.\n- A student's own payment must show at once. Everything else may be up to 60 s old.\n\n```text\nload per second          now    limit\nwrites on P              120      800\nreads on P                 0      200\nwrites on each replica   120      800\nreads on each replica    450      600\n```\n\nNearly all reads are of the dues page. About 30 of the 900 reads a second come from students who paid in the last 10 s.\n\nPromises to the hostels: when any 1 machine dies with its disk, no payment that showed \"Paid\" is lost; and while any 1 replica is down, students can still pay. Only 1 machine fails at a time. If `P` dies, the replica that has more of the writes takes its place."
+  },
+  "stem": "Choose the repair. Every student must see their own payment on the first page they open after \"Paid\". No new machine may be bought, and no limit in the table may be crossed. Which change does this?",
+  "options": [
+    "From now on, send every read of the dues page to `P`, for all students",
+    "Tie each student to one replica, so that all their reads go there",
+    "For 10 s after a student pays, send that student's reads to `P`",
+    "Wait 2 s after \"Paid\", then let the student's next page open"
+  ],
+  "correct": 2,
+  "explanation": "Only the person who has just paid needs the newest data. Everyone else may see data up to 60 s old. So move only those few reads.\n\n- **Is it right?** `P` has every payment. After 10 s the student goes back to the replicas, and they are never more than 8 s behind.\n- **Does it fit?** About 30 reads a second move to `P`, which can carry 200.\n\nSending all of them to `P` is right too, but 900 is far above 200. Tying a student to one replica gives a steady view, not a new one. A pause of 2 s covers the usual lag and fails on the bad days, which are the very days people complain about.\n\nTo do this, the portal only has to remember the time of the student's last payment, for example in a cookie.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "that is up to 900 reads a second, and `P` can carry only 200"
+    },
+    {
+      "option": 1,
+      "mistake": "the page stops going back and forth, but that one replica can still be 8 s behind"
+    },
+    {
+      "option": 3,
+      "mistake": "2 s is the usual lag, but it can reach 8 s, so some students would still see due"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "How to let people read their own writes cheaply?",
+    "back": "For a time longer than the largest lag, send only the writer's own reads to the primary."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Apna payment dikhane ka sabse sasta tareeka",
+      "stem": "Sudhaar chuno. \"Paid\" ke baad student jo pehla page khole, usi me use apna payment dikhna chahiye. Nayi machine nahi khareedni, aur table ki koi limit paar nahi honi chahiye. Kaunsa badlav ye karta hai?",
+      "passage": {
+        "id": "hld-hostel-fee-portal",
+        "title": "Hostel fee portal",
+        "text": "Ek rajya apne saare college hostels ke liye ek fee portal chalata hai. Database me ek primary `P` aur 2 replicas hain, `R1` aur `R2`. Har machine par poora data hai.\n\n- Har write `P` par jaata hai. Wo write ko apni disk par store karta hai, \"Paid\" dikhata hai, aur uske baad hi write replicas ko bhejta hai.\n- Har read `R1` ya `R2` par jaata hai, random chuna hua. Replica aam taur par `P` se 2 s peeche hota hai, aur 8 s se zyada kabhi nahi.\n- Browser kisi page ki copy nahi rakhta.\n- Student ka apna payment turant dikhna chahiye. Baaki sab 60 s tak purana chalega.\n\n```text\nload per second          now    limit\nwrites on P              120      800\nreads on P                 0      200\nwrites on each replica   120      800\nreads on each replica    450      600\n```\n\nLagbhag saare reads dues page ke hain. Har second ke 900 reads me se lagbhag 30 un students ke hain jinhone pichhle 10 s me pay kiya.\n\nHostels se vaade: koi bhi 1 machine apni disk ke saath mar jaaye, tab bhi aisa koi payment nahi khota jiske liye \"Paid\" dikh chuka hai; aur koi bhi 1 replica band ho, tab bhi students pay kar sakte hain. Ek baar me sirf 1 machine kharab hoti hai. `P` mar jaaye to jis replica ke paas zyada writes hain wo uski jagah leta hai."
+      },
+      "options": [
+        "Ab se dues page ka har read `P` par bhejo, saare students ke liye",
+        "Har student ko ek replica se baandh do, taaki uske saare reads wahin jaayein",
+        "Student ke pay karne ke baad 10 s tak, us student ke reads `P` par bhejo",
+        "\"Paid\" ke baad 2 s ruko, phir student ka agla page khulne do"
+      ],
+      "explanation": "Sabse naya data sirf use chahiye jisne abhi pay kiya hai. Baaki sab 60 s tak purana data dekh sakte hain. Isliye sirf wahi thode se reads hatao.\n\n- **Sahi hai?** `P` ke paas har payment hai. 10 s baad student replicas par laut jaata hai, aur wo 8 s se zyada peeche kabhi nahi hote.\n- **Sama jaata hai?** Har second lagbhag 30 reads `P` par aate hain, jo 200 utha sakta hai.\n\nSaare reads `P` par bhejna bhi sahi jawab dikhata hai, par 900 to 200 se bahut upar hai. Student ko ek replica se baandhne par view sthir milta hai, naya nahi. 2 s ka rukna aam lag ko dhakta hai aur bure dinon me fail hota hai, aur log unhi dinon ki shikayat karte hain.\n\nIske liye portal ko sirf student ke aakhri payment ka time yaad rakhna hai, jaise ek cookie me.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ye har second 900 reads tak hai, aur `P` sirf 200 utha sakta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "page aage peeche hona band ho jaata hai, par wahi ek replica phir bhi 8 s peeche ho sakta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "2 s aam lag hai, par wo 8 s tak ja sakta hai, isliye kuch students ko phir bhi due dikhega"
+        }
+      ],
+      "revision_card": {
+        "front": "Log apna likha hua saste me kaise padh sakein?",
+        "back": "Sabse bade lag se zyada der tak, sirf likhne wale ke reads primary par bhejo."
+      }
+    }
+  }
+}

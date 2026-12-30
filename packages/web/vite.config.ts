@@ -30,6 +30,8 @@ export default defineConfig(({ command }) => ({
       // The page beside the real API, for src/hire/road.test.tsx alone (`@vitest-environment hire-road`).
       "vitest-environment-hire-road": fileURLToPath(new URL("./src/hire/road-environment.ts", import.meta.url)),
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
+      // How a typed number is read and its unit: the answer field's alone (choice.tsx).
+      "@parikshaa/core/numeric-answer": fileURLToPath(new URL("../core/src/numeric-answer.ts", import.meta.url)),
       // The words of a problem's topics: the page of problems' alone, so not in the barrel nor in core's chunk (below).
       "@parikshaa/core/topics": fileURLToPath(new URL("../core/src/topics.ts", import.meta.url)),
       // Work with AI's rules, for its own pages alone in the same way.
@@ -66,7 +68,7 @@ export default defineConfig(({ command }) => ({
           // The visual core (visual.ts, visual-layout.ts, visuals.ts) and scene.ts stay their players' own, loaded only with a
           // dry run or a scene (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
           groups: [
-            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/](?:visual(?:s|-layout)?|scene|web(?:-project|-probe|-checks)?|page-steps|(?:server|next)-(?:project|checks)|(?:sql-)?topics|ai-work|proof|code-questions|lab)\.ts$/.test(id) },
+            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/](?:visual(?:s|-layout)?|scene|web(?:-project|-probe|-checks)?|page-steps|(?:server|next)-(?:project|checks)|(?:sql-)?topics|numeric-answer|ai-work|proof|code-questions|lab)\.ts$/.test(id) },
             // Learn's shared modules every screen reads (TP1 S0c): its data hooks, words, screens, icons and launch settings in
             // one chunk the shell loads with itself (`data-*.js`), so a new import between Learn's screens does not
             // reshuffle them into the shell's chunk or pieces of their own. Nothing here imports a screen.

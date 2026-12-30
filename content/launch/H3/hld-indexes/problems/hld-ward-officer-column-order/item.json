@@ -1,0 +1,107 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-ward-officer-column-order",
+  "version": 1,
+  "title": "Column order for the ward officer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sd-hld",
+  "topic": "hld-indexes",
+  "tags": {
+    "topics": [
+      "system-design",
+      "indexes",
+      "databases"
+    ],
+    "patterns": [
+      "composite-index"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h3",
+      "module": "Indexes",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-city-complaints",
+    "title": "The city's complaints table",
+    "text": "One table holds a city's complaints: **80,000,000 rows**, 200 wards. In every ward 1 complaint in 50 is open, and at least 2,000 are open.\n\n```text\nQ1  SELECT * FROM complaints WHERE ward_id = ? AND status = 'open'\n    ORDER BY created_at DESC LIMIT 20\nQ2  SELECT * FROM complaints WHERE phone = ?\nQ3  SELECT * FROM complaints WHERE landmark LIKE '%mandir%'\nQ4  SELECT category, COUNT(*) FROM complaints\n    WHERE created_at >= ? AND created_at < ? GROUP BY category\n```\n\n- An index is a list sorted by its first column, then by the second among equal firsts, and so on. The database jumps to one place in it and reads on from there, up or down.\n- `Q1` runs 50,000 times a day, for officers who are waiting.\n- `Q2` has an index on `phone` (30,000,000 different numbers) and takes 5 ms.\n- `Q4` runs once a month at night. It takes 40 minutes without an index; 2 hours are allowed.\n- An insert writes the row and one entry in **every** index, each of them one disk write. The disk can do 4,000 a second.\n- In heavy rain, 700 new complaints come in a second."
+  },
+  "stem": "`Q1` gets an index of its own. It should find its 20 rows by reading as few index entries as possible, with no sorting afterwards. Which column order does that?",
+  "options": [
+    "`(ward_id, created_at, status)`",
+    "`(status, created_at, ward_id)`",
+    "`(ward_id, status, created_at)`",
+    "`(created_at, ward_id, status)`"
+  ],
+  "correct": 2,
+  "explanation": "Think of what lies side by side in the sorted list.\n\nWith `ward_id` first and `status` second, all open complaints of one ward stand together. Inside that block they are sorted by `created_at`. The database jumps to the newest end of the block, reads 20 entries and stops. No sorting is left.\n\nIf `created_at` comes before `status`, open and closed are mixed, and only 1 in 50 is open: about 20 × 50 = 1,000 entries for 20 rows. If `ward_id` comes last, the other 199 wards are in the way. If `created_at` comes first, both troubles come together.\n\nThe rule: columns compared with `=` first, then the column you sort by.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "the ward's open and closed complaints lie mixed by date, so about 50 entries are read for each open one"
+    },
+    {
+      "option": 1,
+      "mistake": "the open complaints of all 200 wards lie mixed by date, and most of those read belong to other wards"
+    },
+    {
+      "option": 3,
+      "mistake": "starts from the newest complaints of the whole city, open or closed, and passes over nearly all of them"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nwards, per = 200, 2000\nrows = []\nt = 0\nfor i in range(per):\n    for w in range(wards):\n        t += 1\n        rows.append({\"ward_id\": w, \"status\": \"open\" if (i + w) % 50 == 0 else \"closed\", \"created_at\": t})\norders = [(\"ward_id\", \"status\", \"created_at\"), (\"ward_id\", \"created_at\", \"status\"),\n          (\"status\", \"created_at\", \"ward_id\"), (\"created_at\", \"ward_id\", \"status\")]\nwant = {\"ward_id\": 14, \"status\": \"open\"}\ndef cost(order):\n    fixed = []\n    for c in order:\n        if c not in want:\n            break\n        fixed.append(c)\n    part = [r for r in rows if all(r[c] == want[c] for c in fixed)]\n    part.sort(key=lambda r: tuple(r[c] for c in order), reverse=True)\n    read = found = 0\n    for r in part:\n        read += 1\n        found += all(r[c] == want[c] for c in want)\n        if found == 20:\n            break\n    return read\ncosts = [cost(o) for o in orders]\nassert costs.count(min(costs)) == 1 and min(costs) == 20\nprint(json.dumps({\"answer\": \"`(%s)`\" % \", \".join(orders[costs.index(min(costs))])}))\n",
+  "revision_card": {
+    "front": "Column order for \"equal, equal, newest first\"?",
+    "back": "The columns compared with = first, then the column you sort by."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward officer ke liye column ka kram",
+      "stem": "`Q1` ko apna ek index milna hai. Use apni 20 rows kam se kam index entries padh kar milni chahiye, aur baad me sort bhi na karna pade. Columns ka kaunsa kram ye karta hai?",
+      "passage": {
+        "id": "hld-city-complaints",
+        "title": "Shehar ki complaints table",
+        "text": "Ek table me shehar ki saari complaints hain: **80,000,000 rows**, 200 wards. Har ward me 50 me se 1 complaint open hai, aur kam se kam 2,000 open hain.\n\n```text\nQ1  SELECT * FROM complaints WHERE ward_id = ? AND status = 'open'\n    ORDER BY created_at DESC LIMIT 20\nQ2  SELECT * FROM complaints WHERE phone = ?\nQ3  SELECT * FROM complaints WHERE landmark LIKE '%mandir%'\nQ4  SELECT category, COUNT(*) FROM complaints\n    WHERE created_at >= ? AND created_at < ? GROUP BY category\n```\n\n- Index ek list hai jo pehle column se sorted hoti hai, phir pehla barabar ho to doosre se, aur aise hi aage. Database usme ek jagah seedha pahunchta hai aur wahan se upar ya neeche padhta jaata hai.\n- `Q1` din me 50,000 baar chalti hai, un officers ke liye jo intezaar kar rahe hain.\n- `Q2` ke liye `phone` par index hai (30,000,000 alag numbers) aur wo 5 ms leti hai.\n- `Q4` mahine me ek baar raat ko chalti hai. Bina index ke 40 minute leti hai; 2 ghante ki chhoot hai.\n- Har insert table me row likhta hai aur **har** index me ek entry. Row ek disk write hai, aur har entry bhi ek. Disk ek second me 4,000 kar sakti hai.\n- Tez baarish me ek second me 700 nayi complaints aati hain."
+      },
+      "options": [
+        "`(ward_id, created_at, status)`",
+        "`(status, created_at, ward_id)`",
+        "`(ward_id, status, created_at)`",
+        "`(created_at, ward_id, status)`"
+      ],
+      "explanation": "Socho ki sorted list me kya kiske bagal me hai.\n\n`ward_id` pehle aur `status` doosra ho, to ek ward ki saari open complaints ek saath khadi hain. Us block ke andar wo `created_at` se sorted hain. Database block ke sabse naye sire par pahunchta hai, 20 entries padhta hai aur ruk jaata hai. Sort karne ko kuch nahi bachta.\n\n`created_at` agar `status` se pehle aaye, to open aur closed mil jaate hain, aur 50 me se 1 hi open hai: 20 rows ke liye lagbhag 20 × 50 = 1,000 entries. `ward_id` aakhir me ho, to baaki 199 wards raaste me aate hain. `created_at` sabse pehle ho, to dono dikkatein saath aati hain.\n\nNiyam: pehle wo columns jinki `=` se tulna hoti hai, phir wo column jisse sort karna hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ward ki open aur closed complaints date ke kram me mili hui hain, isliye har open ke liye lagbhag 50 entries padhni padti hain"
+        },
+        {
+          "option": 1,
+          "mistake": "saare 200 wards ki open complaints date ke kram me mili hui hain, aur padhi gayi zyada entries doosre wards ki hoti hain"
+        },
+        {
+          "option": 3,
+          "mistake": "poore shehar ki sabse nayi complaints se shuru hota hai, open ho ya closed, aur lagbhag sabko chhodna padta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "\"Barabar, barabar, naya pehle\" wali query ka column kram?",
+        "back": "Pehle = wale columns, phir wo column jisse sort karna hai."
+      }
+    }
+  }
+}

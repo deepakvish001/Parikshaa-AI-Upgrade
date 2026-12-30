@@ -12,7 +12,7 @@ import { familyOrder } from "./problem-families.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
- * DSA Problems, ML Problems, Web Problems, FDE Problems and LLD Problems keep apart (core problem-families.ts): the rule against the content's own
+ * DSA Problems, ML Problems, Web Problems, FDE Problems, LLD Problems and HLD Problems keep apart (core problem-families.ts): the rule against the content's own
  * file, and what each page and each suggestion is served, over the routes as `parikshaa_app`.
  */
 
@@ -51,7 +51,7 @@ describe("a problem's family", () => {
   });
 
   it("has its stages and chapters from the curriculum's file", () => {
-    for (const family of ["ml", "web", "fde", "lld"] as const) {
+    for (const family of ["ml", "web", "fde", "lld", "hld"] as const) {
       expect(FAMILY_TRACKS[family], "run node scripts/content-schemas.mjs").toEqual(
         written
           .filter((t) => t.family === family)
@@ -70,6 +70,7 @@ describe("a problem's family", () => {
     expect(FAMILY_TRACKS.web.map((t) => t.folder).slice(0, 2)).toEqual(["W10", "W0"]);
     expect(FAMILY_TRACKS.fde.map((t) => t.folder)).toEqual(Array.from({ length: 14 }, (_, i) => `F${i}`));
     expect(FAMILY_TRACKS.lld.map((t) => t.folder)).toEqual(Array.from({ length: 11 }, (_, i) => `D${i}`));
+    expect(FAMILY_TRACKS.hld.map((t) => t.folder)).toEqual(Array.from({ length: 11 }, (_, i) => `H${i}`));
   });
 
   it("puts a module staff added after the stage's own chapters, and numbers across the stages", () => {
@@ -109,6 +110,18 @@ const WEB = ["web-card"];
 const FDE = ["fde-a-case", "fde-courier", "fde-two-ledgers"];
 /** A class to write and a choice question. */
 const LLD = ["lld-parking-lot", "lld-which-arrow"];
+/** A program, a number to work out and a choice question. */
+const HLD = ["hld-hash-ring", "hld-peak-reads", "hld-what-to-ask"];
+/** The number's case, with the unit publishing puts at the statement's end. */
+const PEAK = {
+  kind: "numeric",
+  stem: "How many reads reach the server each second at the peak?\n\nGive the answer in reads per second.",
+  maxScore: 1,
+  rubric: [],
+  expected: 1200,
+  tolerance: 120,
+  passage: { id: "canteen", title: "A canteen's menu", text: "14,400 students open the menu in 12 seconds." },
+};
 
 async function solve(slug: string) {
   await db.exec("RESET ROLE");
@@ -139,8 +152,8 @@ describe("the pages", () => {
     owner = await signIn(app, "owner@nit.test");
     await enrolTotp(app, owner, clock);
     await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT", welcome: "", open: true });
-    for (const slug of [...ML, ...DSA, ...WEB, ...FDE, ...LLD]) {
-      const question = slug === "fde-a-case" || slug === "lld-which-arrow" ? { kind: "mcq", stem: "What do you ask first?", maxScore: 1, rubric: [], options: ["For a real file", "For a budget"], correctIndex: 0 } : { kind: "code", stem: `Problem ${slug}`, maxScore: 10, rubric: [], language: slug === "fde-two-ledgers" ? "sql" : "python", languages: [slug === "fde-two-ledgers" ? "sql" : "python"], tests: [{ id: "t", input: "1", expected: "1", hidden: false, weight: 1 }, { id: "h", input: "2", expected: "2", hidden: true, weight: 1 }] };
+    for (const slug of [...ML, ...DSA, ...WEB, ...FDE, ...LLD, ...HLD]) {
+      const question = slug === "hld-peak-reads" ? PEAK : ["fde-a-case", "lld-which-arrow", "hld-what-to-ask"].includes(slug) ? { kind: "mcq", stem: "What do you ask first?", maxScore: 1, rubric: [], options: ["For a real file", "For a budget"], correctIndex: 0 } : { kind: "code", stem: `Problem ${slug}`, maxScore: 10, rubric: [], language: slug === "fde-two-ledgers" ? "sql" : "python", languages: [slug === "fde-two-ledgers" ? "sql" : "python"], tests: [{ id: "t", input: "1", expected: "1", hidden: false, weight: 1 }, { id: "h", input: "2", expected: "2", hidden: true, weight: 1 }] };
       const q = await ok("POST", owner, "/bank", { question, difficulty: "easy" });
       problems[slug] = await ok("POST", owner, "/practice-admin/problems", { bankQuestionId: q.id, slug, title: slug, tags: ["two-pointers"] });
     }
@@ -150,6 +163,8 @@ describe("the pages", () => {
     await ok("POST", owner, "/practice-admin/tracks", { slug: "ml-m0", title: "Python and NumPy", description: "", published: true, modules: [module(FAMILY_TRACKS.ml[0]!.chapters[1]!.title, "ml-first-shape")] });
     await ok("POST", owner, "/practice-admin/tracks", { slug: "fde-f0", title: "What an FDE does", description: "", published: true, modules: [module(FAMILY_TRACKS.fde[0]!.chapters[0]!.title, "fde-a-case", "fde-courier")] });
     await ok("POST", owner, "/practice-admin/tracks", { slug: "lld-d0", title: "OOP foundations", description: "", published: true, modules: [module(FAMILY_TRACKS.lld[0]!.chapters[0]!.title, "lld-parking-lot", "lld-which-arrow")] });
+    await ok("POST", owner, "/practice-admin/tracks", { slug: "hld-h0", title: "The right questions", description: "", published: true, modules: [module(FAMILY_TRACKS.hld[0]!.chapters[0]!.title, "hld-what-to-ask")] });
+    await ok("POST", owner, "/practice-admin/tracks", { slug: "hld-h1", title: "Numbers", description: "", published: true, modules: [module(FAMILY_TRACKS.hld[1]!.chapters[0]!.title, "hld-peak-reads", "hld-hash-ring")] });
     await ok("POST", owner, "/practice-admin/tracks", { slug: "dsa-basics", title: "DSA basics", description: "", published: true, modules: [module("Sums", "array-sum", "tree-sum")] });
     asha = (await ok("POST", null, `${S}/signup`, { name: "Asha", email: "asha@example.com", password: "a long enough password" })).token;
   });
@@ -164,7 +179,8 @@ describe("the pages", () => {
     expect(slugs(await list("?family=web"))).toEqual(WEB);
     expect(slugs(await list("?family=fde"))).toEqual(FDE);
     expect(slugs(await list("?family=lld"))).toEqual(LLD);
-    expect(slugs(await list())).toEqual([...DSA, ...ML, ...WEB, ...FDE, ...LLD].sort());
+    expect(slugs(await list("?family=hld"))).toEqual(HLD);
+    expect(slugs(await list())).toEqual([...DSA, ...ML, ...WEB, ...FDE, ...LLD, ...HLD].sort());
     expect((await list("?family=dsa")).problems.every((p) => p.no === undefined)).toBe(true);
     expect((await app.inject({ method: "GET", url: `${S}/problems?family=other` })).statusCode).toBe(400);
   });
@@ -195,6 +211,34 @@ describe("the pages", () => {
     expect(Object.fromEntries(listed.map((p) => [p.slug, p.no]))).toEqual({ "lld-parking-lot": 1, "lld-which-arrow": 2 });
   });
 
+  it("number HLD Problems, its choice questions and its numbers to work out among them", async () => {
+    const { course, problems: listed } = await list("?family=hld");
+    expect(course).toMatchObject({ track: "hld", total: 3 });
+    expect([...new Set(course!.modules.map((m) => m.id))]).toEqual(Array.from({ length: 11 }, (_, i) => `H${i}`));
+    expect(Object.fromEntries(listed.map((p) => [p.slug, p.no]))).toEqual({ "hld-what-to-ask": 1, "hld-peak-reads": 2, "hld-hash-ring": 3 });
+  });
+
+  it("ask for a number with its case, take it as people write one, and say what was right only once its explanation is open", async () => {
+    // Its explanation, as publishing writes it.
+    await db.exec("RESET ROLE");
+    await db.query("UPDATE practice_problems SET editorial = '### Solve 14,400 over 12' WHERE slug = 'hld-peak-reads'");
+    await db.exec("SET ROLE parikshaa_app");
+    const path = `${S}/problems/hld-peak-reads`;
+    const shut = await app.inject({ method: "GET", url: path, headers: bearer(asha) });
+    expect(shut.json()).toMatchObject({ question: { kind: "numeric", stem: PEAK.stem, passage: { title: "A canteen's menu", text: PEAK.passage.text } }, editorial: null, editorialLocked: true });
+    for (const leak of ["1200", "1080", "1320", "tolerance", "expected", "rightAnswer", "Solve"]) expect(shut.payload, leak).not.toContain(leak);
+    const answer = (text: string) => ok("POST", asha, `${path}/submit`, { answer: text });
+    // The verdict of a wrong one says nothing more.
+    const wrong = await answer("1,321");
+    expect(wrong).toMatchObject({ status: "wrong_answer", passed: 0, total: 1 });
+    expect(JSON.stringify(wrong)).not.toContain("1200");
+    expect(await ok("GET", asha, path)).not.toHaveProperty("rightAnswer");
+    expect(await answer("1,080 reads per second")).toMatchObject({ status: "passed", firstSolve: true });
+    expect(await ok("GET", asha, path)).toMatchObject({ editorial: "### Solve 14,400 over 12", rightAnswer: { value: 1200, from: 1080, to: 1320 }, status: "solved" });
+    // Nobody else's page says it.
+    expect(await ok("GET", null, path)).not.toHaveProperty("rightAnswer");
+  });
+
   it("name no stage and count nothing for Web Problems until it has tracks", async () => {
     if (FAMILY_TRACKS.web.length > 0) return;
     expect((await list("?family=web")).course).toEqual({ track: "web", total: 0, modules: [] });
@@ -212,9 +256,10 @@ describe("the pages", () => {
     await solve("array-sum");
     await solve("fde-a-case");
     await solve("lld-which-arrow");
+    await solve("hld-peak-reads");
     const { bySubject } = await ok("GET", asha, `${S}/progress`);
     const totals = Object.fromEntries(Object.entries(bySubject as Record<string, { solved: { total: number }; available: { total: number } }>).map(([k, v]) => [k, [v.solved.total, v.available.total]]));
-    expect(totals).toEqual({ dsa: [1, 2], sql: [0, 0], mcq: [0, 0], ml: [1, 3], web: [0, 1], fde: [1, 3], lld: [1, 2] });
+    expect(totals).toEqual({ dsa: [1, 2], sql: [0, 0], mcq: [0, 0], ml: [1, 3], web: [0, 1], fde: [1, 3], lld: [1, 2], hld: [1, 3] });
   });
 
   it("put no ML track in front of a learner who has not begun one, and go on with it once begun", async () => {

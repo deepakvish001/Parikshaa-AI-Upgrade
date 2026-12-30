@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-urgent-and-bulk-reports",
+  "version": 1,
+  "title": "Urgent Lab Reports Beside the Bulk Ones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "system-design",
+      "queues",
+      "priority"
+    ],
+    "patterns": [
+      "priority-queue",
+      "capacity-planning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common question of an urgent and a bulk queue on shared workers when a job once started is not interrupted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "Queues and workers",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each of the three needs with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 6`\n- `1 ≤` rows of `arrivals` `≤ 40`, `0 ≤ urgent ≤ 20`, `0 ≤ bundles ≤ 5`\n- `1 ≤ bulk_work ≤ 12`, `1 ≤ open_time ≤ 5`\n- `1 ≤ urgent_limit ≤ 10`, `1 ≤ bulk_limit ≤ 60`\n- prices from 1 to 100, `1 ≤ budget ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 6,
+      "note": "cases"
+    },
+    {
+      "name": "bulk_work",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "open_time",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "urgent_limit",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "bulk_limit",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case. The need of a kind that never comes is `ok`.",
+    "no_answer": "Return None when no design holds all three needs.",
+    "multiple_answers": "Any design that holds all three needs is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bundles-never-cut.py"
+      },
+      "expect": "WA",
+      "why": "Sends every bundle in one piece; the shared workers are gone for many minutes and the urgent reports have to be saved by extra workers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-smallest-piece.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the bundles as small as possible; each piece opens a connection of its own, and the workers spend the morning opening."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-urgent-first-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Trusts the order of the queue and keeps no worker aside; the urgent report is first in line, but nobody is free to take it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-queue-sized-alone.py"
+      },
+      "expect": "WA",
+      "why": "Gives the urgent queue all the workers it needs by itself and lets the shared ones carry only the bulk; it pays for idle workers whom the other queue could use."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"arrivals\": [[0, 2], [2, 0], [0, 0], [1, 0], [0, 0], [2, 0]], \"bulk_work\": 6, \"open_time\": 1, \"urgent_limit\": 2, \"bulk_limit\": 12, \"urgent_price\": 15, \"shared_price\": 20, \"budget\": 55}\n{\"arrivals\": [[0, 2], [2, 0], [0, 0], [1, 0], [0, 0], [2, 0]], \"bulk_work\": 6, \"open_time\": 1, \"urgent_limit\": 2, \"bulk_limit\": 15, \"urgent_price\": 15, \"shared_price\": 20, \"budget\": 40}\n",
+          "expected": "{\"urgent_only\": 1, \"shared\": 2, \"piece\": 6}\nurgent:ok bulk:ok cost:ok\n{\"urgent_only\": 1, \"shared\": 1, \"piece\": 6}\nurgent:ok bulk:ok cost:ok\n",
+          "explanation": "In case 1 the 2 shared workers take the 2 bundles at once and are busy for 7 minutes. The urgent-only worker sends the reports of minutes 1 and 5 one after the other, so the second of each pair is done after 2 minutes. The price is 55. In case 2 the bulk promise is 15 minutes. A single shared worker is done after 7 and 14, and the price is 35."
+        },
+        {
+          "input": "2\n{\"arrivals\": [[0, 2], [0, 0], [2, 0], [2, 0], [0, 0], [2, 0]], \"bulk_work\": 5, \"open_time\": 1, \"urgent_limit\": 2, \"bulk_limit\": 11, \"urgent_price\": 15, \"shared_price\": 20, \"budget\": 40}\n{\"arrivals\": [[0, 2], [0, 0], [2, 0], [2, 0], [0, 0], [2, 0]], \"bulk_work\": 5, \"open_time\": 1, \"urgent_limit\": 2, \"bulk_limit\": 11, \"urgent_price\": 15, \"shared_price\": 20, \"budget\": 39}\n",
+          "expected": "{\"urgent_only\": 0, \"shared\": 2, \"piece\": 2}\nurgent:ok bulk:ok cost:ok\nnull\nno design\n",
+          "explanation": "Each bundle is cut into 2, 2 and 1 minutes. Both workers are free again in minute 3 and send all urgent reports in at most 2 minutes, and the last piece is done after 11. In one piece they would be busy until minute 6. **More workers can also make it worse:** with 3 shared workers all of them start new pieces in minute 4, nobody is free in minute 5, and an urgent report takes 3 minutes. For 39 nothing holds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [[1, 0]], \"bulk_work\": 1, \"open_time\": 1, \"urgent_limit\": 1, \"bulk_limit\": 1, \"urgent_price\": 1, \"shared_price\": 1, \"budget\": 1}\n",
+          "note": "one urgent report and no bundle at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [[0, 1], [1, 0]], \"bulk_work\": 4, \"open_time\": 1, \"urgent_limit\": 3, \"bulk_limit\": 7, \"urgent_price\": 30, \"shared_price\": 20, \"budget\": 20}\n",
+          "note": "both promises are met in their last minute and the budget to the last rupee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"arrivals\": [[0, 1], [0, 0]], \"bulk_work\": 8, \"open_time\": 1, \"urgent_limit\": 5, \"bulk_limit\": 5, \"urgent_price\": 5, \"shared_price\": 10, \"budget\": 20}\n",
+          "note": "one piece alone takes longer than the bulk promise: only small pieces side by side can do it"
+        },
+        {
+          "input": "1\n{\"arrivals\": [[0, 1], [1, 0], [1, 0], [1, 0], [1, 1], [1, 0], [1, 0], [1, 0]], \"bulk_work\": 5, \"open_time\": 5, \"urgent_limit\": 1, \"bulk_limit\": 16, \"urgent_price\": 10, \"shared_price\": 14, \"budget\": 24}\n",
+          "note": "opening is so slow that cutting never pays, and the urgent reports need a worker of their own"
+        },
+        {
+          "input": "1\n{\"arrivals\": [[1, 1]], \"bulk_work\": 2, \"open_time\": 5, \"urgent_limit\": 2, \"bulk_limit\": 5, \"urgent_price\": 1, \"shared_price\": 1, \"budget\": 2000}\n",
+          "note": "opening alone takes longer than the bulk promise"
+        },
+        {
+          "input": "1\n{\"arrivals\": [[4, 0], [4, 0], [4, 0]], \"bulk_work\": 5, \"open_time\": 1, \"urgent_limit\": 1, \"bulk_limit\": 10, \"urgent_price\": 5, \"shared_price\": 20, \"budget\": 35}\n",
+          "note": "only urgent reports: urgent-only workers are cheaper, but one shared one must be there"
+        },
+        {
+          "input": "1\n{\"arrivals\": [[0, 1], [0, 0], [0, 0], [6, 0], [0, 0], [0, 0], [0, 1], [0, 0]], \"bulk_work\": 6, \"open_time\": 1, \"urgent_limit\": 3, \"bulk_limit\": 14, \"urgent_price\": 18, \"shared_price\": 20, \"budget\": 40}\n",
+          "note": "a burst of urgent reports that shared workers may help with"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "small",
+          "alike"
+        ],
+        [
+          4,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          5,
+          6,
+          "small",
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "small",
+          "alike"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          6,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          6,
+          "large",
+          "alike"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          6,
+          "large",
+          "mix"
+        ],
+        [
+          10,
+          6,
+          "large",
+          "alike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What makes an urgent report late when half of the workers were free a minute ago? Look at how long a piece keeps a shared worker busy.",
+    "Small pieces bring shared workers back sooner, but each piece pays `open_time` again. So the piece changes how many workers you need.",
+    "List the pairs of worker counts that the budget pays, throw out those with too few hands for the work, and run the others with every piece up to `bulk_work`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(urgent_only · shared · piece · minutes)",
+      "space": "O(jobs waiting)",
+      "summary": "Run every design that the budget can pay, with every piece. At the real limits that is up to 27,900 designs, each over a whole morning."
+    },
+    {
+      "name": "optimal",
+      "time": "O(pairs left · bulk_work · minutes)",
+      "space": "O(jobs waiting)",
+      "summary": "Keep only the pairs of worker counts that the budget pays and that have enough minutes of work in them for both promises. Run each with every piece, the cheapest pairs first, and return the first design that holds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Urgent jobs go first, and still they are late. Why?",
+    "back": "All workers are inside long bulk jobs that nobody interrupts. Keep a few workers aside, or cut the bulk jobs smaller."
+  },
+  "related": [
+    "hld-answer-sheet-pipeline",
+    "hld-cylinder-booking-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Urgent lab reports aur bulk reports saath saath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir teeno zarooratein `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 6`\n- `1 ≤` `arrivals` ki rows `≤ 40`, `0 ≤ urgent ≤ 20`, `0 ≤ bundles ≤ 5`\n- `1 ≤ bulk_work ≤ 12`, `1 ≤ open_time ≤ 5`\n- `1 ≤ urgent_limit ≤ 10`, `1 ≤ bulk_limit ≤ 60`\n- prices 1 se 100, `1 ≤ budget ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai. Jis kism ki report ek bhi na aaye, uski zaroorat `ok` maani jaati hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo teeno zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design teeno zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Ek minute pehle aadhe workers khaali the, phir bhi urgent report late kyun hoti hai? Dekho ek shared worker ek piece me kitni der busy rehta hai.",
+        "Chhote pieces shared workers ko jaldi wapas laate hain, par har piece `open_time` phir se chukata hai. Yaani piece badalne se workers ki zaroorat bhi badalti hai.",
+        "Workers ke wo jode likho jinhe budget utha sake, jinme kaam ke liye haath kam hain unhe hatao, aur baaki ko `bulk_work` tak ke har piece ke saath chalao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo design har piece ke saath chalao jise budget utha sake. Asli limits par 27,900 tak design hain, har ek me poori subah."
+        },
+        {
+          "name": "optimal",
+          "summary": "Workers ke sirf wo jode rakho jinhe budget utha sake aur jinme dono vaadon ke liye kaam ke kaafi minute hon. Har ek ko har piece ke saath chalao, saste jode pehle, aur pehla tikne wala design lautao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 me 2 shared workers 2 bundles turant le lete hain aur 7 minute tak busy rehte hain. Sirf-urgent worker minutes 1 aur 5 ki reports ek ke baad ek bhejta hai, isliye har jode ki doosri 2 minute me poori hoti hai. Daam 55 hai. Case 2 me bulk ka vaada 15 minute hai. Akela shared worker 7 aur 14 minute me nipta deta hai, aur daam 35 hai."
+            },
+            {
+              "explanation": "Har bundle 2, 2 aur 1 minute ke pieces me baanta jaata hai. Dono workers minute 3 me phir khaali hain aur saari urgent reports zyada se zyada 2 minute me bhej dete hain, aur aakhri piece 11 minute me poora hota hai. Bundles na kaate jaate to dono minute 6 tak busy rehte. **Zyada workers se haalat bigad bhi sakti hai:** 3 shared workers hon to minute 4 me teeno naye pieces shuru kar dete hain, minute 5 me koi khaali nahi hota, aur ek urgent report 3 minute leti hai. 39 me koi design nahi tikta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Urgent kaam pehle liya jaata hai, phir bhi late hota hai. Kyun?",
+        "back": "Saare workers lambe bulk kaamon me phanse hain jo beech me nahi rukte. Kuch workers alag rakho, ya bulk kaam ko chhota kaato."
+      }
+    }
+  }
+}

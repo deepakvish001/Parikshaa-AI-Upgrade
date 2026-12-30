@@ -1,0 +1,108 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-cut-the-billing-night",
+  "version": 1,
+  "title": "Cutting nine million bills into parts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-batch-and-schedules",
+  "tags": {
+    "topics": [
+      "system-design",
+      "batch-jobs",
+      "failure"
+    ],
+    "patterns": [
+      "batch",
+      "partitioning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h5",
+      "module": "Batches and schedules",
+      "position": 1
+    }
+  ],
+  "kind": "mcq",
+  "passage": {
+    "id": "hld-night-of-the-bills",
+    "title": "The night of the bills",
+    "text": "A power company makes a bill for each of its 9 million meters, for every single day.\n\n- Meters send a reading every 15 minutes, all day. The day's rate is fixed only at 23:45.\n- Billing starts at 00:00. At 06:00 the customers' app opens and must show the right bill for every meter.\n- There are 10 workers. One worker needs 20 ms for one meter. No bill depends on another meter's bill.\n- Each part of the work costs its worker 1 second more, to fetch it and to mark it done, whatever the size of the part.\n- A worker writes each bill into the bill table as soon as it is ready. If it stops inside a part, those bills stay, but its place is lost: that part can only be started from its first meter.\n- For a meter and a day, the app adds up all the rows it finds.\n- Two schedulers, A and B, both start the job at 00:00, so that one may be dead. Both reach the database. Nobody is on duty at night.\n- One night the network between A and B was cut, and the job ran twice."
+  },
+  "stem": "Choose how to cut the job. The bills must be ready by 06:00 even on a night when one worker dies at 04:00 and comes back empty 1 minute later. Which cut manages that?",
+  "options": [
+    "10 parts of 900,000 meters; each worker has one part of its own",
+    "9,000,000 parts of 1 meter; any free worker takes the next part",
+    "900 parts of 10,000 meters; any free worker takes the next part",
+    "1 part of 9,000,000 meters; one worker made twice as fast takes it"
+  ],
+  "correct": 2,
+  "explanation": "The work itself is 9,000,000 × 20 ms = 180,000 seconds, or 50 hours. Shared by 10 workers it is 5 hours, so one hour is spare.\n\n**900 parts.** One part takes 200 + 1 = 201 seconds. Each worker does about 90 of them: 18,090 seconds, a little over 5 hours. The death at 04:00 loses at most 201 seconds of work and 1 minute of waiting. The bills are ready well before 06:00.\n\n**10 parts.** Without a failure this ends at about 05:00 too. But the dead worker loses 4 hours, and its part needs 5 more.\n\n**Parts of 1 meter.** Almost nothing is lost in a crash, but fetching and marking costs 50 times the work.\n\n**One part.** No other worker can help it.\n\nA part should be long beside its fixed cost, and short beside the spare time.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a part takes 5 hours, so the one lost at 04:00 starts again and ends after 09:00"
+    },
+    {
+      "option": 1,
+      "mistake": "the 1 second for each part alone is 900,000 seconds for every worker, about 10 days"
+    },
+    {
+      "option": 3,
+      "mistake": "even at 10 ms a meter that is 25 hours on one worker, without any failure"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json, heapq\ndef end(parts, size, ms, workers):\n    cost = size * ms + 1000\n    left, last, died = parts, 0, False\n    free = [(0, w) for w in range(workers)]\n    if parts > 10000:\n        return parts * cost // workers\n    crash = 4 * 3600 * 1000\n    while left:\n        t, w = heapq.heappop(free)\n        left -= 1\n        if w == 0 and not died and t <= crash < t + cost:\n            died = True\n            left += 1\n            heapq.heappush(free, (crash + 60000, w))\n            continue\n        last = max(last, t + cost)\n        heapq.heappush(free, (t + cost, w))\n    return last\nplans = {\n    \"900 parts of 10,000 meters; any free worker takes the next part\": (900, 10000, 20, 10),\n    \"10 parts of 900,000 meters; each worker has one part of its own\": (10, 900000, 20, 10),\n    \"9,000,000 parts of 1 meter; any free worker takes the next part\": (9000000, 1, 20, 10),\n    \"1 part of 9,000,000 meters; one worker made twice as fast takes it\": (1, 9000000, 10, 1),\n}\ngood = [name for name, plan in plans.items() if end(*plan) <= 6 * 3600 * 1000]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "How big should one part of a batch job be?",
+    "back": "Long beside the fixed cost of a part, short beside the time you can afford to lose."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek raat ke bills ko hisson me baantna",
+      "stem": "Job ko kaise baantna hai, chuno. Bills 06:00 tak taiyaar hone chahiye, us raat bhi jab ek worker 04:00 par mar jaaye aur 1 minute baad laut aaye, par use apne adhoore part ka kuch yaad na ho. Kaunsa tareeka ye kar leta hai?",
+      "passage": {
+        "id": "hld-night-of-the-bills",
+        "title": "Bills ki raat",
+        "text": "Ek bijli company roz apne 9 million meters me se har ek ka us din ka bill banati hai.\n\n- Meters din bhar har 15 minute me reading bhejte hain. Us din ka rate 23:45 par hi tay hota hai.\n- Billing 00:00 par shuru hoti hai. 06:00 par customers ka app khulta hai aur use har meter ka sahi bill dikhana hai.\n- 10 workers hain. Ek worker ko ek meter ke liye 20 ms chahiye. Koi bill kisi doosre meter ke bill par nirbhar nahi.\n- Kaam ka har part apne worker ke 1 second aur leta hai, use laane aur done likhne me, part kitna bhi bada ho.\n- Worker har bill bante hi bill table me likh deta hai. Agar wo part ke beech me ruk jaaye, to bane hue bills table me rehte hain, par ye yaad nahi rehta ki wo kis meter tak pahuncha tha: us part ko phir pehle meter se hi shuru karna padta hai.\n- Ek meter aur ek din ke liye app ko jitni rows milti hain, wo un sabki rakam jod deta hai.\n- Do schedulers, A aur B, dono 00:00 par job shuru karte hain, taaki ek mara ho to bhi chale. Dono database tak pahunchte hain. Raat ko duty par koi nahi hota.\n- Ek raat A aur B ke beech ka network kat gaya, aur job do baar chala."
+      },
+      "options": [
+        "900,000 meters ke 10 parts; har worker ka apna ek part hota hai",
+        "1 meter ke 9,000,000 parts; jo worker khaali ho wo agla part leta hai",
+        "10,000 meters ke 900 parts; jo worker khaali ho wo agla part leta hai",
+        "9,000,000 meters ka 1 part; ek hi worker, jise do guna tez kar diya gaya hai, use leta hai"
+      ],
+      "explanation": "Asli kaam 9,000,000 × 20 ms = 180,000 seconds hai, yaani 50 ghante. 10 workers me bante to 5 ghante, isliye ek ghanta bachta hai.\n\n**900 parts.** Ek part 200 + 1 = 201 seconds leta hai. Har worker lagbhag 90 parts karta hai: 18,090 seconds, 5 ghante se thoda zyada. 04:00 ki maut se zyada se zyada 201 seconds ka kaam aur 1 minute ka intezaar jaata hai. Bills 06:00 se kaafi pehle taiyaar hain.\n\n**10 parts.** Bina failure ke ye bhi lagbhag 05:00 par khatam hota hai. Par mara hua worker 4 ghante ka kaam khota hai, aur uske part ko 5 ghante aur chahiye.\n\n**1 meter ke parts.** Crash me lagbhag kuch nahi jaata, par laane aur done likhne me asli kaam ka 50 guna lagta hai.\n\n**Ek hi part.** Koi doosra worker madad nahi kar sakta.\n\nPart apne fixed kharch ke saamne lamba ho, aur bache hue samay ke saamne chhota.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ek part 5 ghante leta hai, isliye 04:00 par khoya part phir se shuru hokar 09:00 ke baad khatam hota hai"
+        },
+        {
+          "option": 1,
+          "mistake": "har part ka 1 second hi har worker ke 900,000 seconds ban jaata hai, lagbhag 10 din"
+        },
+        {
+          "option": 3,
+          "mistake": "10 ms har meter par bhi ek worker ko 25 ghante lagte hain, bina kisi failure ke"
+        }
+      ],
+      "revision_card": {
+        "front": "Batch job ka ek part kitna bada ho?",
+        "back": "Part ke fixed kharch ke saamne lamba, aur jitna samay kho sakte ho uske saamne chhota."
+      }
+    }
+  }
+}

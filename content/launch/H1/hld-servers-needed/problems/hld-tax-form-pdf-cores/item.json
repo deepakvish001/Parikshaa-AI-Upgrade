@@ -1,0 +1,60 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "hld-tax-form-pdf-cores",
+  "version": 1,
+  "title": "Servers that turn forms into PDFs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sd-hld",
+  "topic": "hld-servers-needed",
+  "tags": {
+    "topics": [
+      "system-design",
+      "capacity-estimation",
+      "cpu"
+    ],
+    "patterns": [
+      "cpu-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h1",
+      "module": "How many servers",
+      "position": 3
+    }
+  ],
+  "kind": "numeric",
+  "stem": "A service turns filled PAN forms into PDFs. How many servers does it need, at least? At the peak, 150 forms arrive per second, shared equally. One form takes 900 ms from start to end, but uses a CPU core for only 240 ms of it; the rest is waiting. Each server has 8 cores. Average CPU use must stay at 60% or less. CPU is the only limit. Round up to whole servers.",
+  "answer": 8,
+  "tolerance": 0,
+  "unit": "servers",
+  "explanation": "Think in seconds of CPU work that arrive in each second.\n\n1. **Work arriving:** 150 forms × 0.24 s = 36 core-seconds every second. That is 36 cores, fully busy.\n2. **What one server may give:** 8 cores × 60% = 4.8 cores.\n3. **Servers:** 36 / 4.8 = 7.5, so **8**.\n\nAnother way: one server at 60% makes 4.8 / 0.24 = 20 PDFs per second, and 150 / 20 = 7.5.\n\nThe 900 ms is there to tempt you. It decides how many forms are inside at once (150 × 0.9 = 135), and so threads and memory. But while a form waits, its core works for another form. Only the 240 ms counts for the CPU. Using 900 ms would buy 29 servers that mostly sit idle.\n\n**If you got another number**\n\n- 5: filled all 8 cores to 100% instead of 60%\n- 7: rounded 7.5 down; 7 servers would run at about 64%\n- 29: used the full 900 ms, but a waiting form does not hold a core\n- 60: gave each server 1 core instead of 8",
+  "time_target_sec": 120,
+  "solver": "import json\n# milliseconds of CPU asked and offered in one second\nasked = 150 * 240\nn = 1\nwhile asked * 100 > n * 8 * 1000 * 60:\n    n += 1\nprint(json.dumps({\"answer\": n}))\n",
+  "revision_card": {
+    "front": "How many cores does a load keep busy?",
+    "back": "Requests per second × CPU seconds per request. Waiting time does not count."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Form se PDF banane wale servers",
+      "stem": "Bhare hue PAN forms ki PDF banane wali service ko kam se kam kitne servers chahiye? Peak par 150 forms per second aate hain, barabar bante hue. Ek form shuru se ant tak 900 ms leta hai, par usme CPU core sirf 240 ms use karta hai; baaki intezaar hai. Har server me 8 cores hain. Average CPU use 60% ya kam rehna chahiye. Limit sirf CPU ki hai. Poore servers tak round up karo.",
+      "unit": "servers",
+      "explanation": "Socho ki har second me kitne second ka CPU kaam aa raha hai.\n\n1. **Aane wala kaam:** 150 forms × 0.24 s = har second 36 core-seconds. Yaani 36 cores poore busy.\n2. **Ek server kitna de sakta hai:** 8 cores × 60% = 4.8 cores.\n3. **Servers:** 36 / 4.8 = 7.5, yaani **8**.\n\nDoosra tareeka: 60% par ek server 4.8 / 0.24 = 20 PDFs per second banata hai, aur 150 / 20 = 7.5.\n\n900 ms tumhe bhatkane ke liye hai. Usse ye tay hota hai ki ek waqt par kitne forms andar hain (150 × 0.9 = 135), yaani threads aur memory. Par jab ek form intezaar karta hai, uska core kisi aur form ka kaam karta hai. CPU ke liye sirf 240 ms gino. 900 ms lene par 29 servers kharidoge jo zyada waqt khaali baithenge.\n\n**Agar tumhara number alag aaya**\n\n- 5: saare 8 cores 60% ki jagah 100% tak bhar diye\n- 7: 7.5 ko neeche round kiya; 7 servers lagbhag 64% par chalenge\n- 29: poore 900 ms liye, par intezaar karta form core nahi gherta\n- 60: har server me 8 ki jagah 1 core maana",
+      "revision_card": {
+        "front": "Ek load kitne cores busy rakhta hai?",
+        "back": "Requests per second × har request ke CPU seconds. Intezaar ka time nahi gina jaata."
+      }
+    }
+  }
+}

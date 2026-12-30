@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hld-bus-pass-fare-calls",
+  "version": 1,
+  "title": "Timeouts and Tries for a Slow Fare Office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "system-design",
+      "timeouts",
+      "retries"
+    ],
+    "patterns": [
+      "retry-budget",
+      "cost-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, simulator, numbers and tests; the common choice of a timeout and a number of retries that do not become a storm.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "hld-h8",
+      "module": "When parts die",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is `t`, the number of cases. Each of the next `t` lines is one `need` as JSON.",
+  "output_format": "Two lines for each case: your design as JSON (`null` for `None`), then each need with `ok` or `fail` (`no design` for `None`). Only the design is judged: the judge runs it again. The expected output shows one design of many.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ renewals ≤ 200`, `1 ≤ office_rps ≤ 2000`, `1 ≤ wait_s ≤ 120`\n- `1 ≤` rows of `answers` for an hour `≤ 6`, seconds rising from 1 to 60, percents at least 1 and at most 100 in all\n- `1 ≤ success ≤ 99` for each hour\n- `1 ≤ worker_price ≤ 1000`, `1 ≤ budget ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "cases"
+    },
+    {
+      "name": "renewals",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "office_rps",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "wait_s",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "worker_price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "no_answer": "Return None when no design holds every need.",
+    "multiple_answers": "Any design that holds every need is accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-calm-hour.py"
+      },
+      "expect": "WA",
+      "why": "Tunes the numbers on the calm hour only; in the slow hour the same timeout fails more calls, and each failure is a new call on a tired office."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-the-slowest-answer.py"
+      },
+      "expect": "WA",
+      "why": "Sets the timeout to the slowest answer so that nothing is cut off; workers then sit on calls that will never be answered."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retries-counted-as-free.py"
+      },
+      "expect": "WA",
+      "why": "Counts the workers for the first try only, but every retry holds a worker again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-tries-again.py"
+      },
+      "expect": "WA",
+      "why": "Is so afraid of a retry storm that it calls only once and waits longer; two short tries often succeed more and hold a worker for less time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"renewals\": 20, \"answers\": {\"calm\": [[1, 90], [3, 8]], \"slow\": [[2, 60], [6, 20]]}, \"success\": {\"calm\": 99, \"slow\": 90}, \"wait_s\": 12, \"office_rps\": 32, \"worker_price\": 10, \"budget\": 800}\n{\"renewals\": 20, \"answers\": {\"calm\": [[1, 90], [3, 8]], \"slow\": [[2, 60], [6, 20]]}, \"success\": {\"calm\": 99, \"slow\": 90}, \"wait_s\": 12, \"office_rps\": 30, \"worker_price\": 10, \"budget\": 800}\n",
+          "expected": "{\"timeout_s\": 2, \"tries\": 3, \"workers\": 78}\nsuccess:ok wait:ok office:ok workers:ok cost:ok\nnull\nno design\n",
+          "explanation": "After 2 seconds 60% of the slow hour's calls are answered. Three tries give 1 - 0.4^3 = 93.6%. That is 1.56 calls for each renewal, 31.2 a second. Each call holds a worker for 2 seconds, so 62.4 are busy and 78 are needed: 780. If the office takes only 30 calls a second, a timeout of 6 is needed: from 3 to 5 seconds no new answer comes in the slow hour. That takes 108 workers, for 1080, which is above the budget."
+        },
+        {
+          "input": "1\n{\"renewals\": 20, \"answers\": {\"calm\": [[1, 90], [3, 8]], \"slow\": [[2, 60], [6, 20]]}, \"success\": {\"calm\": 99, \"slow\": 90}, \"wait_s\": 12, \"office_rps\": 30, \"worker_price\": 10, \"budget\": 1100}\n",
+          "expected": "{\"timeout_s\": 6, \"tries\": 2, \"workers\": 108}\nsuccess:ok wait:ok office:ok workers:ok cost:ok\n",
+          "explanation": "The office takes at most 30 calls a second. With a timeout of 6 seconds, 80% are answered, so two tries make 1.2 calls for each renewal, 24 a second, and 96% succeed. The wait is 12 seconds. 86.4 workers are busy: 108 are needed, for 1080."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"renewals\": 1, \"answers\": {\"calm\": [[1, 100]], \"slow\": [[1, 100]]}, \"success\": {\"calm\": 99, \"slow\": 99}, \"wait_s\": 1, \"office_rps\": 1, \"worker_price\": 1, \"budget\": 2}\n",
+          "note": "every call is answered after one second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"renewals\": 10, \"answers\": {\"calm\": [[2, 100]], \"slow\": [[2, 80]]}, \"success\": {\"calm\": 99, \"slow\": 96}, \"wait_s\": 4, \"office_rps\": 12, \"worker_price\": 7, \"budget\": 210}\n",
+          "note": "two tries give exactly 96%, the wait, the office and the workers are exactly at their limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"renewals\": 100, \"answers\": {\"calm\": [[1, 99]], \"slow\": [[3, 50], [30, 30]]}, \"success\": {\"calm\": 95, \"slow\": 85}, \"wait_s\": 20, \"office_rps\": 160, \"worker_price\": 1, \"budget\": 1000000}\n",
+          "note": "the storm: three tries would be enough for the success but the office cannot take them"
+        },
+        {
+          "input": "1\n{\"renewals\": 20, \"answers\": {\"calm\": [[1, 95], [4, 3]], \"slow\": [[2, 70], [25, 5]]}, \"success\": {\"calm\": 99, \"slow\": 95}, \"wait_s\": 30, \"office_rps\": 40, \"worker_price\": 10, \"budget\": 800}\n",
+          "note": "many calls never come back: a short timeout and several tries"
+        },
+        {
+          "input": "1\n{\"renewals\": 50, \"answers\": {\"calm\": [[1, 100]], \"slow\": [[2, 30], [9, 70]]}, \"success\": {\"calm\": 99, \"slow\": 99}, \"wait_s\": 30, \"office_rps\": 60, \"worker_price\": 3, \"budget\": 1320}\n",
+          "note": "all calls come back, only late: here one long wait is the cheapest that the office can take"
+        },
+        {
+          "input": "1\n{\"renewals\": 5, \"answers\": {\"calm\": [[2, 100]], \"slow\": [[8, 60], [12, 40]]}, \"success\": {\"calm\": 90, \"slow\": 80}, \"wait_s\": 11, \"office_rps\": 100, \"worker_price\": 1, \"budget\": 100000}\n",
+          "note": "the person does not wait that long"
+        },
+        {
+          "input": "1\n{\"renewals\": 30, \"answers\": {\"calm\": [[1, 90], [6, 9]], \"slow\": [[1, 85], [6, 10]]}, \"success\": {\"calm\": 99, \"slow\": 80}, \"wait_s\": 12, \"office_rps\": 45, \"worker_price\": 9, \"budget\": 900}\n",
+          "note": "the calm hour is the hard one: its goal is higher"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          12,
+          4,
+          "small",
+          "mix"
+        ],
+        [
+          13,
+          4,
+          "small",
+          "dead"
+        ],
+        [
+          14,
+          4,
+          "small",
+          "storm"
+        ],
+        [
+          15,
+          4,
+          "small",
+          "dead"
+        ],
+        [
+          16,
+          4,
+          "small",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          7,
+          50,
+          "large",
+          "mix"
+        ],
+        [
+          8,
+          50,
+          "large",
+          "dead"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          9,
+          40,
+          "large",
+          "storm"
+        ],
+        [
+          10,
+          40,
+          "large",
+          "dead"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Say the timeout lies between two rows of `answers`. What does one more second of waiting bring, and what does it cost?",
+    "A longer timeout can lower the load on the office, because fewer calls fail. So do not stop at the first timeout that works.",
+    "Try every number of seconds that stands in one of the two lists, with 1 to 6 tries. The workers then follow by one division."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(timeouts · tries)",
+      "space": "O(1)",
+      "summary": "Try all 60 timeouts with all 6 numbers of tries, each time with as many workers as the budget buys. This answers the question too, but it spends the whole budget and simulates many timeouts at which no answer ever comes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rows · tries) per case",
+      "space": "O(1)",
+      "summary": "Only the seconds in the lists are worth a timeout. For each of them and each number of tries, the busier hour gives the workers; keep the pair that needs the fewest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What turns retries into a storm?",
+    "back": "When the other side is slow, more calls fail, and each failure becomes a new call: the load grows just when it can carry the least."
+  },
+  "related": [
+    "hld-toll-plaza-health-check",
+    "hld-dispatch-board-over-zones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dheeme fare office ke liye timeout aur tries",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line `t` hai, cases ki ginti. Agli `t` lines me har ek me ek `need` JSON me hai.",
+      "output_format": "Har case ke liye do lines: tumhara design JSON me (`None` ke liye `null`), phir har zaroorat `ok` ya `fail` ke saath (`None` ke liye `no design`). Jaanch sirf design ki hoti hai: judge use phir se chalata hai. Expected output kai sahi design me se ek dikhata hai.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ renewals ≤ 200`, `1 ≤ office_rps ≤ 2000`, `1 ≤ wait_s ≤ 120`\n- `1 ≤` ek ghante ke `answers` ki rows `≤ 6`, seconds 1 se 60 tak badhte hue, har percent kam se kam 1 aur kul zyada se zyada 100\n- `1 ≤ success ≤ 99` har ghante ke liye\n- `1 ≤ worker_price ≤ 1000`, `1 ≤ budget ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "no_answer": "Agar ek bhi design aisa na ho jo saari zarooratein poori kare, to None lautao.",
+        "multiple_answers": "Jo bhi design saari zarooratein poori kare wo maana jaata hai."
+      },
+      "hints": [
+        "Maan lo timeout `answers` ki do rows ke beech me hai. Ek second aur rukne se kya milta hai, aur kya kharch hota hai?",
+        "Lamba timeout office ka load ghata sakta hai, kyunki kam calls fail hoti hain. Isliye pehle chalne wale timeout par mat ruko.",
+        "Dono lists me jo bhi seconds likhe hain, har ek ko 1 se 6 tries ke saath aazmao. Workers phir ek bhaag se nikal aate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare 60 timeouts ko tries ki saari 6 gintiyon ke saath aazmao, har baar utne workers lekar jitne budget me aate hain. Isse bhi jawab milta hai, par poora budget kharch hota hai aur aise kai timeouts simulate hote hain jin par koi jawab aata hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf lists me likhe seconds timeout banne layak hain. Har ek aur tries ki har ginti ke liye zyada busy ghanta workers batata hai; jis jode ko sabse kam chahiye use rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 seconds ke andar slow ghante ki 60% calls ka jawab aa jaata hai. Teen tries se 1 - 0.4^3 = 93.6% milta hai. Yaani har renewal par 1.56 calls, har second 31.2. Har call worker ko 2 seconds rokti hai, isliye 62.4 busy hain aur 78 chahiye: 780. Office har second sirf 30 calls le to timeout 6 chahiye: 3 se 5 seconds me slow ghante me koi naya jawab nahi aata. Uske liye 108 workers lagte hain, yaani 1080, jo budget se zyada hai."
+            },
+            {
+              "explanation": "Office har second zyada se zyada 30 calls leta hai. Timeout 6 seconds ho to 80% ka jawab aata hai, isliye do tries me har renewal par 1.2 calls, har second 24, aur 96% safal. Intezaar 12 seconds hai. 86.4 workers busy hain: 108 chahiye, 1080 me."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Retries storm kab ban jaate hain?",
+        "back": "Jab saamne wala dheema ho, zyada calls fail hoti hain aur har failure ek nayi call ban jaata hai: load tab badhta hai jab wo sabse kam utha sakta hai."
+      }
+    }
+  }
+}
