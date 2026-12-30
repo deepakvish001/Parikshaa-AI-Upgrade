@@ -1519,6 +1519,14 @@ export class PracticeService {
     );
   }
 
+  /** A lab's cells on the code judge (learn-labs.ts), at Submit's rate. Nothing is recorded. */
+  async judgeLab(learner: Pick<Learner, "orgId" | "id">, request: Parameters<CodeRunner["run"]>[0]): Promise<RunResult> {
+    if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
+    await this.#refuseWhileAsked(learner);
+    this.#limit(this.#submits, learner.id);
+    return this.#judge.run(request, "practice");
+  }
+
   /** Run on the examples, or on the learner's own input. Records nothing. */
   async run(site: PracticeSite, learner: Learner, slug: string, answer: CodeAnswer, input?: string, contestSlug?: string) {
     const { problem, contest } = await this.#find(site, slug, contestSlug);

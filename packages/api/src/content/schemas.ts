@@ -32,7 +32,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "properties": {
             "schema": {
               "type": "string",
-              "pattern": "^parikshaa\\.content/(?:(?:dsa-problem|sql-problem|web-problem|mcq|lesson|project|system-design)@1|project@2)$"
+              "pattern": "^parikshaa\\.content/(?:(?:dsa-problem|sql-problem|web-problem|mcq|lesson|project|system-design|lab)@1|project@2)$"
             }
           }
         },
@@ -2015,6 +2015,663 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             }
           }
         }
+      }
+    }
+  },
+  "lab.schema.json": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "lab.schema.json",
+    "title": "Parikshaa content: lab (a real table and activities on it, in a notebook)",
+    "description": "Activities on a table of ours, done in a notebook in the learner's browser and checked on the code judge. See docs/content/LAB.md.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema",
+      "slug",
+      "version",
+      "title",
+      "tier",
+      "text_language",
+      "difficulty",
+      "level",
+      "tags",
+      "authoring",
+      "subject",
+      "minutes",
+      "summary",
+      "learn",
+      "data",
+      "parts",
+      "activities"
+    ],
+    "properties": {
+      "schema": {
+        "const": "parikshaa.content/lab@1"
+      },
+      "slug": {
+        "$ref": "common.schema.json#/$defs/slug"
+      },
+      "version": {
+        "$ref": "common.schema.json#/$defs/version"
+      },
+      "title": {
+        "$ref": "common.schema.json#/$defs/title"
+      },
+      "tier": {
+        "$ref": "common.schema.json#/$defs/tier"
+      },
+      "text_language": {
+        "$ref": "common.schema.json#/$defs/text_language"
+      },
+      "difficulty": {
+        "$ref": "common.schema.json#/$defs/difficulty"
+      },
+      "level": {
+        "$ref": "common.schema.json#/$defs/level"
+      },
+      "tags": {
+        "$ref": "common.schema.json#/$defs/tags"
+      },
+      "authoring": {
+        "$ref": "common.schema.json#/$defs/authoring"
+      },
+      "origin": {
+        "type": "string",
+        "minLength": 10
+      },
+      "subject": {
+        "enum": [
+          "python",
+          "sql",
+          "numpy",
+          "pandas",
+          "charts",
+          "statistics",
+          "ml"
+        ]
+      },
+      "minutes": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 120,
+        "multipleOf": 5
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 20,
+        "maxLength": 160,
+        "description": "One line, for the card."
+      },
+      "learn": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 5,
+        "items": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100
+        }
+      },
+      "data": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "rows",
+            "columns",
+            "note",
+            "content",
+            "other"
+          ],
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,39}\\.(csv|tsv|txt|json)$"
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "what"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "what": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  }
+                }
+              }
+            },
+            "note": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 400,
+              "description": "Where it comes from, and its licence if it is not ours."
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1
+            },
+            "other": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The second table: the same columns, other rows. Checks run on it too; a learner is never shown it."
+            }
+          }
+        }
+      },
+      "parts": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "title",
+            "line",
+            "cells"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 60
+            },
+            "line": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 200
+            },
+            "cells": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "source"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "source": {
+                        "type": "string",
+                        "maxLength": 4000
+                      },
+                      "first": {
+                        "type": "boolean",
+                        "description": "Runs by itself when Python is up."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "activity"
+                    ],
+                    "properties": {
+                      "activity": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "activities": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 20,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "part",
+                "title",
+                "ask",
+                "hints",
+                "explain",
+                "name",
+                "starter",
+                "solution",
+                "wrong"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "part": {
+                  "$ref": "#/$defs/id"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 60
+                },
+                "ask": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 600,
+                  "description": "What to do, in one or two sentences. `code` between backticks."
+                },
+                "hints": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 400
+                  },
+                  "description": "From a nudge to almost there. After the third the learner may open the answer."
+                },
+                "explain": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 600,
+                  "description": "Why the answer is right. Read once the activity is right, or its answer is open."
+                },
+                "kind": {
+                  "const": "variable"
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,30}$"
+                },
+                "starter": {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                "solution": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "wrong": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "why",
+                      "source",
+                      "caught"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "why": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 300
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4000
+                      },
+                      "caught": {
+                        "enum": [
+                          "shown",
+                          "other"
+                        ],
+                        "description": "shown: on the learner's own table. other: right on that, and caught only on the second one."
+                      }
+                    }
+                  }
+                },
+                "order": {
+                  "enum": [
+                    "as_is",
+                    "any"
+                  ]
+                },
+                "labels": {
+                  "type": "boolean"
+                },
+                "tolerance": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "part",
+                "title",
+                "ask",
+                "hints",
+                "explain",
+                "answer",
+                "solution",
+                "nudge"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "part": {
+                  "$ref": "#/$defs/id"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 60
+                },
+                "ask": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 600,
+                  "description": "What to do, in one or two sentences. `code` between backticks."
+                },
+                "hints": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 400
+                  },
+                  "description": "From a nudge to almost there. After the third the learner may open the answer."
+                },
+                "explain": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 600,
+                  "description": "Why the answer is right. Read once the activity is right, or its answer is open."
+                },
+                "kind": {
+                  "const": "number"
+                },
+                "answer": {
+                  "type": "number"
+                },
+                "tolerance": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "solution": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "nudge": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 300,
+                  "description": "What a wrong answer is told: where to look, never the answer."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "part",
+                "title",
+                "ask",
+                "hints",
+                "explain",
+                "options",
+                "correct",
+                "nudge"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "part": {
+                  "$ref": "#/$defs/id"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 60
+                },
+                "ask": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 600,
+                  "description": "What to do, in one or two sentences. `code` between backticks."
+                },
+                "hints": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 400
+                  },
+                  "description": "From a nudge to almost there. After the third the learner may open the answer."
+                },
+                "explain": {
+                  "type": "string",
+                  "minLength": 20,
+                  "maxLength": 600,
+                  "description": "Why the answer is right. Read once the activity is right, or its answer is open."
+                },
+                "kind": {
+                  "const": "choice"
+                },
+                "options": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 6,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "correct": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "nudge": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 300,
+                  "description": "What a wrong answer is told: where to look, never the answer."
+                },
+                "solution": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "gives": {
+                  "type": [
+                    "number",
+                    "string"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "translations": {
+        "$ref": "common.schema.json#/$defs/translations",
+        "additionalProperties": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,39}$"
+      },
+      "text": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "summary": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "learn": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text"
+            }
+          },
+          "data": {
+            "type": "array",
+            "x-match": "file",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "note": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "columns": {
+                  "type": "array",
+                  "x-match": "name",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "what"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "what": {
+                        "$ref": "common.schema.json#/$defs/text"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "parts": {
+            "type": "array",
+            "x-match": "id",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "line": {
+                  "$ref": "common.schema.json#/$defs/text"
+                }
+              }
+            }
+          },
+          "activities": {
+            "type": "array",
+            "x-match": "id",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "ask": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "hints": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/text"
+                  }
+                },
+                "explain": {
+                  "$ref": "common.schema.json#/$defs/text"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/text"
+                  }
+                },
+                "nudge": {
+                  "$ref": "common.schema.json#/$defs/text"
+                }
+              }
+            }
+          },
+          "keep_base": {
+            "$ref": "common.schema.json#/$defs/keep_base"
+          }
+        },
+        "minProperties": 1,
+        "description": "The learner-visible text of a lab in another language. Code, tables, names and numbers are never translated."
       }
     }
   },

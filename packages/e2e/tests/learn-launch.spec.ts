@@ -208,7 +208,8 @@ test.describe("a lesson whose code comes late", () => {
       // The rest of the page is there: what the lesson is read in, too.
       await expect(width < 700 ? page.locator(".sf-open") : page.getByRole("navigation", { name: "You are here" })).toBeVisible();
       await expect.poll(() => held.length).toBeGreaterThan(0);
-      await page.evaluate(() => document.fonts.ready);
+      // Not `fonts.ready`: in WebKit it can wait for the page's "load" too, which the held files hold up (CI, 29 Dec 2026).
+      await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe("loaded");
       const places = () => article.evaluate((el) => [...el.querySelectorAll(".md-code-box, .md-code-box pre, .cr-run, .fo-foot")].map((x) => { const { top, height } = x.getBoundingClientRect(); return [x.className.split(" ")[0], Math.round(top + scrollY), Math.round(height)]; }));
       const before = await places();
       expect(before.length).toBeGreaterThanOrEqual(4);

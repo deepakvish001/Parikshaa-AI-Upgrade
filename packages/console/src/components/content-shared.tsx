@@ -134,6 +134,7 @@ export const TYPE_WORDS: Record<string, string> = {
   lesson: "Lesson",
   project: "Project",
   "system-design": "System design",
+  lab: "Lab",
 };
 
 /** Kinds Learn has no page for yet: they pass and stay drafts (handoff §5, Kadam 3/4). */

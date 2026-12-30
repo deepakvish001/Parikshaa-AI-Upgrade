@@ -570,6 +570,11 @@ export class PracticeClient {
     return this.#request("/sign-in-options");
   }
 
+  /** An address of the site's API, for what the browser itself reads (a lab's table). */
+  address(path: string): string {
+    return `${this.#base}${path}`;
+  }
+
   /** Where the browser goes to sign in with Google: a navigation, not a fetch. */
   get googleUrl(): string {
     return `${this.#base}/auth/google`;

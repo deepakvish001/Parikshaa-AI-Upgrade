@@ -463,6 +463,15 @@ const STANDING: readonly string[] = ["tags", "authoring", "origin", "placement",
 /** A project's own words, beside `WORDS` and `STANDING`. */
 const PROJECT_WORDS: readonly string[] = ["summary", "brief", "readme", "explain", "kind", "minutes", "ai"];
 
+/** A lab without its words: a title, a hint or a line changed runs nothing again. */
+const LAB_WORDS: readonly string[] = ["title", "line", "ask", "hints", "explain", "nudge", "why"];
+function labInputs(it: Record<string, unknown>): unknown {
+  const without = (x: unknown): unknown =>
+    Array.isArray(x) ? x.map(without) : isObject(x) ? Object.fromEntries(Object.entries(x).flatMap(([k, v]) => (LAB_WORDS.includes(k) ? [] : [[k, without(v)]]))) : x;
+  const data = (Array.isArray(it.data) ? it.data : []).map((d) => (isObject(d) ? { file: d.file ?? null, content: d.content ?? null, other: d.other ?? null } : d));
+  return { data, parts: without(it.parts ?? null), activities: without(it.activities ?? null) };
+}
+
 const PROBLEM_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem"];
 
 /**
@@ -497,6 +506,8 @@ export function gateInputs(type: ContentType, item: unknown): unknown {
   if (PROBLEM_TYPES.includes(type)) return withoutWords(it);
   // All of a project but its words: the files, the checks and what its wrong answers lose.
   if (isProject2(it)) return Object.fromEntries(Object.entries(withoutWords(it)).filter(([k]) => !PROJECT_WORDS.includes(k)));
+  // A lab's tables, cells and answers, and the options an answer names.
+  if (type === "lab") return labInputs(it);
   if (type === "mcq") return pick(["kind", "solver", "variants", "stem", "explanation", "options", "correct", "answer", "tolerance"]);
   if (type === "system-design") return pick(["mode", "estimates"]);
   if (type === "lesson") {
@@ -2050,6 +2061,17 @@ class SiteWriter {
         languages: projectLanguagesOf(project),
         item: project,
       });
+      return {};
+    }
+    if (projection.kind === "lab") {
+      const { lab, built } = projection;
+      const texts = Object.fromEntries(
+        TEXT_LANGUAGES.flatMap((lang) => {
+          const own = lang === textLanguage ? null : localizeItem("lab", lab, lang);
+          return own === null ? [] : [[lang, { title: own.title, summary: own.summary }]];
+        }),
+      );
+      await this.#content.labs.save(this.#orgId, { id: lab.slug, version: kept.version, title: lab.title, summary: lab.summary, textLanguage, texts, subject: lab.subject, level: lab.level, minutes: lab.minutes, activities: lab.activities.map((a) => a.id), item: lab, built });
       return {};
     }
     if (projection.kind === "problem") {

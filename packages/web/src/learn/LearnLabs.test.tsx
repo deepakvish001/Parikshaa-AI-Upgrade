@@ -1,9 +1,12 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION } from "./fake-api.tsx";
 import type { KernelState, Ran } from "./notebook/kernel.ts";
 import type { Output } from "./notebook/outputs.ts";
+
+// The first page of a file loads its chunk, slowly on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 /** The page of a notebook over a Python that is not there; the real one runs in e2e learn-labs.spec.ts. */
 interface Fake {
@@ -54,21 +57,22 @@ beforeEach(() => {
   localStorage.clear();
   localStorage.setItem(SESSION, "learner-token");
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
-  fakeApi();
+  const api = fakeApi();
+  api.routes["GET /practice/demo/labs"] = () => ({ body: { labs: [] } });
 });
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Labs", () => {
   it("lists the notebooks, and says so when an address has none", async () => {
     const { unmount } = open("labs");
-    expect(await screen.findByRole("link", { name: /Mandi prices/ })).toHaveAttribute("href", expect.stringContaining("/labs/mandi"));
+    expect(await screen.findByRole("link", { name: /Mandi prices/ })).toHaveAttribute("href", expect.stringContaining("/labs/notebook/mandi"));
     unmount();
-    open("labs/none");
+    open("labs/notebook/none");
     expect(await screen.findByRole("heading", { name: /This lab is not here/ })).toBeInTheDocument();
   });
 
   it("starts Python when asked, reads the table by itself, and shows what a cell made", async () => {
-    open("labs/mandi");
+    open("labs/notebook/mandi");
     await userEvent.click(await screen.findByRole("button", { name: "Start Python" }));
     expect(screen.getByText("Getting Python: 0%")).toBeInTheDocument();
     act(() => python().state({ at: "ready" }));
@@ -87,7 +91,7 @@ describe("Labs", () => {
   });
 
   it("leaves the cells after one that failed unrun, and says so when Python was stopped", async () => {
-    open("labs/mandi");
+    open("labs/notebook/mandi");
     await userEvent.click(await screen.findByRole("button", { name: "Start Python" }));
     act(() => python().state({ at: "ready" }));
     await waitFor(() => expect(python().runs).toHaveLength(1));
@@ -105,7 +109,7 @@ describe("Labs", () => {
   });
 
   it("says why Python did not come", async () => {
-    open("labs/mandi");
+    open("labs/notebook/mandi");
     await userEvent.click(await screen.findByRole("button", { name: "Start Python" }));
     act(() => python().state({ at: "failed", why: "missing" }));
     expect(screen.getByRole("alert")).toHaveTextContent("not ready on this site yet");
