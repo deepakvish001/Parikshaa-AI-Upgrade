@@ -405,7 +405,9 @@ describe("deploy-api.yml: the machine is told its commit", () => {
   const SECRETS = ["HIRE_GRIEVANCE_NAME", "HIRE_GRIEVANCE_EMAIL", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET", "LIVE_RECORDING_S3_ENDPOINT", "LIVE_RECORDING_S3_REGION", "LIVE_RECORDING_S3_BUCKET", "LIVE_RECORDING_S3_ACCESS_KEY", "LIVE_RECORDING_S3_SECRET"];
   /** Email and the model, handed over the same way, email in a shape that is looked at first. */
   const MAIL = ["SMTP_URL", "EMAIL_FROM", "ANTHROPIC_API_KEY"];
-  const NONE = Object.fromEntries([...MAIL, ...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
+  /** Who hears of trouble, and where the hidden tests' second copy goes. */
+  const OPS = ["OPS_ALERT_EMAIL", "TESTS_COPY_S3_ENDPOINT", "TESTS_COPY_S3_REGION", "TESTS_COPY_S3_BUCKET", "TESTS_COPY_S3_ACCESS_KEY", "TESTS_COPY_S3_SECRET"];
+  const NONE = Object.fromEntries([...MAIL, ...OPS, "OPS_ALERTS", ...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
 
   /** The step run with an ssh that reads what it is sent, as the real one does (else the sender may be cut off: 141), and prints the last line it was given. */
   const told = (env: Record<string, string>): readonly [number | null, string] => {
@@ -444,6 +446,14 @@ describe("deploy-api.yml: the machine is told its commit", () => {
     expect(given.line).not.toMatch(/value=|HIRE_|LIVE/);
     // A second line would be read as a setting of its own.
     expect(told({ LIVEKIT_API_KEY: "key\nROBOTS=" })).toEqual([1, "::error::LIVEKIT_API_KEY has a line break in it."]);
+  });
+
+  it("hands the alerts' address and the tests' second copy over the same way", () => {
+    for (const name of OPS) expect(update?.env?.[name], name).toBe(`\${{ secrets.${name} }}`);
+    expect(update?.env?.["OPS_ALERTS"]).toBe("${{ vars.OPS_ALERTS }}");
+    const given = sent({ OPS_ALERT_EMAIL: "ops@example.in", TESTS_COPY_S3_SECRET: "s/e+c" });
+    expect(given.input).toBe("t\nOPS_ALERT_EMAIL=ops@example.in\nTESTS_COPY_S3_SECRET=s/e+c\n");
+    expect(given.line).not.toMatch(/ops@|s\/e/);
   });
 
   it("hands email's settings and the model's key over the same way, and refuses a mail address it could not send by, without saying it", () => {
@@ -613,8 +623,23 @@ describe("content-import.yml", () => {
     expect(run.needs).toEqual(["machine-free"]);
     expect(free.permissions).toEqual({ contents: "read", actions: "read" });
     expect(commands(free)).toContain("scripts/content-import-precheck.sh");
-    expect(free.steps.find((s) => s.run === "scripts/content-import-precheck.sh")?.env).toEqual({ GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" });
+    expect(free.steps.find((s) => s.run === "scripts/content-import-precheck.sh")?.env).toEqual({
+      GH_TOKEN: "${{ github.token }}",
+      REPO: "${{ github.repository }}",
+      TARGET: "${{ inputs.target }}",
+      SHA: "${{ github.sha }}",
+      ORG: "${{ inputs.org }}",
+      SITE: "${{ inputs.site }}",
+      CONFIRM: "${{ inputs.confirm }}",
+    });
     expect(free.steps[0]?.if).toBe("github.ref != 'refs/heads/main'");
+  });
+
+  it("goes to staging unless production is chosen, in that environment, whose own approval and secrets hold", () => {
+    const inputs = (imports.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
+    expect(inputs["target"]).toMatchObject({ options: ["staging", "production"], default: "staging" });
+    expect(inputs["confirm"]).toMatchObject({ default: "" });
+    expect((run as { environment?: unknown }).environment).toBe("${{ inputs.target }}");
   });
 
   it("keeps expressions out of its shell scripts", () => {
