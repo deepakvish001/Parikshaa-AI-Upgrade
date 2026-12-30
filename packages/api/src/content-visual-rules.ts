@@ -33,7 +33,7 @@ export function visualProblems(type: ContentType, item: unknown, r: RuleReport, 
       const checked = guardScene(v.data);
       if (!checked.ok) r.errors.push(`visuals: ${checked.error}`);
     }
-    if ((dsa.languages.length === 1 || familyOf(dsa.slug) === "lld") && (dsa.visuals ?? []).length === scenes.length) return;
+    if ((dsa.languages.length === 1 || ["lld", "hld"].includes(familyOf(dsa.slug))) && (dsa.visuals ?? []).length === scenes.length) return;
     if (!(dsa.visuals ?? []).some((v) => v.kind === "dry-run")) r.errors.push("visuals: at least one dry-run visual");
     if (!dsa.editorial.includes("[[visual:")) r.errors.push("editorial: no [[visual:...]] marker");
   } else if (type === "lesson") {

@@ -17,3 +17,10 @@ The program makes one `Edge(fetch, refresh)` and calls `get(now, path, headers)`
 **When `done` comes:** if a miss has removed that copy in the meantime, ignore the response. If it is `None`, the copy stays as it is, and the next stale answer starts a new refresh. Otherwise the response replaces the copy, stored at the `now` that `done` was given.
 
 **`no_store`:** never store such a response. From a refresh, it still removes the old copy.
+
+**In Java, C++ and JavaScript.**
+
+- `headers` is a map of strings: `Map<String, String>` in Java, `map<string, string>` in C++, a `Map` in JavaScript (`headers.get(name)`).
+- A response keeps the names of the statement: `response.max_age()` in Java, `response.max_age` in C++ and JavaScript. For a failed refresh, `response` is `null` in Java and JavaScript, and `nullopt` in C++.
+- `get` returns an `Answer` in Java and C++, and an array `[mark, body]` in JavaScript.
+- Java: call the functions as `fetch.call(path, headers)` and `refresh.call(path, headers, done)`; `done` can be a lambda with `now` and `response`.

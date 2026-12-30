@@ -14,3 +14,9 @@ The program makes one `RateStore(limit, disk)`. A file on the disk is called a r
 - Skip a run, without a look, when the crop comes before its first crop or after its last one in the alphabet. Keep these two names of each run in memory when you write it.
 
 Rates that are on the disk must not be kept in memory.
+
+**In Java, C++ and JavaScript.**
+
+- A pair `(crop, rate)` is a `Rate` in Java and C++ (`new Rate(crop, rate)`, `Rate{crop, rate}`) and an object `{ crop, rate }` in JavaScript. `disk.write` takes a `List<Rate>` in Java, a `vector<Rate>` in C++ and an array of these objects in JavaScript.
+- For `None`, `get` and `disk.look` return `null` in Java (type `Integer`) and JavaScript, and `nullopt` in C++ (type `optional<int>`).
+- C++: keep `Disk& disk` as a reference, as the constructor gets it. A copy would be another object.

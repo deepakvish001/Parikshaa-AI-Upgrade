@@ -21,3 +21,11 @@ It is made once, as `Platform(plans, grace)`. `plans` maps a plan's name to a di
 
 - `used` is the account's units in the month, over all keys. The **charge** is `(used - free) × price / 1000` rounded up, or 0 if `used` is at most `free`. `total` is `fee` plus the charge.
 - `lines` has `(key, amount)` for each key with units in that month, even if the amount is 0, in the order made. Each key first gets `charge × its units / used` rounded down. The paise left over go one each to the keys that lost the largest fractions; on a tie, the key made earlier.
+
+**In Java, C++ and JavaScript.**
+
+- `make_key` is `makeKey`. `None` is `null` (Java, JavaScript) or `nullopt` (C++).
+- Java and C++: `plans` is a map from a name to a `Plan` with `fee`, `free`, `price` and `rate`. `bill` returns a `Bill` with `total` and `lines`, a list of `Line` with `key` and `amount`.
+- JavaScript: `plans` is an object, `plans[name].fee`. `bill` returns `[total, lines]`, and each line is `[key, amount]`. Amounts may be numbers or `BigInt`.
+- An amount fits in 64 bits, but `units × price` and `charge × units` may not. Use `BigInteger` (Java), `__int128` (C++) or `BigInt` (JavaScript) there.
+- `a // b` is division rounded down: `a / b` for whole numbers from 0 up in Java and C++, `Math.floor(a / b)` in JavaScript.

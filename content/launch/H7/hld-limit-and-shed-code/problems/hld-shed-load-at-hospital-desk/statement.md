@@ -17,3 +17,7 @@ The program makes one `Desk(size, patience)`. `now` is the time in seconds; it n
 **Next.** `take` returns the most important request; among equals, the one that arrived **first**.
 
 Requests with the same `now` arrive in the order of the calls. Every name is used once.
+
+**In Java, C++ and JavaScript.**
+
+- For `None`, `add` and `take` return `null` in Java and JavaScript. In C++ both return an `optional<string>`, and `nullopt` stands for `None`.

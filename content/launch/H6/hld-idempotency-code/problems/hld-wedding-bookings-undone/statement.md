@@ -13,3 +13,9 @@ The program makes `Runner(log, call)` each time the server starts, and then call
 **The log survives every crash; objects do not.** `log.append(record)` saves one record whole; a record is a list of texts and lists of texts. `log.records()` returns all of them, oldest first. Only the log can tell `resume()` which weddings are not finished and what their steps are.
 
 **Crashes:** every `append` and every `call` is one action. A crash comes right after an action: the action has happened, but its answer is lost and nothing more runs. Do not catch it. `resume()` can crash too.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: a record of the log is one flat list of strings, `List<String>` (`vector<string>`), with no list inside it. It may be of any length.
+- Java: the constructor is `Runner(Log log, Companies companies)`, and you call a company with `companies.call(wedding, step, op)`.
+- C++: keep `Log& log` as a reference, as the constructor gets it. A copy would be another object.

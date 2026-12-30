@@ -14,3 +14,9 @@ Program ek `NewServer(start)` banata hai; `start` move se pehle ke aakhri change
 - `rows()`: sirf switch ke baad call hota hai. `(key, value)` ki list lautao, key se sorted.
 
 Switch ke baad bhi purane pages aur messages phir aa sakte hain. `rows()` theek wahi ho jo saare changes apne numbers ke kram me karne par bachta hai: koi row na khoye, koi wapas na aaye.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `page` ko `Row` ki list milti hai, jisme `key`, `number` aur `value` hain. `rows` `Booking` ki list lautata hai, jisme `key` aur `value` hain.
+- Delete ho to `change` ko `value` me `null` (Java, type `Integer`) ya `nullopt` (C++, type `optional<int>`) milta hai.
+- JavaScript: `page` ko ek array milta hai, jiska har item array `[key, number, value]` hai. `rows` bhi array lautata hai, jiska har item `[key, value]` hai. Delete ho to `value` `null` hai.

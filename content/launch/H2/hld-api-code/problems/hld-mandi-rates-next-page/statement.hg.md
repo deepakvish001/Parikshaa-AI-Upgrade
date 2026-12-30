@@ -14,3 +14,10 @@ Ek pair `(ids, next_cursor)` lautao:
 - `next_cursor` `None` hai jab `rows` ki koi row is page ke baad nahi aati. Warna ye zyada se zyada 40 characters ki string hai, aur usme kya ho ye tum chunte ho.
 
 Function ko do calls ke beech kuch yaad nahi rakhna hai: kai readers ek hi samay par ise use karte hain.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `page` class `Rates` ka static method hai. `rows` ek `List<Row>` hai jisme `row.id()` aur `row.price()` hain; `Page` lautao.
+- C++: `rows` ek `vector<Row>` hai jisme `row.id` aur `row.price` hain; `Page` lautao, `{ids, next_cursor}`.
+- JavaScript: `rows` ek array hai, jiska har item pair `[id, price]` hai; array `[ids, nextCursor]` lautao.
+- `None` ki jagah cursor Java aur JavaScript me `null` hai, aur C++ me `nullopt`.

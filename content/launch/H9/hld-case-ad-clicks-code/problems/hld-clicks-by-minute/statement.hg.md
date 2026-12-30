@@ -9,3 +9,8 @@ Program ek `Clicks(wait, keep)` banata hai aur ye methods call karta hai. `wait`
 - `live(ad, minute)`: screen ke liye ginti, jaisi is pal hai.
 - `close(now)`: billing office ki lines lautao, `(minute, ad, count)` ki list, pehle minute aur phir ad ke naam ke kram me (seedha string order). Minute tab ready hai jab `now ≥ 60 × (minute + 1) + wait`. Ready minute aur ad ke liye line tabhi bhejo jab abhi ki ginti unke liye pichhli baar bheji ginti se alag ho; kabhi bheji hi nahi, to wo 0 maani jaati hai. Yaani late click ya fraud us minute ko bhi badal sakta hai jo bheja ja chuka hai: agla `close` uski poori nayi ginti bhejta hai, sirf farq nahi, aur wo 0 bhi ho sakti hai.
 - `bill(ad, first, last)`: minute `first` se `last` tak, dono shaamil, office jitne clicks ka paisa leta hai. Har minute ke liye wo ginti lo jo uske liye **sabse aakhir me bheji** gayi, ya 0 agar kabhi bheji hi nahi, aur sab jodo.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `close` `Line` ki list lautata hai, har ek me `minute`, `ad` aur `count`.
+- JavaScript: `close` ek array lautata hai, jiska har item object `{ minute, ad, count }` hai.

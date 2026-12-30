@@ -13,3 +13,8 @@ Traffic `home` par shuru hota hai. Har round me pehle dono checks lo, phir zyada
 - **Escape:** serve karta region `bad_for` ya zyada seconds se bad hai, aur doosre region ka is round ka check good hai. Doosre region par jaao. Yahan `hold` nahi dekha jaata.
 - **Return:** `second` serve kar raha hai, `home` `good_for` ya zyada seconds se good hai, aur aakhri move ko `hold` ya zyada seconds beet chuke hain. `home` par jaao.
 - Warna **wahin raho**. Isliye jab is round me dono regions bad hain, traffic wahin rehta hai, chahe ye kitni bhi der chale.
+
+**Java, C++ aur JavaScript me.**
+
+- `bad_for` ka naam `badFor` hai aur `good_for` ka `goodFor`.
+- Kisi region se jawab na aaye to `home` ya `second` Java (type `Integer`) aur JavaScript me `null` hai, aur C++ me `nullopt` (type `optional<int>`).

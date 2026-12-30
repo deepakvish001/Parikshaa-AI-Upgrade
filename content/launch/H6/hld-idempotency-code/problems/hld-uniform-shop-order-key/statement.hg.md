@@ -16,3 +16,9 @@ Key apne sender ki hoti hai: kisi aur sender ki wahi key ek alag key hai.
 Jis request par `work` ne jawab diya, uske samay se `keep` seconds tak wo jawab rakha jaata hai. `keep` ya zyada seconds beet jaayein, to key phir nayi hai. Repeat aane se ye samay badhta nahi.
 
 2 bodies same hain jab unme wahi fields wahi values ke saath hon. Fields ke kram se fark nahi padta.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: constructor `Once(Shop shop, int keep)` hai, aur shop ko `shop.work(sender, body)` se call karte ho.
+- `ShopDown` har language me ek exception hai: yahan wo raise nahi, throw hota hai, aur tum use catch karte ho.
+- Body padhne ke liye: Java me `Wish.read(body)` aur C++ me `readWish(body)` ek `Wish` dete hain, jisme `item` aur `count` hain; JavaScript me `JSON.parse(body)` hai.

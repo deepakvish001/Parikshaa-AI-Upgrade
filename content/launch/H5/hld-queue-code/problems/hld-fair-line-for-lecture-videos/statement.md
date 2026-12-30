@@ -16,3 +16,8 @@ The program makes one `FairLine(cap)` and calls four methods. Time plays no part
 - An `add` or `crash` for a customer that is already in the circle does not move it. `done` moves nobody.
 
 Only `take` returns something.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `take` returns a `Job` with `customer` and `video`. For `None` return `null` (Java) or `nullopt` (C++).
+- JavaScript: `take` returns `{ customer, video }` or `null`.

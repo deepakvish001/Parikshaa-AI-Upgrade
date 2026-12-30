@@ -19,3 +19,10 @@ Kuch bhi round nahi hota. Design tab tikta hai jab ye paanchon sach hon:
 - `cost`: `z * (zone_price + s * price + n * store_price) + c * copy_price` zyada se zyada `budget` ho, `price` chune hue kind ka.
 
 Ranges: `zones` 2 se 5, `kind` 0 se 2, `servers` 1 se 100, `stores` 1 se 100, `copies` 1 se 5, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho, jo tumhare function ke neeche hain.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `need` ek object hai jisme wahi naam hain, jaise `need.store_ops`. `kinds` me teen-teen numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null`. `simulate` aur `report` `Simulator` ke andar hain.
+- C++: `need` wahi object hai, aur `kinds` ki har row ek `Kind` hai jisme `people`, `joins`, `price` hain. `Design` ya `nullopt` lautao.
+- JavaScript: `need` ek object hai. `{ zones, kind, servers, stores, copies }` ya `null` lautao.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

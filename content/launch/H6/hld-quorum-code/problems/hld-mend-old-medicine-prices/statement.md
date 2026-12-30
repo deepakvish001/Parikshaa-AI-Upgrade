@@ -14,3 +14,9 @@ You call the two functions you were given:
 - `mend(rid, node, version, price)` gives a node the newest copy that this read has seen so far.
 
 **When to mend:** before reply number `r`, never. During reply number `r`, right after `answer`, and during each later reply: mend every node that has replied to this read and whose copy is older than the newest seen so far, in rising order of node number. A mended node holds the copy you gave it, so do not send it the same version again. If a later reply brings a newer version, it needs mending once more.
+
+**In Java, C++ and JavaScript.**
+
+- Java: call the two functions as `answer.accept(rid, version, price)` and `mend.accept(rid, node, version, price)`. For a failed read: `answer.accept(rid, null, null)`.
+- C++: call the two as `answer(rid, version, price)` and `mend(rid, node, version, price)`. For a failed read: `answer(rid, nullopt, nullopt)`.
+- JavaScript: for a failed read call `answer(rid, null, null)`.

@@ -21,3 +21,10 @@ Tum `port` se kaam karte ho:
 5. Har sawaal ko theek ek baar finish karo. Uske baad uski saari calls chhod do.
 
 **Kai cheezein ek hi pal ho jaayein,** to program pehle copy 1 ka `answer`, phir copy 2 ka `answer`, phir `ring` call karta hai. Cancel sirf us pal ke baad aane wale jawab rokta hai: dono copies ek hi pal achha jawab dein, to copy 1 jeetti hai, copy 2 cancel hoti hai, aur uska jawab phir bhi tum tak aata hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `height` ek `Integer` hai; `None` yahan `null` hai, `answer` me bhi aur `port.finish(name, null)` me bhi.
+- C++: `height` ek `optional<int>` hai; `None` yahan `nullopt` hai, `answer` me bhi aur `port.finish(name, nullopt)` me bhi. Height 0 bhi sahi jawab hai, isliye `height` ko hi check karo, `*height` ko nahi.
+- JavaScript: `None` yahan `null` hai. Height 0 bhi sahi jawab hai, isliye `height === null` se check karo, `!height` se nahi.
+- C++: `Port& port` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

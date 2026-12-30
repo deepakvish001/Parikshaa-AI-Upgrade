@@ -18,3 +18,7 @@ The number allowed is `calls` × `percent` / 100, rounded down, or `spare` if th
 - A refused retry was not sent, so it counts nowhere.
 - A payment may fail again after a retry and then ask again, by the same rule.
 - Lines with the same time happen in the order given.
+
+**In Java, C++ and JavaScript.**
+
+- `may_retry` is `mayRetry`. It returns `true` or `false`.

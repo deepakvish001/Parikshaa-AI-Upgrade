@@ -1,0 +1,2 @@
+- Java and C++: `allow` returns a `long` (`long long`). `0` refuses the message; any other number sends it and is its token.
+- JavaScript: `allow` returns `false` to refuse. `true` or any number except `0` sends the message and is its token.

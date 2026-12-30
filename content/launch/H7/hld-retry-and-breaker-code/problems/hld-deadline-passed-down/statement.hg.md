@@ -16,3 +16,9 @@ Har step se pehle `rest` nikaalo: `left` me se wo samay ghatao jo `handle` shuru
 - Agar koi step shuru nahi ho sakta, ya call `False` lautaye, to turant `False` lautao aur aage ke steps mat karo.
 
 Aakhri step ke baad `True` lautao agar `rest` 0 ya zyada ho. Dheema step `rest` se zyada samay le sakta hai; tab jawab `False` hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: step ek `Step` hai: `step.kind()` `"work"` ya `"call"` hota hai. Work wale step me `step.need()` hai, call wale me `step.name()`. Kind ko `equals` se compare karo. Function `handle` class `Handler` ke andar hai.
+- C++: step ek `Step` hai: `step.kind` `"work"` ya `"call"` hota hai. Work wale step me `step.need` hai, call wale me `step.name`.
+- JavaScript: step ek array hai, `["work", need]` ya `["call", name]`.

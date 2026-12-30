@@ -16,3 +16,10 @@ Kuch bhi round nahi hota. Design tab tikta hai jab ye paanchon sach hon:
 - `cost`: `z * (zone_price + s * server_price)` zyada se zyada `budget` ho.
 
 Ranges: `zones` 1 se 4, `servers` 1 se 100, `tries` 1 se 5, `timeout_ms` 100 se 5000, 100 ke steps me. **Jo bhi design tikta hai wo sahi hai.** Tum `simulate` aur `report` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.bank_calls`. `answers` me do-do numbers ki rows hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ zones, servers, timeout_ms, tries }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain, aur `Design` me `timeout_ms` ka naam `timeoutMs` hai.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

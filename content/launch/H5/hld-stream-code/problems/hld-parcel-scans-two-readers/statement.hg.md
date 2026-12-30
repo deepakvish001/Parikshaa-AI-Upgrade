@@ -10,3 +10,9 @@ Program ek `Log(parts)` banata hai. Scans `parts` partitions me rehte hain, jink
 - `lag(group)` batata hai ki saari partitions milakar kitne scans group ki saved positions par ya unke baad hain.
 
 Group ek hi baar join karta hai, aur uska naam kisi bhi doosri call me usse pehle nahi aata. Koi group doosre group ko dikhne wali cheez nahi badal sakta.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `append` ek `Spot` lautata hai jisme `partition` aur `offset` hain.
+- JavaScript: `append` object `{ partition, offset }` lautata hai.
+- Java me jo `place` diya hua hai, wo class `Log` ka static method hai.

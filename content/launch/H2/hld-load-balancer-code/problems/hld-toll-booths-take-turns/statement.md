@@ -9,3 +9,8 @@ The open booths stand in a **row**, and the **turn** always stands at one booth 
 When no booth is open, `send()` returns `None` and nothing changes.
 
 Opening a booth that is already open changes nothing, and so does closing a booth that is not open. A booth that closed may open again: it is then a new booth at the end of the row.
+
+**In Java, C++ and JavaScript.**
+
+- Java and JavaScript: `send` returns `null` when no booth is open.
+- C++: `send` returns an `optional<string>`, `nullopt` when no booth is open.

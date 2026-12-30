@@ -14,3 +14,11 @@ A design holds when all three are true:
 - `cost`: `servers * server_price + cache_gb * gb_price` is at most `budget`.
 
 Ranges: `servers` 1 to 200, `cache_gb` 0 to 256, whole numbers. **Any design that holds is right.** The program below your function has the simulator; you may call `simulate(need, design)` and `report(need, design)`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.titles_per_gb`. `shelves` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ servers, cache_gb }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`.
+- In a Java `Design`, `cache_gb` is `cacheGb`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

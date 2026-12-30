@@ -16,3 +16,10 @@ Kuch bhi round nahi hota. Design tab tikta hai jab ye paanchon sach hon:
 - `cost`: `fixed + e * gb_price + s * server_price + d * shard_price + f * file_price` zyada se zyada `2 * bill`.
 
 Ranges: `chunk_s` 2 se 30, `edge_gb` 0 se 1000, `servers` aur `file_servers` 1 se 500, `shards` 1 se 200, poore number. **Jo bhi design tikta hai wo sahi hai.** Tum `simulate` aur `report` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.server_rps`. `hits` me do-do numbers ki rows hain, aur `need.today` ek `Design` hai. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai. `{ chunk_s, edge_gb, servers, shards, file_servers }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain, aur `Design` ke fields camelCase me hain: `chunk_s` ka naam `chunkS` hai.
+- Exact fraction ek `Frac` hai, poore numbers se bana: Java aur JavaScript me `new Frac(80, 100)`, saath me `plus`, `minus`, `times`, `over`, `atMost`, `below` aur `up`; C++ me `Frac(80, 100)`, saath me `+`, `-`, `*`, `/`, `<`, `<=` aur `up`.

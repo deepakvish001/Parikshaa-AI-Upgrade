@@ -10,3 +10,9 @@ The filter must not store the parcel numbers. It has only `places` marks, number
 When a parcel leaves the file, the program does not tell the filter, so the marks stay as they are. From time to time the program calls `rebuild` with the parcels still in the file.
 
 The program opens the file only when `maybe` returns `True`. So the filter may cause a wasted read, but it must never hide a parcel that is there.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `hashes` is a `List<Hash>`, and `hash.placeOf(parcel)` gives the place.
+- C++: `hashes` is a `vector<Hash>`. In C++ and JavaScript each hash is a function: `hash(parcel)` gives the place.
+- `rebuild` gets a `List<Integer>` in Java, a `vector<int>` in C++ and an array in JavaScript. `maybe` returns `true` or `false`.

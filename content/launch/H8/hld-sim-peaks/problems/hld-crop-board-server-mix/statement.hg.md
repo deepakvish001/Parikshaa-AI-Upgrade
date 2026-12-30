@@ -25,3 +25,9 @@ Design tab tikta hai jab ye teeno sach hon:
 - `cost`: season ka bill zyada se zyada `budget` ho.
 
 Ranges: `full` aur `market` 0 se 300, poore number. Ye 90,601 mix hain, har ek ke liye poora season chalana bahut zyada hai. **Jo bhi design tikta hai wo sahi hai.** Tumhare function ke neeche wale program me simulator hai; tum `simulate(need, design)` aur `report(need, design)` call kar sakte ho.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `need` ek object hai jisme wahi naam hain, jaise `need.hour_price`. `need.kinds` ka har ek `Kind` hai jisme `days` aur `wanted` hain. `Design` lautao, ya jab koi design na tike to `null` (Java) ya `nullopt` (C++).
+- JavaScript: `need` ek object hai, aur `need.kinds` ki har row `[days, wanted]` hai. `{ full, market }` ya `null` lautao.
+- Java me `simulate` aur `report` `Simulator` ke andar hain.

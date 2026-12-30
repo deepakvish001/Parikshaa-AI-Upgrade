@@ -16,3 +16,10 @@ Nothing is rounded. A design holds when all five are true:
 - `cost`: `z * (zone_price + s * server_price)` is at most `budget`.
 
 Ranges: `zones` 1 to 4, `servers` 1 to 100, `tries` 1 to 5, `timeout_ms` 100 to 5000 in steps of 100. **Any design that holds is right.** You may call `simulate` and `report`.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `need` is an object with the same names, such as `need.bank_calls`. `answers` has rows of two numbers. Return a `Design`, or `null` (Java) or `nullopt` (C++) when no design holds.
+- JavaScript: `need` is an object. Return `{ zones, servers, timeout_ms, tries }` or `null`.
+- In Java, `simulate` and `report` belong to `Simulator`, and the `timeout_ms` of a `Design` is `timeoutMs`.
+- An exact fraction is a `Frac`, made of whole numbers: `new Frac(80, 100)` with `plus`, `minus`, `times`, `over`, `atMost`, `below` and `up` in Java and JavaScript, `Frac(80, 100)` with `+`, `-`, `*`, `/`, `<`, `<=` and `up` in C++.

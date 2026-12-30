@@ -12,3 +12,9 @@ Every server has a **score**, 0 at the start. `pick()` is called for each bookin
 `change(name, weight)` gives a server a new weight, and then sets the scores of **all** servers back to 0, also when the new weight equals the old one. The name is always one of the list.
 
 A weight may be 0: such a server gets no booking until its weight changes. When all weights are 0, `pick()` returns `None` and changes nothing.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `servers` is a list of `Server`, with `server.name()` and `server.weight()` in Java, `server.name` and `server.weight` in C++.
+- JavaScript: `servers` is an array of pairs `[name, weight]`.
+- For `None`, `pick` returns `null` in Java and JavaScript, `nullopt` in C++.

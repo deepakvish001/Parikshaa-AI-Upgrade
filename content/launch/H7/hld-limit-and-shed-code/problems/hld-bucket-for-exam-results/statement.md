@@ -12,3 +12,8 @@ The program makes one `Buckets(size, tokens, seconds)` and calls one method, `as
 One student's requests never touch another student's bucket.
 
 **Work in whole numbers only.** Keep every part of a token exactly: do not round it, do not drop it, and do not use floats. With 2 tokens in 5 seconds, 1 second is worth exactly 2/5 of a token, and 5 requests a second apart must lose nothing of it.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `ask` returns a `long` (`long long`), `0` for served.
+- JavaScript: every number is a float, but whole numbers up to 2^53 are exact. `/` can give a fraction, so keep to whole numbers.

@@ -21,3 +21,8 @@ The program makes one `Chat(push)`. Call `push(user, group, number, text)` to se
 - A mark never goes down: a smaller number changes nothing. A number above the group's last one counts as the last one. From a user who is not in the group, `got` and `read` change nothing.
 
 `unread(user)` returns a dict from group to count: messages by others above the read mark, for each group the user is in now. Leave out groups with 0. A user's own posts are never counted, and posting moves no mark.
+
+**In Java, C++ and JavaScript.**
+
+- Java: `push` is an object with one method: call `push.send(user, group, number, text)`. In C++ and JavaScript it is a function, as in the statement; in JavaScript the starter keeps it as `this.push`.
+- `unread` returns a `Map` from group to count in Java, a `map` in C++ and an object such as `{ lift: 1 }` in JavaScript. If it is empty, nothing is unread.

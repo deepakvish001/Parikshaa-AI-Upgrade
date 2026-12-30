@@ -14,3 +14,10 @@
 - `why`: bina value wale har field ke liye `late`, `failed` ya `skipped`.
 - `partial`: `why` me koi entry ho to `True`, warna `False`.
 - `ms`: wo samay jab tak har call ka jawab ya failure aa chuka ho; koi call late ho to `deadline`.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: `screen` class `Merger` ka static method hai. Service se `services.call(service, names, given)` se poocho; ye ek `Answer` lautata hai jisme `answer.ms()` aur `answer.data()` hain. `Screen` lautao, jiska `data` ek `LinkedHashMap` ho, taaki order bana rahe.
+- C++: `call(service, names, given)` ek `Answer` lautata hai jisme `answer.ms` aur `answer.data` hain. `Screen` lautao, jiska `data` field aur value ke pairs ki list ho.
+- JavaScript: `call` array `[ms, data]` lautata hai. `needs` aur dono `data` objects hain; `{ data, why, partial, ms }` lautao.
+- Java aur C++ me har value string hai, number bhi. `None` Java aur JavaScript me `null` hai, aur C++ me `nullopt`: `given` me, fail hui service ke `data` me, aur us field me jiski value nahi hai.

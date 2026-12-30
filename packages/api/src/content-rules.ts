@@ -352,8 +352,10 @@ function dsa(item: DsaItem, r: RuleReport) {
   const lld = familyOf(item.slug) === "lld";
   const track = (item.languages.length === 1 || lld) && new Set(item.solutions.filter((s) => s.role === "reference").map((s) => s.lang)).size > 1;
   if (!track && !item.solutions.some((s) => s.role === "brute")) r.errors.push("solutions: no brute");
-  if (lld && item.languages.length > 1) {
-    if ([...item.languages].sort().join() !== LLD_LANGS.join()) r.errors.push(`languages: ${item.languages.join(", ")}; an LLD problem is in ${LLD_LANGS.join(", ")}, or in one of them`);
+  // An HLD one is in Python, or in the same four (docs/content/SESSION-BRIEF-HLD-LANGS.md); its Python brute stays.
+  const hld = familyOf(item.slug) === "hld";
+  if ((lld || hld) && item.languages.length > 1) {
+    if ([...item.languages].sort().join() !== LLD_LANGS.join()) r.errors.push(`languages: ${item.languages.join(", ")}; an ${hld ? "HLD" : "LLD"} problem is in ${LLD_LANGS.join(", ")}, or in one of them`);
   } else if (item.languages.length > 1 && (item.languages.length < LANGS.length || item.languages.includes("bash"))) r.errors.push(`languages: ${item.languages.length}; a problem is in all ${LANGS.length}, or in the one of its language track`);
   const wrong = item.solutions.filter((s) => s.role === "wrong");
   if (wrong.length < 2) r.errors.push(`solutions: ${wrong.length} wrong solutions, need at least 2`);
@@ -378,7 +380,7 @@ function dsa(item: DsaItem, r: RuleReport) {
   }
   // An FDE problem's tests are as few: each holds many cases, whole records and replies (docs/content/SESSION-BRIEF-FDE.md).
   // So are an LLD problem's, each a day of calls on the learner's objects, and an HLD one's, each a day of traffic.
-  const slow = lld || (item.languages.length === 1 && (item.tags.topics.some((t) => SLOW_START.includes(t)) || ["fde", "hld"].includes(familyOf(item.slug))));
+  const slow = lld || hld || (item.languages.length === 1 && (item.tags.topics.some((t) => SLOW_START.includes(t)) || familyOf(item.slug) === "fde"));
   const need: Record<string, number> = slow ? { samples: 2, minimal: 1, boundary: 1, edge: 5, random_small: 5, random_large: 2, anti: 2 } : { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
   for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) r.errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
   const least = slow ? 18 : (MIN_TESTS[item.level] ?? 0);

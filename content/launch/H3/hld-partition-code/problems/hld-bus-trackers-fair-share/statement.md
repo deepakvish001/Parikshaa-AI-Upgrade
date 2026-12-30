@@ -12,3 +12,9 @@ The program makes `Balancer(size, points, extra)`, with no servers, and calls:
 - `connect(bus)`: place the bus and return its server. If it is connected already, only return its server.
 - `close(bus)`: the bus is gone and its place is free. Ignore a bus that is not connected.
 - `down(name)`: the server goes, and all its buses are disconnected at once. Then place them again one by one by the same rule, so `K` grows by 1 each time. The bus placed earliest goes first; a bus placed again counts as placed now. Return the tuples `(bus, new server)` as a list in this order.
+
+**In Java, C++ and JavaScript.**
+
+- Java and C++: `down` returns a list of `Move`, where `bus` and `server` stand for the tuple `(bus, new server)`.
+- JavaScript: `down` returns an array of arrays `[bus, server]`.
+- `ord(c)` is the code of a character: the `char` itself as a number in Java and C++, `c.charCodeAt(0)` in JavaScript.

@@ -18,3 +18,8 @@ Baaki methods kuch nahi lautate aur koi photo nahi dete.
 Barabari par wo photo jo pehle add hui.
 
 **Step 3, ghatao.** Size step 1 wale `want` se zyada ho, aur aakhri growth ko kam se kam `rest` seconds ho chuke hon, to idle workers hatao jab tak size `want` na ho jaaye ya koi idle na bache. Busy worker kabhi nahi hatta.
+
+**Java, C++ aur JavaScript me.**
+
+- Java aur C++: `tick` ek `Tick` lautata hai jisme `size` aur `names` hain.
+- JavaScript: `tick` object `{ size, names }` lautata hai.

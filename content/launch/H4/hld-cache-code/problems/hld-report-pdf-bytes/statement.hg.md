@@ -10,3 +10,9 @@ Program ek `PdfShelf(budget)` banata hai. Har PDF ka ek naam, bytes me size aur 
 - `used()` abhi rakhe hue sizes ka jod lautata hai. Ye kisi PDF ka use nahi hai.
 
 Shelf poore `budget` bytes tak bhar sakti hai.
+
+**Java, C++ aur JavaScript me.**
+
+- `None` ki jagah `get` Java aur JavaScript me `null` lautata hai, aur C++ me `nullopt` (type `optional<string>`).
+- `put` Java me `List<String>`, C++ me `vector<string>` aur JavaScript me array lautata hai; `[]` matlab khaali list.
+- Bytes Java me `long` aur C++ me `long long` hain.

@@ -16,3 +16,9 @@ Texts ek **shelf** par rehte hain, jo program tumhe deta hai: `Notes(shelf)`.
 Sweeps ke beech shelf par extra texts reh sakte hain, aur bekaar text pehle bhi drop kar sakte ho. Par jo note live nahi raha, use `add`, `open` aur `keep` live na maanein. Views aur expiry note ke hote hain, text ke nahi: ek jaise text wale notes ka ek doosre par asar nahi padta.
 
 Sweeps baar baar aate hain, isliye koshish karo ki har baar saare notes na dekhne padein. Ye sirf salah hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Jahan statement me `None` hai, wahan Java aur JavaScript me `null` hai, aur C++ me `nullopt`: C++ me `open` aur `shelf.get` `optional<string>` lautate hain.
+- `shelf` ek `Shelf` hai, wahi class jo program me likhi hai; C++ me tumhe `Shelf&` milta hai.
+- C++: `Shelf& shelf` ko reference ki tarah rakho, jaise constructor ko milta hai. Copy ek alag object hoga.

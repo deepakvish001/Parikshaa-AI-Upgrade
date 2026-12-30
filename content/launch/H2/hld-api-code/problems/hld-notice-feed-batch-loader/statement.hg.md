@@ -14,3 +14,10 @@ Program ek `Loader(fetch, limit)` banata hai aur do methods call karta hai.
 **Reply phir se `ask` call kar sakta hai**, turant, tumhare `tick()` ke andar se. Aisa ask agle tick ka hai.
 
 Ticks ke beech koi naam yaad mat rakho: baad ke tick me phir maangi gayi key phir fetch hoti hai.
+
+**Java, C++ aur JavaScript me.**
+
+- Java: dono functions ko `fetch.call(keys)` aur `reply.call(answer)` likhkar call karo. Constant `Loader.FAILED` hai.
+- Java aur C++: `fetch` `Row` ki list lautata hai, Java me `row.key()` aur `row.name()`, C++ me `row.key` aur `row.name`. Jawab ek string hai, aur `FAILED` aisi string hai jo kisi ka naam nahi hai.
+- JavaScript: `fetch` ek array lautata hai, jiska har item pair `[key, name]` hai.
+- `None` Java aur JavaScript me `null` hai, aur C++ me `nullopt`: call fail hone par bhi, aur anjaan key ke jawab me bhi.
