@@ -30,7 +30,7 @@ export interface LabRow {
   readonly minutes: number;
   /** The ids of its activities, in order. */
   readonly activities: readonly string[];
-  /** Null for one published before migration 0158, until its next version. */
+  /** Null for one published before migration 0159, until its next version. */
   readonly track: string | null;
   readonly skill: string | null;
   readonly tables: readonly LabDataView[];

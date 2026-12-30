@@ -1531,7 +1531,9 @@ function Attempt({ client, onExpired, onward, sent, watch }: { client: Parikshaa
           <p className="visually-hidden" role="status">
             {probeNote}
           </p>
-          {probe !== null ? (
+          {/* Not while the server is still being asked whether there is one: an empty card came and went above the question after
+              every save, and a click on an option in that moment was lost, or fell on another (Firefox, 30 Dec 2026). */}
+          {probe !== null && (probe.prompt !== "" || !probe.streaming) ? (
             <ProbePanel
               prompt={probe.prompt}
               streaming={probe.streaming}

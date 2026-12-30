@@ -12,8 +12,15 @@
 # only when no deploy is there to cancel or to be cancelled by. Once it runs,
 # a push waits for it.
 #
+# For production two more things have to hold: the site was typed twice (its name goes in CONFIRM too, as org/site),
+# and this very commit passed staging's whole acceptance suite. Learners see production at once, and publishing has no
+# undo beyond another version.
+#
 #   GH_TOKEN  the job's own token (actions: read)
 #   REPO      owner/name (github.repository)
+#   TARGET    staging (or unset), or production; for production also:
+#   SHA       the commit to import from
+#   ORG, SITE where to, and CONFIRM the same again, as org/site
 set -euo pipefail
 
 die() { printf '::error::%s\n' "$*" >&2; exit 1; }
@@ -21,6 +28,23 @@ die() { printf '::error::%s\n' "$*" >&2; exit 1; }
 [[ -n "${GH_TOKEN:-}" ]] || die "GH_TOKEN is needed to read deploy-api.yml's runs."
 REPO="${REPO:-}"
 [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "REPO must be owner/name, not '$REPO'."
+
+TARGET="${TARGET:-staging}"
+case "$TARGET" in
+  staging) ;;
+  production)
+    SHA="${SHA:-}"
+    [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || die "SHA must be a full commit SHA, not '$SHA'."
+    [[ -n "${ORG:-}" && -n "${SITE:-}" && "${CONFIRM:-}" == "$ORG/$SITE" ]] ||
+      die "Not imported: this is production. Type where it goes once more in confirm, as org/site: '${ORG:-}/${SITE:-}', if that is what you mean."
+    passed="$(gh api "repos/$REPO/actions/workflows/staging-acceptance.yml/runs?head_sha=$SHA&status=success&per_page=1" --jq '.workflow_runs | length')" ||
+      die "Could not read staging-acceptance.yml's runs: try the import again."
+    [[ "$passed" =~ ^[1-9][0-9]*$ ]] ||
+      die "Not imported: this commit has not passed Staging acceptance. Production takes only what staging has shown to work: wait for that run to go green, or run it, then import."
+    echo "Production, $ORG/$SITE: this commit passed Staging acceptance."
+    ;;
+  *) die "TARGET must be staging or production, not '$TARGET'." ;;
+esac
 
 # The newest runs first: one not completed yet is queued, waiting, pending or in progress.
 busy="$(gh api "repos/$REPO/actions/workflows/deploy-api.yml/runs?per_page=50" --jq '[.workflow_runs[] | select(.status != "completed")] | length')" ||

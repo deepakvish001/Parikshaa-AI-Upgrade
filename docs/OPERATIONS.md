@@ -102,6 +102,36 @@ candidate wrote.
 A database connection that drops is logged as `database connection lost`
 and replaced on the next query; it never stops the process.
 
+## Alerts
+
+The server looks at itself every minute (`packages/api/src/ops-watch.ts`) and
+mails when something has been wrong for three minutes running, again every six
+hours while it stays wrong, and once more when it works again. The mail goes to
+`OPS_ALERT_EMAIL`, or to the address that hears of new sign-ups (`ADMIN_EMAIL`
+in the setup); its subject starts with the site's host, so staging is told from
+production. `OPS_ALERTS=off` mails nobody; the log (`ops: down`, `ops: mended`)
+and `/api/health/ready` still say. It needs `SMTP_URL`.
+
+| In the mail | What was seen | What to do first |
+|---|---|---|
+| The database | `SELECT 1` failed, or took over 10 s | Supabase's status page, then the project: paused, read-only, out of connections? |
+| Requests | 5 or more failed (500, 502, 504) in 5 minutes | The API's log, `unhandled error`: type, code and where. Just deployed? Go back a commit |
+| The code judge, The web judge | Its `/health` is not 200: no slot it can use | `docker compose ps`, its log, then `docker compose restart` of that service |
+| The judge's queue | 5 or more programs turned away as "judge busy" in 5 minutes | A contest or a content import beside learners? Every day at one hour: more CPUs |
+| Email and messages | One is over 15 minutes late, or 10 were given up on in an hour | `outbox.last_error`. A wrong SMTP password fails them all, and then no alert can be mailed either |
+| The hidden tests' storage | The bucket did not answer | Supabase → Storage: the bucket, and the secret key |
+| The hidden tests' second copy | The day's copy failed, or a set in the bucket is damaged | The copy's keys and its room; then run it by hand (below) |
+| The disk | Under a tenth is free | `docker system prune`, then what grew |
+
+**From outside.** A server that is down altogether mails nobody. Point an
+uptime monitor (UptimeRobot, Better Stack) at `https://<site>/api/health/ready`
+every five minutes: it answers 200 with `{"ok":true}`, or 503 with what is down
+(`{"ok":false,"down":["database"]}`), also when mail is what is broken.
+`/api/health` stays as it was, for the deploy: up, and which commit.
+
+Behind several API machines each looks for itself and mails for itself. Errors
+in the learner's own browser are not collected yet.
+
 ## Rate limits
 
 Per API instance, token buckets:
@@ -175,6 +205,48 @@ Last run here, after the 1,000-candidate load run: a 1.7 MB dump restored in
 under a second, 1,000 chains and 10,196 entries verified in 0.9 s, every
 table's row count matching. The first attempt at it is also how the backup-
 role requirement above was found.
+
+## The hidden tests' copy
+
+Test sets over 64 KiB are in Supabase Storage (`learn-tests`), and **no backup
+of Postgres holds them**, nor does point-in-time recovery. Losing the bucket
+leaves thousands of problems that cannot be judged. So the server keeps a second
+copy (`packages/api/src/tests-copy.ts`), ten minutes after each start and then
+once a day, in any storage that speaks S3's API; best one from another company.
+Set all five, or none:
+
+```text
+TESTS_COPY_S3_ENDPOINT    https://<account>.r2.cloudflarestorage.com
+TESTS_COPY_S3_REGION      auto (R2), or ap-south-1 (AWS)
+TESTS_COPY_S3_BUCKET      a private bucket of its own
+TESTS_COPY_S3_ACCESS_KEY  a key for that bucket alone: list, read and write (without delete, where the storage can give one)
+TESTS_COPY_S3_SECRET
+```
+
+Every set is named by the SHA-256 of what is in it, and never changes: the copy
+only ever adds, and checks each one against its name before and never copies a
+damaged one. Nothing is deleted from it. The photos (`proctor-media`) are not
+copied, on purpose: they are deleted on a promise to the people in them.
+
+By hand, on the API's machine (`docker compose … exec api`):
+
+```bash
+node packages/api/dist/tests-copy-cli.js --dry-run
+```
+
+```bash
+node packages/api/dist/tests-copy-cli.js --verify
+```
+
+```bash
+node packages/api/dist/tests-copy-cli.js --restore
+```
+
+`--dry-run` counts what is missing; `--verify` fetches the whole copy and holds
+every set to its name; `--restore` puts back what the bucket no longer has.
+**The drill, monthly and before a launch:** `--verify`, then `--restore` into an
+empty bucket (`LEARN_TESTS_BUCKET=learn-tests-drill`), and note how long it
+took. Delete that bucket afterwards.
 
 ## Before migration 0076 (the audit log's activity index)
 

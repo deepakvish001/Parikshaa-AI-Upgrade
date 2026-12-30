@@ -204,6 +204,27 @@ export class SupabaseStorage implements StreamingBlobs {
     return (await this.#send(this.#object(key).replace("/object/", "/object/authenticated/"), { method: "HEAD" })).ok;
   }
 
+  /** Every object in the bucket, with its size, folder by folder, a page at a time: for a copy of it (tests-copy.ts). */
+  async *list(folder = ""): AsyncGenerator<{ readonly key: string; readonly bytes: number }> {
+    const page = 1000;
+    for (let offset = 0; ; offset += page) {
+      const response = await this.#send(`${this.#base}/object/list/${encodeURIComponent(this.#bucket)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ prefix: folder, limit: page, offset, sortBy: { column: "name", order: "asc" } }),
+      });
+      if (!response.ok) throw new Error(`Storage answered ${response.status} when listing a folder`);
+      const entries = (await response.json()) as readonly { readonly name: string; readonly id: string | null; readonly metadata: { readonly size?: number } | null }[];
+      for (const entry of entries) {
+        const key = folder === "" ? entry.name : `${folder}/${entry.name}`;
+        // A folder has no id of its own.
+        if (entry.id === null) yield* this.list(key);
+        else yield { key, bytes: entry.metadata?.size ?? 0 };
+      }
+      if (entries.length < page) return;
+    }
+  }
+
   async remove(keys: readonly string[]): Promise<void> {
     for (let i = 0; i < keys.length; i += 1000) {
       const response = await this.#send(`${this.#base}/object/${encodeURIComponent(this.#bucket)}`, {
