@@ -239,6 +239,24 @@ describe("the service worker", () => {
     }
   });
 
+  it("gives the page, a script and the day as soon as they come: the browser's storage standing still holds up nothing", async () => {
+    const never = new Promise<never>(() => undefined);
+    for (const [name, open] of [
+      ["opening it", () => never],
+      ["writing to it", async () => ({ put: () => never, match: async () => undefined, delete: () => never })],
+    ] as const) {
+      vi.spyOn(caches, "open").mockImplementation(open as never);
+      const nav = event({ request: new Request(`${SCOPE}home`) });
+      Object.defineProperty(nav.request!, "mode", { value: "navigate" });
+      for (const e of [nav, event({ request: get("/assets/index-abc.js") }), event({ request: get("/api/practice/nit-practice/me", "pl_asha") })]) {
+        network.mockResolvedValueOnce(new Response("fresh", { status: 200 }));
+        listeners["fetch"]!(e);
+        const said = await Promise.race([e.responded!.then((r) => r.text()), new Promise((resolve) => setTimeout(() => resolve("still waiting"), 1500))]);
+        expect(said, `${name}: ${e.request!.url}`).toBe("fresh");
+      }
+    }
+  });
+
   it("shows the daily reminder, and a tap opens its page on this site only", async () => {
     const push = event({ data: { json: () => ({ title: "2 tasks left today", body: "Two sum", url: "/practice/nit-practice/home", tag: "reminder:nit-practice" }) } });
     listeners["push"]!(push);

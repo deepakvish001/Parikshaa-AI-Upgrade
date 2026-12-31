@@ -4,7 +4,8 @@ import { z } from "zod";
 import { CONTEST_KINDS, PROBLEM_FAMILIES, PROBLEM_LEVELS, TEXT_LANGUAGES } from "@parikshaa/core";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
-import type { PracticeService } from "./practice.js";
+import type { ListCheck, PracticeService } from "./practice.js";
+import { sendList } from "./problem-list.js";
 import type { PracticeIdentity } from "./practice-identity.js";
 import type { PrepService } from "./prep.js";
 import { reward } from "./prep-routes.js";
@@ -88,6 +89,12 @@ const courseHeadings = z
   })
   .optional()
   .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off. With `family` ml, web, fde, lld or hld: that page's stages and chapters, those with no problem yet too.");
+
+/** The problem set's parts as JSON, by the same schemas the route names (problem-list.ts keeps the text). */
+const LIST_CHECK: ListCheck = {
+  problem: (item) => JSON.stringify(problemListItem.encode(item)),
+  course: (headings) => JSON.stringify(courseHeadings.encode(headings)),
+};
 
 export const problemView = z.object({
   slug: z.string(),
@@ -425,7 +432,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return sendTagged(request, reply, await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }, request.query.family));
+      return sendList(request, reply, await practice.problems(site, await maybeLearner(site, request), LIST_CHECK, { textLang: request.query.textLang }, request.query.family));
     },
   );
 
