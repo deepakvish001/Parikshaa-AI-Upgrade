@@ -62,6 +62,8 @@ export default defineConfig(({ command }) => ({
     },
   },
   build: {
+    // For Sentry alone, on a deploy (scripts/source-maps.mjs takes them out before anything is published); no file names its map.
+    sourcemap: process.env["SOURCE_MAPS"] === "on" ? "hidden" : false,
     rolldownOptions: {
       output: {
         codeSplitting: {

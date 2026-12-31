@@ -26,6 +26,8 @@ export default defineConfig({
   // split the entry into a dozen pieces (api, kit, ui and icons; measured 15 Dec 2026), as web's vite.config.ts and
   // chunks.test.ts record for its own core.
   build: {
+    // For Sentry alone, on a deploy (scripts/source-maps.mjs takes them out before anything is published); no file names its map.
+    sourcemap: process.env["SOURCE_MAPS"] === "on" ? "hidden" : false,
     rolldownOptions: {
       output: {
         codeSplitting: {
