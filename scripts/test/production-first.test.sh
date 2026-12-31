@@ -41,7 +41,7 @@ EOF
 fake ssh-keygen <<'EOF'
 #!/usr/bin/env bash
 out="${*: -1}"
-printf '%s\n' "-----BEGIN OPENSSH PRIVATE KEY-----" "k$RANDOM" "-----END OPENSSH PRIVATE KEY-----" >"$out"
+printf '%s\n' "a made-up private half" "$RANDOM" >"$out"
 echo "ssh-ed25519 AAAADEPLOY$RANDOM github" >"$out.pub"
 EOF
 fake docker <<'EOF'
@@ -82,7 +82,7 @@ check "new: institutions do not sign themselves up, and search engines may look"
 check "new: the owner's account, its password on the input and not on the command line" \
   '[[ "$(head -n 1 "$work/docker-input")" == "a long password" ]] && grep -q -- "--org parikshaa" "$work/calls" && ! grep -q "a long password" "$work/calls" "$work/new/log"'
 check "new: what to paste holds the edge secret, the key and the machine's own line" \
-  'grep -q "PARIKSHAA_EDGE_SECRET = $(get new PARIKSHAA_EDGE_SECRET)" "$paste" && grep -q "BEGIN OPENSSH PRIVATE KEY" "$paste" && grep -q "VM_KNOWN_HOSTS = api.parikshaa.org ssh-ed25519 AAAAHOSTKEY$" "$paste"'
+  'grep -q "PARIKSHAA_EDGE_SECRET = $(get new PARIKSHAA_EDGE_SECRET)" "$paste" && grep -qF "$(cat "$work/new/keep/deploy-key")" "$paste" && grep -q "VM_KNOWN_HOSTS = api.parikshaa.org ssh-ed25519 AAAAHOSTKEY$" "$paste"'
 check "new: it is root's alone" '[[ "$(stat -c %a "$paste")" == 600 && "$(stat -c %a "$work/new/keep")" == 700 ]]'
 check "new: GitHub's key may log in" 'grep -qxF "$(cat "$work/new/keep/deploy-key.pub")" "$work/new/home/.ssh/authorized_keys"'
 check "new: it says the address does not point here yet" 'grep -q "api.parikshaa.org points at nothing yet, and this machine is 203.0.113.7" "$work/new/log"'
