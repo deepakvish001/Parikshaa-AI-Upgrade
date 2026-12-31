@@ -23,7 +23,7 @@ import { HireStaffMail } from "./hire-staff-mail.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HirePlaceStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HirePlaceStore, HireScreeningStore, HireTestStore, HireInterviewStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, OutboxStore, ContentStore, ContentTakedownStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { LabService } from "./lab.js";
 import { SafeBrowserService } from "./safe-browser.js";
@@ -69,6 +69,7 @@ import { createLearnLanes } from "./learn-lanes.js";
 import { LearnSearch } from "./learn-search.js";
 import { LearnHome } from "./learn-home.js";
 import { ContentManager } from "./content-manager.js";
+import { ContentTakedowns } from "./content-takedowns.js";
 // ---- TP1 L1 ----
 // ---- end L1 ----
 // ---- TP1 L4a ----
@@ -257,6 +258,7 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     learnSearch: new LearnSearch({ store: new LearnSearchStore(unusable) }),
     learnHome: new LearnHome({ store: new LearnCountsStore(unusable), settings: async () => DEFAULT_LEARN_CONFIG }),
     contentManager: new ContentManager({ store: new ContentStore(unusable) }),
+    contentTakedowns: new ContentTakedowns({ store: new ContentTakedownStore(unusable), pictures: null }),
     learnLanes: createLearnLanes({
       sql: unusable,
       practice,

@@ -1,5 +1,5 @@
 import { orgId as toOrgId } from "@parikshaa/core";
-import { connect, ContentStore, IdentityStore, PracticeStore, PrepStore } from "@parikshaa/store";
+import { connect, ContentStore, IdentityStore, PracticeStore, PrepStore, seesTakenDown } from "@parikshaa/store";
 import { formatReproject, reprojectLive } from "./content-reproject.js";
 import { formatExtrasReproject, reprojectExtras } from "./content-reproject-extras.js";
 
@@ -73,7 +73,9 @@ const force = args.includes("--force");
 const extras = args.includes("--extras");
 const only = at >= 0 ? args[at + 1]! : null;
 
-const sql = connect(url, { max: 2 });
+// It writes content, what was taken down too (0168): that stays down.
+const db = connect(url, { max: 2 });
+const sql = seesTakenDown(db);
 try {
   const content = new ContentStore(sql);
   const practice = new PracticeStore(sql);
@@ -135,5 +137,5 @@ try {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 } finally {
-  await sql.end();
+  await db.end();
 }

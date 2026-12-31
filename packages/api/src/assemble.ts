@@ -5,7 +5,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions, JudgeQueue } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, LearnCatalogStore, LearnSearchStore, LearnCountsStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HirePlaceStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, QuestionDraftStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, HirePrivacyStore, HirePlaceStore, HireScreeningStore, HireTestStore, HireInterviewStore, LiveVideoStore, HireRoomStore, SafeBrowserStore, HireOfferStore, HireIntegrityStore, HireLearnStore, HireQuestionStore, HireReportStore, HireOperatorStore, ContentStore, ContentMediaStore, ContentTakedownStore, seesTakenDown, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
@@ -50,6 +50,7 @@ import { createLearnLanes, type LearnLanes } from "./learn-lanes.js";
 import { LearnSearch } from "./learn-search.js";
 import { LearnHome } from "./learn-home.js";
 import { ContentManager } from "./content-manager.js";
+import { ContentTakedowns, takedownPictures } from "./content-takedowns.js";
 // ---- TP1 L1 ----
 // ---- end L1 ----
 // ---- TP1 L4a ----
@@ -623,10 +624,12 @@ export function assemble(o: AssembleOptions): {
   });
   // Learn's pictures (plan P18): the library, its bucket or (development, CI) its rows, and the encoder's child process.
   const mediaInRows = !(o.requireMediaStorage ?? o.requireTestStorage ?? false);
+  // What publishes content also finds what was taken down (0168), so a corrected version can go up while it stays down.
+  const publishing = seesTakenDown(o.sql);
   const contentUploads = new ContentUploads({
-    store: new ContentStore(o.sql),
-    practice: practiceStore,
-    prep: prepStore,
+    store: new ContentStore(publishing),
+    practice: new PracticeStore(publishing),
+    prep: new PrepStore(publishing),
     media: learnMediaBlobs !== null || mediaInRows ? { store: new ContentMediaStore(o.sql), blobs: learnMediaBlobs, encoder: new MediaEncoder() } : null,
     // The judge's content lane (P16): behind learners, on the own runner, as many items at once as it runs.
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
@@ -768,6 +771,7 @@ export function assemble(o: AssembleOptions): {
     learnSearch: new LearnSearch({ store: new LearnSearchStore(o.sql) }),
     learnHome: new LearnHome({ store: new LearnCountsStore(o.sql), settings: (orgId) => learnSettings.config(orgId) }),
     contentManager: new ContentManager({ store: new ContentStore(o.sql) }),
+    contentTakedowns: new ContentTakedowns({ store: new ContentTakedownStore(o.sql), pictures: takedownPictures(learnPictures) }),
     learnLanes,
     // ---- TP1 L1 ----
     // ---- end L1 ----

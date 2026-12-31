@@ -96,6 +96,8 @@ import type { LearnHome } from "./learn-home.js";
 import { registerLearnHomeRoutes } from "./learn-home-routes.js";
 import type { ContentManager } from "./content-manager.js";
 import { registerContentManagerRoutes } from "./content-manager-routes.js";
+import { registerContentTakedownRoutes } from "./content-takedown-routes.js";
+import type { ContentTakedowns } from "./content-takedowns.js";
 import { registerMediaAdminRoutes } from "./media-admin-routes.js";
 // ---- TP1 L1 ----
 // ---- end L1 ----
@@ -275,6 +277,8 @@ export interface ServerOptions {
   readonly learnHome?: LearnHome;
   /** The console's content manager and picture library (P17, P26, P28, P29a). */
   readonly contentManager?: ContentManager;
+  /** Content taken down, and put back (content-takedowns.ts). */
+  readonly contentTakedowns?: ContentTakedowns;
   /** TP2 to TP8's services (docs/learn/launch/tp-all/SEAM.md), each lane's routes in its own file. Needs `practice`. */
   readonly learnLanes?: LearnLanes;
   // ---- TP1 L1 ----
@@ -795,6 +799,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         contest_not_started: 403,
         in_live_contest: 403,
         reserved: 409,
+        contest_running: 409,
+        taken_down: 409,
         test_over: 409,
         changed_elsewhere: 409,
         change_moved: 409,
@@ -1760,6 +1766,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });
       if (options.contentUploads !== undefined) registerContentRoutes(routes, { uploads: options.contentUploads, service, staff });
+      if (options.contentTakedowns !== undefined) registerContentTakedownRoutes(routes, { takedowns: options.contentTakedowns, service, staff });
       if (options.contentManager !== undefined) {
         registerContentManagerRoutes(routes, { manager: options.contentManager, staff });
         registerMediaAdminRoutes(routes, { staff });

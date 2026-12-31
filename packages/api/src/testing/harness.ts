@@ -77,6 +77,8 @@ import {
   ReportStore,
   LibraryStore, QuestionDraftStore,
   ContentStore,
+  ContentTakedownStore,
+  seesTakenDown,
   ContentMediaStore,
   staffScope,
   migrate,
@@ -126,6 +128,7 @@ import { createLearnLanes, type LearnLanes } from "../learn-lanes.js";
 import { LearnSearch } from "../learn-search.js";
 import { LearnHome } from "../learn-home.js";
 import { ContentManager } from "../content-manager.js";
+import { ContentTakedowns, takedownPictures } from "../content-takedowns.js";
 import { PrepPlus } from "../prep-plus.js";
 import { PrepCommunity } from "../prep-community.js";
 import { PrepEngage } from "../prep-engage.js";
@@ -755,10 +758,11 @@ export async function wire(
     interviews,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  const publishing = seesTakenDown(sql);
   const contentUploads = new ContentUploads({
-    store: new ContentStore(sql),
-    practice: new PracticeStore(sql),
-    prep: new PrepStore(sql),
+    store: new ContentStore(publishing),
+    practice: new PracticeStore(publishing),
+    prep: new PrepStore(publishing),
     // Pictures as assemble.ts has them where no bucket is set up: their bytes in the library's rows (development, CI),
     // none at all where large files must be stored (`requireTestStorage`, production's refusal).
     media: options.requireTestStorage === true ? null : { store: new ContentMediaStore(sql), blobs: null, encoder: new MediaEncoder() },
@@ -940,6 +944,7 @@ export async function wire(
     learnSearch: new LearnSearch({ store: new LearnSearchStore(sql) }),
     learnHome: new LearnHome({ store: new LearnCountsStore(sql), settings: (orgId) => learnSettings.config(orgId) }),
     contentManager: new ContentManager({ store: new ContentStore(sql) }),
+    contentTakedowns: new ContentTakedowns({ store: new ContentTakedownStore(sql), pictures: takedownPictures(learnMedia) }),
     learnLanes,
     prepCampus,
     prepPlus: {
