@@ -119,7 +119,7 @@ function Orders({ api }: { readonly api: LearnBadgesApi }) {
   );
 }
 
-const WAYS: Readonly<Record<string, string>> = { solve: "a problem solved", revision: "revision", quiz: "quiz questions", lesson: "a lesson only", history: "kept before the ledger", day_off: "days off", staff_counted: "counted by our team", staff_kept: "kept by our team", removed: "taken out by our team" };
+const WAYS: Readonly<Record<string, string>> = { solve: "a problem solved", revision: "revision", quiz: "quiz questions", lab: "labs", lesson: "a lesson only", history: "kept before the ledger", day_off: "days off", staff_counted: "counted by our team", staff_kept: "kept by our team", removed: "taken out by our team" };
 const STATE = { checking: "To check", approved: "To send", sent: "Sent", taken_back: "Taken back by the learner", refused: "Refused" } as const;
 
 function OrderPanel({ api, id, onClose }: { readonly api: LearnBadgesApi; readonly id: string; readonly onClose: (said: string) => void }) {

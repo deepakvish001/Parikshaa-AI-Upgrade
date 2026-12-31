@@ -38,6 +38,8 @@ const ModuleQuiz = optional(() => import("./module-quiz.tsx").then((m) => ({ def
 const TestRunning = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.TestRunning })));
 // ---- Verified solves and the Pramaan Score ----
 const ProofCard = optional(() => import("./proof-card.tsx").then((m) => ({ default: m.ProofCard })));
+// ---- Labs ----
+const LabGoOn = optional(() => import("./labs/LabGoOn.tsx").then((m) => ({ default: m.LabGoOn })));
 // ---- end lanes ----
 
 export interface SlotAbout {
@@ -67,6 +69,13 @@ export function ShellSlot(): ReactNode {
     screenOn(c, "account") ? <Preferences key="ep" /> : null, // Lane E
     c.features.whatsNew ? <WhatsNew key="a" /> : null, // Lane A
   );
+}
+
+/** Home's main column, after what is to do today: something else the learner began. */
+export function HomeGoOnSlot(): ReactNode {
+  const c = useSettings();
+  const { signedIn } = useLearnData();
+  return slot(signedIn && screenOn(c, "labs") ? <LabGoOn key="l" /> : null);
 }
 
 /** Home's main column, after its own cards (Aaj, and Today in launch mode). */

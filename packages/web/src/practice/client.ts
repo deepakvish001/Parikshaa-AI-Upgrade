@@ -397,7 +397,8 @@ export interface Progress {
   readonly streak: number;
   readonly longestStreak: number;
   readonly activeDays: number;
-  readonly days: readonly { readonly day: string; readonly accepted: number; readonly submitted: number }[];
+  /** `labs`: activities of labs made right that day; an API from before them says nothing. */
+  readonly days: readonly { readonly day: string; readonly accepted: number; readonly submitted: number; readonly labs?: number }[];
   /** `difficulty` and `topic` are absent from a server before 27 Dec 2026. */
   readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string; readonly difficulty?: Difficulty; readonly topic?: string | null }[];
   readonly rank: number | null;

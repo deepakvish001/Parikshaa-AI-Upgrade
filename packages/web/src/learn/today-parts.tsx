@@ -43,6 +43,7 @@ export const TD = {
   moreDue: "{n} due",
   week: "This week",
   did: "{n} submitted",
+  didLabs: "{n} right in labs",
   didNot: "nothing yet",
   toDate: "Days to your date",
   prepDone: "Prep done",
@@ -123,10 +124,10 @@ export function TaskTick({ task }: { readonly task: { readonly id: string; reado
   );
 }
 
-/** The days of this week (Monday first), each with whether anything was submitted on it; under them, `children`: a line each (`.ow-facts`). */
+/** The days of this week (Monday first), each with whether anything was submitted, or made right in a lab, on it; under them, `children`: a line each (`.ow-facts`). */
 export function Week({ today, children }: { readonly today: string; readonly children?: ReactNode }) {
   const progress = useProgress();
-  const days = new Map((progress.data?.days ?? []).map((d) => [d.day, d.submitted]));
+  const days = new Map((progress.data?.days ?? []).map((d) => [d.day, d]));
   const at = Date.parse(`${today}T00:00:00Z`);
   const monday = at - ((new Date(at).getUTCDay() + 6) % 7) * DAY_MS;
   return (
@@ -135,14 +136,15 @@ export function Week({ today, children }: { readonly today: string; readonly chi
         {Array.from({ length: 7 }, (_, i) => {
           const date = new Date(monday + i * DAY_MS);
           const day = date.toISOString().slice(0, 10);
-          const n = days.get(day) ?? 0;
+          const { submitted = 0, labs = 0 } = days.get(day) ?? {};
+          const did = [...(submitted > 0 ? [fill(TD.did, { n: submitted })] : []), ...(labs > 0 ? [fill(TD.didLabs, { n: labs })] : [])];
           const name = WEEKDAY.format(date);
           return (
-            <li key={day} className={`${n > 0 ? "td-did" : ""}${day === today ? " td-today" : ""}`} aria-current={day === today ? "date" : undefined}>
+            <li key={day} className={`${did.length > 0 ? "td-did" : ""}${day === today ? " td-today" : ""}`} aria-current={day === today ? "date" : undefined}>
               <span aria-hidden="true">{name[0]}</span>
               <span className="ln-sr">{name} </span>
               <b className="ln-dated">{date.getUTCDate()}</b>
-              {day > today ? null : <span className="ln-sr">: {n > 0 ? fill(TD.did, { n }) : TD.didNot}</span>}
+              {day > today ? null : <span className="ln-sr">: {did.length > 0 ? did.join(", ") : TD.didNot}</span>}
             </li>
           );
         })}

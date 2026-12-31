@@ -6,8 +6,8 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_LEARN_CONFIG, labFirstCells, type LabCell, type LabList, type LabPage, type LabStep, type LabVerdict, type OrgId, type ScreenState } from "@parikshaa/core";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_LEARN_CONFIG, labFirstCells, type LabAtHand, type LabCell, type LabList, type LabPage, type LabStep, type LabVerdict, type OrgId, type ScreenState } from "@parikshaa/core";
 import { execute, RunnerUnavailable, type CodeRunner, type RunRequest } from "@parikshaa/runner";
 import { ContentStore, LEARN_LABS_DATA, learnScoped, pgliteExecutor, PracticeStore, practiceStaff, PrepStore, type SqlExecutor } from "@parikshaa/store";
 import { runGates } from "./content-gates.js";
@@ -15,6 +15,7 @@ import { importStages } from "./content-import.js";
 import { ruleProblems } from "./content-rules.js";
 import { gateInputsHash, ContentUploads } from "./content-uploads.js";
 import type { LabItem } from "./content/types.js";
+import type { LearnLanes } from "./learn-lanes.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 import { labFixture } from "./testing/lab-fixture.js";
 
@@ -41,6 +42,7 @@ const runner: CodeRunner = {
 let db: PGlite;
 let sql: SqlExecutor;
 let app: FastifyInstance;
+let lanes: LearnLanes;
 let org: OrgId;
 let owner = "";
 let uploads: ContentUploads;
@@ -84,6 +86,7 @@ beforeAll(async () => {
   sql = pgliteExecutor(db);
   const wired = await wire(sql, { client: {} as unknown as Anthropic, runner, now: () => now });
   app = wired.app;
+  lanes = wired.learnLanes;
   org = await addOrganisation(wired.identity, "org-a", "NIT");
   await addStaff(wired.identity, org, "owner@nit.test", "owner");
   await db.exec(`SET ROLE parikshaa_app`);
@@ -112,7 +115,7 @@ beforeEach(async () => {
 
 describe("the list and a lab's page", () => {
   it("are open to anyone, in the language asked for, and tell nothing of the answers or of the second table", async () => {
-    expect((await ok<LabList>("GET", `${S}/labs`, null)).labs).toEqual([{ slug: "city-sales", title: "City sales", summary: "Six rows of sales. Find the big ones and add them up.", textLanguage: "en", subject: "statistics", level: "L1", minutes: 10, activities: 4, track: "stats-describe", skill: "Read a list", done: null }]);
+    expect((await ok<LabList>("GET", `${S}/labs`, null)).labs).toEqual([{ slug: "city-sales", title: "City sales", summary: "Six rows of sales. Find the big ones and add them up.", textLanguage: "en", subject: "statistics", level: "L1", minutes: 10, activities: 4, track: "stats-describe", skill: "Read a list", done: null, lastAt: null }]);
     expect((await ok<LabList>("GET", `${S}/labs?textLang=hi-Latn`, null)).labs[0]).toMatchObject({ title: "Shehar ki bikri", textLanguage: "hi-Latn" });
     const res = await call("GET", LAB, null);
     expect(res.json()).toMatchObject({ version: 1, work: null, data: [{ file: "sales.csv", rows: 6 }], list: [{ id: "big", kind: "variable", name: "big", starter: "big = []", hints: 3 }, { id: "total", kind: "number", name: null }, { options: ["Pune", "Agra", "Kochi"] }, {}] });
@@ -241,6 +244,106 @@ describe("a learner's notebook", () => {
     await publish(next);
     expect(await page("Asha")).toMatchObject({ version: 2, done: 1, summary: next.summary });
     expect(await check("big", { cells: cells(GOOD) }, "Bala")).toMatchObject({ right: true });
+  });
+});
+
+describe("the day's streak", () => {
+  const DAY = 86_400_000;
+  /** Someone new, at noon in India of a day nobody has worked on yet. */
+  const joins = async (name: string) => {
+    now += DAY;
+    now -= (now % DAY) - 6.5 * 60 * 60_000;
+    const made = await ok("POST", `${S}/signup`, null, { name, email: `${name.toLowerCase()}@example.com`, password: "a long enough password" });
+    token[name] = made.token;
+    learnerId[name] = made.learner.id;
+  };
+  const kept = async (who: string) => (await lanes.badges.streak.shown(org, learnerId[who]!)).keptToday;
+  const helped = async (who: string, id: string, body: object) => {
+    for (const n of [1, 2, 3]) await ok("POST", `${LAB}/activities/${id}/hint`, token[who]!, { hint: n });
+    await ok("POST", `${LAB}/activities/${id}/answer`, token[who]!);
+    expect(await check(id, body, who)).toMatchObject({ right: true });
+  };
+  const rules = async (change: object) => {
+    const { rules: was, rulesVersion } = await ok("GET", "/practice-admin/engagement/badges", owner);
+    return (await ok("PUT", "/practice-admin/engagement/rules", owner, { rules: { ...was, ...change }, version: rulesVersion })).rules;
+  };
+
+  it("is kept by three activities made right, and the week tells of them", async () => {
+    await joins("Chitra");
+    await check("total", { number: 650 }, "Chitra");
+    await check("best", { choice: 2 }, "Chitra");
+    await check("why", { choice: 1 }, "Chitra");
+    expect(await kept("Chitra")).toBe(false);
+    await check("big", { cells: cells(GOOD) }, "Chitra");
+    expect(await kept("Chitra")).toBe(true);
+    const today = new Date(now).toISOString().slice(0, 10);
+    expect(await ok("GET", `${S}/progress`, token["Chitra"]!)).toMatchObject({ streak: 1, activeDays: 1, days: [{ day: today, accepted: 0, submitted: 0, labs: 3 }] });
+    // The same again on another day is nothing new.
+    now += DAY;
+    await check("total", { number: 650 }, "Chitra");
+    await check("best", { choice: 2 }, "Chitra");
+    await check("big", { cells: cells(GOOD) }, "Chitra");
+    expect(await kept("Chitra")).toBe(false);
+  });
+
+  it("is not kept by what our answer was opened for, and is by a lab finished with some of it their own", async () => {
+    await joins("Dev");
+    await helped("Dev", "total", { number: 650 });
+    await helped("Dev", "best", { choice: 2 });
+    await check("big", { cells: cells(GOOD) }, "Dev");
+    expect(await kept("Dev")).toBe(false);
+    await helped("Dev", "why", { choice: 0 });
+    expect(await kept("Dev")).toBe(true);
+    await joins("Esha");
+    for (const [id, body] of [["big", { cells: cells(GOOD) }], ["total", { number: 650 }], ["best", { choice: 2 }], ["why", { choice: 0 }]] as const) await helped("Esha", id, body);
+    expect(await kept("Esha")).toBe(false);
+  });
+
+  it("is staff's to set: another number, or labs not at all; a console that does not know of it changes nothing", async () => {
+    expect(await rules({ labRight: 1 })).toMatchObject({ labRight: 1 });
+    expect(await rules({ labRight: undefined, quizRight: 4 })).toMatchObject({ labRight: 1, quizRight: 4 });
+    await joins("Farah");
+    await check("total", { number: 650 }, "Farah");
+    expect(await kept("Farah")).toBe(true);
+    await rules({ labRight: 0 });
+    await joins("Gopal");
+    for (const [id, body] of [["big", { cells: cells(GOOD) }], ["total", { number: 650 }], ["best", { choice: 2 }], ["why", { choice: 0 }]] as const) await check(id, body, "Gopal");
+    expect(await kept("Gopal")).toBe(false);
+    await rules({ labRight: 3 });
+  });
+
+  it("is made good by the hourly sweep when keeping it failed, and the check stands", async () => {
+    await joins("Hari");
+    await lanes.badges.streak.shown(org, learnerId["Hari"]!);
+    const keep = vi.spyOn(lanes.badges.streak, "keep").mockRejectedValue(new Error("away"));
+    for (const [id, body] of [["big", { cells: cells(GOOD) }], ["total", { number: 650 }], ["best", { choice: 2 }]] as const) expect(await check(id, body, "Hari")).toMatchObject({ right: true });
+    expect(await kept("Hari")).toBe(false);
+    keep.mockRestore();
+    await lanes.badges.streak.sweep(org);
+    expect(await kept("Hari")).toBe(true);
+  });
+});
+
+describe("the lab to go on with", () => {
+  const atHand = async (query = "") => (await ok<LabAtHand>("GET", `${S}/lab-at-hand${query}`, token["Asha"]!)).lab;
+
+  it("is the one last worked in, until it is finished or two weeks have gone", async () => {
+    await refused(401, "sign_in_required", "GET", `${S}/lab-at-hand`, null);
+    expect(await atHand()).toBeNull();
+    await ok("PUT", `${LAB}/cells`, token["Asha"]!, { cells: cells("big = 7"), saves: 0 });
+    expect(await atHand()).toMatchObject({ slug: "city-sales", done: 0, activities: 4, lastAt: new Date(now).toISOString() });
+    await check("total", { number: 650 });
+    expect(await atHand("?textLang=hi-Latn")).toMatchObject({ done: 1, textLanguage: "hi-Latn" });
+    await screen("off");
+    await refused(403, "off", "GET", `${S}/lab-at-hand`, token["Asha"]!);
+    await screen("on");
+    now += 15 * 86_400_000;
+    expect(await atHand()).toBeNull();
+    await check("best", { choice: 2 });
+    expect(await atHand()).toMatchObject({ done: 2 });
+    await check("big", { cells: cells(GOOD) });
+    await check("why", { choice: 0 });
+    expect(await atHand()).toBeNull();
   });
 });
 

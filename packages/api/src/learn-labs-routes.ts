@@ -23,6 +23,7 @@ const card = z.object({
   track: z.string().nullable().describe("Its place in the catalogue (core LAB_TRACKS); null for one published before there were tracks."),
   skill: z.string().nullable().describe("What of its track it is there for."),
   done: z.number().int().nullable().describe("My activities that are right; null before I began, and signed out."),
+  lastAt: z.string().nullable().describe("When I last worked in it; null before I began, and signed out."),
 });
 const step = z.object({
   id: z.string(),
@@ -111,6 +112,15 @@ export function registerLearnLabsRoutes(routes: LaneRoutes, deps: LaneRouteDeps,
       const site = await siteOf(request, reply);
       if (site === null) return;
       return mine(reply).send(await lane.tables(site, request.query.textLang));
+    },
+  );
+  routes.get(
+    "/practice/:site/lab-at-hand",
+    { schema: { ...schema("The lab to go on with", "The one I last worked in and have not finished, in the last 14 days; null when there is none.", { 200: z.object({ lab: card.nullable() }) }), params: laneSite, querystring: reading } },
+    async (request, reply) => {
+      const who = await guards.signedIn(request, reply);
+      if (who === null || !(await guards.screen(who.site.orgId, "labs", reply))) return;
+      return mine(reply).send(await lane.atHand(who.site, who.learner, request.query.textLang));
     },
   );
   routes.get(

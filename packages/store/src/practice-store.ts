@@ -1371,6 +1371,23 @@ export class PracticeStore {
     });
   }
 
+  /** How many activities of labs a learner made right on each day of the last 400 (migration 0156). */
+  async labDays(scope: PracticeScope, learnerId?: string): Promise<ReadonlyMap<string, number>> {
+    const who = whose(scope, learnerId);
+    if (who === null) return new Map();
+    return scoped(this.#sql, scope, async (tx) =>
+      new Map(
+        (
+          await tx.query<{ day: string; n: string }>(
+            `SELECT to_char(right_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') AS day, count(*) AS n FROM learn_lab_steps
+              WHERE org_id = $1 AND learner_id = $2 AND right_at > now() - interval '400 days' GROUP BY 1`,
+            [scope.orgId, who],
+          )
+        ).map((r) => [r.day, Number(r.n)]),
+      ),
+    );
+  }
+
   /**
    * The learner's standing on just these problems (a problem page's similar ones): `solved` once any submission
    * passed, `attempted` for one submitted to without a pass; a problem never submitted to is left out. One small
