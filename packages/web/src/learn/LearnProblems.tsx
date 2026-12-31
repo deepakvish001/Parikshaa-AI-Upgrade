@@ -346,14 +346,17 @@ function usePageProblems(page: ProblemsPage) {
   const [go, setGo] = useState(false);
   const whole = useProblemSet(FAMILY[page], !dsa || go, dsa ? "code" : page === "sql" ? "sql" : undefined);
   const start = useProblemSet("dsa", dsa && whole.data === undefined, "start");
-  // The rest goes once the start is in, or cannot come; at once when the list was read before. An API from before the
-  // pieces answers with the whole list, and no totals: there is no rest.
-  const settled = whole.data !== undefined || start.data?.start !== undefined || start.isError || start.fetchStatus === "paused";
+  // On a small site the start is all there is; and an API from before the pieces answers with the whole list, and no
+  // totals. There is no rest to ask for then.
+  const totals = start.data?.start;
+  const part = totals !== undefined && totals.total > start.data!.problems.length ? totals : undefined;
+  // The rest goes once the start is in, or cannot come; at once when the list was read before.
+  const settled = whole.data !== undefined || part !== undefined || start.isError || start.fetchStatus === "paused";
   useEffect(() => {
     if (settled) setGo(true);
   }, [settled]);
   if (whole.data !== undefined || start.data === undefined) return { problems: whole, start: undefined, failed: null };
-  return { problems: start, start: start.data.start, failed: whole.isError ? whole : null };
+  return { problems: start, start: part, failed: whole.isError ? whole : null };
 }
 
 export function Problems({ page = "dsa" }: { readonly page?: ProblemsPage }) {

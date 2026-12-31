@@ -333,6 +333,19 @@ describe("the list in pieces", () => {
     expect(await screen.findByText("0 of 63 problems")).toBeInTheDocument();
   });
 
+  it("a site whose list is no longer than its start is asked once, and is searched at once", async () => {
+    const asked: (string | null)[] = [];
+    api.routes["GET /practice/demo/problems"] = (url) => {
+      asked.push(url.searchParams.get("part"));
+      return { body: { problems: NUMBERED.slice(0, 3), start: { total: 3, numbered: 3, topics: [], allTopics: 0, languages: ["cpp"] } } };
+    };
+    at("/practice?topic=stack");
+    renderLearn();
+    expect(await screen.findByText("1 of 3 problems")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(PB.random) })).toBeEnabled();
+    expect(asked).toEqual(["start"]);
+  });
+
   it("asks for the whole at once when the start cannot come; SQL Problems asks for its own alone", async () => {
     const asked: (string | null)[] = [];
     api.routes["GET /practice/demo/problems"] = (url) => {
