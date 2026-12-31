@@ -90,6 +90,9 @@ export const waitsForTeam = (row: Pick<PipelineRow, "status" | "current">, kind:
     : kind === "offer"
       ? row.current?.status !== "invited"
       : row.current === null || !["invited", "in_progress"].includes(row.current.status));
+/** In a round held with people, and no time is set for it, or they did not come. */
+export const waitsToBeArranged = (row: Pick<PipelineRow, "status" | "current">, kind: RoundKind | undefined): boolean =>
+  row.status === "active" && (kind === "interview" || kind === "final_check") && ["pending", "expired", "abandoned"].includes(row.current?.status ?? "pending");
 /** Where an application stands, in the mock's words. */
 export function standing(row: Pick<PipelineRow, "status" | "current">, kind: RoundKind | undefined): readonly [string, TagTone] {
   const ended = ENDED[row.status];

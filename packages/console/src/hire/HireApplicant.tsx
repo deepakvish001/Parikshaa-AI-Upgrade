@@ -6,7 +6,7 @@ import { hasTab, TABS } from "./applicant-tabs.ts";
 import type { Application, Job } from "./hire-api.ts";
 import { Btn, BtnTo, day, Face, Loading, plural, Read, Tag, To, useAct, useHire, useShown } from "./hire-kit.tsx";
 import type { ApplicantTab, HireRoute } from "./hire-nav.ts";
-import { integrityTag, REJECT_REASON, sourceName, standing, waitsForTeam, within } from "./hire-words.ts";
+import { integrityTag, REJECT_REASON, sourceName, standing, waitsForTeam, waitsToBeArranged, within } from "./hire-words.ts";
 import { waitsForPerson } from "./mark-tests.tsx";
 import { DoingDialog, optionIcon, useOptions, type Doing } from "./pipeline-actions.tsx";
 import "./jobs.css";
@@ -109,7 +109,7 @@ function Next({ a, job, tab }: { a: Application; job: Job; tab: ApplicantTab }) 
   const first = options.find((o) => (o.doing.do === "send_test" || o.doing.do === "send_ai") && (result === null || result.status === "pending" || result.status === "expired"));
   const others = options.filter((o) => o !== first);
   // Nor is an interview with people jumped over by the button beside it: arranging it comes first, and moving on without it is asked for by name.
-  const toArrange = ours && (round?.kind === "interview" || round?.kind === "final_check") && (result === null || ["pending", "expired", "abandoned"].includes(result.status));
+  const toArrange = waitsToBeArranged({ status: a.status, current: result }, round?.kind);
   return (
     <div className="hr-row hr-wrap hr-next">
       {ours ? null : (
