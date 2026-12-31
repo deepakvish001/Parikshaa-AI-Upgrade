@@ -15,6 +15,7 @@ import { mediaPurgeFromEnv } from "./media-routes.js";
 import { webPushSender } from "./push.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { RazorpayGateway } from "./razorpay.js";
+import { Sentry, sentryFromEnv } from "./sentry.js";
 import { shaFromEnv, trustProxyFromEnv } from "./server.js";
 import { storageFromEnv, testsStorageFromEnv } from "./storage.js";
 import { LiveKitVideo, liveVideoFromEnv } from "./live-video-provider.js";
@@ -149,6 +150,10 @@ async function main(): Promise<void> {
   const mailer = smtpUrl === undefined || smtpUrl === "" ? null : new SmtpMailer(smtpUrl, required("EMAIL_FROM"));
   // The server watching itself (ops-watch.ts): mail to OPS_ALERT_EMAIL, or to the address that hears of sign-ups;
   // OPS_ALERTS=off mails nobody, and the log and /health/ready still say.
+  const alerts = opsAlertsFromEnv(process.env);
+  // Faults to Sentry as well as to the log, where SENTRY_DSN says (sentry.ts); without it the log is written as before.
+  const sentrySettings = sentryFromEnv(process.env, { environment: alerts.place, release: shaFromEnv(process.env) });
+  const sentry = sentrySettings === null ? null : new Sentry(sentrySettings);
   const meter = new RequestMeter();
   let queues: Parameters<typeof judgeQueueCheck>[0] = () => [];
   let watchLog: NonNullable<ConstructorParameters<typeof OpsWatch>[0]["log"]> = () => undefined;
@@ -173,7 +178,7 @@ async function main(): Promise<void> {
       diskCheck(),
     ],
     mailer,
-    ...opsAlertsFromEnv(process.env),
+    ...alerts,
     log: (level, fields, message) => watchLog(level, fields, message),
   });
 
@@ -245,7 +250,19 @@ async function main(): Promise<void> {
       // TRUST_PROXY_HOPS (the proxies you run in front of the API: 2 behind Vercel and Caddy), else TRUST_PROXY=true.
       trustProxy: trustProxyFromEnv(process.env),
       // JSON lines on stdout, one per request; LOG_LEVEL=silent turns them off.
-      log: { level: process.env["LOG_LEVEL"] ?? "info" },
+      log: {
+        level: process.env["LOG_LEVEL"] ?? "info",
+        ...(sentry === null
+          ? {}
+          : {
+              stream: {
+                write: (line: string) => {
+                  process.stdout.write(line);
+                  sentry.line(line);
+                },
+              },
+            }),
+      },
       ...(clients === undefined ? {} : { clients }),
       androidApp: androidAppFromEnv(process.env),
       // The commit this server was built from, for /health (GIT_SHA, set by the deploy): a hex sha, or none.
@@ -254,6 +271,16 @@ async function main(): Promise<void> {
     },
   });
   queues = judgeStats;
+  // A fault nothing caught ends the process, as it always did (Docker starts it again), but is told first. Its type and
+  // place alone, as everywhere: Node's own print of it would have the message.
+  if (sentry !== null) {
+    process.once("uncaughtException", (error: unknown) => {
+      const failure = error instanceof Error ? (error as Error & { code?: unknown }) : null;
+      const code = failure?.code;
+      app.log.fatal({ err: { type: failure?.name ?? typeof error, ...(typeof code === "string" ? { code } : {}), stack: (failure?.stack ?? "").split("\n").filter((l) => /^\s+at /.test(l)).slice(0, 12).join("\n") } }, "the server stopped");
+      void Promise.race([sentry.flush(), new Promise((resolve) => setTimeout(resolve, 3000))]).finally(() => process.exit(1));
+    });
+  }
   watchLog = (level, fields, message) => app.log[level](fields, message);
 
   // The Parikshaa Library (G2): its built-in questions are filed at every

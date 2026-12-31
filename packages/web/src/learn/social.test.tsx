@@ -281,6 +281,21 @@ describe("a problem's discussion", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Posted.");
   });
 
+  it("takes the focus to a new post that is drawn a few frames after it was read", async () => {
+    await open();
+    const box = await screen.findByLabelText("Ask or share something");
+    await userEvent.click(box);
+    await userEvent.paste("Look here");
+    api.routes["POST /practice/demo/discussion/problem/two-sum"] = () => ({ status: 201, body: post("t9", "Look here") });
+    talk({ threads: [{ ...post("t9", "Look here", { mine: true, canEdit: true }), replies: [], moreReplies: 0 }, ...THREADS] });
+    const find = document.getElementById.bind(document);
+    let early = 3;
+    const spy = vi.spyOn(document, "getElementById").mockImplementation((id) => (id === "post-t9" && early-- > 0 ? null : find(id)));
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    await waitFor(() => expect(document.activeElement?.id).toBe("post-t9"), { timeout: 2000 });
+    spy.mockRestore();
+  });
+
   it("puts right a post whose first words were kept while their answer was lost", async () => {
     talk({ username: "asha-k" });
     await open();

@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, useState, type ComponentProps } from "react";
 import { lazy } from "./lazy-chunk.ts";
 import { createRoot } from "react-dom/client";
+import { watchFaults } from "@parikshaa/brand/faults";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App.tsx";
 import { InviteGate } from "./components/InviteGate.tsx";
@@ -12,6 +13,8 @@ import { deviceStore, learnV2On } from "./learn/flag.ts";
 import { openLearn } from "./learn/screen-chunks.tsx";
 import { isPracticeContestPage } from "./practice/contest-path.ts";
 import "./styles.css";
+
+watchFaults("web", () => import("@parikshaa/brand/fault-report"));
 
 // A practice site (ROADMAP §15) lives at /practice/<site>; PracticeRoot loads it.
 const practiceSite = /^\/practice\/([a-z0-9][a-z0-9-]*)(?:\/|$)/.exec(window.location.pathname)?.[1] ?? null;

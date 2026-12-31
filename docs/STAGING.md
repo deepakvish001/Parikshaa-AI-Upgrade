@@ -613,6 +613,6 @@ submissions) sirf haath se, raat IST me. Report artifact `staging-acceptance` (1
 
 ## 4. Abhi kya baaki hai (G0)
 
-- Alert ab server khud bhejta hai (30 Dec 2026, [OPERATIONS.md](OPERATIONS.md) "Alerts"). Baaki: bahar ka uptime monitor (owner ka account), aur learner ke browser ki galtiyan ginna.
+- Alert ab server khud bhejta hai (30 Dec 2026, [OPERATIONS.md](OPERATIONS.md) "Alerts"). Server aur browser ki galtiyan Sentry me: secret `SENTRY_DSN` (wahi file, "Sentry"). Baaki: bahar ka uptime monitor (owner ka account).
 - Question images aur community logos abhi bhi Postgres me (chhote hain, 100 KB tak); sirf proctoring photos Storage me gaye.
 - Load balancer ke saath 2+ API VM: production me jab zaroorat ho (stateless hai, judge queue per-process).
