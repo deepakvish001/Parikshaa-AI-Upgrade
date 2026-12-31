@@ -2037,6 +2037,8 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       "tags",
       "authoring",
       "subject",
+      "track",
+      "skill",
       "minutes",
       "summary",
       "learn",
@@ -2089,6 +2091,17 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "statistics",
           "ml"
         ]
+      },
+      "track": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,39}$",
+        "description": "Its place in the catalogue: one of core lab.ts LAB_TRACKS, of the lab's own subject and level."
+      },
+      "skill": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 40,
+        "description": "What of the track it is there for, as the track's list names it: Find rows and fill gaps."
       },
       "minutes": {
         "type": "integer",
@@ -2554,6 +2567,9 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "additionalProperties": false,
         "properties": {
           "title": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "skill": {
             "$ref": "common.schema.json#/$defs/text"
           },
           "summary": {

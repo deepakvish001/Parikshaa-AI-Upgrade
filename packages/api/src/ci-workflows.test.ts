@@ -119,7 +119,7 @@ describe("ci.yml: e2e in two halves", () => {
   const ops = job(ci, "e2e-ops");
 
   it("keeps every other job's name", () => {
-    expect(Object.keys(ci.jobs).sort()).toEqual(["check", "deploy", "docker", "e2e", "e2e-browsers", "e2e-ops", "mongo", "sandboxes", "security", "tests"]);
+    expect(Object.keys(ci.jobs).sort()).toEqual(["check", "deploy", "docker", "e2e", "e2e-browsers", "e2e-ops", "labs-in-browser", "mongo", "sandboxes", "security", "tests"]);
   });
 
   it("gives each half its own Postgres 16 and 45 minutes, and neither waits for the other", () => {
@@ -406,7 +406,7 @@ describe("deploy-api.yml: the machine is told its commit", () => {
   /** Email and the model, handed over the same way, email in a shape that is looked at first. */
   const MAIL = ["SMTP_URL", "EMAIL_FROM", "PARIKSHAA_OPERATORS", "ANTHROPIC_API_KEY"];
   /** Who hears of trouble, and where the hidden tests' second copy goes. */
-  const OPS = ["OPS_ALERT_EMAIL", "TESTS_COPY_S3_ENDPOINT", "TESTS_COPY_S3_REGION", "TESTS_COPY_S3_BUCKET", "TESTS_COPY_S3_ACCESS_KEY", "TESTS_COPY_S3_SECRET"];
+  const OPS = ["OPS_ALERT_EMAIL", "SENTRY_DSN", "TESTS_COPY_S3_ENDPOINT", "TESTS_COPY_S3_REGION", "TESTS_COPY_S3_BUCKET", "TESTS_COPY_S3_ACCESS_KEY", "TESTS_COPY_S3_SECRET"];
   const NONE = Object.fromEntries([...MAIL, ...OPS, "OPS_ALERTS", ...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
 
   /** The step run with an ssh that reads what it is sent, as the real one does (else the sender may be cut off: 141), and prints the last line it was given. */

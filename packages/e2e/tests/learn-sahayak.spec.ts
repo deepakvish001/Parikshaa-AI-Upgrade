@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { seedLearnDay, type LearnDay } from "./learn-day.js";
+import { pasteOver } from "./web-studio-seed.js";
 
 /**
  * Sahayak's panel on the real API (tracker row 140, K2-6), flag `learn_v2`
@@ -64,7 +65,8 @@ test("on a laptop: Fail kyun in the workspace, a review and a doubt, credits goi
   await page.goto(`/practice/${site}/problems/${slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.code!.title })).toBeVisible();
   await expect(page.locator(".cm-content")).toBeVisible();
-  await page.getByRole("textbox", { name: "Your code" }).fill("print(-1)");
+  // Firefox may write a `fill` in front of the starter code, not over it.
+  await pasteOver(page, page.getByRole("textbox", { name: "Your code" }), "print(-1)");
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   const result = page.getByRole("tabpanel", { name: "Result" });
   await expect(result.getByText("Wrong answer", { exact: true })).toBeVisible({ timeout: 30_000 });

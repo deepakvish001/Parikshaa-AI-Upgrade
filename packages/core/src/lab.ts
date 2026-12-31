@@ -99,6 +99,41 @@ export interface LabCell {
   readonly after?: string | undefined;
 }
 
+// --- tracks -------------------------------------------------------------------------------------------------------------------
+
+/** The levels of Learn's labs, as the catalogue heads its columns. */
+export const LAB_LEVELS = { L0: "Start", L1: "Basic", L2: "Medium", L3: "Hard", L4: "Expert" } as const satisfies Readonly<Record<LabLevel, string>>;
+export const LAB_SUBJECTS = { python: "Python", numpy: "NumPy", pandas: "pandas", sql: "SQL", charts: "Charts", statistics: "Statistics", ml: "Machine learning" } as const satisfies Readonly<Record<LabSubject, string>>;
+export interface LabTrack {
+  readonly id: string;
+  readonly subject: LabSubject;
+  readonly level: LabLevel;
+  readonly name: WebWords;
+}
+/**
+ * The catalogue's tracks (docs/learn/DATA-LABS.md §4a): a few labs on one thing, at one level. A lab names its track and
+ * the skill it is there for; a track no published lab names is not shown.
+ */
+export const LAB_TRACKS: readonly LabTrack[] = [
+  { id: "numpy-arrays", subject: "numpy", level: "L1", name: { en: "Arrays instead of loops", hg: "Loop ki jagah array" } },
+  { id: "numpy-shapes", subject: "numpy", level: "L2", name: { en: "Work on whole grids", hg: "Poore grid par kaam" } },
+  { id: "numpy-models", subject: "numpy", level: "L3", name: { en: "Simulate and solve", hg: "Simulate karein, hal nikaalein" } },
+  { id: "pandas-first", subject: "pandas", level: "L0", name: { en: "First look at a table", hg: "Table ki pehli jhalak" } },
+  { id: "pandas-questions", subject: "pandas", level: "L1", name: { en: "Questions to a table", hg: "Table se sawaal" } },
+  { id: "pandas-clean", subject: "pandas", level: "L2", name: { en: "Clean a messy table", hg: "Bikhri table saaf karein" } },
+  { id: "pandas-time", subject: "pandas", level: "L2", name: { en: "Dates and time", hg: "Dates aur samay" } },
+  { id: "pandas-join", subject: "pandas", level: "L3", name: { en: "Join many tables", hg: "Kai tables jodein" } },
+  { id: "sql-questions", subject: "sql", level: "L1", name: { en: "Ask a table questions", hg: "Table se poochhein" } },
+  { id: "sql-pandas", subject: "sql", level: "L2", name: { en: "SQL and pandas together", hg: "SQL aur pandas saath me" } },
+  { id: "sql-windows", subject: "sql", level: "L3", name: { en: "Windows and ranks", hg: "Windows aur ranks" } },
+  { id: "sql-puzzles", subject: "sql", level: "L4", name: { en: "Hard questions of a business", hg: "Business ke mushkil sawaal" } },
+  { id: "stats-describe", subject: "statistics", level: "L1", name: { en: "Mean, spread, surprise", hg: "Average, phailaav, hairaani" } },
+  { id: "stats-sample", subject: "statistics", level: "L2", name: { en: "From a few to all", hg: "Thode se sab tak" } },
+  { id: "stats-decide", subject: "statistics", level: "L3", name: { en: "Did the change work?", hg: "Badlaav se fayda hua?" } },
+];
+/** Names of the catalogue's own addresses under `labs/`, which no lab may take. */
+export const LAB_RESERVED: readonly string[] = ["notebook", "tables"];
+
 type Layout = { readonly parts: readonly { readonly cells: readonly LabCellPlace[] }[]; readonly activities: readonly { readonly id: string; readonly starter?: string }[] };
 /** The lab's own cells in their order; an activity's has its id, and starts with its starter. */
 export const labFirstCells = (lab: Layout): readonly LabCell[] =>
@@ -208,11 +243,25 @@ export interface LabCard {
   readonly level: LabLevel;
   readonly minutes: number;
   readonly activities: number;
+  /** Its place in the catalogue; null for one published before there were tracks. */
+  readonly track: string | null;
+  readonly skill: string | null;
   /** Of them, how many are right; null before I began, and signed out. */
   readonly done: number | null;
 }
 export interface LabList {
   readonly labs: readonly LabCard[];
+}
+/** A lab's table, to be read about or taken away. */
+export interface LabTable extends LabDataView {
+  readonly lab: string;
+  readonly title: string;
+  readonly textLanguage: TextLanguage;
+  readonly subject: LabSubject;
+  readonly version: number;
+}
+export interface LabTables {
+  readonly tables: readonly LabTable[];
 }
 
 /** Where I stand in one activity. */

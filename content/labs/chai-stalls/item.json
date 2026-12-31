@@ -1,0 +1,646 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-chai-stalls",
+  "version": 1,
+  "title": "Chai stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby",
+      "named-aggregation",
+      "averages",
+      "comparison"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "track": "pandas-questions",
+  "skill": "Group and compare",
+  "minutes": 40,
+  "summary": "Three months of tea and coffee from eight stalls. Group the sales, compare the stalls fairly, and find out what one cup really brings.",
+  "learn": [
+    "Group rows by one or two columns, and name each result",
+    "Find the top item of every group",
+    "Tell a true average from an average of averages"
+  ],
+  "data": [
+    {
+      "file": "sales.csv",
+      "rows": 3643,
+      "columns": [
+        {
+          "name": "date",
+          "what": "Day of the sale"
+        },
+        {
+          "name": "stall",
+          "what": "Name of the stall"
+        },
+        {
+          "name": "place",
+          "what": "Where the stall stands: Campus, Metro or Market"
+        },
+        {
+          "name": "drink",
+          "what": "What was sold"
+        },
+        {
+          "name": "cups",
+          "what": "Cups of this drink sold at this stall on this day"
+        },
+        {
+          "name": "rupees",
+          "what": "Money these cups brought"
+        }
+      ],
+      "note": "Made for this lab. The stalls, their owner and their sales are not real.",
+      "content": {
+        "$file": "sales.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "stalls",
+      "title": "One group for each stall",
+      "line": "One row is one drink at one stall on one day. groupby puts the rows of a stall together, so that you can ask each stall the same question.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "sales.head(8)",
+          "first": true
+        },
+        {
+          "activity": "cups"
+        },
+        {
+          "id": "cups-chart",
+          "source": "cups.sort_values().plot(kind=\"barh\", title=\"Cups sold at each stall\")"
+        },
+        {
+          "activity": "board"
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "title": "Which drink sells where?",
+      "line": "A group can have two keys. Then each pair, such as Campus and Lemon tea, is a group of its own.",
+      "cells": [
+        {
+          "activity": "usual"
+        },
+        {
+          "id": "usual-chart",
+          "source": "usual.pivot(index=\"drink\", columns=\"place\", values=\"cups\").plot(kind=\"bar\", title=\"Cups a stall sells on a usual day\")"
+        },
+        {
+          "activity": "top-drink"
+        }
+      ]
+    },
+    {
+      "id": "fair",
+      "title": "Compare them fairly",
+      "line": "A large total may come from many cups or from costly cups. A share and a price for one cup tell the two apart.",
+      "cells": [
+        {
+          "activity": "shares"
+        },
+        {
+          "activity": "price"
+        },
+        {
+          "id": "price-chart",
+          "source": "price.sort_values(\"price\").plot(x=\"stall\", y=\"price\", kind=\"barh\", legend=False, title=\"Rupees one cup brings\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "cups",
+      "kind": "variable",
+      "part": "stalls",
+      "title": "Cups sold at each stall",
+      "ask": "Add up the cups of each stall. Make a Series `cups` with the stall's name as its label.",
+      "name": "cups",
+      "starter": "",
+      "solution": "cups = sales.groupby(\"stall\")[\"cups\"].sum()",
+      "wrong": [
+        {
+          "id": "counted-rows",
+          "why": "count says how many rows a stall has, not how many cups it sold",
+          "source": "cups = sales.groupby(\"stall\")[\"cups\"].count()",
+          "caught": "shown"
+        },
+        {
+          "id": "average-row",
+          "why": "The average of a row, not the total of the stall",
+          "source": "cups = sales.groupby(\"stall\")[\"cups\"].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "no-group",
+          "why": "One total for all the stalls together",
+          "source": "cups = sales[\"cups\"].sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You want one number for each stall, so the stall makes the groups.",
+        "The order is: group by a column, take another column, then say what to do with it.",
+        "Group by stall, take cups in square brackets, and add up with `sum()`."
+      ],
+      "explain": "`groupby(\"stall\")` makes one heap of rows for each stall, `[\"cups\"]` takes one column of it, and `sum()` adds up each heap. Main Gate is on top with 25,762 cups. `count()` in the same place would count the rows of the heap, which is another question.",
+      "order": "any",
+      "labels": true
+    },
+    {
+      "id": "board",
+      "kind": "variable",
+      "part": "stalls",
+      "title": "A board of all the stalls",
+      "ask": "Make a table `board` with one row for each stall and the columns stall, days, cups and rupees, in that order. days is the number of different days on which the stall sold something. cups and rupees are its totals.",
+      "name": "board",
+      "starter": "",
+      "solution": "board = sales.groupby(\"stall\").agg(days=(\"date\", \"nunique\"), cups=(\"cups\", \"sum\"), rupees=(\"rupees\", \"sum\")).reset_index()",
+      "wrong": [
+        {
+          "id": "rows-as-days",
+          "why": "count gives the rows of a stall, and one day has a row for each drink",
+          "source": "board = sales.groupby(\"stall\").agg(days=(\"date\", \"count\"), cups=(\"cups\", \"sum\"), rupees=(\"rupees\", \"sum\")).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "stall-is-a-label",
+          "why": "After groupby the stall is the label of the row, not a column yet",
+          "source": "board = sales.groupby(\"stall\").agg(days=(\"date\", \"nunique\"), cups=(\"cups\", \"sum\"), rupees=(\"rupees\", \"sum\"))",
+          "caught": "shown"
+        },
+        {
+          "id": "averages",
+          "why": "Averages of a row, where totals are asked for",
+          "source": "board = sales.groupby(\"stall\").agg(days=(\"date\", \"nunique\"), cups=(\"cups\", \"mean\"), rupees=(\"rupees\", \"mean\")).reset_index()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`agg` can make many results at once, and give each its own name.",
+        "Inside `agg` write `new_name=(\"column\", \"what to do\")`, once for each result. For days, one date must count only once.",
+        "Different values are counted by `\"nunique\"`. At the end, `reset_index()` turns the label stall into a column."
+      ],
+      "explain": "Each part of `agg` says a new name, a column and what to do with it. Main Gate has 390 rows but only 78 days, because one day has a row for each drink. That is why days needs `nunique` and not `count`.",
+      "order": "any"
+    },
+    {
+      "id": "leader",
+      "kind": "choice",
+      "part": "stalls",
+      "title": "Most cups, most money?",
+      "ask": "Read `board`. Which stall sells the most cups, and which one earns the most rupees?",
+      "options": [
+        "Main Gate does both",
+        "Main Gate sells the most cups, Metro Exit earns the most",
+        "Metro Exit sells the most cups, Main Gate earns the most",
+        "Metro Exit does both"
+      ],
+      "correct": 1,
+      "solution": "board.loc[board[\"rupees\"].idxmax(), \"stall\"]",
+      "gives": "Metro Exit",
+      "nudge": "Sort `board` two times: once by cups, once by rupees. Read the stall on top each time.",
+      "hints": [
+        "The two questions need two different columns.",
+        "`board.sort_values(\"cups\", ascending=False)` puts the stall with the most cups on top.",
+        "Now do the same with rupees, and compare the two names."
+      ],
+      "explain": "Metro Exit sells 2,135 cups fewer than Main Gate, and still earns ₹5,49,624 against ₹3,15,402. A cup there must bring much more. So the best stall depends on what you count, and you should say which one you mean."
+    },
+    {
+      "id": "usual",
+      "kind": "variable",
+      "part": "drinks",
+      "title": "A usual day, place by place",
+      "ask": "For each place and each drink, find the average of cups in a row of `sales`. Make a table `usual` with the columns place, drink and cups, one row for each pair that is there.",
+      "name": "usual",
+      "starter": "",
+      "solution": "usual = sales.groupby([\"place\", \"drink\"])[\"cups\"].mean().reset_index()",
+      "wrong": [
+        {
+          "id": "totals",
+          "why": "The totals. The Campus and the Market have three stalls each and the Metro has two, so totals are not a fair match",
+          "source": "usual = sales.groupby([\"place\", \"drink\"])[\"cups\"].sum().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "one-key",
+          "why": "Grouped by drink alone: the places are mixed together",
+          "source": "usual = sales.groupby(\"drink\")[\"cups\"].mean().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "places-by-hand",
+          "why": "The three places are written by hand: a stall in a new place is lost",
+          "source": "usual = sales[sales[\"place\"].isin([\"Campus\", \"Metro\", \"Market\"])].groupby([\"place\", \"drink\"])[\"cups\"].mean().reset_index()",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Two things make a group here, so `groupby` needs two names.",
+        "More than one name goes in as a list, in square brackets: first place, then drink.",
+        "Take cups, use `mean()`, and make the two labels into columns with `reset_index()`."
+      ],
+      "explain": "A row is one stall on one day, so this average says what a stall in that place sells on a usual day. With totals, a place with more stalls would look better only because it has more stalls. An average is the fairer question when the groups are not of one size.",
+      "order": "any",
+      "tolerance": 0.051
+    },
+    {
+      "id": "metro-drink",
+      "kind": "choice",
+      "part": "drinks",
+      "title": "The drink of the Metro",
+      "ask": "Run the chart cell and read it. On the Campus and in the Market the same drink is on top. Which drink is on top at the Metro?",
+      "options": [
+        "Cutting chai",
+        "Masala chai",
+        "Badam milk",
+        "Filter coffee"
+      ],
+      "correct": 3,
+      "solution": "usual[usual[\"place\"] == \"Metro\"].sort_values(\"cups\")[\"drink\"].iloc[-1]",
+      "gives": "Filter coffee",
+      "nudge": "The box in the chart says which colour is the Metro. Look only at the bars of that colour.",
+      "hints": [
+        "Run the cell of `usual` first, then the chart cell.",
+        "Find the colour of the Metro in the box, and look for its tallest bar.",
+        "You can also keep only the rows of `usual` where place is Metro, and sort them by cups."
+      ],
+      "explain": "A stall at the Metro sells about 64 cups of Filter coffee on a usual day, a stall on the Campus only 21. Cutting chai is the other way round: 80 on the Campus and 25 at the Metro. One average for the whole city would hide both facts."
+    },
+    {
+      "id": "top-drink",
+      "kind": "variable",
+      "part": "drinks",
+      "title": "The favourite of each stall",
+      "ask": "For each stall, find the drink that sold the most cups in all the days together. Make a table `top_drink` with the columns stall, drink and cups, one row for each stall. cups is the total of that drink at that stall.",
+      "name": "top_drink",
+      "starter": "",
+      "solution": "totals = sales.groupby([\"stall\", \"drink\"], as_index=False)[\"cups\"].sum()\ntop_drink = totals.sort_values(\"cups\", ascending=False).drop_duplicates(\"stall\")",
+      "wrong": [
+        {
+          "id": "best-single-day",
+          "why": "The largest single row: the best day of a drink, not its total",
+          "source": "top_drink = sales.sort_values(\"cups\", ascending=False).drop_duplicates(\"stall\")[[\"stall\", \"drink\", \"cups\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "two-maximums",
+          "why": "max looks at each column alone: the drink is the last one in the alphabet, not the one that sold most",
+          "source": "totals = sales.groupby([\"stall\", \"drink\"], as_index=False)[\"cups\"].sum()\ntop_drink = totals.groupby(\"stall\", as_index=False)[[\"drink\", \"cups\"]].max()",
+          "caught": "shown"
+        },
+        {
+          "id": "first-eight",
+          "why": "The 8 largest totals: some stalls are there two times, and others not at all",
+          "source": "totals = sales.groupby([\"stall\", \"drink\"], as_index=False)[\"cups\"].sum()\ntop_drink = totals.sort_values(\"cups\", ascending=False).head(8)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Do it in two steps. First the total of each drink at each stall, then the largest one of each stall.",
+        "The first step is a group with two keys, stall and drink. `reset_index()` or `as_index=False` keeps both as columns.",
+        "Then sort the totals, largest first, and keep the first row of each stall with `drop_duplicates`."
+      ],
+      "explain": "Sort the totals with the largest first, and the first row of each stall is its favourite. `drop_duplicates(\"stall\")` keeps exactly that row, with the drink that belongs to it. Asking for `max` of each column would mix values from different rows.",
+      "order": "any"
+    },
+    {
+      "id": "shares",
+      "kind": "variable",
+      "part": "fair",
+      "title": "Each stall's share",
+      "ask": "Copy `board` to `shares`. Add a last column share: how many percent of all the rupees this stall earned. Do not round it.",
+      "name": "shares",
+      "starter": "",
+      "solution": "shares = board.copy()\nshares[\"share\"] = shares[\"rupees\"] / shares[\"rupees\"].sum() * 100",
+      "wrong": [
+        {
+          "id": "against-the-best",
+          "why": "A percent of the best stall, not of all the money",
+          "source": "shares = board.copy()\nshares[\"share\"] = shares[\"rupees\"] / shares[\"rupees\"].max() * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "not-percent",
+          "why": "The share is there, but as a part of 1 and not in percent",
+          "source": "shares = board.copy()\nshares[\"share\"] = shares[\"rupees\"] / shares[\"rupees\"].sum()",
+          "caught": "shown"
+        },
+        {
+          "id": "total-by-hand",
+          "why": "The total is typed as a number: next month it is another one",
+          "source": "shares = board.copy()\nshares[\"share\"] = shares[\"rupees\"] / 1891287 * 100",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "A share is a part divided by the whole. What is the whole here?",
+        "The whole is the sum of the rupees column. pandas can divide a column by one number.",
+        "Divide rupees by its own `sum()`, then multiply by 100 to get percent."
+      ],
+      "explain": "pandas divides each value of the column by the one total. The shares add up to 100, which is a quick check that nothing is lost. Metro Exit alone brings 29 percent of the money, though it is one stall out of eight.",
+      "order": "any",
+      "tolerance": 0.051
+    },
+    {
+      "id": "price",
+      "kind": "variable",
+      "part": "fair",
+      "title": "What a cup brings",
+      "ask": "For each stall, find what one cup brings on average: all its rupees divided by all its cups. Make a table `price` with the columns stall and price. Do not round.",
+      "name": "price",
+      "starter": "",
+      "solution": "price = board[[\"stall\"]].copy()\nprice[\"price\"] = board[\"rupees\"] / board[\"cups\"]",
+      "wrong": [
+        {
+          "id": "mean-of-rows",
+          "why": "The average of each row's price: a row of 5 cups counts as much as a row of 200",
+          "source": "each = sales.assign(price=sales[\"rupees\"] / sales[\"cups\"])\nprice = each.groupby(\"stall\")[\"price\"].mean().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "a-day-not-a-cup",
+          "why": "Rupees for a day, not for a cup",
+          "source": "price = board[[\"stall\"]].copy()\nprice[\"price\"] = board[\"rupees\"] / board[\"days\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "turned-round",
+          "why": "Cups for one rupee: the division is the wrong way round",
+          "source": "price = board[[\"stall\"]].copy()\nprice[\"price\"] = board[\"cups\"] / board[\"rupees\"]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`board` already has both totals.",
+        "One column divided by another works row by row, so each stall gets its own price.",
+        "Start from `board[[\"stall\"]].copy()`, then add the column price as rupees divided by cups."
+      ],
+      "explain": "Two columns of the same table are divided row by row. Lake View brings about ₹45 a cup and Fruit Market about ₹11. Always divide the totals: the average of the prices in the rows would forget that some rows are 5 cups and some are 200.",
+      "order": "any",
+      "tolerance": 0.0051
+    },
+    {
+      "id": "one-cup",
+      "kind": "number",
+      "part": "fair",
+      "title": "One cup, all stalls",
+      "ask": "Now treat all the stalls as one big stall. What does one cup bring on average, in rupees? Give two decimals.",
+      "answer": 17.45,
+      "tolerance": 0.01,
+      "solution": "sales[\"rupees\"].sum() / sales[\"cups\"].sum()",
+      "nudge": "Do not take the average of the prices of the stalls. Ask what all the cups together brought, and how many cups there were.",
+      "hints": [
+        "It is the same question as for one stall, but with all the rows.",
+        "You need two totals: all the rupees and all the cups.",
+        "Add up each of the two columns of `sales`, and divide the first total by the second."
+      ],
+      "explain": "All stalls together brought ₹18,91,287 for 1,08,357 cups, which is ₹17.45 a cup. Here each cup counts once. That is what an average cup means."
+    },
+    {
+      "id": "plan",
+      "kind": "choice",
+      "part": "fair",
+      "title": "Check the owner's plan",
+      "ask": "The owner took `price[\"price\"].mean()` and got ₹20.41 for a cup. He plans to sell 4,00,000 cups next year, so he expects about ₹81.6 lakh. What do you tell him?",
+      "options": [
+        "The plan is fine: ₹20.41 is the average of all eight stalls",
+        "The plan is too low, because Metro Exit earns the most",
+        "The plan is too high: small, costly Lake View counts as much as Main Gate in it",
+        "The plan needs the median of the eight prices, not their mean"
+      ],
+      "correct": 2,
+      "nudge": "How many cups does Lake View sell, and how many does Main Gate? What does the mean of eight prices know about that?",
+      "hints": [
+        "Compare his price with your answer for all the cups together.",
+        "In the mean of eight prices, each stall is one eighth, whatever it sells.",
+        "Which stall has the highest price, and how many cups does it sell in `board`?"
+      ],
+      "explain": "Lake View sells 3,513 cups at about ₹45, Main Gate 25,762 at about ₹12, yet in his average both count the same. With ₹17.45 a cup, the same cups bring about ₹69.8 lakh, nearly ₹12 lakh less than he expects. Before you average averages, ask how much stands behind each one."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chai ke stall",
+      "skill": "Group karein aur tulna karein",
+      "summary": "Aath stalls ki teen mahine ki chai aur coffee. Sales ko group karein, stalls ki sahi tulna karein, aur jaanein ki ek cup se sach me kitna milta hai.",
+      "learn": [
+        "Ek ya do columns se group karna, aur har jawab ko naam dena",
+        "Har group ki sabse upar wali cheez dhoondhna",
+        "Sachche average aur average ke average me farak karna"
+      ],
+      "data": [
+        {
+          "file": "sales.csv",
+          "note": "Isi lab ke liye banaya gaya. Stalls, unke malik aur unki sales asli nahi.",
+          "columns": [
+            {
+              "name": "date",
+              "what": "Kis din ki sale"
+            },
+            {
+              "name": "stall",
+              "what": "Stall ka naam"
+            },
+            {
+              "name": "place",
+              "what": "Stall kahan hai: Campus, Metro ya Market"
+            },
+            {
+              "name": "drink",
+              "what": "Kya bika"
+            },
+            {
+              "name": "cups",
+              "what": "Is din is stall par is drink ke kitne cups bike"
+            },
+            {
+              "name": "rupees",
+              "what": "In cups se kitne paise aaye"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "stalls",
+          "title": "Har stall ka ek group",
+          "line": "Ek row me ek din, ek stall ki ek drink hai. groupby ek stall ki rows ek saath rakhta hai, taaki aap har stall se wahi sawaal poochh sakein."
+        },
+        {
+          "id": "drinks",
+          "title": "Kahan kya bikta hai?",
+          "line": "Group ki do keys bhi ho sakti hain. Tab har jodi, jaise Campus aur Lemon tea, apna alag group hai."
+        },
+        {
+          "id": "fair",
+          "title": "Barabari se tulna karein",
+          "line": "Bada total zyada cups se bhi aa sakta hai aur mehenge cups se bhi. Hissa aur ek cup ka daam dono ko alag dikhate hain."
+        }
+      ],
+      "activities": [
+        {
+          "id": "cups",
+          "title": "Har stall ke cups",
+          "ask": "Har stall ke cups jodein. `cups` naam ki Series banayein jisme stall ka naam label ho.",
+          "hints": [
+            "Har stall ke liye ek number chahiye, isliye group stall se banega.",
+            "Kram ye hai: ek column se group karein, doosra column lein, phir batayein uska kya karna hai.",
+            "stall se group karein, square brackets me cups lein, aur `sum()` se jodein."
+          ],
+          "explain": "`groupby(\"stall\")` har stall ki rows ka ek dher banata hai, `[\"cups\"]` uska ek column leta hai, aur `sum()` har dher ko jodta hai. Main Gate 25,762 cups ke saath sabse upar hai. Isi jagah `count()` dher ki rows ginta, jo ek alag sawaal hai."
+        },
+        {
+          "id": "board",
+          "title": "Saare stalls ka board",
+          "ask": "`board` naam ki table banayein, har stall ki ek row, columns stall, days, cups aur rupees, isi kram me. days matlab kitne alag alag din us stall ne kuch becha. cups aur rupees uske total hain.",
+          "hints": [
+            "`agg` ek saath kai jawab bana sakta hai, aur har ek ko apna naam de sakta hai.",
+            "`agg` ke andar `new_name=(\"column\", \"what to do\")` likhein, har jawab ke liye ek baar. days ke liye ek date ek hi baar gini jaani chahiye.",
+            "Alag alag values `\"nunique\"` ginta hai. Aakhir me `reset_index()` stall ke label ko column bana deta hai."
+          ],
+          "explain": "`agg` ka har hissa ek naya naam, ek column aur uska kaam batata hai. Main Gate ki 390 rows hain par din sirf 78, kyunki ek din me har drink ki ek row hai. Isliye days ke liye `count` nahi, `nunique` chahiye."
+        },
+        {
+          "id": "leader",
+          "title": "Zyada cups, zyada paise?",
+          "ask": "`board` padhein. Kaun sa stall sabse zyada cups bechta hai, aur kaun sa sabse zyada rupaye kamata hai?",
+          "options": [
+            "Dono me Main Gate",
+            "Cups me Main Gate, rupaye me Metro Exit",
+            "Cups me Metro Exit, rupaye me Main Gate",
+            "Dono me Metro Exit"
+          ],
+          "nudge": "`board` ko do baar sort karein: ek baar cups se, ek baar rupees se. Har baar sabse upar wala stall padhein.",
+          "hints": [
+            "Do sawaal hain, to do alag columns chahiye.",
+            "`board.sort_values(\"cups\", ascending=False)` sabse zyada cups wala stall upar rakhta hai.",
+            "Ab yahi rupees ke saath karein, aur dono naam milayein."
+          ],
+          "explain": "Metro Exit Main Gate se 2,135 cups kam bechta hai, phir bhi ₹3,15,402 ke saamne ₹5,49,624 kamata hai. Matlab wahan ek cup se kahin zyada paise aate hain. Sabse achha stall kaun sa hai, ye is par hai ki aap kya gin rahe hain, isliye wo saaf batayein."
+        },
+        {
+          "id": "usual",
+          "title": "Aam din, jagah ke hisaab se",
+          "ask": "Har place aur har drink ke liye `sales` ki rows me cups ka average nikaalein. `usual` table banayein, columns place, drink aur cups, har maujood jodi ki ek row.",
+          "hints": [
+            "Yahan group do cheezon se banta hai, isliye `groupby` ko do naam chahiye.",
+            "Ek se zyada naam list me jaate hain, square brackets me: pehle place, phir drink.",
+            "cups lein, `mean()` lagayein, aur `reset_index()` se dono labels ko columns banayein."
+          ],
+          "explain": "Ek row ek din ka ek stall hai, isliye ye average batata hai ki us jagah ka stall aam din me kitna bechta hai. Total lete to zyada stalls wali jagah sirf isliye aage dikhti ki wahan stalls zyada hain. Groups ka size alag ho to average zyada sahi sawaal hai."
+        },
+        {
+          "id": "metro-drink",
+          "title": "Metro ki drink",
+          "ask": "Chart wala cell chalayein aur use padhein. Campus aur Market me ek hi drink sabse upar hai. Metro par kaun si drink sabse upar hai?",
+          "options": [
+            "Cutting chai",
+            "Masala chai",
+            "Badam milk",
+            "Filter coffee"
+          ],
+          "nudge": "Chart ke box me likha hai ki Metro ka rang kaun sa hai. Sirf usi rang ki pattiyan dekhein.",
+          "hints": [
+            "Pehle `usual` ka cell chalayein, phir chart ka.",
+            "Box me Metro ka rang dhoondhein, phir us rang ki sabse oonchi patti.",
+            "Aap `usual` ki sirf wo rows bhi rakh sakte hain jinme place Metro hai, aur unhe cups se sort karein."
+          ],
+          "explain": "Metro ka ek stall aam din me kareeb 64 cup Filter coffee bechta hai, Campus ka stall sirf 21. Cutting chai me ulta hai: Campus par 80 aur Metro par 25. Poore sheher ka ek average dono baatein chhupa deta."
+        },
+        {
+          "id": "top-drink",
+          "title": "Har stall ki pasand",
+          "ask": "Har stall ke liye wo drink dhoondhein jiske saare dino ko milakar sabse zyada cups bike. `top_drink` table banayein, columns stall, drink aur cups, har stall ki ek row. cups us stall par us drink ka total hai.",
+          "hints": [
+            "Do kadam me karein. Pehle har stall par har drink ka total, phir har stall ka sabse bada total.",
+            "Pehla kadam do keys wala group hai, stall aur drink. `reset_index()` ya `as_index=False` dono ko column rakhta hai.",
+            "Phir total ko sort karein, sabse bada pehle, aur `drop_duplicates` se har stall ki pehli row rakhein."
+          ],
+          "explain": "Total ko sabse bade se sort karein, to har stall ki pehli row uski pasand hai. `drop_duplicates(\"stall\")` theek wahi row rakhta hai, us drink ke saath jo uski apni hai. Har column ka alag `max` lene par alag alag rows ki values mil jaatin."
+        },
+        {
+          "id": "shares",
+          "title": "Har stall ka hissa",
+          "ask": "`board` ki copy `shares` me banayein. Aakhir me share column jodein: saare rupees ka kitna percent is stall ne kamaya. Round na karein.",
+          "hints": [
+            "Hissa matlab ek bhaag ko poore se bhaag dena. Yahan poora kya hai?",
+            "Poora hai rupees column ka jod. pandas ek column ko ek number se bhaag de sakta hai.",
+            "rupees ko uske apne `sum()` se bhaag dein, phir percent ke liye 100 se guna karein."
+          ],
+          "explain": "pandas column ki har value ko us ek total se bhaag deta hai. Saare hisson ka jod 100 hota hai, aur isse turant pata chalta hai ki kuch chhoota nahi. Akela Metro Exit 29 percent paise laata hai, jabki wo aath me se ek stall hai."
+        },
+        {
+          "id": "price",
+          "title": "Ek cup se kya milta hai",
+          "ask": "Har stall ke liye nikaalein ki ek cup se average me kitna milta hai: uske saare rupees bhaag uske saare cups. `price` table banayein, columns stall aur price. Round na karein.",
+          "hints": [
+            "`board` me dono total pehle se hain.",
+            "Ek column ko doosre se bhaag dene par kaam row by row hota hai, isliye har stall ko apna daam milta hai.",
+            "`board[[\"stall\"]].copy()` se shuru karein, phir price column jodein: rupees bhaag cups."
+          ],
+          "explain": "Ek hi table ke do columns row by row bhaag hote hain. Lake View ek cup se kareeb ₹45 laata hai aur Fruit Market kareeb ₹11. Hamesha total ko bhaag dein: rows ke daam ka average ye bhool jaata ki koi row 5 cup ki hai aur koi 200 ki."
+        },
+        {
+          "id": "one-cup",
+          "title": "Ek cup, saare stalls",
+          "ask": "Ab saare stalls ko ek hi bada stall maanein. Average me ek cup se kitne rupaye milte hain? Do dashamlav tak likhein.",
+          "nudge": "Stalls ke daam ka average na lein. Sochein ki saare cups ne milkar kitna diya, aur cups kitne the.",
+          "hints": [
+            "Sawaal wahi hai jo ek stall ke liye tha, ab saari rows ke saath.",
+            "Do total chahiye: saare rupees aur saare cups.",
+            "`sales` ke dono columns ka jod nikaalein, aur pehle ko doosre se bhaag dein."
+          ],
+          "explain": "Saare stalls ne milkar 1,08,357 cups se ₹18,91,287 kamaye, yaani ek cup se ₹17.45. Yahan har cup ek baar gina gaya hai. Average cup ka matlab yahi hai."
+        },
+        {
+          "id": "plan",
+          "title": "Malik ka plan jaanchein",
+          "ask": "Malik ne `price[\"price\"].mean()` liya aur ek cup ke ₹20.41 nikle. Agle saal wo 4,00,000 cups bechna chahte hain, isliye kareeb ₹81.6 lakh ki ummeed hai. Aap unse kya kahenge?",
+          "options": [
+            "Plan theek hai: ₹20.41 aathon stalls ka average hai",
+            "Plan kam hai, kyunki Metro Exit sabse zyada kamata hai",
+            "Plan zyada hai: usme chhota, mehenga Lake View bhi Main Gate jitna gina gaya",
+            "Plan me aathon daam ka mean nahi, median chahiye"
+          ],
+          "nudge": "Lake View kitne cups bechta hai, aur Main Gate kitne? Aath daam ke mean ko iska kya pata hai?",
+          "hints": [
+            "Unke daam ko apne us jawab se milayein jo saare cups ke liye tha.",
+            "Aath daam ke mean me har stall aathva hissa hai, chahe wo kitna bhi beche.",
+            "Sabse zyada daam kis stall ka hai, aur `board` me wo kitne cups bechta hai?"
+          ],
+          "explain": "Lake View kareeb ₹45 par 3,513 cups bechta hai, Main Gate kareeb ₹12 par 25,762, phir bhi unke average me dono barabar gine gaye. ₹17.45 ke hisaab se utne hi cups se kareeb ₹69.8 lakh aayenge, ummeed se kareeb ₹12 lakh kam. Average ka average lene se pehle poochhein ki har ek ke peeche kitna hai."
+        }
+      ]
+    }
+  }
+}

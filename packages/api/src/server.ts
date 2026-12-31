@@ -84,6 +84,7 @@ import { registerLearnSettingsRoutes } from "./learn-settings-routes.js";
 import type { LearnAnnouncements } from "./learn-announcements.js";
 import { registerLearnAnnouncementRoutes } from "./learn-announcement-routes.js";
 import type { LearnCatalog } from "./learn-catalog.js";
+import { registerClientErrorRoutes } from "./client-errors.js";
 import { registerLearnCatalogRoutes } from "./learn-catalog-routes.js";
 import { registerLearnEngageRoutes } from "./learn-engage-routes.js";
 import { registerLearnLaneRoutes, type LearnLanes } from "./learn-lanes.js";
@@ -924,6 +925,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     const failure = error as Error & { code?: unknown };
     request.log.error(
       {
+        method: request.method,
+        route: request.routeOptions.url ?? "(no route)",
         err: {
           type: failure.name,
           ...(typeof failure.code === "string" ? { code: failure.code } : {}),
@@ -1726,6 +1729,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       },
     );
 
+    registerClientErrorRoutes(routes);
     registerBankRoutes(routes, { service, bank: options.bank, media: options.media, staff });
     const throttle = options.loginThrottle ?? new LoginThrottle();
     if (options.practice !== undefined) {

@@ -15478,6 +15478,103 @@
         }
       }
     },
+    "/client-errors": {
+      "post": {
+        "summary": "A page's own fault, for whoever looks after the site",
+        "tags": [
+          "Institution"
+        ],
+        "description": "Open. Sent by our pages when their code fails: the kind of error, where in our files, which screen and browser. Never a message with a value in it, an address or a name. 204 always, also when it was one too many and was not kept.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "app": {
+                    "type": "string",
+                    "enum": [
+                      "web",
+                      "console"
+                    ]
+                  },
+                  "type": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{1,40}$"
+                  },
+                  "said": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "pattern": "^(?:Cannot (?:read|set) properties of (?:undefined|null) \\((?:reading|setting) '[A-Za-z_$][\\w$]{0,60}'\\)|(?:[A-Za-z_$][\\w$]{0,60}\\.){0,6}[A-Za-z_$][\\w$]{0,60} is not (?:a function|defined|a constructor|iterable)|(?:undefined|null) is not an object \\(evaluating '(?:[A-Za-z_$][\\w$]{0,60}\\.){0,6}[A-Za-z_$][\\w$]{0,60}'\\)|(?:[A-Za-z_$][\\w$]{0,60}\\.){0,6}[A-Za-z_$][\\w$]{0,60} is (?:undefined|null)|Maximum call stack size exceeded|too much recursion)$"
+                  },
+                  "area": {
+                    "type": "string",
+                    "pattern": "^[a-z-]{0,30}(?:\\/[a-z-]{1,30})?$"
+                  },
+                  "browser": {
+                    "type": "string",
+                    "pattern": "^(?:Chrome|Edge|Firefox|Safari|Other)(?: \\d{1,4})?$"
+                  },
+                  "build": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{7,40}$"
+                  },
+                  "frames": {
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fn": {
+                          "type": "string",
+                          "pattern": "^[\\w$.<> ]{1,80}$"
+                        },
+                        "file": {
+                          "type": "string",
+                          "pattern": "^\\/(?:console\\/)?assets\\/[\\w.-]{1,100}\\.js$"
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 10000000
+                        },
+                        "col": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000000
+                        }
+                      },
+                      "required": [
+                        "file",
+                        "line",
+                        "col"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "app",
+                  "type",
+                  "area",
+                  "browser",
+                  "frames"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/bank": {
       "get": {
         "summary": "Browse the question bank",
@@ -187675,6 +187772,20 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "track": {
+                            "description": "Its place in the catalogue (core LAB_TRACKS); null for one published before there were tracks.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "skill": {
+                            "description": "What of its track it is there for.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "done": {
                             "anyOf": [
                               {
@@ -187698,6 +187809,8 @@
                           "level",
                           "minutes",
                           "activities",
+                          "track",
+                          "skill",
                           "done"
                         ],
                         "additionalProperties": false
@@ -187706,6 +187819,331 @@
                   },
                   "required": [
                     "labs"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practice/{site}/lab-tables": {
+      "get": {
+        "summary": "The labs' tables",
+        "tags": [
+          "Practice"
+        ],
+        "description": "Each table of the labs on the list: its columns, its size, where it comes from. Its file is at `/labs/:lab/files/:file`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "hi-Latn"
+              ]
+            },
+            "in": "query",
+            "name": "textLang",
+            "required": false,
+            "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "in": "path",
+            "name": "site",
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tables": {
+                      "readOnly": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "file": {
+                            "type": "string"
+                          },
+                          "rows": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "columns": {
+                            "readOnly": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "what": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "what"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "lab": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "textLanguage": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "hi-Latn"
+                            ]
+                          },
+                          "subject": {
+                            "type": "string",
+                            "enum": [
+                              "python",
+                              "sql",
+                              "numpy",
+                              "pandas",
+                              "charts",
+                              "statistics",
+                              "ml"
+                            ]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "file",
+                          "rows",
+                          "bytes",
+                          "columns",
+                          "note",
+                          "lab",
+                          "title",
+                          "textLanguage",
+                          "subject",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tables"
                   ],
                   "additionalProperties": false
                 }
@@ -187997,6 +188435,20 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
+                    },
+                    "track": {
+                      "description": "Its place in the catalogue (core LAB_TRACKS); null for one published before there were tracks.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "skill": {
+                      "description": "What of its track it is there for.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "done": {
                       "anyOf": [
@@ -188360,6 +188812,8 @@
                     "level",
                     "minutes",
                     "activities",
+                    "track",
+                    "skill",
                     "done",
                     "version",
                     "learn",

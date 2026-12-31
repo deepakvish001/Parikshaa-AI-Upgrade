@@ -1,0 +1,618 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-hostel-complaints",
+  "version": 1,
+  "title": "Hostel complaints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "pandas",
+      "strings",
+      "text-search",
+      "regex",
+      "groupby"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "track": "pandas-questions",
+  "skill": "Search inside words",
+  "minutes": 40,
+  "summary": "2,400 complaints from six hostel blocks, in the students' own words. Search them, take codes apart, and find the ones that wait the longest.",
+  "learn": [
+    "Find rows by a word, whatever its capitals",
+    "Split a code into columns, and pull a number out of a sentence",
+    "Notice when a search finds more than you meant"
+  ],
+  "data": [
+    {
+      "file": "complaints.csv",
+      "rows": 2400,
+      "columns": [
+        {
+          "name": "complaint_id",
+          "what": "The complaint's number"
+        },
+        {
+          "name": "opened",
+          "what": "Day it was written"
+        },
+        {
+          "name": "code",
+          "what": "Block, room and desk, like B2-314-ELEC, typed by the guard"
+        },
+        {
+          "name": "words",
+          "what": "What the student wrote. A few are empty"
+        },
+        {
+          "name": "days",
+          "what": "Days until it was closed. Empty: still open"
+        }
+      ],
+      "note": "Made for this lab. The hostel, its students and their complaints are not real.",
+      "content": {
+        "$file": "complaints.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "find",
+      "title": "Find a word",
+      "line": "Tools for text stand under .str and work on every row at once. contains gives True where a text has your word in it.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\npd.set_option(\"display.max_colwidth\", None)  # show long texts in full\ncomplaints = pd.read_csv(\"complaints.csv\")",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "complaints.head(10)",
+          "first": true
+        },
+        {
+          "activity": "water"
+        },
+        {
+          "activity": "purifier"
+        }
+      ]
+    },
+    {
+      "id": "apart",
+      "title": "Take text apart",
+      "line": "A code like B2-314-ELEC holds three facts in one cell. A sentence can hold a number too. Give each fact a column of its own and you can group by it.",
+      "cells": [
+        {
+          "activity": "coded"
+        },
+        {
+          "id": "desks",
+          "source": "coded[\"desk\"].value_counts()"
+        },
+        {
+          "activity": "since"
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "title": "One complaint, two subjects",
+      "line": "The code sends a complaint to one desk only. But what if the words speak of two things at once?",
+      "cells": [
+        {
+          "id": "odd",
+          "source": "# FURN is the desk for furniture. Why does a search for light find these?\nodd = coded[(coded[\"desk\"] == \"FURN\") & coded[\"words\"].str.contains(\"light\", case=False)]\nodd[[\"code\", \"words\"]].head(8)"
+        },
+        {
+          "activity": "marked"
+        },
+        {
+          "activity": "wait"
+        },
+        {
+          "id": "chart",
+          "source": "wait.set_index([\"water\", \"power\"])[\"days\"].plot(kind=\"barh\", title=\"Average days to close, by (water, power)\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "water",
+      "kind": "variable",
+      "part": "find",
+      "title": "Everything about water",
+      "ask": "Keep the rows of `complaints` where the column `words` has \"water\" in it, in capitals or small letters. Keep all columns, and name the table `water`.",
+      "name": "water",
+      "starter": "",
+      "solution": "water = complaints[complaints[\"words\"].str.contains(\"water\", case=False)]",
+      "wrong": [
+        {
+          "id": "small-letters-only",
+          "why": "contains looks at capitals too: Water and WATER are missed",
+          "source": "water = complaints[complaints[\"words\"].str.contains(\"water\")]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-whole-text",
+          "why": "== asks whether the whole text is the one word water",
+          "source": "water = complaints[complaints[\"words\"] == \"water\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "at-the-start",
+          "why": "Only texts that begin with water: in 'No water' it stands later",
+          "source": "water = complaints[complaints[\"words\"].str.lower().str.startswith(\"water\")]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`complaints[\"words\"].str.contains(...)` gives True or False for each row. Put that inside `complaints[...]` to keep the rows.",
+        "Some students write Water, others WATER. A plain search sees three different words.",
+        "`contains` has a setting `case`. It is True unless you turn it off."
+      ],
+      "explain": "`case=False` tells `contains` to forget capitals, and it finds 332 rows. Without it you would get only 174, and no error would tell you that half are missing. An empty text has no word in it, so it stays out.",
+      "order": "any"
+    },
+    {
+      "id": "purifier",
+      "kind": "variable",
+      "part": "find",
+      "title": "The R.O. machine",
+      "ask": "The machine that cleans the drinking water is written R.O. or r.o., with its two dots. Keep the rows of `complaints` that have it in the column `words`, with all columns. Name the table `purifier`.",
+      "name": "purifier",
+      "starter": "",
+      "solution": "purifier = complaints[complaints[\"words\"].str.contains(\"r.o.\", case=False, regex=False)]",
+      "wrong": [
+        {
+          "id": "dot-is-any-letter",
+          "why": "contains reads a pattern, where a dot means any one letter: r.o. also fits the word room",
+          "source": "purifier = complaints[complaints[\"words\"].str.contains(\"r.o.\", case=False)]",
+          "caught": "shown"
+        },
+        {
+          "id": "capitals-only",
+          "why": "The rows with r.o. in small letters are missed",
+          "source": "purifier = complaints[complaints[\"words\"].str.contains(\"R.O.\", regex=False)]",
+          "caught": "shown"
+        },
+        {
+          "id": "without-dots",
+          "why": "ro is in room, from and broken",
+          "source": "purifier = complaints[complaints[\"words\"].str.contains(\"ro\", case=False)]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Search as you did for water, then read some of the rows you get. Are they all about the machine?",
+        "`contains` reads your text as a pattern, called a regex. In a pattern a dot stands for any one character, so `r.o.` fits the word room.",
+        "Tell it that this is plain text and no pattern: it has a setting called `regex`."
+      ],
+      "explain": "As a pattern, `r.o.` means r, anything, o, anything, and room fits that. It would give 700 rows. With `regex=False` a dot is only a dot, and 166 rows are left. When your word has a sign like `.` or `?` or `(`, switch the pattern off.",
+      "order": "any"
+    },
+    {
+      "id": "again",
+      "kind": "number",
+      "part": "find",
+      "title": "Again and again",
+      "ask": "How many times does the word \"again\" appear in all the complaints together? One text can have it two or three times, and capitals do not matter.",
+      "answer": 752,
+      "solution": "complaints[\"words\"].str.lower().str.count(\"again\").sum()",
+      "nudge": "Count the words, not the rows that have one. And AGAIN counts as well.",
+      "hints": [
+        "`contains` only says yes or no. Here a text can count two times.",
+        "Under `.str` there is a tool called `count`. It says how often a word is in each text.",
+        "Turn every text to small letters with `.str.lower()` first. Then count, and add up all the rows."
+      ],
+      "explain": "`.str.count(\"again\")` gives one number for each text and `sum()` adds them up: 752 times, in 493 complaints. So the word tells you two things: many problems come back, and some students have run out of patience."
+    },
+    {
+      "id": "short",
+      "kind": "number",
+      "part": "find",
+      "title": "Too short to help",
+      "ask": "A text like \"fan\" or \"wifi\" does not say what is wrong. How many complaints have fewer than 10 characters in `words`? Do not count the spaces at the two ends, and leave out the complaints whose `words` is empty.",
+      "answer": 147,
+      "solution": "(complaints[\"words\"].str.strip().str.len() < 10).sum()",
+      "nudge": "Take the spaces off both ends first. And 10 itself is not fewer than 10.",
+      "hints": [
+        "You need the length of each text. There is a tool for it under `.str`.",
+        "`.str.len()` counts every character: letters, spaces and signs.",
+        "Use `.str.strip()` before `.str.len()`, compare the result with 10, and add up the True answers."
+      ],
+      "explain": "`.str.len()` counts spaces too, so `strip()` comes first: without it you would find only 141. A form that asks what is wrong, and since when, could save 147 visits to a room only to ask."
+    },
+    {
+      "id": "coded",
+      "kind": "variable",
+      "part": "apart",
+      "title": "Three columns from one code",
+      "ask": "Copy `complaints` to `coded` and add three columns at the end: block, room and desk, the three parts of code. The guard typed some codes in small letters or with a space at an end, so make the parts capital letters without spaces. They stay text, and code stays as it is.",
+      "name": "coded",
+      "starter": "",
+      "solution": "coded = complaints.copy()\ncoded[[\"block\", \"room\", \"desk\"]] = coded[\"code\"].str.strip().str.upper().str.split(\"-\", expand=True)",
+      "wrong": [
+        {
+          "id": "as-typed",
+          "why": "The parts are right, but elec and ELEC are now two desks",
+          "source": "coded = complaints.copy()\ncoded[[\"block\", \"room\", \"desk\"]] = coded[\"code\"].str.split(\"-\", expand=True)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-expand",
+          "why": "Without expand=True, split gives one column of lists, and that does not fit into three columns",
+          "source": "coded = complaints.copy()\ncoded[[\"block\", \"room\", \"desk\"]] = coded[\"code\"].str.strip().str.upper().str.split(\"-\")",
+          "caught": "shown"
+        },
+        {
+          "id": "by-position",
+          "why": "Cut at fixed places: this is right until a block is called B10, and then every part is shifted",
+          "source": "coded = complaints.copy()\ncode = coded[\"code\"].str.strip().str.upper()\ncoded[\"block\"], coded[\"room\"], coded[\"desk\"] = code.str[:2], code.str[3:6], code.str[7:]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The parts stand between two dashes. `.str.split` can cut a text at a sign.",
+        "Clean the code first: `.str.strip()`, then `.str.upper()`. You can write one after the other.",
+        "`split` gives lists, unless you add `expand=True`: then each part is a column. Put them into `coded[[\"block\", \"room\", \"desk\"]]`."
+      ],
+      "explain": "`split(\"-\", expand=True)` cuts at each dash and makes a column of each part. It works for B2 and also for a longer name such as B10. Cutting at fixed places would work only while all codes have one length.",
+      "order": "any"
+    },
+    {
+      "id": "since",
+      "kind": "variable",
+      "part": "apart",
+      "title": "Since how many days?",
+      "ask": "Many texts say how long the trouble has lasted, like \"since 3 days\" or \"FOR 12 DAYS\". Make a Series `since` with that number for each complaint, as a number and not as text. Where a text names no days, it is empty (NaN).",
+      "name": "since",
+      "starter": "",
+      "solution": "since = complaints[\"words\"].str.lower().str.extract(r\"(\\d+) day\", expand=False).astype(float)",
+      "wrong": [
+        {
+          "id": "first-number",
+          "why": "This takes the first number of the text: in '2 fans not working since 5 days' it is 2",
+          "source": "since = complaints[\"words\"].str.extract(r\"(\\d+)\", expand=False).astype(float)",
+          "caught": "shown"
+        },
+        {
+          "id": "last-digit",
+          "why": "\\d is one digit only: 12 days becomes 2",
+          "source": "since = complaints[\"words\"].str.lower().str.extract(r\"(\\d) day\", expand=False).astype(float)",
+          "caught": "shown"
+        },
+        {
+          "id": "capitals-missed",
+          "why": "SINCE 3 DAYS in capitals is not found",
+          "source": "since = complaints[\"words\"].str.extract(r\"(\\d+) day\", expand=False).astype(float)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`.str.extract` takes out the piece of a text that fits a pattern. In a pattern, `\\d+` means one or more digits.",
+        "Round brackets in the pattern mark what to keep. `r\"(\\d+) rupees\"` would keep the number that stands before the word rupees.",
+        "Write the pattern for a number before day, and make the text small letters first. `expand=False` gives a Series, and `astype(float)` makes numbers of it."
+      ],
+      "explain": "The pattern says: digits, a space, then day. Only the digits are in brackets, so only they are kept. The word day matters, because 2 fans and 10 pm have numbers too. 864 complaints name their days, and half of them had already waited 3 days or more before they wrote."
+    },
+    {
+      "id": "light",
+      "kind": "choice",
+      "part": "two",
+      "title": "Furniture and light?",
+      "ask": "Run the first cell of this part and read its rows. FURN is the desk for furniture. Why did the search for \"light\" find these complaints?",
+      "options": [
+        "The guard sent them to the wrong desk",
+        "case=False also finds words that sound like light",
+        "contains also searches the column desk",
+        "The word slightly has light inside it"
+      ],
+      "correct": 3,
+      "nudge": "Read one of the texts letter by letter, and find l, i, g, h, t in it.",
+      "hints": [
+        "The rows are really about furniture: doors and beds.",
+        "`contains` does not know what a word is. It only looks for these letters, side by side.",
+        "One word in every one of these texts has the five letters in its middle."
+      ],
+      "explain": "87 of the 259 rows that a search for light finds are only slightly bent or tilted. Always read a few of the rows that a search gives you. For whole words, a pattern can mark the edge of a word with `\\b`, as in `r\"\\blight\"`."
+    },
+    {
+      "id": "marked",
+      "kind": "variable",
+      "part": "two",
+      "title": "Mark water and power",
+      "ask": "Copy `coded` to `marked` and add two columns of True and False at the end. water is True where the column `words` has \"water\", \"tap\" or \"leak\" in it. power is True where it has \"fan\", \"switch\" or \"bulb\" in it. Capitals do not matter.",
+      "name": "marked",
+      "starter": "",
+      "solution": "marked = coded.copy()\nmarked[\"water\"] = marked[\"words\"].str.contains(\"water|tap|leak\", case=False)\nmarked[\"power\"] = marked[\"words\"].str.contains(\"fan|switch|bulb\", case=False)",
+      "wrong": [
+        {
+          "id": "one-long-text",
+          "why": "This looks for the whole text 'water tap leak', which nobody wrote",
+          "source": "marked = coded.copy()\nmarked[\"water\"] = marked[\"words\"].str.contains(\"water tap leak\", case=False)\nmarked[\"power\"] = marked[\"words\"].str.contains(\"fan switch bulb\", case=False)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-desk-instead",
+          "why": "The desk, not the words: a wet switch board sent to WATR has power in it too",
+          "source": "marked = coded.copy()\nmarked[\"water\"] = marked[\"desk\"] == \"WATR\"\nmarked[\"power\"] = marked[\"desk\"] == \"ELEC\"",
+          "caught": "shown"
+        },
+        {
+          "id": "small-letters-only",
+          "why": "Fan and FAN are missed",
+          "source": "marked = coded.copy()\nmarked[\"water\"] = marked[\"words\"].str.contains(\"water|tap|leak\")\nmarked[\"power\"] = marked[\"words\"].str.contains(\"fan|switch|bulb\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You could search three times and join the answers. A pattern can do it in one search.",
+        "In a pattern the sign `|` means or: `\"red|green\"` fits a text with either word.",
+        "Write one `contains` for each new column, with the three words and `|` between them, and forget the capitals as before."
+      ],
+      "explain": "`|` in a pattern means or, so one search covers three words. This time the pattern is useful, and no `regex=False` is wanted. The two columns are about the words, not the desk, so one complaint can be True in both. 177 of them are.",
+      "order": "any"
+    },
+    {
+      "id": "wait",
+      "kind": "variable",
+      "part": "two",
+      "title": "Who waits the longest?",
+      "ask": "For each pair of water and power in `marked`, find the average of days. Make a table `wait` with the columns water, power and days, one row for each pair. Complaints that are still open have no days, so leave them out of the average.",
+      "name": "wait",
+      "starter": "",
+      "solution": "wait = marked.groupby([\"water\", \"power\"])[\"days\"].mean().reset_index()",
+      "wrong": [
+        {
+          "id": "open-as-zero",
+          "why": "An open complaint is counted as closed in 0 days, which makes the wait look shorter",
+          "source": "wait = marked.fillna({\"days\": 0}).groupby([\"water\", \"power\"])[\"days\"].mean().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "only-one-key",
+          "why": "Grouped by water alone: the complaints about both are mixed with the rest",
+          "source": "wait = marked.groupby(\"water\")[\"days\"].mean().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "the-middle-one",
+          "why": "The median, the middle value, where the average is asked for",
+          "source": "wait = marked.groupby([\"water\", \"power\"])[\"days\"].median().reset_index()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Two columns make the groups here, water and power.",
+        "`groupby` takes a list of two names. True and False can be groups like any other value.",
+        "Take days, use `mean()`, which skips empty values by itself, and end with `reset_index()`."
+      ],
+      "explain": "There are four pairs. Complaints about water alone close in 3.6 days and about power alone in 3.1, but those about both take 10.6 days. `mean()` skips the open ones by itself. Filling them with 0 would say that they were closed at once.",
+      "order": "any",
+      "tolerance": 0.051
+    },
+    {
+      "id": "advice",
+      "kind": "choice",
+      "part": "two",
+      "title": "What should the warden try?",
+      "ask": "Complaints about both water and power take about three times as long as those about one of them. Each has only one desk in its code. What is the best thing for the warden to try first?",
+      "options": [
+        "Open such a complaint at both desks on the first day, and see if the wait gets shorter",
+        "Ask students to write only one word, so that the search is easier",
+        "Close the open ones today, so that the average falls",
+        "Send all complaints to WATR, because water alone closes in under 4 days"
+      ],
+      "correct": 0,
+      "nudge": "Water on a switch board needs two people. How many of them hear about it from a code with one desk?",
+      "hints": [
+        "Look at the code of a complaint like Water is leaking on the switch board. Who gets it?",
+        "The second team may hear of it only after the first one has been there.",
+        "A good first step helps these complaints themselves, not only the number."
+      ],
+      "explain": "The table shows that these complaints wait longer. It does not prove why. One desk in the code is a likely reason, so the fair way is to try the change and compare the days again. A search in the words found a group that no code shows."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ki complaints",
+      "skill": "Shabdon ke andar khojna",
+      "summary": "Hostel ke chhe blocks ki 2,400 complaints, students ke apne shabdon me. Unme khojein, code alag karein, aur jaanein kaun sabse zyada intezaar karti hain.",
+      "learn": [
+        "Shabd se rows dhoondhna, chahe wo kaise bhi akshar me likha ho",
+        "Code ko columns me baantna, aur vaakya se number nikaalna",
+        "Pehchaanna ki khoj ne aapki soch se zyada kab dhoondh liya"
+      ],
+      "data": [
+        {
+          "file": "complaints.csv",
+          "note": "Isi lab ke liye banaya gaya. Hostel, uske students aur unki complaints asli nahi.",
+          "columns": [
+            {
+              "name": "complaint_id",
+              "what": "Complaint ka number"
+            },
+            {
+              "name": "opened",
+              "what": "Kis din likhi gayi"
+            },
+            {
+              "name": "code",
+              "what": "Block, room aur desk, jaise B2-314-ELEC, guard ne type kiya"
+            },
+            {
+              "name": "words",
+              "what": "Student ne kya likha. Kuch khaali hain"
+            },
+            {
+              "name": "days",
+              "what": "Kitne din me band hui. Khaali: abhi khuli hai"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "find",
+          "title": "Ek shabd dhoondhein",
+          "line": "Text ke tools .str ke andar hain aur ek saath har row par chalte hain. contains wahan True deta hai jahan text me aapka shabd ho."
+        },
+        {
+          "id": "apart",
+          "title": "Text ko alag karein",
+          "line": "B2-314-ELEC jaise code me ek hi cell me teen baatein hain. Vaakya me bhi number ho sakta hai. Har baat ko apna column dein, tab usse group kar sakte hain."
+        },
+        {
+          "id": "two",
+          "title": "Ek complaint, do baatein",
+          "line": "Code har complaint ko ek hi desk par bhejta hai. Par agar shabdon me ek saath do cheezon ki baat ho to?"
+        }
+      ],
+      "activities": [
+        {
+          "id": "water",
+          "title": "Paani ki saari baatein",
+          "ask": "`complaints` ki wo rows rakhein jinke `words` column me \"water\" ho, bade ya chhote kisi bhi akshar me. Saare columns rakhein, aur table ka naam `water` dein.",
+          "hints": [
+            "`complaints[\"words\"].str.contains(...)` har row ke liye True ya False deta hai. Rows rakhne ke liye use `complaints[...]` ke andar rakhein.",
+            "Koi Water likhta hai, koi WATER. Seedhi khoj ke liye ye teen alag shabd hain.",
+            "`contains` ki ek setting `case` hai. Jab tak aap band na karein, wo True rehti hai."
+          ],
+          "explain": "`case=False` se `contains` bade chhote akshar ka farak bhool jaata hai, aur 332 rows milti hain. Iske bina sirf 174 milti, aur koi error nahi batata ki aadhi chhoot gayi. Khaali text me koi shabd nahi hota, isliye wo bahar rehta hai."
+        },
+        {
+          "id": "purifier",
+          "title": "R.O. machine",
+          "ask": "Peene ka paani saaf karne wali machine ko R.O. ya r.o. likhte hain, do dots ke saath. `complaints` ki wo rows rakhein jinke `words` column me ye ho, saare columns ke saath. Table ka naam `purifier` dein.",
+          "hints": [
+            "water ki tarah khojein, phir mili hui kuch rows padhein. Kya sab machine ke baare me hain?",
+            "`contains` aapke text ko pattern maanta hai, jise regex kehte hain. Pattern me dot ka matlab koi bhi ek akshar hai, isliye `r.o.` room shabd par bhi baith jaata hai.",
+            "Use batayein ki ye seedha text hai, pattern nahi: uski ek setting `regex` hai."
+          ],
+          "explain": "Pattern me `r.o.` ka matlab hai r, kuch bhi, o, kuch bhi, aur room isme aa jaata hai. Tab 700 rows milti. `regex=False` se dot sirf dot hai, aur 166 rows bachti hain. Shabd me `.` ya `?` ya `(` jaisa nishaan ho to pattern band kar dein."
+        },
+        {
+          "id": "again",
+          "title": "Baar baar again",
+          "ask": "Saari complaints me milakar \"again\" shabd kitni baar aaya hai? Ek text me ye do ya teen baar bhi ho sakta hai, aur bade chhote akshar se farak nahi padta.",
+          "nudge": "Shabd ginein, wo rows nahi jinme ye hai. Aur AGAIN bhi gina jaayega.",
+          "hints": [
+            "`contains` sirf haan ya na kehta hai. Yahan ek text do baar bhi gina ja sakta hai.",
+            "`.str` ke andar `count` naam ka tool hai. Wo batata hai ki shabd har text me kitni baar hai.",
+            "Pehle `.str.lower()` se har text ko chhote akshar me karein. Phir ginein, aur saari rows jodein."
+          ],
+          "explain": "`.str.count(\"again\")` har text ke liye ek number deta hai aur `sum()` unhe jodta hai: 752 baar, 493 complaints me. Ye shabd do baatein batata hai: kai problem laut kar aati hain, aur kuch students ka sabar khatam ho chuka hai."
+        },
+        {
+          "id": "short",
+          "title": "Itna chhota ki kaam na aaye",
+          "ask": "\"fan\" ya \"wifi\" jaisa text nahi batata ki problem kya hai. Kitni complaints ke `words` me 10 se kam characters hain? Dono siron ke spaces na ginein, aur jin complaints me `words` khaali hai unhe chhod dein.",
+          "nudge": "Pehle dono siron ke spaces hatayein. Aur 10 khud 10 se kam nahi hai.",
+          "hints": [
+            "Har text ki lambai chahiye. Iske liye `.str` ke andar ek tool hai.",
+            "`.str.len()` har character ginta hai: akshar, space aur nishaan.",
+            "`.str.len()` se pehle `.str.strip()` lagayein, nateeje ko 10 se milayein, aur True wale jawab jodein."
+          ],
+          "explain": "`.str.len()` spaces bhi ginta hai, isliye `strip()` pehle aata hai: iske bina sirf 141 milti. Agar form khud pooche ki kya kharab hai aur kab se, to sirf poochhne ke liye room tak jaane ke 147 chakkar bach sakte hain."
+        },
+        {
+          "id": "coded",
+          "title": "Ek code se teen columns",
+          "ask": "`complaints` ki copy `coded` me banayein aur aakhir me teen columns jodein: block, room aur desk, yaani code ke teen hisse. Guard ne kuch codes chhote akshar me ya sire par space ke saath likhe hain, isliye hisse bade akshar me aur bina space ke hon. Wo text hi rahein, aur code waisa hi rahe.",
+          "hints": [
+            "Hisse do dash ke beech me hain. `.str.split` text ko ek nishaan par kaat sakta hai.",
+            "Pehle code saaf karein: `.str.strip()`, phir `.str.upper()`. Dono ek ke baad ek likhe ja sakte hain.",
+            "`split` lists deta hai, jab tak aap `expand=True` na likhein: tab har hissa ek column hota hai. Unhe `coded[[\"block\", \"room\", \"desk\"]]` me rakhein."
+          ],
+          "explain": "`split(\"-\", expand=True)` har dash par kaat kar har hisse ka ek column banata hai. Ye B2 par chalta hai aur B10 jaise lambe naam par bhi. Tay jagah par kaatna tabhi tak chalta hai jab tak saare codes ek hi lambai ke hon."
+        },
+        {
+          "id": "since",
+          "title": "Kitne din se?",
+          "ask": "Kai text batate hain ki problem kab se hai, jaise \"since 3 days\" ya \"FOR 12 DAYS\". `since` naam ki Series banayein jisme har complaint ka wo number ho, text nahi, number ke roop me. Jis text me din nahi likhe, wahan khaali (NaN) ho.",
+          "hints": [
+            "`.str.extract` text ka wo tukda nikaalta hai jo pattern par baithe. Pattern me `\\d+` ka matlab hai ek ya zyada ank.",
+            "Pattern me round brackets batate hain ki kya rakhna hai. `r\"(\\d+) rupees\"` wo number rakhta jo rupees shabd se pehle hai.",
+            "day se pehle wale number ka pattern likhein, aur text ko pehle chhote akshar me karein. `expand=False` se Series milti hai, aur `astype(float)` use number banata hai."
+          ],
+          "explain": "Pattern kehta hai: ank, ek space, phir day. Brackets me sirf ank hain, isliye sirf wahi rakhe jaate hain. day shabd zaroori hai, kyunki 2 fans aur 10 pm me bhi number hain. 864 complaints me din likhe hain, aur unme se aadhe students likhne se pehle hi 3 ya zyada din ruk chuke the."
+        },
+        {
+          "id": "light",
+          "title": "Furniture aur light?",
+          "ask": "Is hisse ka pehla cell chalayein aur uski rows padhein. FURN furniture ki desk hai. \"light\" ki khoj me ye complaints kyun mili?",
+          "options": [
+            "Guard ne inhe galat desk par bheja",
+            "case=False light jaise sunne wale shabd bhi dhoondhta hai",
+            "contains desk column me bhi khojta hai",
+            "slightly shabd ke andar light hai"
+          ],
+          "nudge": "Ek text ko akshar akshar padhein, aur usme l, i, g, h, t dhoondhein.",
+          "hints": [
+            "Ye rows sach me furniture ki hi hain: darwaze aur bed.",
+            "`contains` nahi jaanta ki shabd kya hota hai. Wo sirf in aksharon ko ek saath dhoondhta hai.",
+            "In sab texts ke ek shabd ke beech me ye paanch akshar hain."
+          ],
+          "explain": "light ki khoj se mili 259 rows me se 87 sirf slightly bent ya tilted hain. Khoj se mili kuch rows hamesha padh kar dekhein. Poore shabd ke liye pattern me `\\b` se shabd ka kinara bataya ja sakta hai, jaise `r\"\\blight\"`."
+        },
+        {
+          "id": "marked",
+          "title": "Paani aur bijli par nishaan",
+          "ask": "`coded` ki copy `marked` me banayein aur aakhir me True aur False ke do columns jodein. water wahan True hai jahan `words` column me \"water\", \"tap\" ya \"leak\" ho. power wahan True hai jahan usme \"fan\", \"switch\" ya \"bulb\" ho. Bade chhote akshar se farak nahi padta.",
+          "hints": [
+            "Aap teen baar khoj kar jawab jod sakte hain. Pattern ye ek hi khoj me kar deta hai.",
+            "Pattern me `|` ka matlab ya hai: `\"red|green\"` us text par baithta hai jisme dono me se koi shabd ho.",
+            "Har naye column ke liye ek `contains` likhein, teeno shabd aur unke beech `|`, aur pehle ki tarah bade chhote akshar ka farak hata dein."
+          ],
+          "explain": "Pattern me `|` ka matlab ya hai, isliye ek khoj teen shabd dekh leti hai. Is baar pattern kaam ka hai, isliye `regex=False` nahi chahiye. Dono columns shabdon ke baare me hain, desk ke nahi, isliye ek complaint dono me True ho sakti hai. Aisi 177 hain."
+        },
+        {
+          "id": "wait",
+          "title": "Sabse lamba intezaar kiska?",
+          "ask": "`marked` me water aur power ki har jodi ke liye days ka average nikaalein. `wait` table banayein, columns water, power aur days, har jodi ki ek row. Jo complaints abhi khuli hain unme days nahi hai, unhe average se bahar rakhein.",
+          "hints": [
+            "Yahan group do columns se bante hain, water aur power.",
+            "`groupby` do naamon ki list leta hai. True aur False bhi baaki values ki tarah group ban sakte hain.",
+            "days lein, `mean()` lagayein, jo khaali values khud chhod deta hai, aur aakhir me `reset_index()` likhein."
+          ],
+          "explain": "Chaar jodiyan hain. Sirf paani wali complaints 3.6 din me aur sirf bijli wali 3.1 din me band hoti hain, par dono wali 10.6 din leti hain. `mean()` khuli complaints khud chhod deta hai. Unme 0 bharte to iska matlab hota ki wo usi din band ho gayi."
+        },
+        {
+          "id": "advice",
+          "title": "Warden pehle kya karein?",
+          "ask": "Paani aur bijli dono wali complaints ek cheez wali complaints se kareeb teen guna zyada samay leti hain. Har ek ke code me ek hi desk hai. Warden ko sabse pehle kya karke dekhna chahiye?",
+          "options": [
+            "Aisi complaint pehle din hi dono desks par kholein, aur dekhein ki intezaar kam hota hai ya nahi",
+            "Students se kahein ki sirf ek shabd likhein, taaki khojna aasan ho",
+            "Khuli complaints aaj hi band kar dein, taaki average gir jaaye",
+            "Saari complaints WATR ko bhejein, kyunki sirf paani wali 4 din se kam me band hoti hain"
+          ],
+          "nudge": "Switch board par paani ho to do log chahiye. Ek desk wale code se unme se kitnon ko khabar milti hai?",
+          "hints": [
+            "Water is leaking on the switch board jaisi complaint ka code dekhein. Wo kise milti hai?",
+            "Doosri team ko shayad tab pata chalta hai jab pehli wahan ho aati hai.",
+            "Achha pehla kadam in complaints ki madad karta hai, sirf number ki nahi."
+          ],
+          "explain": "Table dikhati hai ki ye complaints zyada intezaar karti hain. Kyun, ye wo saabit nahi karti. Code me ek hi desk hona ek mumkin wajah hai, isliye sahi tareeka hai badlaav karke dekhna aur din phir se milana. Shabdon ki khoj ne ek aisa group dikhaya jo kisi code me nahi dikhta."
+        }
+      ]
+    }
+  }
+}

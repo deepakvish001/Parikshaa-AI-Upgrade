@@ -1,0 +1,718 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-first-orders",
+  "version": 1,
+  "title": "From install to first order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "sql",
+      "funnel",
+      "cohorts",
+      "retention",
+      "ctes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "sql",
+  "track": "sql-puzzles",
+  "skill": "Funnels and cohorts",
+  "minutes": 60,
+  "summary": "The first weeks of 1,293 new users of a food app. Count who gets from install to order, week by week, and compare only what can be compared.",
+  "learn": [
+    "Count a funnel by people, with every step after the one before it",
+    "Compare weekly groups of users over the same number of days",
+    "Leave out the young groups that have not had their time yet"
+  ],
+  "data": [
+    {
+      "file": "events.csv",
+      "rows": 6834,
+      "columns": [
+        {
+          "name": "user_id",
+          "what": "Who did it"
+        },
+        {
+          "name": "event",
+          "what": "What they did: install, signup, open, search, cart or order"
+        },
+        {
+          "name": "at",
+          "what": "Day and time"
+        }
+      ],
+      "note": "Made for this lab. The app and its users are not real.",
+      "content": {
+        "$file": "events.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "people",
+      "title": "Count people, not taps",
+      "line": "A funnel shows how many people are left after each step on the way to an order. One person can tap many times, so be careful what you count.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\npd.read_csv(\"events.csv\").to_sql(\"events\", con, index=False)\n# An index: finding the events of one user is now fast.\nindex = con.execute(\"CREATE INDEX by_user ON events (user_id, event, at)\")",
+          "first": true
+        },
+        {
+          "id": "see",
+          "source": "pd.read_sql(\"SELECT * FROM events LIMIT 8\", con)",
+          "first": true
+        },
+        {
+          "id": "see-days",
+          "source": "pd.read_sql(\"SELECT MIN(at) AS first_event, MAX(at) AS last_event FROM events\", con)",
+          "first": true
+        },
+        {
+          "activity": "people-count"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "title": "One step after the other",
+      "line": "The path is install, signup, search, cart, order. A step counts only if it comes after the step before it. We need the time of each.",
+      "cells": [
+        {
+          "activity": "joined"
+        },
+        {
+          "id": "put-joined",
+          "source": "joined.to_sql(\"joined\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "activity": "steps"
+        },
+        {
+          "id": "put-steps",
+          "source": "steps.to_sql(\"steps\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "activity": "funnel"
+        },
+        {
+          "id": "funnel-chart",
+          "source": "funnel.plot(x=\"step\", y=\"people\", kind=\"bar\", title=\"People left after each step\")"
+        }
+      ]
+    },
+    {
+      "id": "weeks",
+      "title": "Week by week",
+      "line": "People who installed in the same week are a cohort. The next cell finds each person's week, named by its Monday, and the days from install to order.",
+      "cells": [
+        {
+          "id": "users",
+          "source": "users = pd.read_sql(\"\"\"\nSELECT *, date(installed, 'weekday 0', '-6 days') AS week,\n       julianday(ordered) - julianday(installed) AS days_to_order\nFROM steps\n\"\"\", con)\nusers.to_sql(\"users\", con, index=False, if_exists=\"replace\")\nusers[[\"user_id\", \"installed\", \"ordered\", \"week\", \"days_to_order\"]].head()"
+        },
+        {
+          "activity": "cohorts"
+        },
+        {
+          "id": "put-cohorts",
+          "source": "cohorts.to_sql(\"cohorts\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "activity": "ready"
+        },
+        {
+          "id": "ready-chart",
+          "source": "ready.sort_values(\"week\").plot(x=\"week\", y=\"percent\", marker=\"o\", rot=45, ylim=(0, 40), title=\"Percent who ordered within 7 days, ready weeks only\")"
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "title": "Who comes back?",
+      "line": "An order is not the end. The next cell notes in which weeks after their install each person did anything at all. Their first seven days are week_no 0, the next seven are 1.",
+      "cells": [
+        {
+          "id": "seen",
+          "source": "seen = pd.read_sql(\"\"\"\nSELECT DISTINCT u.user_id, u.week,\n       CAST(julianday(e.at) - julianday(u.installed) AS INTEGER) / 7 AS week_no\nFROM users u\nJOIN events e ON e.user_id = u.user_id\n\"\"\", con)\nseen.to_sql(\"seen\", con, index=False, if_exists=\"replace\")\nseen.head()"
+        },
+        {
+          "activity": "back"
+        },
+        {
+          "id": "back-chart",
+          "source": "back.sort_values(\"week\").plot(x=\"week\", y=[\"week1\", \"week2\", \"week3\"], marker=\"o\", rot=45, title=\"Percent who came back, by week of install\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "people-count",
+      "kind": "variable",
+      "part": "people",
+      "title": "Taps and people",
+      "ask": "For every kind of event, count how often it happened and how many different people did it. Make `people` with event, times and people.",
+      "name": "people",
+      "starter": "people = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "people = pd.read_sql(\"\"\"\nSELECT event, COUNT(*) AS times, COUNT(DISTINCT user_id) AS people\nFROM events\nGROUP BY event\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "same-twice",
+          "why": "COUNT(user_id) counts every row that has a user_id, which is all of them: both columns are the same",
+          "source": "people = pd.read_sql(\"\"\"\nSELECT event, COUNT(*) AS times, COUNT(user_id) AS people\nFROM events\nGROUP BY event\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "events-by-hand",
+          "why": "The kinds of event written by hand: another table has one more",
+          "source": "people = pd.read_sql(\"\"\"\nSELECT event, COUNT(*) AS times, COUNT(DISTINCT user_id) AS people\nFROM events\nWHERE event IN ('install', 'signup', 'open', 'search', 'cart', 'order')\nGROUP BY event\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "no-doubles",
+          "why": "DISTINCT stands in front of the whole row, after the counting is done, and changes nothing",
+          "source": "people = pd.read_sql(\"\"\"\nSELECT DISTINCT event, COUNT(*) AS times, COUNT(user_id) AS people\nFROM events\nGROUP BY event\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One group for each event, and two counts in it.",
+        "`COUNT(*)` counts rows. For people, each user_id should count once.",
+        "DISTINCT can stand inside the brackets of COUNT."
+      ],
+      "explain": "`COUNT(DISTINCT user_id)` counts each person once, however often they tapped. 1,029 people made 2,217 searches, and even install happened 1,352 times for 1,293 people. A funnel is always about people.",
+      "order": "any"
+    },
+    {
+      "id": "strange",
+      "kind": "choice",
+      "part": "people",
+      "title": "More at a later step?",
+      "ask": "On the app's path, search comes after signup. Yet `people` shows more people at search than at signup. What explains it?",
+      "options": [
+        "Some people searched many times",
+        "Some people search as guests, before they sign up or without ever doing it",
+        "Some people installed the app twice",
+        "Some signups are counted twice"
+      ],
+      "correct": 1,
+      "nudge": "The column people counts each person once, so doing a thing twice cannot make it larger.",
+      "hints": [
+        "Which of the reasons would still work when each person is counted once?",
+        "Look at the events of one user, U0003, in order of time.",
+        "In that list, what comes first: the search or the signup?"
+      ],
+      "explain": "234 people searched and never signed up, and others searched first and signed up later. 12 even ordered without an account. Such a count is not a funnel: it only says who ever did each thing, in any order. The next activities put the steps in order."
+    },
+    {
+      "id": "joined",
+      "kind": "variable",
+      "part": "order",
+      "title": "Install, then signup",
+      "ask": "Make `joined` with one row for every person: user_id, installed (their first install) and signed_up (their first signup after that). Those who never signed up stay in, with signed_up empty.",
+      "name": "joined",
+      "starter": "joined = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "joined = pd.read_sql(\"\"\"\nWITH starts AS (\n    SELECT user_id, MIN(at) AS installed\n    FROM events\n    WHERE event = 'install'\n    GROUP BY user_id\n)\nSELECT s.user_id, s.installed, MIN(e.at) AS signed_up\nFROM starts s\nLEFT JOIN events e ON e.user_id = s.user_id AND e.event = 'signup' AND e.at > s.installed\nGROUP BY s.user_id, s.installed\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "only-the-signed",
+          "why": "A plain JOIN drops everybody who never signed up, and the first step of the funnel gets too small",
+          "source": "joined = pd.read_sql(\"\"\"\nWITH starts AS (\n    SELECT user_id, MIN(at) AS installed\n    FROM events\n    WHERE event = 'install'\n    GROUP BY user_id\n)\nSELECT s.user_id, s.installed, MIN(e.at) AS signed_up\nFROM starts s\n JOIN events e ON e.user_id = s.user_id AND e.event = 'signup' AND e.at > s.installed\nGROUP BY s.user_id, s.installed\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-last-install",
+          "why": "The latest install is taken: for those who installed again, the signup came before it and is lost",
+          "source": "joined = pd.read_sql(\"\"\"\nWITH starts AS (\n    SELECT user_id, MAX(at) AS installed\n    FROM events\n    WHERE event = 'install'\n    GROUP BY user_id\n)\nSELECT s.user_id, s.installed, MIN(e.at) AS signed_up\nFROM starts s\nLEFT JOIN events e ON e.user_id = s.user_id AND e.event = 'signup' AND e.at > s.installed\nGROUP BY s.user_id, s.installed\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "filter-too-late",
+          "why": "WHERE on the joined table throws out the rows that LEFT JOIN had kept",
+          "source": "joined = pd.read_sql(\"\"\"\nWITH starts AS (\n    SELECT user_id, MIN(at) AS installed\n    FROM events\n    WHERE event = 'install'\n    GROUP BY user_id\n)\nSELECT s.user_id, s.installed, MIN(e.at) AS signed_up\nFROM starts s\nLEFT JOIN events e ON e.user_id = s.user_id\nWHERE e.event = 'signup' AND e.at > s.installed\nGROUP BY s.user_id, s.installed\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First a small table with `WITH`: one row for each person and the time of their first install.",
+        "Then join events to it again, only the signups. Which kind of join keeps people who have none?",
+        "Put `e.event = 'signup'` and `e.at > installed` after ON, not after WHERE. MIN takes the first of them."
+      ],
+      "explain": "All 1,293 people are here and 849 of them have a signed_up. With LEFT JOIN, a condition after ON says which events may match. The same condition after WHERE comes too late: it removes the people with no match, because their event is empty.",
+      "order": "any"
+    },
+    {
+      "id": "steps",
+      "kind": "variable",
+      "part": "order",
+      "title": "The whole path",
+      "ask": "Do the same for the rest of the path. Make `steps`: all columns of joined, then searched (the first search after signed_up), carted (the first cart after searched) and ordered (the first order after carted). A step that never came is empty, and so are the steps after it.",
+      "name": "steps",
+      "starter": "steps = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "steps = pd.read_sql(\"\"\"\nWITH with_search AS (\n    SELECT b.*, MIN(e.at) AS searched\n    FROM joined b\n    LEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'search' AND e.at > b.signed_up\n    GROUP BY b.user_id\n),\nwith_cart AS (\n    SELECT b.*, MIN(e.at) AS carted\n    FROM with_search b\n    LEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'cart' AND e.at > b.searched\n    GROUP BY b.user_id\n)\nSELECT b.*, MIN(e.at) AS ordered\nFROM with_cart b\nLEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'order' AND e.at > b.carted\nGROUP BY b.user_id\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "in-any-order",
+          "why": "The first search, cart and order ever, also those of a guest before the signup",
+          "source": "steps = pd.read_sql(\"\"\"\nWITH with_search AS (\n    SELECT b.*, MIN(e.at) AS searched\n    FROM joined b\n    LEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'search'\n    GROUP BY b.user_id\n),\nwith_cart AS (\n    SELECT b.*, MIN(e.at) AS carted\n    FROM with_search b\n    LEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'cart'\n    GROUP BY b.user_id\n)\nSELECT b.*, MIN(e.at) AS ordered\nFROM with_cart b\nLEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'order'\nGROUP BY b.user_id\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "all-after-signup",
+          "why": "Each step is held only against the signup, so an order with no cart before it still counts",
+          "source": "steps = pd.read_sql(\"\"\"\nWITH with_search AS (\n    SELECT b.*, MIN(e.at) AS searched\n    FROM joined b\n    LEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'search' AND e.at > b.signed_up\n    GROUP BY b.user_id\n),\nwith_cart AS (\n    SELECT b.*, MIN(e.at) AS carted\n    FROM with_search b\n    LEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'cart' AND e.at > b.signed_up\n    GROUP BY b.user_id\n)\nSELECT b.*, MIN(e.at) AS ordered\nFROM with_cart b\nLEFT JOIN events e ON e.user_id = b.user_id AND e.event = 'order' AND e.at > b.signed_up\nGROUP BY b.user_id\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-finished",
+          "why": "Plain JOINs keep only the people who reached the order",
+          "source": "steps = pd.read_sql(\"\"\"\nWITH with_search AS (\n    SELECT b.*, MIN(e.at) AS searched\n    FROM joined b\n     JOIN events e ON e.user_id = b.user_id AND e.event = 'search' AND e.at > b.signed_up\n    GROUP BY b.user_id\n),\nwith_cart AS (\n    SELECT b.*, MIN(e.at) AS carted\n    FROM with_search b\n     JOIN events e ON e.user_id = b.user_id AND e.event = 'cart' AND e.at > b.searched\n    GROUP BY b.user_id\n)\nSELECT b.*, MIN(e.at) AS ordered\nFROM with_cart b\n JOIN events e ON e.user_id = b.user_id AND e.event = 'order' AND e.at > b.carted\nGROUP BY b.user_id\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "It is the pattern of `joined`, three times. Each time the table from before is on the left.",
+        "With `WITH` you can name a table with_search, then build with_cart from it, and so on.",
+        "`SELECT b.*, MIN(e.at) AS searched ... GROUP BY b.user_id` adds one column. In ON, compare e.at with the step before this one."
+      ],
+      "explain": "Each step looks only at events after the step before it. If signed_up is empty, `e.at > signed_up` is never true, so the steps after it stay empty by themselves. 381 people ordered at some time, but only 341 went the whole path in order.",
+      "order": "any"
+    },
+    {
+      "id": "funnel",
+      "kind": "variable",
+      "part": "order",
+      "title": "The funnel",
+      "ask": "Make `funnel` from steps, with one row for each of install, signup, search, cart and order. Columns: step (its name), people (how many reached it) and percent, people out of the people at the step before, times 100, not rounded. For install, percent is empty.",
+      "name": "funnel",
+      "starter": "funnel = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "funnel = pd.read_sql(\"\"\"\nWITH counts AS (\n    SELECT 1 AS place, 'install' AS step, COUNT(installed) AS people FROM steps\n    UNION ALL SELECT 2, 'signup', COUNT(signed_up) FROM steps\n    UNION ALL SELECT 3, 'search', COUNT(searched) FROM steps\n    UNION ALL SELECT 4, 'cart', COUNT(carted) FROM steps\n    UNION ALL SELECT 5, 'order', COUNT(ordered) FROM steps\n)\nSELECT step, people, 100.0 * people / LAG(people) OVER (ORDER BY place) AS percent\nFROM counts\nORDER BY place\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "whole-numbers",
+          "why": "Whole numbers divided by whole numbers lose everything after the point",
+          "source": "funnel = pd.read_sql(\"\"\"\nWITH counts AS (\n    SELECT 1 AS place, 'install' AS step, COUNT(installed) AS people FROM steps\n    UNION ALL SELECT 2, 'signup', COUNT(signed_up) FROM steps\n    UNION ALL SELECT 3, 'search', COUNT(searched) FROM steps\n    UNION ALL SELECT 4, 'cart', COUNT(carted) FROM steps\n    UNION ALL SELECT 5, 'order', COUNT(ordered) FROM steps\n)\nSELECT step, people, 100 * people / LAG(people) OVER (ORDER BY place) AS percent\nFROM counts\nORDER BY place\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "of-all-installs",
+          "why": "Percent of everybody who installed, not of those who reached the step before",
+          "source": "funnel = pd.read_sql(\"\"\"\nWITH counts AS (\n    SELECT 1 AS place, 'install' AS step, COUNT(installed) AS people FROM steps\n    UNION ALL SELECT 2, 'signup', COUNT(signed_up) FROM steps\n    UNION ALL SELECT 3, 'search', COUNT(searched) FROM steps\n    UNION ALL SELECT 4, 'cart', COUNT(carted) FROM steps\n    UNION ALL SELECT 5, 'order', COUNT(ordered) FROM steps\n)\nSELECT step, people, CASE WHEN place > 1 THEN 100.0 * people / FIRST_VALUE(people) OVER (ORDER BY place) END AS percent\nFROM counts\nORDER BY place\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "by-the-alphabet",
+          "why": "LAG went through the steps in the order of their names, so cart stands before install",
+          "source": "funnel = pd.read_sql(\"\"\"\nWITH counts AS (\n    SELECT 1 AS place, 'install' AS step, COUNT(installed) AS people FROM steps\n    UNION ALL SELECT 2, 'signup', COUNT(signed_up) FROM steps\n    UNION ALL SELECT 3, 'search', COUNT(searched) FROM steps\n    UNION ALL SELECT 4, 'cart', COUNT(carted) FROM steps\n    UNION ALL SELECT 5, 'order', COUNT(ordered) FROM steps\n)\nSELECT step, people, 100.0 * people / LAG(people) OVER (ORDER BY step) AS percent\nFROM counts\nORDER BY place\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`COUNT(signed_up)` skips the empty ones, so it counts the people who got that far.",
+        "Five small SELECTs joined with `UNION ALL` give five rows. Give each a number too, so that they have an order.",
+        "`LAG(people) OVER (ORDER BY ...)` is the step before. Multiply by `100.0` first, or SQL drops the part after the point."
+      ],
+      "explain": "Of 1,293 people 341 reached an order, about 26 in 100. Each percent answers one clear question: of those who came this far, how many went on? In SQLite 849 / 1293 is 0, because both are whole numbers. `100.0` makes it a real division.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "leak",
+      "kind": "choice",
+      "part": "order",
+      "title": "The weakest step",
+      "ask": "Look at percent in `funnel`. Which step has the lowest percent, so that the smallest share of people reach it from the step before?",
+      "options": [
+        "signup",
+        "search",
+        "cart",
+        "order"
+      ],
+      "correct": 2,
+      "solution": "funnel.sort_values(\"percent\")[\"step\"].iloc[0]",
+      "gives": "cart",
+      "nudge": "Compare the percent column, not the number of people who were lost.",
+      "hints": [
+        "You want the smallest percent, not the largest fall in people.",
+        "install has no percent, so four steps are left.",
+        "Sort `funnel` by percent."
+      ],
+      "explain": "Of 754 people who searched, only 457 put something in the cart: 60.6 percent. Signup loses more people, 444 against 297, but only because more people arrive there. Counts tell you where many are lost. Shares tell you which step works worst."
+    },
+    {
+      "id": "cohorts",
+      "kind": "variable",
+      "part": "weeks",
+      "title": "Seven days for everybody",
+      "ask": "From users, make `cohorts` with one row for each week of install. Columns: week, installs (how many people), ordered_7 (how many have days_to_order of 7 or less) and percent (ordered_7 out of installs, times 100, not rounded).",
+      "name": "cohorts",
+      "starter": "cohorts = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "cohorts = pd.read_sql(\"\"\"\nSELECT week, COUNT(*) AS installs,\n       COUNT(CASE WHEN days_to_order <= 7 THEN 1 END) AS ordered_7,\n       100.0 * COUNT(CASE WHEN days_to_order <= 7 THEN 1 END) / COUNT(*) AS percent\nFROM users\nGROUP BY week\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "whenever",
+          "why": "Orders after 7 days count too, so a group that has been here longer looks better",
+          "source": "cohorts = pd.read_sql(\"\"\"\nSELECT week, COUNT(*) AS installs,\n       COUNT(ordered) AS ordered_7,\n       100.0 * COUNT(ordered) / COUNT(*) AS percent\nFROM users\nGROUP BY week\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "where-too-early",
+          "why": "WHERE drops everybody who did not order before the people are counted: every week shows 100 percent",
+          "source": "cohorts = pd.read_sql(\"\"\"\nSELECT week, COUNT(*) AS installs,\n       COUNT(*) AS ordered_7,\n       100.0 * COUNT(*) / COUNT(*) AS percent\nFROM users\nWHERE days_to_order <= 7\nGROUP BY week\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "whole-numbers",
+          "why": "Whole numbers divided by whole numbers lose everything after the point",
+          "source": "cohorts = pd.read_sql(\"\"\"\nSELECT week, COUNT(*) AS installs,\n       COUNT(CASE WHEN days_to_order <= 7 THEN 1 END) AS ordered_7,\n       100 * COUNT(CASE WHEN days_to_order <= 7 THEN 1 END) / COUNT(*) AS percent\nFROM users\nGROUP BY week\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One group for each week. Everybody in it counts for installs, only some for ordered_7.",
+        "A condition that should not remove people cannot be in WHERE. Put it inside the count.",
+        "`COUNT(CASE WHEN ... THEN 1 END)` counts only the rows where the condition is true. An empty days_to_order is not."
+      ],
+      "explain": "An order after three weeks says something only about people who have been here for three weeks. The limit of 7 days gives each person the same time. 38 people ordered later than that, and they are left out on purpose.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "young",
+      "kind": "choice",
+      "part": "weeks",
+      "title": "Did the app break?",
+      "ask": "The newest week, 15 September, has the lowest percent in `cohorts`. A manager says that the app must have broken. What is your first answer?",
+      "options": [
+        "Wait: these people have not had 7 days yet, so the number can still grow",
+        "Yes: find out what was changed that week",
+        "The week has few people, so it has no percent",
+        "People who install in September order less"
+      ],
+      "correct": 0,
+      "nudge": "When does the table end? A cell near the top of the notebook shows the last event.",
+      "hints": [
+        "Somebody installs on Tuesday, and the table ends on Wednesday. How many days did they have?",
+        "Compare the date of the newest week with the last event.",
+        "In `cohorts` a person who will order tomorrow looks the same as one who never will."
+      ],
+      "explain": "The table ends on Wednesday, 17 September. Somebody who installed on the 16th had one day, not seven. The week of 8 September looks a little weak for the same reason. The youngest group nearly always looks worst, in every such table, and nothing is broken."
+    },
+    {
+      "id": "ready",
+      "kind": "variable",
+      "part": "weeks",
+      "title": "Only the ready weeks",
+      "ask": "A week is ready when its Sunday is at least 7 days before the last day in events, so that everybody in it has had 7 days. Make `ready`: the rows of cohorts that are ready, with the same four columns.",
+      "name": "ready",
+      "starter": "ready = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "ready = pd.read_sql(\"\"\"\nSELECT *\nFROM cohorts\nWHERE date(week, '+13 days') <= (SELECT MAX(date(at)) FROM events)\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "only-the-newest",
+          "why": "Only the newest week is dropped, but the people of the one before it have not all had 7 days either",
+          "source": "ready = pd.read_sql(\"\"\"\nSELECT *\nFROM cohorts\nWHERE week < (SELECT MAX(week) FROM cohorts)\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "from-the-monday",
+          "why": "Counted from the Monday: those who installed later in that week have had less than 7 days",
+          "source": "ready = pd.read_sql(\"\"\"\nSELECT *\nFROM cohorts\nWHERE date(week, '+7 days') <= (SELECT MAX(date(at)) FROM events)\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "two-fewer",
+          "why": "The two newest weeks dropped by counting them: in a table that ends on another day of the week it can be one",
+          "source": "ready = pd.read_sql(\"\"\"\nSELECT *\nFROM cohorts\nORDER BY week\nLIMIT (SELECT COUNT(*) - 2 FROM cohorts)\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "week is a Monday. How many days later is its Sunday, and how many days later have the people of that Sunday had their 7 days?",
+        "`date(week, '+6 days')` moves a date forward.",
+        "The last day is `(SELECT MAX(date(at)) FROM events)`. Compare two dates with `<=`."
+      ],
+      "explain": "Monday plus 6 is the Sunday, and 7 more make 13 days. Two weeks fall out, 8 and 15 September. In the nine that are left there is a jump: 16 percent before 11 August, 31 percent from then on. With the young weeks in the picture, it looked like a fall at the end.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "back",
+      "kind": "variable",
+      "part": "return",
+      "title": "Week 1, 2 and 3",
+      "ask": "From seen, make `back` with one row for each week and the columns week, week1, week2 and week3: the percent of that week's people who did something in week_no 1, 2 and 3, not rounded. Leave a value empty if not everybody has had that time: week1 needs the Sunday to be at least 14 days before the last day in events, week2 21 days, week3 28.",
+      "name": "back",
+      "starter": "back = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "back = pd.read_sql(\"\"\"\nWITH counted AS (\n    SELECT week, COUNT(DISTINCT user_id) AS installs,\n           SUM(week_no = 1) AS back1, SUM(week_no = 2) AS back2, SUM(week_no = 3) AS back3\n    FROM seen\n    GROUP BY week\n)\nSELECT week,\n       CASE WHEN date(week, '+20 days') <= (SELECT MAX(date(at)) FROM events)\n            THEN 100.0 * back1 / installs END AS week1,\n       CASE WHEN date(week, '+27 days') <= (SELECT MAX(date(at)) FROM events)\n            THEN 100.0 * back2 / installs END AS week2,\n       CASE WHEN date(week, '+34 days') <= (SELECT MAX(date(at)) FROM events)\n            THEN 100.0 * back3 / installs END AS week3\nFROM counted\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "young-ones-too",
+          "why": "Every value is filled in, so the youngest weeks look as if nobody returns",
+          "source": "back = pd.read_sql(\"\"\"\nWITH counted AS (\n    SELECT week, COUNT(DISTINCT user_id) AS installs,\n           SUM(week_no = 1) AS back1, SUM(week_no = 2) AS back2, SUM(week_no = 3) AS back3\n    FROM seen\n    GROUP BY week\n)\nSELECT week, 100.0 * back1 / installs AS week1, 100.0 * back2 / installs AS week2, 100.0 * back3 / installs AS week3\nFROM counted\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "zero-is-not-empty",
+          "why": "0 says that nobody came back. Empty says that we do not know yet",
+          "source": "back = pd.read_sql(\"\"\"\nWITH counted AS (\n    SELECT week, COUNT(DISTINCT user_id) AS installs,\n           SUM(week_no = 1) AS back1, SUM(week_no = 2) AS back2, SUM(week_no = 3) AS back3\n    FROM seen\n    GROUP BY week\n)\nSELECT week,\n       CASE WHEN date(week, '+20 days') <= (SELECT MAX(date(at)) FROM events)\n            THEN 100.0 * back1 / installs ELSE 0 END AS week1,\n       CASE WHEN date(week, '+27 days') <= (SELECT MAX(date(at)) FROM events)\n            THEN 100.0 * back2 / installs ELSE 0 END AS week2,\n       CASE WHEN date(week, '+34 days') <= (SELECT MAX(date(at)) FROM events)\n            THEN 100.0 * back3 / installs ELSE 0 END AS week3\nFROM counted\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "last-day-by-hand",
+          "why": "The last day written by hand: another table ends on another day",
+          "source": "back = pd.read_sql(\"\"\"\nWITH counted AS (\n    SELECT week, COUNT(DISTINCT user_id) AS installs,\n           SUM(week_no = 1) AS back1, SUM(week_no = 2) AS back2, SUM(week_no = 3) AS back3\n    FROM seen\n    GROUP BY week\n)\nSELECT week,\n       CASE WHEN date(week, '+20 days') <= '2025-09-17'\n            THEN 100.0 * back1 / installs END AS week1,\n       CASE WHEN date(week, '+27 days') <= '2025-09-17'\n            THEN 100.0 * back2 / installs END AS week2,\n       CASE WHEN date(week, '+34 days') <= '2025-09-17'\n            THEN 100.0 * back3 / installs END AS week3\nFROM counted\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "seen has one row for a person and a week_no. Group by week, and count the rows with week_no 1, then 2, then 3.",
+        "Everybody has a row with week_no 0, so `COUNT(DISTINCT user_id)` is the size of the week. `SUM(week_no = 1)` adds 1 for each true.",
+        "`CASE WHEN date(week, '+20 days') <= ... THEN ... END` gives an empty value where the test fails. 20 is 6 days to the Sunday and 14 more. What are the other two?"
+      ],
+      "explain": "week1 is known for eight weeks, week2 for seven and week3 for six: the table has the shape of stairs. The empty places are honest. The week of 25 August would show 0.7 for week3, as if everybody had left, but nobody in it has had the whole of that week yet.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "tell",
+      "kind": "choice",
+      "part": "return",
+      "title": "The half price offer",
+      "ask": "From 11 August the app gave the first order at half price. Look at `ready` and `back`, before and after that week. What do you tell the team?",
+      "options": [
+        "The offer is a success: more people order, and nothing else changed",
+        "The offer made fewer people order",
+        "Nothing can be said before every place in the tables is filled",
+        "More people order in 7 days, but fewer come back later: check whether these orders are worth what they cost"
+      ],
+      "correct": 3,
+      "nudge": "Read each table on its own first: up or down from 11 August on? Then put the two answers together.",
+      "hints": [
+        "In `ready`, compare the weeks before 11 August with those after it.",
+        "Do the same with week1 in `back`.",
+        "One of the two went up. Did the other go the same way?"
+      ],
+      "explain": "Orders within 7 days went from 16 to 31 percent. But of the people before the offer 33 percent came back in week 1, and after it 23. It seems that the offer brought people who wanted one cheap meal. Other things may have changed in August too: to be sure, show the offer to half of the new users only, and compare."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Install se pehle order tak",
+      "skill": "Funnel aur cohort",
+      "summary": "Ek food app ke 1,293 naye users ke pehle hafte. Ginein ki install se order tak kaun pahunchta hai, aur sirf unhe milayein jinhe milaya ja sakta hai.",
+      "learn": [
+        "Funnel ko logon se ginna, har step pichhle step ke baad",
+        "Har hafte ke users ko barabar dinon par milana",
+        "Un naye groups ko bahar rakhna jinhe abhi poora samay nahi mila"
+      ],
+      "data": [
+        {
+          "file": "events.csv",
+          "note": "Isi lab ke liye banaya gaya. App aur uske users asli nahi.",
+          "columns": [
+            {
+              "name": "user_id",
+              "what": "Kisne kiya"
+            },
+            {
+              "name": "event",
+              "what": "Kya kiya: install, signup, open, search, cart ya order"
+            },
+            {
+              "name": "at",
+              "what": "Din aur samay"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "people",
+          "title": "Taps nahi, log ginein",
+          "line": "Funnel dikhata hai ki order tak ke raaste me har step ke baad kitne log bache. Ek insaan kai baar tap kar sakta hai, isliye dhyaan rakhein ki kya gin rahe hain."
+        },
+        {
+          "id": "order",
+          "title": "Ek ke baad ek step",
+          "line": "Raasta hai install, signup, search, cart, order. Step tabhi gina jaata hai jab wo pichhle step ke baad aaye. Hame har ek ka samay chahiye."
+        },
+        {
+          "id": "weeks",
+          "title": "Hafta dar hafta",
+          "line": "Jin logon ne ek hi hafte me install kiya wo ek cohort hain. Agla cell har insaan ka hafta nikaalta hai, jiska naam uska Monday hai, aur install se order tak ke din."
+        },
+        {
+          "id": "return",
+          "title": "Kaun wapas aata hai?",
+          "line": "Order par baat khatam nahi hoti. Agla cell likhta hai ki install ke baad kis kis hafte me har insaan ne kuch bhi kiya. Unke pehle saat din week_no 0 hain, agle saat 1."
+        }
+      ],
+      "activities": [
+        {
+          "id": "people-count",
+          "title": "Taps aur log",
+          "ask": "Har tarah ke event ke liye ginein ki wo kitni baar hua aur kitne alag alag logon ne kiya. `people` banayein jisme event, times aur people hon.",
+          "hints": [
+            "Har event ka ek group, aur usme do ginti.",
+            "`COUNT(*)` rows ginta hai. Logon ke liye har user_id ek hi baar ginni chahiye.",
+            "DISTINCT, COUNT ke bracket ke andar aa sakta hai."
+          ],
+          "explain": "`COUNT(DISTINCT user_id)` har insaan ko ek baar ginta hai, chahe usne kitni bhi baar tap kiya ho. 1,029 logon ne 2,217 search kiye, aur install bhi 1,293 logon ne 1,352 baar kiya. Funnel hamesha logon ka hota hai."
+        },
+        {
+          "id": "strange",
+          "title": "Baad wale step par zyada log?",
+          "ask": "App ke raaste me search signup ke baad aata hai. Phir bhi `people` me search par signup se zyada log hain. Iski wajah kya hai?",
+          "options": [
+            "Kuch logon ne kai baar search kiya",
+            "Kuch log guest ban kar search karte hain, signup se pehle ya bina kabhi signup kiye",
+            "Kuch logon ne app do baar install kiya",
+            "Kuch signups do baar gine gaye"
+          ],
+          "nudge": "people column har insaan ko ek baar ginta hai, isliye koi kaam do baar karne se wo badh nahi sakta.",
+          "hints": [
+            "Har insaan ko ek hi baar ginein, tab bhi kaun si wajah kaam karegi?",
+            "Ek user U0003 ke events samay ke kram me dekhein.",
+            "Us list me pehle kya aata hai: search ya signup?"
+          ],
+          "explain": "234 logon ne search kiya aur kabhi signup nahi kiya, aur kuch ne pehle search kiya, signup baad me. 12 logon ne to bina account ke order bhi kiya. Aisi ginti funnel nahi hai: wo bas batati hai ki kisne kya kabhi bhi kiya, kisi bhi kram me. Agli activities steps ko kram me laati hain."
+        },
+        {
+          "id": "joined",
+          "title": "Install, phir signup",
+          "ask": "`joined` banayein jisme har insaan ki ek row ho: user_id, installed (unka pehla install) aur signed_up (uske baad ka pehla signup). Jinhone kabhi signup nahi kiya wo bhi rahein, signed_up khaali ke saath.",
+          "hints": [
+            "Pehle `WITH` se ek chhoti table: har insaan ki ek row, aur uske pehle install ka samay.",
+            "Phir usse events dobara jodein, sirf signup wale. Jinka koi signup nahi, unhe kaun sa join rakhta hai?",
+            "`e.event = 'signup'` aur `e.at > installed` ko WHERE ke baad nahi, ON ke baad likhein. MIN unme se pehla leta hai."
+          ],
+          "explain": "Yahan saare 1,293 log hain aur unme se 849 ka signed_up hai. LEFT JOIN me ON ke baad wali shart batati hai ki kaun se events jud sakte hain. Wahi shart WHERE ke baad der se aati hai: wo un logon ko hata deti hai jinka koi jod nahi mila, kyunki unka event khaali hai."
+        },
+        {
+          "id": "steps",
+          "title": "Poora raasta",
+          "ask": "Baaki raaste ke liye bhi yahi karein. `steps` banayein: joined ke saare columns, phir searched (signed_up ke baad ka pehla search), carted (searched ke baad ka pehla cart) aur ordered (carted ke baad ka pehla order). Jo step kabhi nahi aaya wo khaali rahe, aur uske baad wale bhi.",
+          "hints": [
+            "Ye `joined` wala tareeka hi hai, teen baar. Har baar pichhli table baayi taraf rehti hai.",
+            "`WITH` se ek table ko with_search naam dein, phir usse with_cart banayein, aur aage isi tarah.",
+            "`SELECT b.*, MIN(e.at) AS searched ... GROUP BY b.user_id` ek column jodta hai. ON me e.at ko pichhle step se milayein."
+          ],
+          "explain": "Har step sirf un events ko dekhta hai jo pichhle step ke baad aaye. signed_up khaali ho to `e.at > signed_up` kabhi sach nahi hota, isliye uske baad ke steps khud khaali reh jaate hain. 381 logon ne kabhi na kabhi order kiya, par poora raasta kram se sirf 341 ne tay kiya."
+        },
+        {
+          "id": "funnel",
+          "title": "Funnel",
+          "ask": "steps se `funnel` banayein, install, signup, search, cart aur order me se har ek ki ek row ke saath. Columns: step (uska naam), people (kitne log wahan tak pahunche) aur percent, yaani pichhle step ke logon me se kitne, 100 se guna, round nahi. install ka percent khaali rahe.",
+          "hints": [
+            "`COUNT(signed_up)` khaali walon ko chhod deta hai, isliye wo un logon ko ginta hai jo wahan tak pahunche.",
+            "`UNION ALL` se jude paanch chhote SELECT paanch rows dete hain. Har ek ko ek number bhi dein, taaki unka kram rahe.",
+            "`LAG(people) OVER (ORDER BY ...)` pichhla step hai. Pehle `100.0` se guna karein, warna SQL point ke baad ka hissa chhod deta hai."
+          ],
+          "explain": "1,293 logon me se 341 order tak pahunche, yaani 100 me se kareeb 26. Har percent ek saaf sawaal ka jawab hai: jo yahan tak aaye, unme se kitne aage gaye? SQLite me 849 / 1293 ka jawab 0 hai, kyunki dono poore numbers hain. `100.0` se asli division hota hai."
+        },
+        {
+          "id": "leak",
+          "title": "Sabse kamzor step",
+          "ask": "`funnel` me percent dekhein. Kis step ka percent sabse kam hai, yaani pichhle step se sabse chhota hissa kis step tak pahunchta hai?",
+          "options": [
+            "signup",
+            "search",
+            "cart",
+            "order"
+          ],
+          "nudge": "percent column milayein, ye nahi ki kitne log kho gaye.",
+          "hints": [
+            "Sabse chhota percent chahiye, logon ki sabse badi kami nahi.",
+            "install ka percent nahi hai, to chaar step bache.",
+            "`funnel` ko percent se sort karein."
+          ],
+          "explain": "Search karne wale 754 logon me se sirf 457 ne cart me kuch rakha: 60.6 percent. Signup par zyada log jaate hain, 297 ke muqable 444, par sirf isliye ki wahan zyada log pahunchte hain. Ginti batati hai kahan bahut log gaye. Hissa batata hai kaun sa step sabse kharab chal raha hai."
+        },
+        {
+          "id": "cohorts",
+          "title": "Sabko saat din",
+          "ask": "users se `cohorts` banayein, install ke har hafte ki ek row ke saath. Columns: week, installs (kitne log), ordered_7 (kitno ka days_to_order 7 ya usse kam hai) aur percent (installs me se ordered_7, 100 se guna, round nahi).",
+          "hints": [
+            "Har hafte ka ek group. installs me uska har insaan ginta hai, ordered_7 me sirf kuch.",
+            "Jis shart se log hatne nahi chahiye, wo WHERE me nahi aa sakti. Use ginti ke andar rakhein.",
+            "`COUNT(CASE WHEN ... THEN 1 END)` sirf wo rows ginta hai jahan shart sach ho. Khaali days_to_order par wo sach nahi hoti."
+          ],
+          "explain": "Teen hafte baad aaya order sirf un logon ke baare me kuch kehta hai jo teen hafte se yahan hain. 7 din ki seema har insaan ko barabar samay deti hai. 38 logon ne usse baad order kiya, aur unhe jaan boojh kar bahar rakha gaya hai."
+        },
+        {
+          "id": "young",
+          "title": "Kya app kharab ho gaya?",
+          "ask": "Sabse naye hafte, 15 September, ka percent `cohorts` me sabse kam hai. Ek manager kehta hai ki app zaroor kharab ho gaya. Aapka pehla jawab kya hoga?",
+          "options": [
+            "Rukiye: in logon ko abhi 7 din mile hi nahi, ye number abhi badh sakta hai",
+            "Haan: pata karein ki us hafte kya badla gaya",
+            "Us hafte me kam log hain, isliye uska koi percent nahi",
+            "September me install karne wale kam order karte hain"
+          ],
+          "nudge": "Table kab khatam hoti hai? Notebook me upar ek cell aakhri event dikhata hai.",
+          "hints": [
+            "Koi Tuesday ko install karta hai, aur table Wednesday ko khatam hoti hai. Use kitne din mile?",
+            "Sabse naye hafte ki date ko aakhri event se milayein.",
+            "`cohorts` me jo insaan kal order karega wo bhi waisa hi dikhta hai jaisa kabhi na karne wala."
+          ],
+          "explain": "Table Wednesday, 17 September ko khatam hoti hai. Jisne 16 ko install kiya use saat nahi, ek din mila. 8 September wala hafta bhi isi wajah se thoda kamzor dikhta hai. Aisi har table me sabse naya group lagbhag hamesha sabse kharab dikhta hai, aur kharab kuch hua nahi hota."
+        },
+        {
+          "id": "ready",
+          "title": "Sirf taiyaar hafte",
+          "ask": "Hafta taiyaar hai jab uska Sunday events ke aakhri din se kam se kam 7 din pehle ho, taaki usme har insaan ko 7 din mil chuke hon. `ready` banayein: cohorts ki wo rows jo taiyaar hain, unhi chaar columns ke saath.",
+          "hints": [
+            "week ek Monday hai. Uska Sunday kitne din baad hai, aur us Sunday wale logon ke 7 din kitne din baad poore hote hain?",
+            "`date(week, '+6 days')` date ko aage badhata hai.",
+            "Aakhri din `(SELECT MAX(date(at)) FROM events)` hai. Do dates ko `<=` se milayein."
+          ],
+          "explain": "Monday me 6 jodein to Sunday, aur 7 aur jodein to kul 13 din. Do hafte bahar ho jaate hain, 8 aur 15 September. Bache nau hafton me ek uchhaal dikhta hai: 11 August se pehle 16 percent, uske baad 31 percent. Naye hafte saath hote to ant me giraavat dikhti."
+        },
+        {
+          "id": "back",
+          "title": "Hafta 1, 2 aur 3",
+          "ask": "seen se `back` banayein, har hafte ki ek row aur columns week, week1, week2 aur week3 ke saath: us hafte ke kitne percent logon ne week_no 1, 2 aur 3 me kuch kiya, round nahi. Jahan sabko wo samay nahi mila wahan value khaali rakhein: week1 ke liye Sunday events ke aakhri din se kam se kam 14 din pehle ho, week2 ke liye 21 din, week3 ke liye 28.",
+          "hints": [
+            "seen me ek insaan aur ek week_no ki ek row hai. week se group karein, aur week_no 1 wali rows ginein, phir 2, phir 3.",
+            "Har insaan ki week_no 0 wali row hai, isliye `COUNT(DISTINCT user_id)` us hafte ka size hai. `SUM(week_no = 1)` har sach par 1 jodta hai.",
+            "`CASE WHEN date(week, '+20 days') <= ... THEN ... END` wahan khaali value deta hai jahan shart poori na ho. 20 matlab Sunday tak 6 din aur 14 aur. Baaki do kya honge?"
+          ],
+          "explain": "week1 aath hafton ka pata hai, week2 saat ka aur week3 chhe ka: table seedhiyon jaisi dikhti hai. Khaali jagah sach bolti hai. 25 August wala hafta week3 me 0.7 dikhata, jaise sab chale gaye hon, par unme se kisi ko bhi wo poora hafta abhi mila hi nahi."
+        },
+        {
+          "id": "tell",
+          "title": "Aadhe daam ka offer",
+          "ask": "11 August se app ne pehla order aadhe daam par diya. `ready` aur `back` ko us hafte se pehle aur baad me dekhein. Aap team ko kya batayenge?",
+          "options": [
+            "Offer safal hai: zyada log order karte hain, aur kuch nahi badla",
+            "Offer se kam logon ne order kiya",
+            "Jab tak tables ki har jagah na bhare, kuch nahi kaha ja sakta",
+            "7 din me zyada log order karte hain, par baad me kam wapas aate hain: dekhein ki ye orders apne kharch ke laayak hain ya nahi"
+          ],
+          "nudge": "Pehle har table alag padhein: 11 August se number badha ya ghata? Phir dono jawab saath rakhein.",
+          "hints": [
+            "`ready` me 11 August se pehle ke hafton ko baad walon se milayein.",
+            "Yahi `back` ke week1 ke saath karein.",
+            "Dono me se ek badha. Kya doosra bhi usi taraf gaya?"
+          ],
+          "explain": "7 din ke andar order 16 se 31 percent ho gaye. Par offer se pehle ke logon me se 33 percent week 1 me wapas aaye, aur baad walon me se 23. Lagta hai offer aise log laaya jinhe ek sasta khaana chahiye tha. August me kuch aur bhi badla ho sakta hai: pakka karne ke liye offer sirf aadhe naye users ko dikhayein, aur dono ko milayein."
+        }
+      ]
+    }
+  }
+}

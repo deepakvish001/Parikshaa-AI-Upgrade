@@ -112,13 +112,21 @@ beforeEach(async () => {
 
 describe("the list and a lab's page", () => {
   it("are open to anyone, in the language asked for, and tell nothing of the answers or of the second table", async () => {
-    expect((await ok<LabList>("GET", `${S}/labs`, null)).labs).toEqual([{ slug: "city-sales", title: "City sales", summary: "Six rows of sales. Find the big ones and add them up.", textLanguage: "en", subject: "python", level: "L0", minutes: 10, activities: 4, done: null }]);
+    expect((await ok<LabList>("GET", `${S}/labs`, null)).labs).toEqual([{ slug: "city-sales", title: "City sales", summary: "Six rows of sales. Find the big ones and add them up.", textLanguage: "en", subject: "statistics", level: "L1", minutes: 10, activities: 4, track: "stats-describe", skill: "Read a list", done: null }]);
     expect((await ok<LabList>("GET", `${S}/labs?textLang=hi-Latn`, null)).labs[0]).toMatchObject({ title: "Shehar ki bikri", textLanguage: "hi-Latn" });
     const res = await call("GET", LAB, null);
     expect(res.json()).toMatchObject({ version: 1, work: null, data: [{ file: "sales.csv", rows: 6 }], list: [{ id: "big", kind: "variable", name: "big", starter: "big = []", hints: 3 }, { id: "total", kind: "number", name: null }, { options: ["Pune", "Agra", "Kochi"] }, {}] });
     for (const secret of ["n > 85", "Surat", "650", "correct", "Add the sales of every row", "Look at every row", "reads each row once", "by-hand"]) expect(res.payload).not.toContain(secret);
     expect(await page(null, "?textLang=hi-Latn")).toMatchObject({ list: [{ title: "Badi wali" }, {}, {}, {}], parts: [{ title: "Rows dhoondhein", cells: [{ id: "read" }, { activity: "big" }, {}] }] });
     await refused(404, "not_found", "GET", `${S}/labs/none`, null);
+  });
+
+  it("tell of their tables, in the language asked for, and never of the second ones", async () => {
+    const res = await call("GET", `${S}/lab-tables`, null);
+    expect(res.json()).toEqual({ tables: [{ lab: "city-sales", title: "City sales", textLanguage: "en", subject: "statistics", version: 1, file: "sales.csv", rows: 6, bytes: Buffer.byteLength(ITEM.data[0]!.content), columns: ITEM.data[0]!.columns, note: "Made for this lab, by us." }] });
+    expect(res.payload).not.toContain("Surat");
+    expect((await ok("GET", `${S}/lab-tables?textLang=hi-Latn`, null)).tables[0]).toMatchObject({ title: "Shehar ki bikri", textLanguage: "hi-Latn", note: "Humne isi lab ke liye banaya.", columns: [{ name: "city", what: "Shehar ka naam" }, { name: "sales" }] });
+    expect((await ok("GET", `${S}/labs?textLang=hi-Latn`, null)).labs[0]).toMatchObject({ skill: "List padhna", track: "stats-describe" });
   });
 
   it("give the learner's table as plain text, kept for a year under its version", async () => {
@@ -133,7 +141,7 @@ describe("the list and a lab's page", () => {
     for (const [method, url, body] of [["GET", `${S}/labs`], ["GET", LAB], ["GET", `${LAB}/files/sales.csv`], ["POST", `${LAB}/activities/big/check`, { cells: [] }], ["PUT", `${LAB}/cells`, { cells: [], saves: 0 }]] as const) await refused(403, "off", method, url, token["Asha"]!, body);
     await screen("on");
     await refused(401, "sign_in_required", "POST", `${LAB}/activities/big/check`, null, { cells: [] });
-    expect((await ok("GET", "/practice-admin/labs", owner)).labs).toEqual([{ slug: "city-sales", title: "City sales", subject: "python", level: "L0", minutes: 10, activities: 4, version: 1, published: true, learners: 0, finished: 0 }]);
+    expect((await ok("GET", "/practice-admin/labs", owner)).labs).toEqual([{ slug: "city-sales", title: "City sales", subject: "statistics", level: "L1", minutes: 10, activities: 4, version: 1, published: true, learners: 0, finished: 0 }]);
     await ok("PUT", "/practice-admin/labs/city-sales", owner, { published: false });
     await refused(404, "not_found", "GET", LAB, null);
     await ok("PUT", "/practice-admin/labs/city-sales", owner, { published: true });

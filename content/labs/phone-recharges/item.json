@@ -1,0 +1,713 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-phone-recharges",
+  "version": 1,
+  "title": "Phone recharges",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sql",
+      "select",
+      "where",
+      "order-by",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "sql",
+  "track": "sql-questions",
+  "skill": "Pick and filter rows",
+  "minutes": 35,
+  "summary": "Three months of recharges at a small phone shop. Ask for the rows you want in SQL, then find the customers to call back.",
+  "learn": [
+    "Choose columns and rows with SELECT and WHERE",
+    "Join conditions with AND, OR, IN and BETWEEN",
+    "Find empty values, and put the rows in order"
+  ],
+  "data": [
+    {
+      "file": "recharges.csv",
+      "rows": 2686,
+      "columns": [
+        {
+          "name": "recharge_id",
+          "what": "The recharge's number"
+        },
+        {
+          "name": "sold_at",
+          "what": "Day and time it was done"
+        },
+        {
+          "name": "customer",
+          "what": "Who it was for"
+        },
+        {
+          "name": "company",
+          "what": "The phone company"
+        },
+        {
+          "name": "plan",
+          "what": "What was bought"
+        },
+        {
+          "name": "amount",
+          "what": "Its price in rupees"
+        },
+        {
+          "name": "paid_by",
+          "what": "upi, cash, or later, which means not paid yet"
+        },
+        {
+          "name": "ref_no",
+          "what": "The number the company sends back when a recharge is done. Some are empty"
+        }
+      ],
+      "note": "Made for this lab. The shop, its customers and the phone companies are not real.",
+      "content": {
+        "$file": "recharges.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "first",
+      "title": "Your first questions",
+      "line": "Asha has a phone shop in Nashik. Her table is in a small database, con. You write SQL between the three quotes, and pd.read_sql gives you a table. Days are text here, and stay text.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\npd.read_csv(\"recharges.csv\").to_sql(\"recharges\", con, index=False)",
+          "first": true
+        },
+        {
+          "id": "all",
+          "source": "pd.read_sql(\"SELECT * FROM recharges LIMIT 5\", con)",
+          "first": true
+        },
+        {
+          "id": "three",
+          "source": "pd.read_sql(\"\"\"\nSELECT customer, plan, amount\nFROM recharges\nLIMIT 5\n\"\"\", con)",
+          "first": true
+        },
+        {
+          "activity": "large"
+        },
+        {
+          "activity": "earned"
+        }
+      ]
+    },
+    {
+      "id": "conditions",
+      "title": "Two conditions and more",
+      "line": "Real questions have more than one condition. SQL has short words for the common ones. A word that is a value stands in single quotes, like 'upi'.",
+      "cells": [
+        {
+          "activity": "owed"
+        },
+        {
+          "activity": "paid"
+        },
+        {
+          "activity": "middle"
+        }
+      ]
+    },
+    {
+      "id": "gaps",
+      "title": "Words, gaps and order",
+      "line": "When a recharge is done, the company sends back a number, the ref_no. Where it is empty, the customer may have paid for nothing.",
+      "cells": [
+        {
+          "activity": "data-packs"
+        },
+        {
+          "activity": "call-first"
+        },
+        {
+          "id": "chart",
+          "source": "sold = pd.read_csv(\"recharges.csv\")\ndays = sold[sold[\"ref_no\"].isna()][\"sold_at\"].str[:10].value_counts().sort_index()\ndays.plot(kind=\"bar\", figsize=(11, 3), title=\"Recharges with no ref_no, day by day\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "large",
+      "kind": "variable",
+      "part": "first",
+      "title": "The big recharges",
+      "ask": "Asha gives free earphones with a recharge of more than 299 rupees. Get those rows, with only `recharge_id`, `customer` and `amount`, in that order. Name the table `large`.",
+      "name": "large",
+      "starter": "large = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "large = pd.read_sql(\"\"\"\nSELECT recharge_id, customer, amount\nFROM recharges\nWHERE amount > 299\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "exactly-299",
+          "why": ">= takes the recharges of exactly 299 rupees too, and that is a very common plan",
+          "source": "large = pd.read_sql(\"\"\"\nSELECT recharge_id, customer, amount\nFROM recharges\nWHERE amount >= 299\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "every-column",
+          "why": "SELECT * brings all eight columns",
+          "source": "large = pd.read_sql(\"\"\"\nSELECT *\nFROM recharges\nWHERE amount > 299\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "next-price",
+          "why": "579 is the next price in this table, so it works here. In another month there is a plan of 449",
+          "source": "large = pd.read_sql(\"\"\"\nSELECT recharge_id, customer, amount\nFROM recharges\nWHERE amount >= 579\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Look at the cell above: SELECT says which columns, FROM says which table.",
+        "WHERE comes after FROM, and says which rows to keep.",
+        "More than 299 is `> 299`. A recharge of exactly 299 stays out."
+      ],
+      "explain": "WHERE looks at one row at a time and keeps it if the condition is true: 392 of the 2,686 rows here. SELECT then gives only the columns you named, in your order. Write the limit from the question, 299, and not the next price you see in the table.",
+      "order": "any"
+    },
+    {
+      "id": "companies",
+      "kind": "number",
+      "part": "first",
+      "title": "How many companies?",
+      "ask": "The same company stands in hundreds of rows. How many different companies are in the table?",
+      "answer": 4,
+      "solution": "len(pd.read_sql(\"SELECT DISTINCT company FROM recharges\", con))",
+      "nudge": "Ask for the company column alone, with each name only once, and count the names.",
+      "hints": [
+        "You do not want every row, only the different names.",
+        "SQL has a word that drops repeated rows. It stands right after SELECT.",
+        "Try `SELECT DISTINCT` with one column, and read the answer."
+      ],
+      "explain": "`SELECT DISTINCT company` gives each name once: Dhwani, Saathi, Tarang and Vaani. It is a good first question for a column of words, because it also shows you how each word is written."
+    },
+    {
+      "id": "earned",
+      "kind": "variable",
+      "part": "first",
+      "title": "What Asha earns",
+      "ask": "The companies pay Asha 3 percent of each recharge, which is `amount` times 0.03: for 100 rupees she gets 3. Make a table `earned` of all the rows with `recharge_id`, `amount` and a new column that is also called earned. Do not round.",
+      "name": "earned",
+      "starter": "earned = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "earned = pd.read_sql(\"\"\"\nSELECT recharge_id, amount, amount * 0.03 AS earned\nFROM recharges\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "no-name",
+          "why": "The new column has no name of its own: it is called amount * 0.03",
+          "source": "earned = pd.read_sql(\"\"\"\nSELECT recharge_id, amount, amount * 0.03\nFROM recharges\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "whole-only",
+          "why": "Two whole numbers divide to a whole number in SQL, so the paise are lost: 8 and not 8.97",
+          "source": "earned = pd.read_sql(\"\"\"\nSELECT recharge_id, amount, amount * 3 / 100 AS earned\nFROM recharges\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "price-plus",
+          "why": "This is the price with 3 percent added to it, not the 3 percent alone",
+          "source": "earned = pd.read_sql(\"\"\"\nSELECT recharge_id, amount, amount * 1.03 AS earned\nFROM recharges\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You can write a small sum after SELECT, in the place of a column.",
+        "`*` between a column and a number multiplies every row.",
+        "Put `AS` and a name after the sum, or the column is called by the sum itself."
+      ],
+      "explain": "SQL does the sum for each row, and `AS earned` gives the new column its name. A recharge of 299 brings Asha 8.97 rupees. Nothing changes in the table recharges: the new column is only in your answer.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "owed",
+      "kind": "variable",
+      "part": "conditions",
+      "title": "Not paid yet",
+      "ask": "Tarang and Saathi want their money this week. Get the recharges of these two companies where `paid_by` is 'later'. The table `owed` has `recharge_id`, `customer`, `company` and `amount`.",
+      "name": "owed",
+      "starter": "owed = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "owed = pd.read_sql(\"\"\"\nSELECT recharge_id, customer, company, amount\nFROM recharges\nWHERE (company = 'Tarang' OR company = 'Saathi') AND paid_by = 'later'\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "no-brackets",
+          "why": "AND is done before OR, so every Tarang recharge comes, the paid ones too",
+          "source": "owed = pd.read_sql(\"\"\"\nSELECT recharge_id, customer, company, amount\nFROM recharges\nWHERE company = 'Tarang' OR company = 'Saathi' AND paid_by = 'later'\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "and-not-or",
+          "why": "No recharge is of both companies at once, so nothing is found",
+          "source": "owed = pd.read_sql(\"\"\"\nSELECT recharge_id, customer, company, amount\nFROM recharges\nWHERE company = 'Tarang' AND company = 'Saathi' AND paid_by = 'later'\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-company",
+          "why": "Only Tarang is asked for, and Saathi is forgotten",
+          "source": "owed = pd.read_sql(\"\"\"\nSELECT recharge_id, customer, company, amount\nFROM recharges\nWHERE company = 'Tarang' AND paid_by = 'later'\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "There are two questions about each row: is it one of the two companies, and is it not paid?",
+        "One row has one company, so between the two names you need OR.",
+        "AND is done before OR. Put brackets around the two companies, so that they are one condition."
+      ],
+      "explain": "With the brackets SQL first finds rows of the two companies, then keeps the 213 that are not paid. Without them it reads: every Tarang row, or a Saathi row that is not paid, and 1,187 rows come. No error tells you, so put brackets whenever AND and OR stand together.",
+      "order": "any"
+    },
+    {
+      "id": "paid",
+      "kind": "variable",
+      "part": "conditions",
+      "title": "Money that came at once",
+      "ask": "Get the recharges where `paid_by` is 'cash' or 'upi'. Name these two in your query: next month there may be a new way to pay. The table `paid` has `recharge_id`, `paid_by` and `amount`.",
+      "name": "paid",
+      "starter": "paid = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "paid = pd.read_sql(\"\"\"\nSELECT recharge_id, paid_by, amount\nFROM recharges\nWHERE paid_by IN ('cash', 'upi')\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "all-but-later",
+          "why": "Here everything that is not later is cash or upi. In another month some people pay by card",
+          "source": "paid = pd.read_sql(\"\"\"\nSELECT recharge_id, paid_by, amount\nFROM recharges\nWHERE paid_by <> 'later'\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "capitals",
+          "why": "SQL sees CASH and cash as two different words, so nothing is found",
+          "source": "paid = pd.read_sql(\"\"\"\nSELECT recharge_id, paid_by, amount\nFROM recharges\nWHERE paid_by IN ('CASH', 'UPI')\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "half-a-condition",
+          "why": "'upi' alone is not a condition. SQL takes the word for false, and only cash is left",
+          "source": "paid = pd.read_sql(\"\"\"\nSELECT recharge_id, paid_by, amount\nFROM recharges\nWHERE paid_by = 'cash' OR 'upi'\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "This is an OR of two values of one column.",
+        "SQL has a short word for: one of these values.",
+        "Write `IN` after the column, then the values in brackets with a comma between them, each in single quotes."
+      ],
+      "explain": "`IN` is true when the value is any one from the list, so a long chain of OR is not needed. Name what you want, not what you do not want: `<> 'later'` gives the same 2,383 rows today, and takes in a new way to pay tomorrow.",
+      "order": "any"
+    },
+    {
+      "id": "middle",
+      "kind": "variable",
+      "part": "conditions",
+      "title": "From 199 to 299",
+      "ask": "Asha wants a poster for her middle plans. Get the recharges with an `amount` from 199 to 299 rupees, both ends counted. The table `middle` has `recharge_id`, `plan` and `amount`.",
+      "name": "middle",
+      "starter": "middle = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "middle = pd.read_sql(\"\"\"\nSELECT recharge_id, plan, amount\nFROM recharges\nWHERE amount BETWEEN 199 AND 299\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "open-ends",
+          "why": "> and < leave out both ends, the plans of 199 and of 299",
+          "source": "middle = pd.read_sql(\"\"\"\nSELECT recharge_id, plan, amount\nFROM recharges\nWHERE amount > 199 AND amount < 299\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "large-first",
+          "why": "BETWEEN wants the small end first. This way round nothing is found",
+          "source": "middle = pd.read_sql(\"\"\"\nSELECT recharge_id, plan, amount\nFROM recharges\nWHERE amount BETWEEN 299 AND 199\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-prices-i-saw",
+          "why": "The three prices of this table written by hand: in another month there is one of 219",
+          "source": "middle = pd.read_sql(\"\"\"\nSELECT recharge_id, plan, amount\nFROM recharges\nWHERE amount IN (199, 249, 299)\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The amount has a smallest and a largest value here.",
+        "You can write it with `>=`, `<=` and AND, or with one word made for it.",
+        "`BETWEEN` takes the small end, then AND, then the large end. It counts both."
+      ],
+      "explain": "`BETWEEN 199 AND 299` is the same as `>= 199 AND <= 299`: both ends are inside. It finds 1,040 recharges, and 644 of them cost exactly 199 or 299, so forgetting the ends would lose more than half.",
+      "order": "any"
+    },
+    {
+      "id": "last-day",
+      "kind": "choice",
+      "part": "conditions",
+      "title": "A day goes missing",
+      "ask": "For the month of August Asha writes `WHERE sold_at BETWEEN '2025-08-01' AND '2025-08-31'`. Look at how a sold_at is written. Which day's recharges does she lose?",
+      "options": [
+        "None, since both ends are counted",
+        "1 August",
+        "15 August",
+        "31 August"
+      ],
+      "correct": 3,
+      "solution": "day = pd.read_sql(\"\"\"\nSELECT DISTINCT substr(sold_at, 1, 10) AS day\nFROM recharges\nWHERE sold_at LIKE '2025-08%'\n  AND sold_at NOT BETWEEN '2025-08-01' AND '2025-08-31'\n\"\"\", con)[\"day\"][0]\nint(day[-2:])",
+      "gives": 31,
+      "nudge": "Each sold_at has a time after the day. Run her query for August, and see on which days it finds rows.",
+      "hints": [
+        "A sold_at is not only a day: there is a clock time in it.",
+        "The end she wrote has no time. SQL reads it as the very start of that day.",
+        "Is 10 in the morning before or after the start of its own day?"
+      ],
+      "explain": "`'2025-08-31 10:05'` comes after `'2025-08-31'`, so all 34 recharges of the last day fall outside. The safe way is `sold_at >= '2025-08-01' AND sold_at < '2025-09-01'`. No row is from 15 August either, but that is true: the shop was closed for the holiday."
+    },
+    {
+      "id": "data-packs",
+      "kind": "variable",
+      "part": "gaps",
+      "title": "Plans that begin with Data",
+      "ask": "Get the recharges whose `plan` begins with \"Data\". \"Data 6GB\" is one, \"Calls and Data 28 days\" is not. The table `data_packs` has `recharge_id` and `plan`.",
+      "name": "data_packs",
+      "starter": "data_packs = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "data_packs = pd.read_sql(\"\"\"\nSELECT recharge_id, plan\nFROM recharges\nWHERE plan LIKE 'Data%'\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "anywhere",
+          "why": "A % on both sides finds Data anywhere in the name, so Calls and Data comes too",
+          "source": "data_packs = pd.read_sql(\"\"\"\nSELECT recharge_id, plan\nFROM recharges\nWHERE plan LIKE '%Data%'\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-percent",
+          "why": "Without % only a plan called exactly Data would do, and there is none",
+          "source": "data_packs = pd.read_sql(\"\"\"\nSELECT recharge_id, plan\nFROM recharges\nWHERE plan LIKE 'Data'\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "names-by-hand",
+          "why": "The three packs of this table written by hand: a new pack is missed",
+          "source": "data_packs = pd.read_sql(\"\"\"\nSELECT recharge_id, plan\nFROM recharges\nWHERE plan IN ('Data 2GB', 'Data 6GB', 'Data 12GB')\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "You know how the word begins, not how it ends. `=` is not enough for that.",
+        "`LIKE` compares with a pattern. In it, `%` means: any letters here, or none.",
+        "Where should the `%` stand, if the name must begin with Data?"
+      ],
+      "explain": "In `'Data%'` the word comes first and anything may follow, so 645 rows are found. With a `%` in front too, Night Data and Calls and Data would come as well. A pattern also finds the pack that starts next month.",
+      "order": "any"
+    },
+    {
+      "id": "nothing",
+      "kind": "choice",
+      "part": "gaps",
+      "title": "Looking for nothing",
+      "ask": "Some rows have no ref_no. What does `SELECT * FROM recharges WHERE ref_no = NULL` give?",
+      "options": [
+        "The rows with an empty ref_no",
+        "All the rows",
+        "An error",
+        "0 rows"
+      ],
+      "correct": 3,
+      "solution": "len(pd.read_sql(\"SELECT * FROM recharges WHERE ref_no = NULL\", con))",
+      "gives": 0,
+      "nudge": "Run it in a new cell, and count the rows that come.",
+      "hints": [
+        "NULL is SQL's word for: not known.",
+        "Is one thing you do not know equal to another thing you do not know? SQL will not say yes.",
+        "Try the query. Then try it once more with `IS NULL`."
+      ],
+      "explain": "NULL means not known, so SQL never says that something is equal to it, and `= NULL` finds 0 rows with no error. `ref_no IS NULL` is the right way to ask, and it finds 42. The opposite is `IS NOT NULL`."
+    },
+    {
+      "id": "call-first",
+      "kind": "variable",
+      "part": "gaps",
+      "title": "Whom to call first",
+      "ask": "Asha can make 10 calls today, one for each recharge. Take the recharges with an empty `ref_no`, the largest `amount` first, and where amounts are equal the latest `sold_at` first. The table `call_first` has the top 10 recharges in that order, with `sold_at`, `customer`, `company` and `amount`.",
+      "name": "call_first",
+      "starter": "call_first = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "call_first = pd.read_sql(\"\"\"\nSELECT sold_at, customer, company, amount\nFROM recharges\nWHERE ref_no IS NULL\nORDER BY amount DESC, sold_at DESC\nLIMIT 10\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "one-desc",
+          "why": "DESC belongs only to the column before it, so sold_at still goes from the oldest",
+          "source": "call_first = pd.read_sql(\"\"\"\nSELECT sold_at, customer, company, amount\nFROM recharges\nWHERE ref_no IS NULL\nORDER BY amount DESC, sold_at\nLIMIT 10\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "day-first",
+          "why": "The newest come first and the amount only settles ties, so small amounts are on top",
+          "source": "call_first = pd.read_sql(\"\"\"\nSELECT sold_at, customer, company, amount\nFROM recharges\nWHERE ref_no IS NULL\nORDER BY sold_at DESC, amount DESC\nLIMIT 10\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "small-first",
+          "why": "Without DESC the smallest amounts come first",
+          "source": "call_first = pd.read_sql(\"\"\"\nSELECT sold_at, customer, company, amount\nFROM recharges\nWHERE ref_no IS NULL\nORDER BY amount, sold_at DESC\nLIMIT 10\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "any-ten",
+          "why": "LIMIT alone takes the first 10 rows it meets, in no useful order",
+          "source": "call_first = pd.read_sql(\"\"\"\nSELECT sold_at, customer, company, amount\nFROM recharges\nWHERE ref_no IS NULL\nLIMIT 10\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First get all the rows with no ref_no, with the four columns.",
+        "`ORDER BY` can take two columns. The second one is used only where the first is equal.",
+        "Each column needs its own `DESC` to go from large to small. `LIMIT` is the last line."
+      ],
+      "explain": "SQL sorts by amount first, and looks at sold_at only between equal amounts. Then `LIMIT 10` keeps the top of the sorted list. The first call is for 799 rupees. The two columns each have their own DESC, because one DESC does not cover both."
+    },
+    {
+      "id": "bad-day",
+      "kind": "choice",
+      "part": "gaps",
+      "title": "The evening it broke",
+      "ask": "Run the chart cell. Most days have at most one recharge without a ref_no, and days with none are not on the chart. On which day is something clearly wrong?",
+      "options": [
+        "2025-07-15",
+        "2025-08-01",
+        "2025-09-14",
+        "2025-09-26"
+      ],
+      "correct": 2,
+      "solution": "pd.read_sql(\"SELECT substr(sold_at, 1, 10) AS day FROM recharges WHERE ref_no IS NULL\", con)[\"day\"].value_counts().idxmax()",
+      "gives": "2025-09-14",
+      "nudge": "Find the tallest bar, and read the day under it.",
+      "hints": [
+        "Run the chart cell first.",
+        "Nearly all the bars are 1 or 2 high. One is not.",
+        "The day is written under each bar, from top to bottom."
+      ],
+      "explain": "11 of the 42 lost numbers are from 14 September. Pick that day with `WHERE sold_at LIKE '2025-09-14%' AND ref_no IS NULL`, and you see that all 11 are of Tarang, after 4 in the evening. So Asha needs to make one call, to Tarang, and not 11."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone ke recharge",
+      "skill": "Rows chunna aur chhaantna",
+      "summary": "Ek chhoti phone dukaan ke teen mahine ke recharge. SQL se apni rows maangein, phir dekhein kin customers ko call karna hai.",
+      "learn": [
+        "SELECT aur WHERE se columns aur rows chunna",
+        "AND, OR, IN aur BETWEEN se shartein jodna",
+        "Khaali values dhoondhna, aur rows ko kram me rakhna"
+      ],
+      "data": [
+        {
+          "file": "recharges.csv",
+          "note": "Isi lab ke liye banaya gaya. Dukaan, uske customers aur phone companies asli nahi hain.",
+          "columns": [
+            {
+              "name": "recharge_id",
+              "what": "Recharge ka number"
+            },
+            {
+              "name": "sold_at",
+              "what": "Kis din aur kis samay hua"
+            },
+            {
+              "name": "customer",
+              "what": "Kiske liye tha"
+            },
+            {
+              "name": "company",
+              "what": "Phone company"
+            },
+            {
+              "name": "plan",
+              "what": "Kya kharida"
+            },
+            {
+              "name": "amount",
+              "what": "Daam, rupaye me"
+            },
+            {
+              "name": "paid_by",
+              "what": "upi, cash, ya later, yaani paise abhi baaki"
+            },
+            {
+              "name": "ref_no",
+              "what": "Recharge ho jaane par company jo number bhejti hai. Kuch khaali hain"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "first",
+          "title": "Aapke pehle sawaal",
+          "line": "Nashik me Asha ki phone ki dukaan hai. Uski table ek chhote database con me hai. Aap teen quotes ke beech SQL likhte hain, aur pd.read_sql table deta hai. Din yahan text hain, aur text hi rehte hain."
+        },
+        {
+          "id": "conditions",
+          "title": "Do shartein aur zyada",
+          "line": "Asli sawaalon me ek se zyada shart hoti hai. Aam sharton ke liye SQL me chhote shabd hain. Jo shabd value ho wo single quotes me aata hai, jaise 'upi'."
+        },
+        {
+          "id": "gaps",
+          "title": "Shabd, khaali jagah aur kram",
+          "line": "Recharge ho jaane par company ek number bhejti hai, yahi ref_no hai. Jahan wo khaali hai, wahan shayad customer ne paise diye par recharge nahi mila."
+        }
+      ],
+      "activities": [
+        {
+          "id": "large",
+          "title": "Bade recharge",
+          "ask": "299 rupaye se zyada ke recharge par Asha free earphone deti hain. Wahi rows laayein, sirf `recharge_id`, `customer` aur `amount` ke saath, isi kram me. Table ka naam `large` dein.",
+          "hints": [
+            "Upar wala cell dekhein: SELECT batata hai kaun se columns, FROM batata hai kaun si table.",
+            "WHERE, FROM ke baad aata hai, aur batata hai kaun si rows rakhni hain.",
+            "299 se zyada matlab `> 299`. Theek 299 wala recharge bahar rahega."
+          ],
+          "explain": "WHERE ek baar me ek row dekhta hai aur shart sach ho to use rakhta hai: yahan 2,686 me se 392 rows. Phir SELECT sirf wahi columns deta hai jinke naam aapne likhe, aapke kram me. Sawaal wali had, 299, likhein, table me dikhne wala agla daam nahi."
+        },
+        {
+          "id": "companies",
+          "title": "Kitni companies hain?",
+          "ask": "Ek hi company saikdon rows me hai. Table me kitni alag alag companies hain?",
+          "nudge": "Sirf company column maangein, har naam ek hi baar, aur naam gin lein.",
+          "hints": [
+            "Aapko har row nahi chahiye, sirf alag alag naam chahiye.",
+            "SQL me ek shabd hai jo dohrayi gayi rows hata deta hai. Wo SELECT ke theek baad aata hai.",
+            "Ek column ke saath `SELECT DISTINCT` likhein, aur jawab padhein."
+          ],
+          "explain": "`SELECT DISTINCT company` har naam ek baar deta hai: Dhwani, Saathi, Tarang aur Vaani. Shabdon wale column se ye ek achha pehla sawaal hai, kyunki isse ye bhi dikhta hai ki har shabd kaise likha gaya hai."
+        },
+        {
+          "id": "earned",
+          "title": "Asha ki kamaai",
+          "ask": "Companies Asha ko har recharge ka 3 percent deti hain, yaani `amount` guna 0.03: 100 rupaye par use 3 milte hain. Saari rows ki `earned` table banayein, jisme `recharge_id`, `amount` aur ek naya column ho, uska naam bhi earned. Round na karein.",
+          "hints": [
+            "SELECT ke baad column ki jagah aap chhota sa hisaab bhi likh sakte hain.",
+            "Column aur number ke beech `*` har row me guna karta hai.",
+            "Hisaab ke baad `AS` aur ek naam likhein, warna column ka naam wahi hisaab ban jaata hai."
+          ],
+          "explain": "SQL har row ka hisaab karta hai, aur `AS earned` naye column ko naam deta hai. 299 ke recharge par Asha ko 8.97 rupaye milte hain. recharges table me kuch nahi badla: naya column sirf aapke jawab me hai."
+        },
+        {
+          "id": "owed",
+          "title": "Paise abhi baaki",
+          "ask": "Tarang aur Saathi ko is hafte apne paise chahiye. In do companies ke wo recharge laayein jinme `paid_by` 'later' hai. `owed` table me `recharge_id`, `customer`, `company` aur `amount` hon.",
+          "hints": [
+            "Har row se do sawaal hain: kya wo in do me se ek company ki hai, aur kya paise baaki hain?",
+            "Ek row me ek hi company hoti hai, isliye do naamon ke beech OR chahiye.",
+            "AND, OR se pehle hota hai. Dono companies ko brackets me rakhein, taaki wo ek hi shart banein."
+          ],
+          "explain": "Brackets ke saath SQL pehle dono companies ki rows dhoondhta hai, phir wo 213 rakhta hai jinke paise baaki hain. Brackets na hon to wo aise padhta hai: Tarang ki har row, ya Saathi ki wo row jiske paise baaki hain, aur 1,187 rows aa jaati hain. Koi error nahi aata, isliye jahan AND aur OR saath hon, brackets lagayein."
+        },
+        {
+          "id": "paid",
+          "title": "Paise jo turant aaye",
+          "ask": "Wo recharge laayein jinme `paid_by` 'cash' ya 'upi' hai. Query me yahi do naam likhein: agle mahine paise dene ka koi naya tareeka bhi aa sakta hai. `paid` table me `recharge_id`, `paid_by` aur `amount` hon.",
+          "hints": [
+            "Ye ek hi column ki do values ka OR hai.",
+            "SQL me iske liye chhota shabd hai: in values me se koi ek.",
+            "Column ke baad `IN` likhein, phir brackets me values, beech me comma, har ek single quotes me."
+          ],
+          "explain": "Value list me se koi bhi ek ho to `IN` sach hota hai, isliye OR ki lambi line nahi chahiye. Jo chahiye uska naam likhein, jo nahi chahiye uska nahi: `<> 'later'` aaj wahi 2,383 rows deta hai, par kal paise dene ka koi naya tareeka bhi le aayega."
+        },
+        {
+          "id": "middle",
+          "title": "199 se 299 tak",
+          "ask": "Asha apne beech ke plans ka poster banana chahti hain. Wo recharge laayein jinka `amount` 199 se 299 rupaye tak hai, dono sire bhi ginein. `middle` table me `recharge_id`, `plan` aur `amount` hon.",
+          "hints": [
+            "Yahan amount ki ek sabse chhoti aur ek sabse badi value hai.",
+            "Ise `>=`, `<=` aur AND se likh sakte hain, ya isi kaam ke liye bane ek shabd se.",
+            "`BETWEEN` pehle chhota sira leta hai, phir AND, phir bada sira. Wo dono ko ginta hai."
+          ],
+          "explain": "`BETWEEN 199 AND 299` aur `>= 199 AND <= 299` ek hi baat hai: dono sire andar hain. Isse 1,040 recharge milte hain, aur unme se 644 theek 199 ya 299 ke hain, yaani sire bhoolne par aadhe se zyada kho jaate."
+        },
+        {
+          "id": "last-day",
+          "title": "Ek din gayab hai",
+          "ask": "August ke mahine ke liye Asha likhti hain `WHERE sold_at BETWEEN '2025-08-01' AND '2025-08-31'`. Dekhein ki sold_at kaise likha hai. Kis din ke recharge chhoot jaate hain?",
+          "options": [
+            "Koi nahi, kyunki dono sire gine jaate hain",
+            "1 August",
+            "15 August",
+            "31 August"
+          ],
+          "nudge": "Har sold_at me din ke baad samay bhi hai. August ke liye uski query chalayein, aur dekhein kin dinon ki rows milti hain.",
+          "hints": [
+            "sold_at sirf din nahi hai: usme ghadi ka samay bhi hai.",
+            "Usne jo aakhri sira likha usme samay nahi hai. SQL use us din ki bilkul shuruaat maanta hai.",
+            "Subah ke 10 baje apne hi din ki shuruaat se pehle hain ya baad me?"
+          ],
+          "explain": "`'2025-08-31 10:05'`, `'2025-08-31'` ke baad aata hai, isliye aakhri din ke saare 34 recharge bahar reh jaate hain. Sahi tareeka hai `sold_at >= '2025-08-01' AND sold_at < '2025-09-01'`. 15 August ki bhi koi row nahi hai, par wo sach hai: chhutti par dukaan band thi."
+        },
+        {
+          "id": "data-packs",
+          "title": "Data se shuru hone wale plan",
+          "ask": "Wo recharge laayein jinka `plan` \"Data\" se shuru hota hai. \"Data 6GB\" aisa hai, \"Calls and Data 28 days\" nahi. `data_packs` table me `recharge_id` aur `plan` hon.",
+          "hints": [
+            "Aapko pata hai ki naam kaise shuru hota hai, ye nahi ki kaise khatam hota hai. Iske liye `=` kaafi nahi.",
+            "`LIKE` ek pattern se milata hai. Usme `%` ka matlab hai: yahan koi bhi akshar, ya kuch nahi.",
+            "Naam Data se shuru hona chahiye, to `%` kahan aayega?"
+          ],
+          "explain": "`'Data%'` me shabd pehle hai aur uske baad kuch bhi aa sakta hai, isliye 645 rows milti hain. Aage bhi `%` hota to Night Data aur Calls and Data bhi aa jaate. Pattern agle mahine shuru hone wala pack bhi dhoondh leta hai."
+        },
+        {
+          "id": "nothing",
+          "title": "Khaali ki talaash",
+          "ask": "Kuch rows me ref_no nahi hai. `SELECT * FROM recharges WHERE ref_no = NULL` kya dega?",
+          "options": [
+            "Khaali ref_no wali rows",
+            "Saari rows",
+            "Error",
+            "0 rows"
+          ],
+          "nudge": "Ise ek naye cell me chalayein, aur ginein ki kitni rows aayi.",
+          "hints": [
+            "SQL me NULL ka matlab hai: pata nahi.",
+            "Jo ek cheez aapko pata nahi, kya wo doosri anjaan cheez ke barabar hai? SQL haan nahi kahega.",
+            "Query chala kar dekhein. Phir ek baar `IS NULL` ke saath chalayein."
+          ],
+          "explain": "NULL ka matlab hai pata nahi, isliye SQL kabhi nahi kehta ki kuch uske barabar hai, aur `= NULL` bina kisi error ke 0 rows deta hai. Sahi tareeka `ref_no IS NULL` hai, aur usse 42 rows milti hain. Iska ulta `IS NOT NULL` hai."
+        },
+        {
+          "id": "call-first",
+          "title": "Pehle kise call karein",
+          "ask": "Asha aaj 10 call kar sakti hain, har recharge ke liye ek. Khaali `ref_no` wale recharge lein, sabse bada `amount` pehle, aur jahan amount barabar ho wahan sabse baad ka `sold_at` pehle. `call_first` table me isi kram me upar ke 10 recharge hon, `sold_at`, `customer`, `company` aur `amount` ke saath.",
+          "hints": [
+            "Pehle bina ref_no wali saari rows laayein, chaaron columns ke saath.",
+            "`ORDER BY` do columns le sakta hai. Doosra tabhi kaam aata hai jab pehla barabar ho.",
+            "Bade se chhote ke liye har column ko apna `DESC` chahiye. `LIMIT` aakhri line hai."
+          ],
+          "explain": "SQL pehle amount se kram lagata hai, aur sold_at ko sirf barabar amounts ke beech dekhta hai. Phir `LIMIT 10` us list ke upar ka hissa rakhta hai. Pehli call 799 rupaye ke liye hai. Dono columns ka apna DESC hai, kyunki ek DESC dono par nahi lagta."
+        },
+        {
+          "id": "bad-day",
+          "title": "Jis shaam gadbad hui",
+          "ask": "Chart wala cell chalayein. Zyadatar dinon me bina ref_no ka zyada se zyada ek recharge hai, aur jis din ek bhi nahi wo chart me nahi hai. Kis din saaf dikhta hai ki kuch gadbad hai?",
+          "options": [
+            "2025-07-15",
+            "2025-08-01",
+            "2025-09-14",
+            "2025-09-26"
+          ],
+          "nudge": "Sabse oonchi patti dhoondhein, aur uske neeche likha din padhein.",
+          "hints": [
+            "Pehle chart wala cell chalayein.",
+            "Lagbhag saari pattiyan 1 ya 2 jitni oonchi hain. Ek nahi hai.",
+            "Har patti ke neeche din likha hai, upar se neeche."
+          ],
+          "explain": "42 me se 11 khoye number 14 September ke hain. `WHERE sold_at LIKE '2025-09-14%' AND ref_no IS NULL` se wo din chunein, to dikhta hai ki saare 11 Tarang ke hain, shaam 4 baje ke baad ke. Yaani Asha ko 11 nahi, ek hi call karni hai, Tarang ko."
+        }
+      ]
+    }
+  }
+}

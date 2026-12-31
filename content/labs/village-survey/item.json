@@ -1,0 +1,709 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-village-survey",
+  "version": 1,
+  "title": "Ask a few homes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "statistics",
+      "sampling",
+      "bootstrap",
+      "confidence-interval",
+      "bias"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "statistics",
+  "track": "stats-sample",
+  "skill": "Samples and the bootstrap",
+  "minutes": 50,
+  "summary": "A town where we know what every home spends. Ask only a few of them, a thousand times over, and see how far a sample can be trusted.",
+  "learn": [
+    "Measure how much the mean of a sample moves about",
+    "Make a 95% interval from one sample with the bootstrap",
+    "Tell a small sample from an unfair one"
+  ],
+  "data": [
+    {
+      "file": "homes.csv",
+      "rows": 6200,
+      "columns": [
+        {
+          "name": "home",
+          "what": "The home's number, from 1"
+        },
+        {
+          "name": "ward",
+          "what": "Its part of the town"
+        },
+        {
+          "name": "road_m",
+          "what": "How far it is from the main road, in metres"
+        },
+        {
+          "name": "people",
+          "what": "How many live there"
+        },
+        {
+          "name": "spend",
+          "what": "What it spends in a month on food and home things, in rupees"
+        }
+      ],
+      "note": "Made for this lab. The town and its homes are not real.",
+      "content": {
+        "$file": "homes.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "town",
+      "title": "The whole town",
+      "line": "In real life you never have this table: asking every home costs too much. Here we have it, so for once we can see how well a sample does.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\nhomes = pd.read_csv(\"homes.csv\")\nhomes.head()",
+          "first": true
+        },
+        {
+          "id": "sizes",
+          "source": "homes.describe()",
+          "first": true
+        },
+        {
+          "activity": "truth"
+        }
+      ]
+    },
+    {
+      "id": "sample",
+      "title": "A thousand surveys",
+      "line": "We draw the homes for you. A fixed start number, 7, makes the same draw on every computer, so your answers and ours can be the same.",
+      "cells": [
+        {
+          "id": "draw",
+          "source": "# 1,000 surveys, one in each row: the row numbers of 400 homes, drawn from the whole town\nrng = np.random.default_rng(7)\npicks = np.array([rng.permutation(len(homes))[:400] for _ in range(1000)])\nspend = homes[\"spend\"].to_numpy()\npicks.shape, picks[0, :5]",
+          "first": true
+        },
+        {
+          "activity": "one"
+        },
+        {
+          "activity": "means"
+        },
+        {
+          "id": "means-chart",
+          "source": "pd.Series(means).plot(kind=\"hist\", bins=40, title=\"The mean of each of 1,000 surveys of 100 homes\")"
+        },
+        {
+          "activity": "spread"
+        }
+      ]
+    },
+    {
+      "id": "boot",
+      "title": "You have only one survey",
+      "line": "In real life there is one survey, not a thousand. The bootstrap finds the spread from that one: draw from it again and again, and a home may come more than once.",
+      "cells": [
+        {
+          "id": "again",
+          "source": "# 2,000 new draws, one in each row: 100 places in the table `one`, from 0 to 99. A place may repeat\nrng = np.random.default_rng(3)\nagain = rng.integers(0, 100, (2000, 100))\nagain.shape, again[0, :10]",
+          "first": true
+        },
+        {
+          "activity": "again-means"
+        },
+        {
+          "id": "boot-chart",
+          "source": "pd.Series(boot).plot(kind=\"hist\", bins=40, title=\"The mean of each of 2,000 draws from one survey\")"
+        },
+        {
+          "activity": "interval"
+        }
+      ]
+    },
+    {
+      "id": "unfair",
+      "title": "The easy homes",
+      "line": "It is hot, and homes near the main road are easy to reach. What if the team asks only there?",
+      "cells": [
+        {
+          "id": "near",
+          "source": "# 1,000 surveys again, but only of homes within 200 metres of the main road\nnear = np.flatnonzero(homes[\"road_m\"] <= 200)\nrng = np.random.default_rng(8)\nroad_picks = np.array([rng.permutation(near)[:400] for _ in range(1000)])\nlen(near), road_picks.shape",
+          "first": true
+        },
+        {
+          "activity": "road"
+        },
+        {
+          "id": "two-chart",
+          "source": "pd.DataFrame({\"whole town\": spend[picks].mean(axis=1), \"near the road\": spend[road_picks].mean(axis=1)}).plot(kind=\"hist\", bins=60, alpha=0.7, title=\"1,000 surveys of 400 homes, drawn in two ways\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "truth",
+      "kind": "variable",
+      "part": "town",
+      "title": "The true answer",
+      "ask": "How much does a home of this town spend in a month, on average over all homes? Name this one number `truth`. The later steps will use it. Do not round.",
+      "name": "truth",
+      "starter": "",
+      "solution": "truth = homes[\"spend\"].mean()",
+      "wrong": [
+        {
+          "id": "mean-of-wards",
+          "why": "The mean of the ward means: it gives a small ward the same weight as a large one",
+          "source": "truth = homes.groupby(\"ward\")[\"spend\"].mean().mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "the-middle",
+          "why": "The median, the home in the middle: a few homes that spend very much lift the mean above it",
+          "source": "truth = homes[\"spend\"].median()",
+          "caught": "shown"
+        },
+        {
+          "id": "typed",
+          "why": "The number typed by hand: another town has another truth",
+          "source": "truth = 7639.35",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "It is the mean of one column.",
+        "Take it over all the rows, not ward by ward.",
+        "A column has `.mean()`."
+      ],
+      "explain": "The mean is 7,639 rupees. This is the number that every survey below tries to guess. The wards are far from equal, 9,701 in Bazaar and 6,283 in Old Fields, so it will matter which homes are asked.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "one",
+      "kind": "variable",
+      "part": "sample",
+      "title": "The first survey",
+      "ask": "Row 0 of `picks` is the first survey. A survey of 100 homes takes the first 100 numbers of its row. They are row numbers of `homes`, counted from 0. Get those rows, in that order, with all their columns, and name the table `one`.",
+      "name": "one",
+      "starter": "",
+      "solution": "one = homes.iloc[picks[0, :100]]",
+      "wrong": [
+        {
+          "id": "top-of-the-table",
+          "why": "The first 100 homes of the file are all in one ward: this is no sample of the town",
+          "source": "one = homes.head(100)",
+          "caught": "shown"
+        },
+        {
+          "id": "home-numbers",
+          "why": "The home numbers begin at 1 and the row numbers at 0: this gets other homes, each one row too early",
+          "source": "one = homes.set_index(\"home\", drop=False).reindex(picks[0, :100])",
+          "caught": "shown"
+        },
+        {
+          "id": "down-not-along",
+          "why": "The first home of 100 surveys, not 100 homes of the first survey",
+          "source": "one = homes.iloc[picks[:100, 0]]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First get the 100 numbers out of `picks`: which row, and which part of it?",
+        "`picks[0, :100]` is that part. Now use it to take rows.",
+        "`iloc` takes rows by their place, and it also takes a whole array of places."
+      ],
+      "explain": "These 100 homes have a mean of 7,706 rupees, only 67 above the truth. That was luck, as you will see. `homes.head(100)` would give 9,465, because the file goes ward by ward and starts with the shops of Bazaar."
+    },
+    {
+      "id": "means",
+      "kind": "variable",
+      "part": "sample",
+      "title": "A thousand answers",
+      "ask": "Now do it for every survey: take the first 100 homes of each row of `picks` and find the mean spend. Name the 1-D NumPy array `means`: 1,000 numbers, in the order of the rows. Do not round.",
+      "name": "means",
+      "starter": "",
+      "solution": "means = spend[picks[:, :100]].mean(axis=1)",
+      "wrong": [
+        {
+          "id": "other-axis",
+          "why": "The mean goes down the surveys: one number for each of the 100 places, not for each survey",
+          "source": "means = spend[picks[:, :100]].mean(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "all-400",
+          "why": "All 400 homes of each row, where only the first 100 were asked for",
+          "source": "means = spend[picks].mean(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "row-numbers",
+          "why": "The mean of the row numbers themselves: nobody looked up what the homes spend",
+          "source": "means = picks[:, :100].mean(axis=1)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`spend` is an array of all the homes. Give it row numbers and it gives back what those homes spend.",
+        "It also works with a 2-D array of row numbers: `spend[...]` then has the same shape.",
+        "One row is one survey, so the mean goes along the row. Which axis is that?"
+      ],
+      "explain": "The lowest survey says 6,572 and the highest 8,988, and the town did not change in between. Only the homes that were asked did. The means pile up round the truth: a sample is seldom exactly right, but it is not pulled to one side.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "close",
+      "kind": "number",
+      "part": "sample",
+      "title": "How many come close?",
+      "ask": "How many of the 1,000 surveys in `means` are less than 200 rupees away from `truth`, above or below? One that is exactly 200 away does not count.",
+      "answer": 418,
+      "solution": "int((np.abs(means - truth) < 200).sum())",
+      "nudge": "Count both sides: a survey can be too low as well as too high. Look at the distance, without its sign.",
+      "hints": [
+        "The distance of a survey from the truth is a minus. Its sign does not matter here.",
+        "`np.abs` takes the sign away.",
+        "`np.abs(...) < 200` is True or False for each survey. The sum counts the True ones."
+      ],
+      "explain": "Only 418 of 1,000. More than half of the surveys of 100 homes miss by 200 rupees or more, though each was drawn fairly. So a survey should never give one number alone: it should also say how far off it may be."
+    },
+    {
+      "id": "spread",
+      "kind": "variable",
+      "part": "sample",
+      "title": "Small, medium, large",
+      "ask": "Do the 1,000 surveys with the first 25, the first 100 and all 400 homes of each row. For each size, find the standard deviation of the 1,000 means. It measures how widely they lie round their own average. Make the table `spread` with the columns homes (25, 100, 400) and spread, in that order. The `std` of NumPy and that of pandas will both do. Do not round.",
+      "name": "spread",
+      "starter": "",
+      "solution": "spread = pd.DataFrame({\n    \"homes\": [25, 100, 400],\n    \"spread\": [spend[picks[:, :n]].mean(axis=1).std() for n in [25, 100, 400]],\n})",
+      "wrong": [
+        {
+          "id": "homes-not-means",
+          "why": "The spread of the homes that were asked, not of the means: it stays the same for every size",
+          "source": "spread = pd.DataFrame({\n    \"homes\": [25, 100, 400],\n    \"spread\": [spend[picks[:, :n]].std() for n in [25, 100, 400]],\n})",
+          "caught": "shown"
+        },
+        {
+          "id": "divided-by-n",
+          "why": "The town's spread divided by the number of homes: it is the square root of that number that counts",
+          "source": "spread = pd.DataFrame({\n    \"homes\": [25, 100, 400],\n    \"spread\": [spend.std() / n for n in [25, 100, 400]],\n})",
+          "caught": "shown"
+        },
+        {
+          "id": "first-n-surveys",
+          "why": "The first n surveys of 400 homes, not n homes in every survey",
+          "source": "spread = pd.DataFrame({\n    \"homes\": [25, 100, 400],\n    \"spread\": [spend[picks[:n]].mean(axis=1).std() for n in [25, 100, 400]],\n})",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You have the line that makes `means` for 100 homes. Only the number changes.",
+        "Each size gives 1,000 means, and `.std()` makes one number of them.",
+        "Loop over `[25, 100, 400]`, collect the three numbers in a list, and put both lists in `pd.DataFrame({...})`."
+      ],
+      "explain": "The spread is 698, then 359, then 175 rupees: 4 times the homes, half the spread. This spread of the means is called the standard error: about two of three surveys are within one spread of the truth. There is a short way to it: the spread of the homes, 3,641, divided by the square root of the number asked. For 100 homes that is 364.",
+      "tolerance": 1
+    },
+    {
+      "id": "third",
+      "kind": "choice",
+      "part": "sample",
+      "title": "What does it cost?",
+      "ask": "The spread of surveys of 100 homes is about 360 rupees. The council wants a third of that, about 120. About how many homes must be asked?",
+      "options": [
+        "150",
+        "300",
+        "900",
+        "3,000"
+      ],
+      "correct": 2,
+      "solution": "100 * 3 ** 2",
+      "gives": 900,
+      "nudge": "In `spread`, how many times the homes did it take to halve the spread?",
+      "hints": [
+        "Look at `spread` again: from 100 to 400 homes, what happened to the number beside it?",
+        "The spread falls with the square root of the number of homes.",
+        "For half of it you need 2 × 2 times the homes. For a third?"
+      ],
+      "explain": "A third of the spread needs 3 × 3 = 9 times the homes. The first homes teach you much and the later ones less and less. That is why most surveys stop at some size: to be a little more exact costs far more visits."
+    },
+    {
+      "id": "again-means",
+      "kind": "variable",
+      "part": "boot",
+      "title": "Draw from your own sample",
+      "ask": "Forget the town: you have only `one`, with 100 homes. Each row of `again` holds 100 places in `one`, counted from 0. Find the mean spend of each row. Name the 1-D NumPy array of 2,000 means `boot`. Do not round.",
+      "name": "boot",
+      "starter": "",
+      "solution": "mine = one[\"spend\"].to_numpy()\nboot = mine[again].mean(axis=1)",
+      "wrong": [
+        {
+          "id": "from-the-town",
+          "why": "The places were looked up in the whole town: they are the first 100 homes of the file, all in Bazaar",
+          "source": "boot = spend[again].mean(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "other-axis",
+          "why": "The mean goes down the draws: 100 numbers, one for each place",
+          "source": "boot = one[\"spend\"].to_numpy()[again].mean(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-repeats",
+          "why": "Every home taken once in each draw: the mean is then the same 2,000 times",
+          "source": "mine = one[\"spend\"].to_numpy()\nboot = np.array([mine[np.argsort(row)].mean() for row in again])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "It is the same step as for `means`. Only the array that you look things up in is another one.",
+        "Make an array of the 100 values first: `one[\"spend\"].to_numpy()`.",
+        "That array, with `again` between square brackets, has 2,000 rows. Then the mean along each row."
+      ],
+      "explain": "The spread of `boot` is 380 rupees. A thousand real surveys gave 359, and this came from one survey of 100 homes. The idea: the sample stands for the town, so drawing from it shows how much a sample moves. Homes must be able to repeat, or every draw would be the same 100 homes.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "interval",
+      "kind": "variable",
+      "part": "boot",
+      "title": "From here to there",
+      "ask": "Find the two numbers that hold the middle 95% of `boot` between them, with `np.quantile` or `np.percentile`, without choosing a `method`. Leave out equally much on each side. Name the 1-D array `interval`: the lower number first, then the higher. Do not round.",
+      "name": "interval",
+      "starter": "",
+      "solution": "interval = np.quantile(boot, [0.025, 0.975])",
+      "wrong": [
+        {
+          "id": "middle-90",
+          "why": "5% was cut from each side: this holds 90%, not 95%",
+          "source": "interval = np.quantile(boot, [0.05, 0.95])",
+          "caught": "shown"
+        },
+        {
+          "id": "all-of-them",
+          "why": "The smallest and the largest: two rare draws decide it, and more draws make it wider",
+          "source": "interval = np.array([boot.min(), boot.max()])",
+          "caught": "shown"
+        },
+        {
+          "id": "the-homes",
+          "why": "The middle 95% of the homes, not of the means: it tells what homes spend, not where the mean is",
+          "source": "interval = np.quantile(one[\"spend\"], [0.025, 0.975])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "95% in the middle leaves 5% outside. That is for both sides together.",
+        "So how much is cut off on the left, and how much on the right?",
+        "`np.quantile` takes a list of shares from 0 to 1, and `np.percentile` the same from 0 to 100."
+      ],
+      "explain": "From 6,960 to 8,436 rupees. With one survey of 100 homes, this is what you can honestly say about the town. The truth, 7,639, is inside. The report should give both ends, not only 7,706.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "meaning",
+      "kind": "choice",
+      "part": "boot",
+      "title": "What does 95% say?",
+      "ask": "Your report gives this interval as a 95% interval. Which sentence may stand below it?",
+      "options": [
+        "95% of the homes spend between these two numbers",
+        "If the survey were done again and again, about 95 of 100 such intervals would hold the true mean",
+        "The mean of the next survey will be inside it, 95 times out of 100",
+        "95% of the homes in the town were asked"
+      ],
+      "correct": 1,
+      "nudge": "The interval is about the mean of the town. And think of what would change if another team went out tomorrow.",
+      "hints": [
+        "Many homes spend 4,000 or 12,000. Are they inside the interval?",
+        "The truth stands still. What moves from one survey to the next is the interval.",
+        "95% tells how often this way of working comes out right."
+      ],
+      "explain": "We tried it on all 1,000 surveys, with a quick interval: mean ± 1.96 × spread of the 100 homes / √100. 934 of them held the truth, near the 950 that were promised. You never know if yours is one of the unlucky ones, only that they are few."
+    },
+    {
+      "id": "road",
+      "kind": "variable",
+      "part": "unfair",
+      "title": "Only near the road",
+      "ask": "`road_picks` is like `picks`, but only homes within 200 metres of the main road were drawn. For the first 25, 100 and 400 of each row, find the 1,000 means. Make the table `road` with the columns homes, off (the average of the 1,000 means, minus `truth`) and spread (their standard deviation). So off is above 0 where the surveys say too much. Do not round.",
+      "name": "road",
+      "starter": "",
+      "solution": "rows = []\nfor n in [25, 100, 400]:\n    m = spend[road_picks[:, :n]].mean(axis=1)\n    rows.append({\"homes\": n, \"off\": m.mean() - truth, \"spread\": m.std()})\nroad = pd.DataFrame(rows)",
+      "wrong": [
+        {
+          "id": "the-fair-ones",
+          "why": "The fair surveys of the whole town again, in place of those near the road",
+          "source": "rows = []\nfor n in [25, 100, 400]:\n    m = spend[picks[:, :n]].mean(axis=1)\n    rows.append({\"homes\": n, \"off\": m.mean() - truth, \"spread\": m.std()})\nroad = pd.DataFrame(rows)",
+          "caught": "shown"
+        },
+        {
+          "id": "not-off",
+          "why": "The average of the means itself, not how far it is from the truth",
+          "source": "rows = []\nfor n in [25, 100, 400]:\n    m = spend[road_picks[:, :n]].mean(axis=1)\n    rows.append({\"homes\": n, \"off\": m.mean(), \"spread\": m.std()})\nroad = pd.DataFrame(rows)",
+          "caught": "shown"
+        },
+        {
+          "id": "truth-by-hand",
+          "why": "The truth of this town typed in: another town has its own",
+          "source": "rows = []\nfor n in [25, 100, 400]:\n    m = spend[road_picks[:, :n]].mean(axis=1)\n    rows.append({\"homes\": n, \"off\": m.mean() - 7639.35, \"spread\": m.std()})\nroad = pd.DataFrame(rows)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "For each size you need the 1,000 means once, and then two numbers from them.",
+        "The means come as before, with `road_picks` in place of `picks`.",
+        "Off is `m.mean() - truth` if m holds the means. Its spread is `m.std()`."
+      ],
+      "explain": "The spread falls as before, from 797 to 170 rupees. But off stays near 1,600 at every size: of the 1,000 surveys of 400 homes, even the best is 1,114 too high. More homes near the road tell you more and more exactly about homes near the road. This is bias, and no size mends it.",
+      "order": "any",
+      "tolerance": 1
+    },
+    {
+      "id": "advice",
+      "kind": "choice",
+      "part": "unfair",
+      "title": "Which survey do you trust?",
+      "ask": "Two teams report to the council. Team A drew 100 homes by lot from the list of the whole town. Team B asked 400 homes near the main road. Both give a 95% interval. What do you tell the council?",
+      "options": [
+        "Trust B: four times the homes, and a narrower interval",
+        "Trust A: its interval is wider, but it is about the whole town",
+        "Take the average of the two, so that the errors go away",
+        "Trust neither: 100 homes are too few and 400 are not all"
+      ],
+      "correct": 1,
+      "nudge": "Compare `spread` for 100 homes with `road` for 400. Which of the two is the larger trouble: spread, or off?",
+      "hints": [
+        "An interval knows only about chance. Does it know how the homes were chosen?",
+        "How far is B from the truth on average? Look at the last row of `road`.",
+        "Think of what more homes can mend, and what they cannot."
+      ],
+      "explain": "About two of three surveys like A's are within 360 rupees of the truth, some above it and some below. Its interval says so. B is about 1,600 too high on average. It is too high every time, and its narrow interval looks sure of it. So ask first how a sample was chosen, and only then how large it is."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch gharon se poochhein",
+      "skill": "Sample aur bootstrap",
+      "summary": "Ek sheher jiske har ghar ka kharch pata hai. Sirf kuch se poochhein, hazaar baar, aur dekhein ki sample par kitna bharosa karein.",
+      "learn": [
+        "Naapna ki sample ka mean kitna hilta hai",
+        "Ek hi sample se, bootstrap se, 95% interval banana",
+        "Chhote sample aur galat chune sample me farak karna"
+      ],
+      "data": [
+        {
+          "file": "homes.csv",
+          "note": "Isi lab ke liye banaya gaya. Sheher aur uske ghar asli nahi.",
+          "columns": [
+            {
+              "name": "home",
+              "what": "Ghar ka number, 1 se"
+            },
+            {
+              "name": "ward",
+              "what": "Sheher ka hissa"
+            },
+            {
+              "name": "road_m",
+              "what": "Main road se kitni door, metre me"
+            },
+            {
+              "name": "people",
+              "what": "Kitne log rehte hain"
+            },
+            {
+              "name": "spend",
+              "what": "Mahine me khaane aur ghar ki cheezon par kharch, rupaye me"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "town",
+          "title": "Poora sheher",
+          "line": "Asal me ye table kabhi nahi milti: har ghar se poochhna bahut mehnga hai. Yahan ye hamare paas hai, isliye is baar dekh sakte hain ki sample kitna sahi hota hai."
+        },
+        {
+          "id": "sample",
+          "title": "Ek hazaar survey",
+          "line": "Ghar hum chunte hain. Ek tay number, 7, se shuru karne par har computer wahi ghar chunta hai, taaki aapke aur hamare jawab ek jaise aayein."
+        },
+        {
+          "id": "boot",
+          "title": "Aapke paas ek hi survey hai",
+          "line": "Asal me ek survey hota hai, hazaar nahi. Bootstrap usi ek se phailaav nikaalta hai: usme se baar baar chunein, aur ek ghar ek se zyada baar bhi aa sakta hai."
+        },
+        {
+          "id": "unfair",
+          "title": "Aasan ghar",
+          "line": "Garmi hai, aur main road ke paas ke gharon tak pahunchna aasan hai. Agar team sirf wahin poochhe to?"
+        }
+      ],
+      "activities": [
+        {
+          "id": "truth",
+          "title": "Sahi jawab",
+          "ask": "Is sheher ka ek ghar mahine me kitna kharch karta hai, saare gharon ka average? Is ek number ka naam `truth` dein. Aage ke steps me ye kaam aayega. Round na karein.",
+          "hints": [
+            "Ye ek column ka mean hai.",
+            "Use saari rows par lein, ward ward karke nahi.",
+            "Column ke paas `.mean()` hai."
+          ],
+          "explain": "Mean 7,639 rupaye hai. Neeche ka har survey isi number ka andaza lagata hai. Wards ek jaise nahi hain, Bazaar me 9,701 aur Old Fields me 6,283, isliye farak padega ki kin gharon se poochha gaya."
+        },
+        {
+          "id": "one",
+          "title": "Pehla survey",
+          "ask": "`picks` ki row 0 pehla survey hai. 100 gharon ka survey apni row ke pehle 100 number leta hai. Ye `homes` ke row number hain, 0 se gine hue. Wahi rows, saare columns ke saath, usi kram me laayein, aur table ka naam `one` dein.",
+          "hints": [
+            "Pehle `picks` se 100 number nikaalein: kaun si row, aur uska kaun sa hissa?",
+            "`picks[0, :100]` wahi hissa hai. Ab isse rows lein.",
+            "`iloc` rows ko unki jagah se leta hai, aur jagahon ka poora array bhi le leta hai."
+          ],
+          "explain": "In 100 gharon ka mean 7,706 rupaye hai, truth se sirf 67 zyada. Ye kismat thi, aage dikhega. `homes.head(100)` se 9,465 aata, kyunki file ward ward karke chalti hai aur Bazaar ki dukaanon se shuru hoti hai."
+        },
+        {
+          "id": "means",
+          "title": "Ek hazaar jawab",
+          "ask": "Ab yahi har survey ke liye karein: `picks` ki har row ke pehle 100 ghar lein aur unke spend ka mean nikaalein. 1-D NumPy array ka naam `means` dein: 1,000 number, rows ke kram me. Round na karein.",
+          "hints": [
+            "`spend` saare gharon ka array hai. Use row number dein, to wo un gharon ka kharch lautata hai.",
+            "Ye row numbers ke 2-D array ke saath bhi chalta hai: tab `spend[...]` ki shape wahi hoti hai.",
+            "Ek row ek survey hai, isliye mean row ke saath saath chalega. Wo kaun sa axis hai?"
+          ],
+          "explain": "Sabse kam wala survey 6,572 kehta hai aur sabse zyada wala 8,988, jabki sheher wahi raha. Badle sirf wo ghar jinse poochha gaya. Means truth ke aas paas jama hote hain: sample bilkul sahi kam hi hota hai, par wo ek taraf jhuka hua nahi hota."
+        },
+        {
+          "id": "close",
+          "title": "Kitne paas aate hain?",
+          "ask": "`means` ke 1,000 surveys me se kitne `truth` se 200 rupaye se kam door hain, upar ya neeche? Jo theek 200 door ho use na ginein.",
+          "nudge": "Dono taraf ginein: survey kam bhi ho sakta hai aur zyada bhi. Bina sign ke doori dekhein.",
+          "hints": [
+            "Truth se survey ki doori ek minus hai. Yahan uske sign se matlab nahi.",
+            "`np.abs` sign hata deta hai.",
+            "`np.abs(...) < 200` har survey ke liye True ya False hai. Sum se True gine jaate hain."
+          ],
+          "explain": "1,000 me se sirf 418. 100 gharon ke aadhe se zyada survey 200 rupaye ya usse zyada chook jaate hain, jabki har ek imaandaari se chuna gaya tha. Isliye survey ko kabhi sirf ek number nahi dena chahiye: ye bhi batana chahiye ki wo kitna galat ho sakta hai."
+        },
+        {
+          "id": "spread",
+          "title": "Chhota, beech ka, bada",
+          "ask": "1,000 survey har row ke pehle 25, pehle 100 aur poore 400 gharon ke saath karein. Har size ke liye 1,000 means ka standard deviation nikaalein. Ye naapta hai ki wo apne average ke aas paas kitne phaile hain. `spread` table banayein, columns homes (25, 100, 400) aur spread, isi kram me. NumPy ka `std` ho ya pandas ka, dono chalenge. Round na karein.",
+          "hints": [
+            "100 gharon ke liye `means` banane wali line aapke paas hai. Sirf number badalta hai.",
+            "Har size se 1,000 means milte hain, aur `.std()` unka ek number bana deta hai.",
+            "`[25, 100, 400]` par loop chalayein, teeno number ek list me rakhein, aur dono list `pd.DataFrame({...})` me daalein."
+          ],
+          "explain": "Phailaav 698, phir 359, phir 175 rupaye hai: ghar 4 guna, phailaav aadha. Means ke is phailaav ko standard error kehte hain: teen me se kareeb do survey truth se ek phailaav ke andar hote hain. Iska chhota raasta bhi hai: gharon ka phailaav, 3,641, divided by poochhe gaye gharon ki ginti ka square root. 100 gharon ke liye ye 364 hai."
+        },
+        {
+          "id": "third",
+          "title": "Iski keemat kya hai?",
+          "ask": "100 gharon ke surveys ka spread kareeb 360 rupaye hai. Council iska ek tihai chahti hai, kareeb 120. Kareeb kitne gharon se poochhna hoga?",
+          "options": [
+            "150",
+            "300",
+            "900",
+            "3,000"
+          ],
+          "nudge": "`spread` me phailaav aadha karne ke liye kitne guna ghar lage the?",
+          "hints": [
+            "`spread` phir se dekhein: 100 se 400 ghar hue to bagal wale number ka kya hua?",
+            "Phailaav gharon ki ginti ke square root ke saath ghatta hai.",
+            "Aadhe ke liye 2 × 2 guna ghar chahiye. Ek tihai ke liye?"
+          ],
+          "explain": "Ek tihai phailaav ke liye 3 × 3 = 9 guna ghar chahiye. Pehle ghar bahut kuch sikhate hain, baad wale kam se kam. Isiliye zyada survey ek size par ruk jaate hain: thoda aur sahi hone ke liye bahut zyada ghar jaana padta hai."
+        },
+        {
+          "id": "again-means",
+          "title": "Apne hi sample se chunein",
+          "ask": "Sheher ko bhool jaayein: aapke paas sirf `one` hai, 100 gharon ke saath. `again` ki har row me `one` ki 100 jagah hain, 0 se gini hui. Har row ka mean spend nikaalein. 2,000 means ke 1-D NumPy array ka naam `boot` dein. Round na karein.",
+          "hints": [
+            "Ye wahi step hai jo `means` me tha. Bas jis array me dekhna hai wo doosra hai.",
+            "Pehle 100 values ka array banayein: `one[\"spend\"].to_numpy()`.",
+            "Us array me square brackets ke beech `again` daalein to 2,000 rows milti hain. Phir har row ke saath mean."
+          ],
+          "explain": "`boot` ka phailaav 380 rupaye hai. Hazaar asli surveys ne 359 diya tha, aur ye 100 gharon ke ek hi survey se nikla. Baat ye hai: sample sheher ki jagah khada hai, isliye usme se chunna dikhata hai ki sample kitna hilta hai. Ghar dohrane chahiye, warna har baar wahi 100 ghar aate."
+        },
+        {
+          "id": "interval",
+          "title": "Yahan se wahan tak",
+          "ask": "Wo do number nikaalein jinke beech `boot` ka beech wala 95% aata hai, `np.quantile` ya `np.percentile` se, `method` chune bina. Dono taraf barabar hissa chhodein. 1-D array ka naam `interval` dein: chhota number pehle, phir bada. Round na karein.",
+          "hints": [
+            "Beech me 95% ho to 5% bahar rehta hai. Ye dono taraf ka milakar hai.",
+            "To baayein se kitna kategaa, aur daayein se kitna?",
+            "`np.quantile` 0 se 1 tak ke hisson ki list leta hai, aur `np.percentile` wahi 0 se 100 tak."
+          ],
+          "explain": "6,960 se 8,436 rupaye. 100 gharon ke ek survey se sheher ke baare me imaandaari se itna hi keh sakte hain. Truth, 7,639, iske andar hai. Report me dono sire dene chahiye, sirf 7,706 nahi."
+        },
+        {
+          "id": "meaning",
+          "title": "95% kya kehta hai?",
+          "ask": "Aapki report is interval ko 95% interval kehti hai. Iske neeche kaun sa vaakya likh sakte hain?",
+          "options": [
+            "95% ghar in do numbers ke beech kharch karte hain",
+            "Survey baar baar ho, to 100 me se kareeb 95 aise intervals me asli mean hoga",
+            "Agle survey ka mean 100 me se 95 baar iske andar hoga",
+            "Sheher ke 95% gharon se poochha gaya"
+          ],
+          "nudge": "Interval sheher ke mean ke baare me hai. Aur sochein ki kal koi doosri team jaaye to kya badlega.",
+          "hints": [
+            "Kai ghar 4,000 ya 12,000 kharch karte hain. Kya wo interval ke andar hain?",
+            "Truth apni jagah khada hai. Ek survey se doosre tak jo hilta hai, wo interval hai.",
+            "95% batata hai ki kaam ka ye tareeka kitni baar sahi nikalta hai."
+          ],
+          "explain": "Humne saare 1,000 surveys par ise aazmaya, ek jaldi wale interval se: mean ± 1.96 × 100 gharon ka phailaav / √100. 934 me truth tha, 950 ke waade ke paas. Aapka interval un badkismat walon me hai ya nahi, ye kabhi pata nahi chalta, bas itna ki wo kam hote hain."
+        },
+        {
+          "id": "road",
+          "title": "Sirf road ke paas",
+          "ask": "`road_picks`, `picks` jaisa hi hai, par usme sirf main road se 200 metre tak ke ghar chune gaye. Har row ke pehle 25, 100 aur 400 ke liye 1,000 means nikaalein. `road` table banayein, columns homes, off (1,000 means ka average, minus `truth`) aur spread (unka standard deviation). Yaani survey zyada batayein to off 0 se upar hai. Round na karein.",
+          "hints": [
+            "Har size ke liye 1,000 means ek baar chahiye, phir unse do number.",
+            "Means pehle ki tarah aate hain, bas `picks` ki jagah `road_picks`.",
+            "m me means hon to off hai `m.mean() - truth`. Phailaav `m.std()` hai."
+          ],
+          "explain": "Phailaav pehle ki tarah ghatta hai, 797 se 170 rupaye. Par off har size par 1,600 ke paas hi rehta hai: 400 gharon ke 1,000 surveys me sabse achha bhi 1,114 zyada batata hai. Road ke paas ke zyada ghar aapko road ke paas ke gharon ke baare me hi aur pakka batate hain. Ise bias kehte hain, aur koi size ise theek nahi karta."
+        },
+        {
+          "id": "advice",
+          "title": "Kis survey par bharosa karein?",
+          "ask": "Do teams council ko report deti hain. Team A ne poore sheher ki list se 100 ghar lottery se nikaale. Team B ne main road ke paas ke 400 gharon se poochha. Dono 95% interval deti hain. Aap council se kya kahenge?",
+          "options": [
+            "B par bharosa karein: chaar guna ghar, aur chhota interval",
+            "A par bharosa karein: uska interval chauda hai, par wo poore sheher ke baare me hai",
+            "Dono ka average le lein, taaki galtiyan mit jaayein",
+            "Kisi par nahi: 100 ghar kam hain aur 400 bhi saare nahi"
+          ],
+          "nudge": "100 gharon ka `spread` aur 400 ka `road` milayein. Dono me badi musibat kaun si hai: spread ya off?",
+          "hints": [
+            "Interval sirf kismat ke baare me jaanta hai. Kya use pata hai ki ghar kaise chune gaye?",
+            "B average me truth se kitni door hai? `road` ki aakhri row dekhein.",
+            "Sochein ki zyada ghar kya theek kar sakte hain, aur kya nahi."
+          ],
+          "explain": "A jaise teen me se kareeb do survey truth se 360 rupaye ke andar hote hain, kabhi upar kabhi neeche, aur uska interval ye bata deta hai. B average me kareeb 1,600 zyada batati hai, aur har baar zyada hi, aur uska chhota interval us par pakka lagta hai. Isliye pehle poochhein ki sample kaise chuna gaya, aur uske baad hi ki wo kitna bada hai."
+        }
+      ]
+    }
+  }
+}

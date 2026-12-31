@@ -1,6 +1,6 @@
 # Data Labs: browser me notebook, kadam-kadam project (plan, 29 Dec 2026)
 
-**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. **DL2 (activities, judge par jaanch, account me save) bhi ban gaya**, 29 Dec: owner ne kaha "DL2 shuru karo" ([#234](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/234)); `main` me hai, aur pehla lab 30 Dec ko staging par import hua. **DL3 (pilot)**, 30 Dec: owner ne kaha "DL3 shuru karo". Do lab aur aur "kahan atke" ka page ban gaye; teeno lab 30 Dec se staging par live hain; baaki: 5 asli learner. Tracker row 198.
+**Status: DL0 (mock) ban gaya**, 29 Dec 2026 ([mock-v7](mock-v7/README.md), page `#labs`). **DL1 (notebook) product me ban gaya**, 29 Dec: owner ne kaha "Notebook shuru karo". Screen "Labs" har site par band hai, jab tak staff Learn settings me on na kare. **DL2 (activities, judge par jaanch, account me save) bhi ban gaya**, 29 Dec: owner ne kaha "DL2 shuru karo" ([#234](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/234)); `main` me hai, aur pehla lab 30 Dec ko staging par import hua. **DL3 (pilot)**, 30 Dec: owner ne kaha "DL3 shuru karo". Do lab aur aur "kahan atke" ka page ban gaye; teeno lab 30 Dec se staging par live hain; baaki: 5 asli learner. **DL4 (catalogue aur 27 naye lab)**, owner ne kaha "DL4 shuru karo" ([#252](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/252)): 31 Dec se kul 30 lab staging par live. Tracker row 198.
 
 Owner ne DataWars ke 4 screenshot diye (dashboard, project, notebook, track ka popup) aur poochha: kya aise lab hamare
 platform par ban sakte hain, aur kya iska plan maujooda plan me jud sakta hai. **Dono ka jawab haan.** Labs ka bada plan
@@ -18,7 +18,7 @@ uska pehla banne layak tukda hai: LV-K3 (notebook) aur LV-K5 (guided lab engine)
 | "Check Activity": variable jaancho | Judge, jisme NumPy aur pandas pehle se hain | **Variable ki jaanch** (§3) |
 | Number likho, ya MCQ | MCQ ka jawab server par jaancha jaata hai | Number wala jawab |
 | "Continue where you left", streak, badges | Bana hua | Lab ka kaam inme gine |
-| Datasets aur Playgrounds page | Kuch nahi | Baad me (DL4) |
+| Datasets aur Playgrounds page | Tables ka page (`/labs/tables`) aur free notebook | DL4 me bana |
 
 ## 2. Notebook kahan chalega
 
@@ -104,6 +104,37 @@ Har lab me: English aur Hinglish, 3 hint, sahi hal, aur 3–4 aam galat hal jo f
 **DataWars se kuch nahi lenge:** na text, na project, na chitra, na dataset. Unka FIFA data bhi nahi, uska licence saaf nahi. Data hamara
 banaya hua, ya khule licence ka; har dataset ke saath uska licence likha ho.
 
+## 4a. Catalogue (DL4)
+
+Track = ek vishay, ek level, do ya teen lab. Tracks ki list `packages/core/src/lab.ts` ke `LAB_TRACKS` me hai; har lab apna `track` aur
+`skill` batata hai (`docs/content/LAB.md`). Jis track me koi lab live nahi, wo page par nahi dikhta, isliye page kabhi khaali vaada nahi karta.
+
+| Vishay | Level: track | Lab |
+|---|---|---|
+| pandas | Start: First look at a table | Library loans |
+| | Basic: Questions to a table | Mandi prices, Chai stalls, Hostel complaints |
+| | Medium: Clean a messy table | Tiffin orders, Power meters |
+| | Medium: Dates and time | Metro rides, City air |
+| | Hard: Join many tables | Results from three tables, Rain gauges |
+| SQL | Basic: Ask a table questions | Phone recharges, Blood camps |
+| | Medium: SQL and pandas together | City cycles, Movie tickets |
+| | Hard: Windows and ranks | Street cricket, Kirana ledger |
+| | Expert: Hard questions of a business | Gym visits, From install to first order |
+| NumPy | Basic: Arrays instead of loops | Attendance grid, Auto fares |
+| | Medium: Work on whole grids | A small photo, Riders and orders |
+| | Hard: Simulate and solve | The ticket counter, Solar roof |
+| Statistics | Basic: Mean, spread, surprise | How long a parcel takes, One-kilo packs |
+| | Medium: From a few to all | Sleep and marks, Ask a few homes |
+| | Hard: Did the change work? | Two sign-up pages, Two coaching centres |
+
+- **Labs** (`/labs`): sabse upar agla lab (jo adhura hai, warna sabse aasan jo nahi hua), phir vishay × level ka grid, phir free notebook. Track dabane par
+  popup: har lab kya sikhata hai, kitna hua, aur seedha link.
+- **Tables** (`/labs/tables`): har lab ki table, uske columns, kahan se aayi, download, aur us par bana lab. Chhupi hui doosri table kahin nahi dikhti.
+- Learner ki doosri (free) table upload karna is tukde me nahi hai.
+- **Lab kaise bane:** har lab ki table hamare program se (`docs/content/tools/lab_*.py`), kahani aur galat jawab hamare. Likhne wale ke alawa kisi aur ne har naya
+  lab bina jawab dekhe do tareeke se hal kiya. Isse pata chala: ek sahi jawab galat maana ja raha tha (khaali complaints ki ginti), kai sawaal round karne par
+  chup the, aur ek hint galat number par le jaata tha. Teeno theek hue, aur niyam `docs/content/LAB.md` me hain.
+
 ## 5. Kram
 
 | Tukda | Kya | Done kab |
@@ -112,7 +143,7 @@ banaya hua, ya khule licence ka; har dataset ke saath uska licence likha ho.
 | **DL1 Notebook** ✅ | Frame, cells, table aur chart ka output, Stop, apne aap save (abhi isi device par; account me DL2 ke saath) | Chrome, Firefox, Safari me; laptop aur saste phone par size, samay aur memory naape; contest ke page ke headers na badlein |
 | **DL2 Lab engine** ✅ | Lab ka format, activity list, variable / number / MCQ ki jaanch, hint, progress | Khaali starter fail, sahi hal pass, har galat hal pakda jaaye; data export aur delete me lab bhi |
 | **DL3 Pilot** 🟡 | 3 lab, 31 activity: pandas filter ("Mandi prices"), pandas saaf karna ("Tiffin orders"), SQL + pandas ("City cycles"). Console → Content → Labs → "Where learners stop" | Staging par live; 5 learner poora karein; kahan atke ye dikhe |
-| **DL4 Catalogue** | Grid, track popup, datasets page; NumPy, pandas, SQL, statistics ke 30 lab | Grid me wahi dikhe jo sach me bana hai |
+| **DL4 Catalogue** ✅ | Grid, track popup, tables page (§4a); 30 lab, 317 activity: pandas 10, SQL 8, NumPy 6, statistics 6 | Tests ke saath; 31 Dec se staging par 30 lab live ([import](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/52880773618)) |
 | **DL5 ML labs** | scikit-learn aur matplotlib judge par, bade dataset ki file, score board | ML ke M4–M6 ke stage project lab ban jaayein |
 
 DL2 ka engine sirf data ke liye nahi: Build Labs ke E1 projects (apna shell, HTTP server) aur web ke guided labs isi par chalenge.

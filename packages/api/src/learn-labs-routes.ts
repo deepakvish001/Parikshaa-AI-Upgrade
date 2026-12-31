@@ -20,6 +20,8 @@ const card = z.object({
   level: z.enum(["L0", "L1", "L2", "L3", "L4"]),
   minutes: z.number().int(),
   activities: z.number().int(),
+  track: z.string().nullable().describe("Its place in the catalogue (core LAB_TRACKS); null for one published before there were tracks."),
+  skill: z.string().nullable().describe("What of its track it is there for."),
   done: z.number().int().nullable().describe("My activities that are right; null before I began, and signed out."),
 });
 const step = z.object({
@@ -31,10 +33,11 @@ const step = z.object({
   explain: z.string().nullable(),
   answer: z.object({ source: z.string().nullable(), number: z.number().nullable(), choice: z.number().int().nullable() }).nullable().describe("Null until mine is right, or I have opened it."),
 });
+const table = z.object({ file: z.string(), rows: z.number().int(), bytes: z.number().int(), columns: z.array(z.object({ name: z.string(), what: z.string() })).readonly(), note: z.string() });
 const page = card.extend({
   version: z.number().int(),
   learn: z.array(z.string()).readonly(),
-  data: z.array(z.object({ file: z.string(), rows: z.number().int(), bytes: z.number().int(), columns: z.array(z.object({ name: z.string(), what: z.string() })).readonly(), note: z.string() })).readonly(),
+  data: z.array(table).readonly(),
   parts: z.array(z.object({ id: z.string(), title: z.string(), line: z.string(), cells: z.array(z.union([z.object({ activity: z.string() }), z.object({ id: z.string(), source: z.string(), first: z.boolean().optional() })])).readonly() })).readonly(),
   list: z.array(z.object({ id: z.string(), part: z.string(), kind: z.enum(["variable", "number", "choice"]), title: z.string(), ask: z.string(), name: z.string().nullable(), starter: z.string(), options: z.array(z.string()).readonly(), hints: z.number().int() })).readonly(),
   work: z.object({ cells: z.array(cell).readonly(), saves: z.number().int(), steps: z.array(step).readonly(), finishedAt: z.string().nullable() }).nullable(),
@@ -99,6 +102,15 @@ export function registerLearnLabsRoutes(routes: LaneRoutes, deps: LaneRouteDeps,
       const site = await siteOf(request, reply);
       if (site === null) return;
       return mine(reply).send(await lane.list(site, await guards.visitor(site, request), request.query.textLang));
+    },
+  );
+  routes.get(
+    "/practice/:site/lab-tables",
+    { schema: { ...schema("The labs' tables", "Each table of the labs on the list: its columns, its size, where it comes from. Its file is at `/labs/:lab/files/:file`.", { 200: z.object({ tables: z.array(table.extend({ lab: z.string(), title: z.string(), textLanguage: card.shape.textLanguage, subject: card.shape.subject, version: z.number().int() })).readonly() }) }), security: LANE_OPEN, params: laneSite, querystring: reading } },
+    async (request, reply) => {
+      const site = await siteOf(request, reply);
+      if (site === null) return;
+      return mine(reply).send(await lane.tables(site, request.query.textLang));
     },
   );
   routes.get(

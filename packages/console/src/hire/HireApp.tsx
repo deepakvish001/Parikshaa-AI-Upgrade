@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent, type ReactNode } from "react";
+import { fault } from "@parikshaa/brand/faults";
 import type { ConsoleClient, WhoAmI } from "../api.ts";
 import { HireApi } from "./hire-api.ts";
 import { Ask, Btn, HireContext, Loading, None, To, useShown, type Hire } from "./hire-kit.tsx";
@@ -200,6 +201,9 @@ class Broken extends Component<{ readonly children: ReactNode }, { readonly brok
   override state = { broken: false };
   static getDerivedStateFromError() {
     return { broken: true };
+  }
+  override componentDidCatch(error: unknown) {
+    fault(error);
   }
   override render() {
     if (!this.state.broken) return this.props.children;

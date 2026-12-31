@@ -27,6 +27,16 @@ const longDay = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long"
 const hasCode = (body: string) => /^ {0,3}(?:`{3}|~{3})/m.test(body);
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36).padStart(2, "0")).join("");
 const elementOf = (id: string) => `post-${id}`;
+/**
+ * The focus to a post once it is on the page, looked for a second at most. The read that brings it has come by then, but
+ * React may draw it a frame or more later: looked for once, the focus was now and then left on nothing.
+ */
+const focusWhenDrawn = (id: string, frames = 60): void =>
+  void requestAnimationFrame(() => {
+    const post = document.getElementById(elementOf(id));
+    if (post !== null) post.focus();
+    else if (frames > 1) focusWhenDrawn(id, frames - 1);
+  });
 
 const Heart = icon("heart", <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />);
 const Reply = icon(
@@ -622,7 +632,7 @@ function Composer({
       await changed();
       onDone?.();
       // Drawn by the read above: the new post, or the changed one.
-      requestAnimationFrame(() => document.getElementById(elementOf(post.id))?.focus());
+      focusWhenDrawn(post.id);
     },
   });
   const empty = text.trim().length < 2;

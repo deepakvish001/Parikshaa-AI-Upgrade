@@ -23,8 +23,22 @@ beforeAll(async () => {
   options = { workRoot: await mkdtemp(join(tmpdir(), "runner-test-")), slot: isRoot ? { uid: 61001, gid: 61001 } : null };
 });
 
-/** What no two runs of a program share: how long, how much memory, where a flood was cut, its directory's name, a process's number. */
-const settled = (r: RunResult) => (r.compiled ? { ...r, tests: r.tests.map(({ id: _i, timeMs: _t, memoryKb, ...t }) => ({ ...t, measured: memoryKb !== null, stdout: t.status === "output_limit" ? "" : same(t.stdout), stderr: same(t.stderr) })) } : { ...r, compileOutput: same(r.compileOutput) });
+/**
+ * What no two runs of a program share: how long, how much memory, where a flood was cut, its directory's name, a process's
+ * number. And which of the two time limits stopped it: a program with several threads comes to the processor's and the
+ * clock's within a moment of each other, and a busy machine decides (CI, 31 Dec 2026). Either is "time_limit"; only the
+ * first leaves a line that says so, and its memory measured.
+ */
+const settled = (r: RunResult) =>
+  r.compiled
+    ? {
+        ...r,
+        tests: r.tests.map(({ id: _i, timeMs: _t, memoryKb, ...t }) => {
+          const late = t.status === "time_limit";
+          return { ...t, measured: late || memoryKb !== null, stdout: t.status === "output_limit" ? "" : same(t.stdout), stderr: same(late ? t.stderr.replace(/Stopped at the processor-time limit of \d+ s \(\w+\)\.\n?/, "") : t.stderr) };
+        }),
+      }
+    : { ...r, compileOutput: same(r.compileOutput) };
 // Node's own account of a heap that filled up, its collections and its stack, is another each time.
 const same = (text: string) => text.replace(/<--- Last few GCs --->[^]*(?=\nKilled by)/, "(node's trace)").replaceAll(/run-\w+/g, "run-x").replaceAll(/\b(pid|PID|process) ?\d+/g, "$1 N");
 
@@ -46,6 +60,17 @@ async function execute(request: RunRequest, where: SandboxOptions): Promise<RunR
   for (const t of together.tests) expect(settled({ compiled: true, tests: [t] as readonly TestResult[] })).toEqual(settled({ compiled: true, tests: apart.tests }));
   return { ...apart, tests: [together.tests[1]!] };
 }
+
+describe("what two runs of one program are held to", () => {
+  const one = (test: Partial<TestResult>): RunResult => ({ compiled: true, tests: [{ id: "t", status: "time_limit", stdout: "", stderr: "", timeMs: 6000, memoryKb: null, ...test } as TestResult] });
+  it("either time limit is the same verdict; what the program itself said, and any other verdict, still has to agree", () => {
+    const atTheProcessors = { timeMs: 5900, memoryKb: 3000, stderr: "Stopped at the processor-time limit of 7 s (SIGKILL).\n" };
+    expect(settled(one(atTheProcessors))).toEqual(settled(one({})));
+    expect(settled(one({ ...atTheProcessors, stderr: `half way\n${atTheProcessors.stderr}` }))).not.toEqual(settled(one({})));
+    expect(settled(one({ status: "runtime_error", memoryKb: 3000 }))).not.toEqual(settled(one({})));
+    expect(settled(one({ status: "passed", memoryKb: 3000 }))).not.toEqual(settled(one({ status: "passed" })));
+  });
+});
 
 const sumTests = [
   { id: "t1", input: "2 3\n", expected: "5\n" },

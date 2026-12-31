@@ -1,0 +1,656 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-city-air",
+  "version": 1,
+  "title": "City air",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "pandas",
+      "time-series",
+      "rolling",
+      "missing-data",
+      "resample"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "track": "pandas-time",
+  "skill": "Moving averages and gaps",
+  "minutes": 50,
+  "summary": "Fine dust in the air at four monitors, read every 3 hours through a winter. Some readings are missing, and the gaps can fool you.",
+  "learn": [
+    "Tell an empty value from a row that is not there",
+    "Smooth a noisy line with a moving average, one group at a time",
+    "Compare places fairly when each has other gaps"
+  ],
+  "data": [
+    {
+      "file": "air.csv",
+      "rows": 4568,
+      "columns": [
+        {
+          "name": "time",
+          "what": "When it was read, every 3 hours"
+        },
+        {
+          "name": "monitor",
+          "what": "Name of the place"
+        },
+        {
+          "name": "pm25",
+          "what": "PM2.5, the finest dust in the air, in micrograms per cubic metre. Some are empty"
+        }
+      ],
+      "note": "Made for this lab. The city, its monitors and their readings are not real.",
+      "content": {
+        "$file": "air.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "gaps",
+      "title": "Two kinds of gaps",
+      "line": "A sensor that stands still sends a row with nothing in it. A power cut sends no row at all.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nair = pd.read_csv(\"air.csv\", parse_dates=[\"time\"])\nair.head(8)",
+          "first": true
+        },
+        {
+          "id": "info",
+          "source": "air.info()",
+          "first": true
+        },
+        {
+          "activity": "counts"
+        }
+      ]
+    },
+    {
+      "id": "one",
+      "title": "One monitor",
+      "line": "Begin with Mill Road alone. First give it a row for every time, then smooth the line.",
+      "cells": [
+        {
+          "activity": "mill"
+        },
+        {
+          "activity": "smooth"
+        },
+        {
+          "id": "line",
+          "source": "ax = mill.plot(figsize=(9, 4), color=\"lightgrey\", title=\"Mill Road: each reading, and the average of 24 hours\")\nsmooth.plot(ax=ax, color=\"black\")"
+        },
+        {
+          "id": "runs",
+          "source": "# run goes up by 1 at each time that is not over 120, so it stays the same all through a stretch that is\nover = smooth > 120\nrun = (~over).cumsum()\npd.DataFrame({\"smooth\": smooth, \"over\": over, \"run\": run})[\"2025-10-31\":\"2025-11-01\"]"
+        }
+      ]
+    },
+    {
+      "id": "all",
+      "title": "All of them at once",
+      "line": "Now the same for every monitor. Take care that one monitor's readings never run into the next one's.",
+      "cells": [
+        {
+          "activity": "full"
+        },
+        {
+          "activity": "days"
+        },
+        {
+          "id": "lines",
+          "source": "ax = days.pivot(index=\"time\", columns=\"monitor\", values=\"day_mean\").plot(figsize=(9, 4), title=\"Average of the last 24 hours\")\nax.axhline(120, color=\"grey\", linestyle=\"--\")"
+        },
+        {
+          "activity": "drops"
+        }
+      ]
+    },
+    {
+      "id": "worst",
+      "title": "Where is the air worst?",
+      "line": "The city can put one air cleaner. It asks you which place needs it most.",
+      "cells": [
+        {
+          "id": "plain",
+          "source": "full.groupby(\"monitor\")[\"pm25\"].mean().sort_values(ascending=False)"
+        },
+        {
+          "activity": "fair"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "counts",
+      "kind": "variable",
+      "part": "gaps",
+      "title": "Rows and readings",
+      "ask": "Make a table `counts` with one row for each monitor. Columns: monitor, rows (how many rows it has) and readings (in how many of them pm25 is not empty).",
+      "name": "counts",
+      "starter": "",
+      "solution": "counts = air.groupby(\"monitor\")[\"pm25\"].agg([\"size\", \"count\"]).reset_index()\ncounts.columns = [\"monitor\", \"rows\", \"readings\"]",
+      "wrong": [
+        {
+          "id": "count-for-rows",
+          "why": "count leaves out the empty ones, so it is not the number of rows",
+          "source": "g = air.groupby(\"monitor\")[\"pm25\"]\ncounts = pd.DataFrame({\"rows\": g.count(), \"readings\": g.count()}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "size-for-readings",
+          "why": "size counts every row, also one with nothing in it",
+          "source": "g = air.groupby(\"monitor\")[\"pm25\"]\ncounts = pd.DataFrame({\"rows\": g.size(), \"readings\": g.size()}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "other-way-round",
+          "why": "The two numbers have changed places",
+          "source": "counts = air.groupby(\"monitor\")[\"pm25\"].agg([\"count\", \"size\"]).reset_index()\ncounts.columns = [\"monitor\", \"rows\", \"readings\"]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Group by monitor. pandas has two ways to count what is in a group.",
+        "One is `size`, the other `count`. One of them leaves out empty values.",
+        "`.agg([\"size\", \"count\"])` gives both. Then `reset_index()`, and set the three names of the columns."
+      ],
+      "explain": "`size` counts rows and `count` counts values that are there. Old Fort has 1,175 rows but only 1,129 readings: its sensor often stands still. Yet both numbers are silent about the times for which no row came.",
+      "order": "any"
+    },
+    {
+      "id": "gone",
+      "kind": "number",
+      "part": "gaps",
+      "title": "Rows that never came",
+      "ask": "A reading is due every 3 hours at every monitor, from the first time in `air` to the last one. How many rows are not in the table at all, for all monitors together?",
+      "answer": 232,
+      "tolerance": 0,
+      "solution": "times = pd.date_range(air[\"time\"].min(), air[\"time\"].max(), freq=\"3h\")\nlen(times) * air[\"monitor\"].nunique() - len(air)",
+      "nudge": "First find how many rows there should be: the number of times, multiplied by the number of monitors.",
+      "hints": [
+        "You cannot count what is not there. Count what should be there, and take away what is.",
+        "`pd.date_range(first, last, freq=\"3h\")` makes every time that is due.",
+        "Its length times the number of monitors is how many rows there should be. `len(air)` is how many came."
+      ],
+      "explain": "There should be 1,200 times for 4 monitors, so 4,800 rows, and only 4,568 came. `isna()` finds empty values but can never find these, because there is no row to look at. To see a missing row you need a list of what was due."
+    },
+    {
+      "id": "mill",
+      "kind": "variable",
+      "part": "one",
+      "title": "A row for every time",
+      "ask": "Make `mill`: the pm25 of Mill Road as a Series with the time as its label, one value for every 3 hours from its first row to its last. Where there was no row, the value is empty (NaN).",
+      "name": "mill",
+      "starter": "",
+      "solution": "mill = air[air[\"monitor\"] == \"Mill Road\"].set_index(\"time\")[\"pm25\"].asfreq(\"3h\")",
+      "wrong": [
+        {
+          "id": "gaps-hidden",
+          "why": "The times without a row are still not there: the Series jumps over them",
+          "source": "mill = air[air[\"monitor\"] == \"Mill Road\"].set_index(\"time\")[\"pm25\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "made-zero",
+          "why": "A lost reading is not clean air: 0 would pull every average down",
+          "source": "mill = air[air[\"monitor\"] == \"Mill Road\"].set_index(\"time\")[\"pm25\"].asfreq(\"3h\", fill_value=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "copied-on",
+          "why": "ffill puts the reading before in the gap, as if it had been measured",
+          "source": "mill = air[air[\"monitor\"] == \"Mill Road\"].set_index(\"time\")[\"pm25\"].asfreq(\"3h\", method=\"ffill\")",
+          "caught": "shown"
+        },
+        {
+          "id": "dates-by-hand",
+          "why": "The first and the last time written by hand: another winter has others",
+          "source": "mill = air[air[\"monitor\"] == \"Mill Road\"].set_index(\"time\")[\"pm25\"].reindex(pd.date_range(\"2025-09-01 00:00\", \"2026-01-28 21:00\", freq=\"3h\"))",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Three steps: keep the rows of Mill Road, make time the index, take pm25.",
+        "A Series with times as its index can be given a fixed step. Rows are then made for the times in between.",
+        "Look at `asfreq`. The step is written `\"3h\"`."
+      ],
+      "explain": "`asfreq(\"3h\")` puts in the 32 times that had no row and leaves them empty. Now both kinds of gaps look the same, NaN, and can be counted. NaN says we do not know. A 0 would say the air was perfectly clean.",
+      "labels": true,
+      "tolerance": 0.001
+    },
+    {
+      "id": "smooth",
+      "kind": "variable",
+      "part": "one",
+      "title": "The average of a day",
+      "ask": "Nights are usually worse than afternoons, so one reading says little. Make `smooth` from `mill`: at each time, the average of the last 8 readings (24 hours), this one included. Give it a value only if at least 6 of the 8 are there. Do not round.",
+      "name": "smooth",
+      "starter": "",
+      "solution": "smooth = mill.rolling(8, min_periods=6).mean()",
+      "wrong": [
+        {
+          "id": "all-eight",
+          "why": "Without min_periods all 8 must be there: one lost reading empties a whole day",
+          "source": "smooth = mill.rolling(8).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "one-is-enough",
+          "why": "With min_periods=1 one reading at night can stand for a whole day",
+          "source": "smooth = mill.rolling(8, min_periods=1).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "twenty-four-rows",
+          "why": "24 rows are 72 hours here, for there is one every 3 hours",
+          "source": "smooth = mill.rolling(24, min_periods=6).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "looks-ahead",
+          "why": "center=True puts the time in the middle, so half of the readings come from the future",
+          "source": "smooth = mill.rolling(8, min_periods=6, center=True).mean()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`rolling` moves a window along the Series and works on what is in it.",
+        "One row is 3 hours. How many rows make 24 hours?",
+        "`rolling` wants a full window unless `min_periods` tells it how many values are enough."
+      ],
+      "explain": "`rolling(8)` looks at this row and the 7 before it. Left alone it needs all 8, and then 373 of the 1,200 averages are empty because of only 54 lost readings. With `min_periods=6` only 12 are empty. The number is your choice: too small, and a day is judged by one bad night.",
+      "labels": true,
+      "tolerance": 0.001
+    },
+    {
+      "id": "longest",
+      "kind": "number",
+      "part": "one",
+      "title": "The longest bad stretch",
+      "ask": "Above 120 the air is called very poor. Run the cell above: all through a stretch over 120, run stays the same. The row just before the stretch has that run too, so count only the rows where over is True. For how many hours in a row was `smooth` over 120, in the longest stretch at Mill Road? Each row is 3 hours. An empty average ends a stretch.",
+      "answer": 540,
+      "tolerance": 0,
+      "solution": "int(over.groupby(run).sum().max()) * 3",
+      "nudge": "Count the True ones of each run, take the largest count, and then turn rows into hours.",
+      "hints": [
+        "Rows of one stretch have the same number in run. So a stretch is a group.",
+        "Group `over` by `run`. True counts as 1, so the sum of a group is how many rows of it are over the limit.",
+        "Take the `max()` of those sums. That is a number of rows, not yet of hours."
+      ],
+      "explain": "180 rows in a row are over the limit, which is 540 hours or more than 22 days. The trick is worth remembering: `cumsum` of the times that break a stretch gives each stretch its own number, and then a plain `groupby` can measure them."
+    },
+    {
+      "id": "full",
+      "kind": "variable",
+      "part": "all",
+      "title": "Every monitor, every time",
+      "ask": "Make the table `full`: for each monitor one row for every 3 hours, from the first time in `air` to the last, with no time left out. Columns: monitor, time, pm25, sorted by monitor and then by time. Where nothing came, pm25 is empty.",
+      "name": "full",
+      "starter": "",
+      "solution": "full = air.pivot(index=\"time\", columns=\"monitor\", values=\"pm25\").asfreq(\"3h\").unstack().reset_index(name=\"pm25\")",
+      "wrong": [
+        {
+          "id": "only-sorted",
+          "why": "The rows are in order, but the lost ones are still not there",
+          "source": "full = air.sort_values([\"monitor\", \"time\"])[[\"monitor\", \"time\", \"pm25\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "only-times-seen",
+          "why": "Without asfreq a time at which no monitor sent a row is left out",
+          "source": "full = air.pivot(index=\"time\", columns=\"monitor\", values=\"pm25\").unstack().reset_index(name=\"pm25\")",
+          "caught": "other"
+        },
+        {
+          "id": "gaps-dropped",
+          "why": "dropna throws out again the rows that were put in",
+          "source": "full = air.pivot(index=\"time\", columns=\"monitor\", values=\"pm25\").asfreq(\"3h\").unstack().reset_index(name=\"pm25\").dropna()",
+          "caught": "shown"
+        },
+        {
+          "id": "made-zero",
+          "why": "A lost reading is not clean air",
+          "source": "full = air.pivot(index=\"time\", columns=\"monitor\", values=\"pm25\").asfreq(\"3h\").unstack().reset_index(name=\"pm25\").fillna(0)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Turn the table so that each monitor is a column: `pivot`, with time as the index. Empty places appear by themselves.",
+        "If all monitors were off at the same time, that time is in no row. `asfreq(\"3h\")` works on a table too.",
+        "`unstack()` puts the columns under each other again and keeps the empty ones. Then `reset_index(name=\"pm25\")`."
+      ],
+      "explain": "4 monitors and 1,200 times make 4,800 rows, 232 of them new. A pivot shows a gap only if some other monitor sent a row at that time. When a power cut takes all of them, the time is gone from the pivot as well, and only `asfreq` brings it back.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "days",
+      "kind": "variable",
+      "part": "all",
+      "title": "Never across two monitors",
+      "ask": "Copy `full` to `days` and add the column day_mean: the same average as in `smooth` (last 8 readings, at least 6 of them there), for each monitor from its own readings only. Do not round.",
+      "name": "days",
+      "starter": "",
+      "solution": "days = full.copy()\ndays[\"day_mean\"] = days.groupby(\"monitor\")[\"pm25\"].transform(lambda s: s.rolling(8, min_periods=6).mean())",
+      "wrong": [
+        {
+          "id": "across-the-border",
+          "why": "The first averages of each monitor are made with the last readings of the one above it",
+          "source": "days = full.copy()\ndays[\"day_mean\"] = days[\"pm25\"].rolling(8, min_periods=6).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "not-moving",
+          "why": "One average for the whole winter, repeated in every row",
+          "source": "days = full.copy()\ndays[\"day_mean\"] = days.groupby(\"monitor\")[\"pm25\"].transform(\"mean\")",
+          "caught": "shown"
+        },
+        {
+          "id": "all-eight",
+          "why": "Without min_periods one lost reading empties 8 averages",
+          "source": "days = full.copy()\ndays[\"day_mean\"] = days.groupby(\"monitor\")[\"pm25\"].transform(lambda s: s.rolling(8).mean())",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "In `full` the monitors stand one under the other. A plain `rolling` does not know where one ends.",
+        "Make groups first, and roll inside each group.",
+        "`groupby(...)[\"pm25\"].transform(...)` gives one value for each row. Inside it, `lambda s:` can do to each group what you did to `mill`."
+      ],
+      "explain": "A plain `rolling` gives no error. It mixes the January nights of Bus Depot into the first September day of Lake Park, and shows 56 where the true average is 20. Only a few rows are wrong, so nobody sees it. Before `rolling`, `shift` or `diff` on a long table, always group.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "drops",
+      "kind": "variable",
+      "part": "all",
+      "title": "When the air clears",
+      "ask": "For each monitor, find the time of its largest drop: where pm25 fell the most from the reading 3 hours before. If either of the two readings is empty, that step does not count. Make a table `drops`, one row for each monitor, with the columns monitor, time and change (a negative number).",
+      "name": "drops",
+      "starter": "",
+      "solution": "step = full.copy()\nstep[\"change\"] = step.groupby(\"monitor\")[\"pm25\"].diff()\ndrops = step.loc[step.groupby(\"monitor\")[\"change\"].idxmin(), [\"monitor\", \"time\", \"change\"]]",
+      "wrong": [
+        {
+          "id": "across-the-border",
+          "why": "diff takes the last reading of one monitor from the first of the next, and that false drop wins",
+          "source": "step = full.copy()\nstep[\"change\"] = step[\"pm25\"].diff()\ndrops = step.loc[step.groupby(\"monitor\")[\"change\"].idxmin(), [\"monitor\", \"time\", \"change\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "over-the-gaps",
+          "why": "Made from air, where a gap is not seen: the row before may be days old",
+          "source": "step = air.dropna().sort_values([\"monitor\", \"time\"])\nstep[\"change\"] = step.groupby(\"monitor\")[\"pm25\"].diff()\ndrops = step.loc[step.groupby(\"monitor\")[\"change\"].idxmin(), [\"monitor\", \"time\", \"change\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "largest-rise",
+          "why": "idxmax finds the largest rise, not the largest drop",
+          "source": "step = full.copy()\nstep[\"change\"] = step.groupby(\"monitor\")[\"pm25\"].diff()\ndrops = step.loc[step.groupby(\"monitor\")[\"change\"].idxmax(), [\"monitor\", \"time\", \"change\"]]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`diff()` gives each value minus the one above it. In `full`, the row above is always 3 hours before.",
+        "The first row of a monitor has nothing above it that is its own. So group first, as you did for day_mean.",
+        "`idxmin()` on each group gives the label of the row with the smallest change. `loc` then brings those rows."
+      ],
+      "explain": "Every one of the four is at 12:00: the sun warms the ground, the air rises and takes the dust away. This works only on `full`. In `air`, the row before may be 11 days old, and Bus Depot would seem to clear by 148 in one step when it had only been off.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "fair",
+      "kind": "variable",
+      "part": "worst",
+      "title": "Only the times they share",
+      "ask": "Run the plain averages above. Now make `fair`: the average pm25 of each monitor, using only the times at which every monitor has a reading. A Series with the monitor as its label. Do not round.",
+      "name": "fair",
+      "starter": "",
+      "solution": "fair = full.pivot(index=\"time\", columns=\"monitor\", values=\"pm25\").dropna().mean()",
+      "wrong": [
+        {
+          "id": "each-its-own",
+          "why": "Each monitor is averaged over the times it has, and these are not the same times",
+          "source": "fair = full.groupby(\"monitor\")[\"pm25\"].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "empty-made-zero",
+          "why": "A lost reading counted as 0 makes the monitor with the most gaps look clean",
+          "source": "fair = full.fillna({\"pm25\": 0}).groupby(\"monitor\")[\"pm25\"].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "four-by-hand",
+          "why": "The four names written by hand: a fifth monitor is left out, and its gaps too",
+          "source": "fair = full.pivot(index=\"time\", columns=\"monitor\", values=\"pm25\")[[\"Bus Depot\", \"Lake Park\", \"Mill Road\", \"Old Fort\"]].dropna().mean()",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "You need to see all monitors of one time in one row.",
+        "`pivot` does that: time as the index, one column for each monitor.",
+        "`dropna()` on such a table keeps only the rows with no empty place. Then take the average of each column."
+      ],
+      "explain": "894 of the 1,200 times have all four readings. On those, Bus Depot has 113 and Mill Road 107. The plain averages said the opposite: Mill Road 116, Bus Depot 112. Now all four are measured on the same days, and only the places differ.",
+      "order": "any",
+      "labels": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "why",
+      "kind": "choice",
+      "part": "worst",
+      "title": "Why the order changed",
+      "ask": "By the plain averages Mill Road had the worst air. On the shared times it is Bus Depot. What made Bus Depot look better than it is? The chart of the four lines can show you.",
+      "options": [
+        "Its sensor always shows a little too much",
+        "Mill Road has more readings, and more readings make a larger average",
+        "It was off in the worst days, so they are not in its average",
+        "Using only the shared times threw out the clean days"
+      ],
+      "correct": 2,
+      "nudge": "Look at the line of Bus Depot in early November, when the others are at their highest.",
+      "hints": [
+        "Find where a line stops in the chart of all monitors.",
+        "What are the other three lines doing at that moment?",
+        "An average knows only the readings that came. Think of which ones did not."
+      ],
+      "explain": "Bus Depot was silent from 2 to 12 November, in the thickest smog, and again for six days in December. Gaps at random do little harm, but these came when the air was bad. Before you trust an average, ask when the readings are missing, not only how many. The cleaner belongs at Bus Depot."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sheher ki hawa",
+      "skill": "Chalta average aur gap",
+      "summary": "Chaar monitors par hawa ki baareek dhool, sardi bhar har 3 ghante me naapi hui. Kuch readings gayab hain, aur gap dhokha de sakte hain.",
+      "learn": [
+        "Khaali value aur gayab row me farak karna",
+        "Upar neeche hoti line ko chalte average se smooth karna, ek baar me ek group",
+        "Alag alag gap wali jagahon ko barabari se milana"
+      ],
+      "data": [
+        {
+          "file": "air.csv",
+          "note": "Isi lab ke liye banaya gaya. Sheher, uske monitors aur readings asli nahi.",
+          "columns": [
+            {
+              "name": "time",
+              "what": "Kab naapa gaya, har 3 ghante me"
+            },
+            {
+              "name": "monitor",
+              "what": "Jagah ka naam"
+            },
+            {
+              "name": "pm25",
+              "what": "PM2.5, hawa ki sabse baareek dhool, ek cubic metre me kitne microgram. Kuch khaali hain"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "gaps",
+          "title": "Do tarah ke gap",
+          "line": "Sensor atak jaaye to khaali row bhejta hai. Bijli chali jaaye to row aati hi nahi."
+        },
+        {
+          "id": "one",
+          "title": "Ek monitor",
+          "line": "Pehle sirf Mill Road lein. Use har samay ki ek row dein, phir line ko smooth karein."
+        },
+        {
+          "id": "all",
+          "title": "Sab ek saath",
+          "line": "Ab yahi har monitor ke liye. Dhyan rakhein ki ek monitor ki readings doosre me na mil jaayein."
+        },
+        {
+          "id": "worst",
+          "title": "Hawa sabse kharab kahan hai?",
+          "line": "Sheher ek hi air cleaner laga sakta hai. Wo aapse poochhta hai ki kis jagah ko sabse zyada zaroorat hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "counts",
+          "title": "Rows aur readings",
+          "ask": "`counts` table banayein, har monitor ki ek row. Columns: monitor, rows (uski kitni rows hain) aur readings (unme se kitni me pm25 khaali nahi hai).",
+          "hints": [
+            "monitor se group karein. pandas ke paas group ki cheezein ginne ke do tareeke hain.",
+            "Ek `size` hai, doosra `count`. Inme se ek khaali values chhod deta hai.",
+            "`.agg([\"size\", \"count\"])` dono deta hai. Phir `reset_index()`, aur columns ke teeno naam rakhein."
+          ],
+          "explain": "`size` rows ginta hai aur `count` wo values jo maujood hain. Old Fort ki 1,175 rows hain par readings sirf 1,129: uska sensor aksar atak jaata hai. Phir bhi dono number un samay ke baare me chup hain jinki row aayi hi nahi."
+        },
+        {
+          "id": "gone",
+          "title": "Rows jo aayi hi nahi",
+          "ask": "Har monitor par har 3 ghante me ek reading aani chahiye, `air` ke pehle samay se aakhri samay tak. Saare monitors ko milakar kitni rows table me hain hi nahi?",
+          "nudge": "Pehle nikaalein ki kitni rows honi chahiye thi: samay ki ginti guna monitors ki ginti.",
+          "hints": [
+            "Jo hai hi nahi use gin nahi sakte. Jitna hona chahiye wo ginein, aur jitna hai wo ghata dein.",
+            "`pd.date_range(first, last, freq=\"3h\")` har wo samay banata hai jab reading aani thi.",
+            "Uski length guna monitors ki ginti, itni rows honi chahiye. `len(air)` batata hai kitni aayi."
+          ],
+          "explain": "4 monitors ke liye 1,200 samay, yaani 4,800 rows honi chahiye thi, aur aayi sirf 4,568. `isna()` khaali values dhoondhta hai par inhe kabhi nahi dhoondh sakta, kyunki dekhne ko row hi nahi hai. Gayab row dekhne ke liye us cheez ki list chahiye jo aani thi."
+        },
+        {
+          "id": "mill",
+          "title": "Har samay ki ek row",
+          "ask": "`mill` banayein: Mill Road ka pm25, ek Series jisme samay label ho, uski pehli row se aakhri row tak har 3 ghante ki ek value. Jahan row nahi thi wahan value khaali (NaN) ho.",
+          "hints": [
+            "Teen kadam: Mill Road ki rows rakhein, time ko index banayein, pm25 lein.",
+            "Jis Series ke index me samay ho, use ek pakka step diya ja sakta hai. Phir beech ke samay ki rows ban jaati hain.",
+            "`asfreq` dekhein. Step aise likhte hain: `\"3h\"`."
+          ],
+          "explain": "`asfreq(\"3h\")` un 32 samay ko jodta hai jinki row nahi thi aur unhe khaali chhodta hai. Ab dono tarah ke gap ek jaise dikhte hain, NaN, aur gine ja sakte hain. NaN kehta hai ki humein pata nahi. 0 kehta ki hawa ekdum saaf thi."
+        },
+        {
+          "id": "smooth",
+          "title": "Ek din ka average",
+          "ask": "Raat aam taur par dopahar se kharab hoti hai, isliye ek reading kam batati hai. `mill` se `smooth` banayein: har samay par aakhri 8 readings (24 ghante) ka average, isko milakar. Value tabhi dein jab 8 me se kam se kam 6 maujood hon. Round na karein.",
+          "hints": [
+            "`rolling` Series par ek khidki chalata hai aur jo uske andar hai us par kaam karta hai.",
+            "Ek row 3 ghante ki hai. 24 ghante me kitni rows hui?",
+            "`rolling` ko poori khidki chahiye, jab tak `min_periods` na bataye ki kitni values kaafi hain."
+          ],
+          "explain": "`rolling(8)` is row aur usse pehle ki 7 rows dekhta hai. Akela chhodein to use poori 8 chahiye, aur tab sirf 54 khoyi readings ki wajah se 1,200 me se 373 average khaali reh jaate hain. `min_periods=6` ke saath sirf 12 khaali hain. Ye number aap chunte hain: bahut chhota ho to poora din ek buri raat se naapa jaayega."
+        },
+        {
+          "id": "longest",
+          "title": "Sabse lamba bura samay",
+          "ask": "120 se upar hawa ko bahut kharab kehte hain. Upar wala cell chalayein: 120 se upar ke poore samay me run ek hi rehta hai. Us samay se theek pehle wali row ka run bhi wahi hota hai, isliye sirf wo rows ginein jinme over True hai. Mill Road par sabse lambe aise samay me `smooth` lagataar kitne ghante 120 se upar raha? Har row 3 ghante ki hai. Khaali average par silsila toot jaata hai.",
+          "nudge": "Har run ke True ginein, sabse badi ginti lein, phir rows ko ghanton me badlein.",
+          "hints": [
+            "Ek silsile ki rows me run ka number ek hi hai. Yaani silsila ek group hai.",
+            "`over` ko `run` se group karein. True ko 1 gina jaata hai, isliye group ka sum batata hai ki uski kitni rows limit se upar hain.",
+            "Un sums ka `max()` lein. Wo rows ki ginti hai, ghanton ki abhi nahi."
+          ],
+          "explain": "Lagataar 180 rows limit se upar hain, yaani 540 ghante ya 22 din se zyada. Ye tarkeeb yaad rakhne layak hai: jo samay silsila todte hain unka `cumsum` har silsile ko apna number deta hai, aur phir ek seedha `groupby` unhe naap leta hai."
+        },
+        {
+          "id": "full",
+          "title": "Har monitor, har samay",
+          "ask": "`full` table banayein: har monitor ke liye har 3 ghante ki ek row, `air` ke pehle samay se aakhri samay tak, koi samay na chhoote. Columns: monitor, time, pm25, pehle monitor aur phir time se sort kiye hue. Jahan kuch nahi aaya wahan pm25 khaali ho.",
+          "hints": [
+            "Table ko aise ghumayein ki har monitor ek column ho: `pivot`, time index me. Khaali jagahein apne aap dikhne lagti hain.",
+            "Agar saare monitor ek hi samay band the to wo samay kisi row me nahi hai. `asfreq(\"3h\")` table par bhi chalta hai.",
+            "`unstack()` columns ko phir ek ke neeche ek rakhta hai aur khaali wale bhi rakhta hai. Phir `reset_index(name=\"pm25\")`."
+          ],
+          "explain": "4 monitors aur 1,200 samay se 4,800 rows banti hain, jinme 232 nayi hain. pivot gap tabhi dikhata hai jab usi samay kisi aur monitor ne row bheji ho. Bijli sabki chali jaaye to wo samay pivot se bhi gayab hota hai, aur sirf `asfreq` use wapas laata hai."
+        },
+        {
+          "id": "days",
+          "title": "Do monitor kabhi na milein",
+          "ask": "`full` ki copy `days` me banayein aur column day_mean jodein: `smooth` wala hi average (aakhri 8 readings, jinme kam se kam 6 maujood hon), har monitor ke liye sirf uski apni readings se. Round na karein.",
+          "hints": [
+            "`full` me monitors ek ke neeche ek hain. Seedha `rolling` nahi jaanta ki ek kahan khatam hota hai.",
+            "Pehle group banayein, phir har group ke andar roll karein.",
+            "`groupby(...)[\"pm25\"].transform(...)` har row ko ek value deta hai. Uske andar `lambda s:` har group ke saath wahi kar sakta hai jo aapne `mill` ke saath kiya."
+          ],
+          "explain": "Seedha `rolling` koi error nahi deta. Wo Bus Depot ki January ki raatein Lake Park ke September ke pehle din me mila deta hai, aur 56 dikhata hai jahan asli average 20 hai. Sirf kuch rows galat hoti hain, isliye kisi ko pata nahi chalta. Lambi table par `rolling`, `shift` ya `diff` se pehle hamesha group karein."
+        },
+        {
+          "id": "drops",
+          "title": "Hawa kab saaf hoti hai",
+          "ask": "Har monitor ke liye sabse badi giraawat ka samay nikaalein: jahan pm25 3 ghante pehle wali reading se sabse zyada gira. Dono me se koi reading khaali ho to wo kadam na ginein. `drops` table banayein, har monitor ki ek row, columns monitor, time aur change (negative number).",
+          "hints": [
+            "`diff()` har value me se upar wali value ghatata hai. `full` me upar wali row hamesha 3 ghante pehle ki hai.",
+            "Monitor ki pehli row ke upar uski apni koi row nahi hai. Isliye pehle group karein, jaise day_mean me kiya.",
+            "Har group par `idxmin()` us row ka label deta hai jisme change sabse chhota hai. Phir `loc` wo rows laata hai."
+          ],
+          "explain": "Chaaron 12:00 baje par hain: dhoop zameen ko garam karti hai, hawa upar uthti hai aur dhool le jaati hai. Ye sirf `full` par chalta hai. `air` me pehle wali row 11 din purani ho sakti hai, aur Bus Depot ek hi kadam me 148 saaf hota dikhta, jabki wo bas band tha."
+        },
+        {
+          "id": "fair",
+          "title": "Sirf saajhe samay",
+          "ask": "Upar wale seedhe average chalayein. Ab `fair` banayein: har monitor ka average pm25, sirf un samay se jab har monitor ki reading maujood hai. Ek Series, jisme monitor label ho. Round na karein.",
+          "hints": [
+            "Ek samay ke saare monitor ek hi row me dikhne chahiye.",
+            "`pivot` yahi karta hai: time index me, har monitor ka ek column.",
+            "Aisi table par `dropna()` sirf wo rows rakhta hai jinme koi jagah khaali nahi. Phir har column ka average lein."
+          ],
+          "explain": "1,200 me se 894 samay par chaaron readings hain. Un par Bus Depot 113 hai aur Mill Road 107. Seedhe average ulta kehte the: Mill Road 116, Bus Depot 112. Ab chaaron ek hi dinon par naape gaye hain, aur farak sirf jagah ka hai."
+        },
+        {
+          "id": "why",
+          "title": "Kram kyun badla",
+          "ask": "Seedhe average me Mill Road ki hawa sabse kharab thi. Saajhe samay par Bus Depot ki hai. Bus Depot apni asliyat se behtar kyun dikha? Chaaron line wala chart ye dikha sakta hai.",
+          "options": [
+            "Uska sensor hamesha thoda zyada dikhata hai",
+            "Mill Road ki readings zyada hain, aur zyada readings se average bada hota hai",
+            "Wo sabse bure dinon me band tha, isliye wo din uske average me nahi hain",
+            "Sirf saajhe samay lene se saaf din hat gaye"
+          ],
+          "nudge": "November ki shuruaat me Bus Depot ki line dekhein, jab baaki sab sabse upar hain.",
+          "hints": [
+            "Sabhi monitors wale chart me dekhein ki line kahan ruk jaati hai.",
+            "Us samay baaki teen lines kya kar rahi hain?",
+            "Average sirf un readings ko jaanta hai jo aayi. Sochiye kaun si nahi aayi."
+          ],
+          "explain": "Bus Depot 2 se 12 November tak chup tha, jab smog sabse ghana tha, aur December me phir chhe din. Yahan wahan ke gap se kam nuksaan hota hai, par ye theek tabhi aaye jab hawa buri thi. Average par bharosa karne se pehle poochhein ki readings kab gayab hain, sirf kitni nahi. Cleaner Bus Depot par lagna chahiye."
+        }
+      ]
+    }
+  }
+}

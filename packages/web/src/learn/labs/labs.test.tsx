@@ -20,7 +20,7 @@ vi.mock("../../components/CodeEditor.tsx", () => ({
 }));
 
 const PAGE: LabPage = {
-  slug: "city-sales", title: "City sales", summary: "Six rows of sales.", textLanguage: "en", subject: "pandas", level: "L1", minutes: 20, activities: 3, done: null, version: 2,
+  slug: "city-sales", title: "City sales", summary: "Six rows of sales.", textLanguage: "en", subject: "pandas", level: "L1", minutes: 20, activities: 3, track: "pandas-questions", skill: "Find the big ones", done: null, version: 2,
   learn: ["Keep rows"],
   data: [{ file: "sales.csv", rows: 1200, bytes: 30_000, columns: [{ name: "city", what: "Name of the city" }], note: "Made for this lab." }],
   parts: [
@@ -72,13 +72,79 @@ afterEach(() => {
 });
 
 describe("the list", () => {
-  it("shows each lab with how far I am, before the free notebooks", async () => {
+  const CARD = { ...PAGE, done: 0 };
+  const LABS = [
+    { ...CARD, slug: "sums", title: "Sums", track: "sql-questions", subject: "sql", level: "L1", skill: "Add up", done: 3 },
+    { ...CARD, done: 1 },
+    { ...CARD, slug: "gaps", title: "Gaps", skill: "Fill gaps", done: 3 },
+    { ...CARD, slug: "first", title: "First", track: "pandas-first", level: "L0", skill: "Look" },
+  ];
+  const TABLES = [
+    { lab: "city-sales", title: "City sales", textLanguage: "en", subject: "pandas", version: 2, ...PAGE.data[0]! },
+    { lab: "sums", title: "Sums", textLanguage: "en", subject: "sql", version: 1, file: "bills.csv", rows: 40, bytes: 1_250_000, columns: [{ name: "amount", what: "In rupees" }], note: "Ours." },
+  ];
+  const list = (labs: readonly object[]) => {
+    api.routes["GET /practice/demo/labs"] = () => ({ body: { labs } });
     window.history.replaceState(null, "", "/practice/demo/labs");
-    renderLearn();
-    const link = await screen.findByRole("link", { name: "Go on City sales" });
-    expect(link).toHaveAttribute("href", expect.stringContaining("/labs/city-sales"));
+    return renderLearn();
+  };
+
+  it("puts the lab I began first, then each track at its subject and level, and only the tracks there are", async () => {
+    list(LABS);
+    const next = await screen.findByRole("link", { name: "Go on City sales" });
+    expect(next).toHaveAttribute("href", expect.stringContaining("/labs/city-sales"));
     expect(screen.getByText("1 of 3 activities done")).toBeInTheDocument();
+    const grid = screen.getByRole("table");
+    expect(within(grid).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Subject", "Start", "Basic"]);
+    expect(within(grid).getAllByRole("rowheader").map((r) => r.textContent)).toEqual(["pandas", "SQL"]);
+    expect(within(grid).getAllByRole("button").map((b) => b.textContent)).toEqual(["First look at a table 1 lab", "Questions to a table 1 of 2 labs done", "Ask a table questions 1 of 1 lab done"]);
+    expect(screen.getByText("2 of 4 labs done")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /the free notebook/ })).toBeInTheDocument();
+  });
+
+  it("opens a track: each lab by what it teaches, how far I am, and the way in", async () => {
+    list(LABS);
+    await userEvent.click(await screen.findByRole("button", { name: /Questions to a table/ }));
+    const pop = screen.getByRole("dialog", { name: "Questions to a table" });
+    expect(within(pop).getByText("pandas, Basic")).toBeInTheDocument();
+    expect(within(pop).getAllByRole("link").map((l) => l.textContent)).toEqual(["Find the big ones City sales. 1 of 3 activities done", "Fill gaps Gaps. Done"]);
+    const results = await axe.run(document.body, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+    await userEvent.click(within(pop).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("starts a newcomer on the easiest, has a place for a lab of no track, and offers nothing next when all are done", async () => {
+    const { unmount } = list([{ ...CARD, done: null }, { ...LABS[3]!, done: null }, { ...CARD, slug: "old", title: "Old one", track: null, skill: null, level: "L4", done: null }]);
+    expect(await screen.findByRole("link", { name: "Start First" })).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "More labs" })).getByRole("link", { name: /Old one/ })).toHaveAttribute("href", expect.stringContaining("/labs/old"));
+    unmount();
+    list([LABS[0]!, LABS[2]!]);
+    await screen.findByRole("table");
+    expect(screen.queryByRole("link", { name: /^(Start|Go on)/ })).toBeNull();
+  });
+
+  it("names a track in Hinglish to one who reads in it", async () => {
+    localStorage.setItem("parikshaa.learn.text", "hi-Latn");
+    list(LABS);
+    expect(await screen.findByRole("button", { name: /Table se sawaal/ })).toBeInTheDocument();
+  });
+
+  it("shows every table: found by a column, its columns said, its file and its lab a click away", async () => {
+    api.routes["GET /practice/demo/lab-tables"] = () => ({ body: { tables: TABLES } });
+    window.history.replaceState(null, "", "/practice/demo/labs/tables");
+    renderLearn();
+    await screen.findByText("bills.csv", { selector: "code" });
+    await userEvent.type(screen.getByRole("searchbox", { name: "Find a table" }), "RUPEES");
+    expect(screen.queryByText("sales.csv", { selector: "code" })).toBeNull();
+    expect(screen.getByText(/40 rows, 1 column$/)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 2 tables");
+    await userEvent.click(screen.getByText("bills.csv", { selector: "code" }));
+    expect(screen.getByText("In rupees")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open the lab Sums" })).toHaveAttribute("href", expect.stringContaining("/labs/sums"));
+    expect(screen.getByRole("link", { name: "Download bills.csv (1.3 MB)" })).toHaveAttribute("href", expect.stringContaining("/practice/demo/labs/sums/files/bills.csv?v=1"));
+    await userEvent.type(screen.getByRole("searchbox", { name: "Find a table" }), "x");
+    expect(screen.getByText("No table has “RUPEESx” in it.")).toBeInTheDocument();
   });
 });
 

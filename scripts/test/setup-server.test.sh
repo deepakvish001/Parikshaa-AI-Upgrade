@@ -100,7 +100,10 @@ setup split DOMAIN=api.staging.example.in OPS_ALERT_EMAIL=ops@example.in TESTS_C
 setup split DOMAIN=api.staging.example.in
 check "alerts and the copy: set once, kept on the next run (a deploy)" '[[ "$(get split OPS_ALERT_EMAIL)" == ops@example.in && "$(get split TESTS_COPY_S3_SECRET)" == s/e+c && -z "$(get one TESTS_COPY_S3_BUCKET)" ]]'
 check "alerts and the copy: every setting reaches the API's container" \
-  'for n in OPS_ALERTS OPS_ALERT_EMAIL TESTS_COPY_S3_ENDPOINT TESTS_COPY_S3_REGION TESTS_COPY_S3_BUCKET TESTS_COPY_S3_ACCESS_KEY TESTS_COPY_S3_SECRET; do grep -q "      $n: \${$n:-}" "$REPO/docker-compose.yml" || exit 1; done'
+  'for n in OPS_ALERTS OPS_ALERT_EMAIL SENTRY_DSN TESTS_COPY_S3_ENDPOINT TESTS_COPY_S3_REGION TESTS_COPY_S3_BUCKET TESTS_COPY_S3_ACCESS_KEY TESTS_COPY_S3_SECRET; do grep -q "      $n: \${$n:-}" "$REPO/docker-compose.yml" || exit 1; done'
+if setup badsentry DOMAIN=exam.college.in SENTRY_DSN='https://sentry.io/x'; then fail "a Sentry address that is not one is refused"; else
+  check "a Sentry address that is not one is refused" 'grep -q "SENTRY_DSN should be" "$work/badsentry.log"'
+fi
 if setup halfcopy DOMAIN=exam.college.in TESTS_COPY_S3_BUCKET=copies; then fail "half of the copy's settings is refused"; else
   check "half of the copy's settings is refused" 'grep -q "second copy needs all of these" "$work/halfcopy.log"'
 fi

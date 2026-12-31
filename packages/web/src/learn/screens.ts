@@ -179,8 +179,8 @@ export const TEST_WORK_ROUTE = /^stage-tests\/attempts\/([a-z0-9][a-z0-9-]{0,63}
 /** A project run's workspace, `build/work/<run>`: a focus screen. Group: the run. */
 export const PROJECT_WORK_ROUTE = /^build\/work\/([a-z0-9][a-z0-9-]{0,63})$/;
 
-/** A lab, `labs/<lab>`: a focus screen. The free notebooks, `labs/notebook/<id>`, are in the shell. Group: the lab. */
-export const LAB_ROUTE = /^labs\/([a-z0-9][a-z0-9-]{0,79})$/;
+/** A lab, `labs/<lab>`: a focus screen. The free notebooks, `labs/notebook/<id>`, and `labs/tables` are in the shell. Group: the lab. */
+export const LAB_ROUTE = /^labs\/(?!tables$)([a-z0-9][a-z0-9-]{0,79})$/;
 
 /**
  * A battle's stage, over the whole window: choosing one (`battles/new`, `battles/with/<friend>`), a friend's link (`battles/join/<code>`), 
