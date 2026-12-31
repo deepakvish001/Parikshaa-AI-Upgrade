@@ -1,9 +1,12 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { hostname } from "node:os";
+import { gunzipSync } from "node:zlib";
 import { pgliteExecutor } from "@parikshaa/store";
 import { afterEach, describe, expect, it } from "vitest";
-import { eventOf, framesOf, parseDsn, Sentry, sentryFromEnv } from "./sentry.js";
+import * as sdk from "@sentry/node";
+import { eventOf, framesOf, parseDsn, Sentry, sentryFromEnv, sentryOptions, tidySpan, warningOf, type SentryOut } from "./sentry.js";
 import { freshDatabase, wire } from "./testing/harness.js";
 
 const ABOUT = { environment: "staging.example.in", release: "deadbeef0" };
@@ -63,66 +66,100 @@ describe("what goes to Sentry of a log line", () => {
   });
 });
 
+const SETTINGS = { dsn: "https://k@h.io/1", ...ABOUT, traces: 1, replay: false };
+
+describe("a warning of the log", () => {
+  it("goes to Sentry's logs by its own words and the fields it names, an error's kind and never its message", () => {
+    const warned = warningOf(line({ msg: "database connection lost", ms: 12, email: "asha@example.in", err: { type: "Error", code: "57P01", message: "asha@example.in" } }, 40));
+    expect(warned).toEqual({ message: "database connection lost", attributes: { ms: 12, "error.type": "Error", "error.code": "57P01" } });
+    for (const none of [line({ msg: "request" }, 30), line({ msg: "x" }), '{"level":40,broken', ""]) expect(warningOf(none)).toBeNull();
+  });
+});
+
+describe("what goes of a span", () => {
+  const span = (name: string, attributes: Record<string, unknown>) => tidySpan({ name, attributes });
+
+  it("a request: the route's pattern, never the address, the visitor or what they sent", () => {
+    const told = span("GET /practice/demo/u/asha", {
+      "sentry.op": "http.server", "http.request.method": "GET", "http.route": "/practice/:site/u/:name", "http.response.status_code": 200, "url.full": "http://x/u/asha", "url.path": "/u/asha",
+      "url.query": "email=asha", "user_agent.original": "Asha", "client.address": "49.36.1.2", "network.peer.address": "49.36.1.2", "http.request.header.cookie": "asha", "server.address": "learn.example.in",
+    });
+    expect(told).toEqual({ name: "GET /practice/:site/u/:name", attributes: { "sentry.op": "http.server", "http.request.method": "GET", "http.route": "/practice/:site/u/:name", "http.response.status_code": 200 } });
+    expect(span("GET /practice/demo/u/asha", { "sentry.op": "http.server", "http.request.method": "GET" }).name).toBe("GET (no route)");
+  });
+
+  it("a call to another server: its host; a statement: without a value written in it", () => {
+    expect(span("GET https://x.supabase.co/asha.png?token=1", { "sentry.op": "http.client", "http.request.method": "GET", "server.address": "x.supabase.co", "url.full": "https://x.supabase.co/asha.png" })).toEqual({
+      name: "GET x.supabase.co",
+      attributes: { "sentry.op": "http.client", "http.request.method": "GET", "server.address": "x.supabase.co" },
+    });
+    const told = span("SELECT * FROM learners WHERE email = 'asha@example.in'", { "sentry.op": "db", "db.query.text": "SELECT *\n FROM learners WHERE email = 'asha''s@example.in' AND id = $1", "db.query.parameter.0": "asha" });
+    expect(JSON.stringify(told)).not.toContain("asha");
+    expect(told.attributes["db.query.text"]).toBe("SELECT * FROM learners WHERE email = '?' AND id = $1");
+  });
+});
+
 describe("sending", () => {
   let server: Server | undefined;
-  afterEach(() => new Promise<void>((resolve) => (server === undefined ? resolve() : server.close(() => resolve()))));
+  afterEach(async () => {
+    await sdk.close(1000);
+    await new Promise<void>((resolve) => (server === undefined ? resolve() : server.close(() => resolve())));
+    server = undefined;
+  });
 
-  it("is Sentry's envelope, at the project's address, with its key", async () => {
-    const got: { url: string; auth: string; body: string }[] = [];
+  it("by Sentry's own SDK: the fault as chosen, the request's time, and nothing the SDK would take by itself", async () => {
+    const got: { url: string; body: string }[] = [];
     server = createServer(async (req, res) => {
       const parts: Buffer[] = [];
       for await (const part of req) parts.push(part as Buffer);
-      got.push({ url: req.url!, auth: String(req.headers["x-sentry-auth"]), body: Buffer.concat(parts).toString() });
+      got.push({ url: req.url!, body: (req.headers["content-encoding"] === "gzip" ? gunzipSync(Buffer.concat(parts)) : Buffer.concat(parts)).toString() });
       res.end("{}");
     });
     await new Promise<void>((resolve) => server!.listen(0, "127.0.0.1", resolve));
-    const sentry = new Sentry({ dsn: `http://abc123@127.0.0.1:${(server.address() as AddressInfo).port}/42`, ...ABOUT });
-    sentry.line(line({ msg: "request" }, 30));
-    sentry.line(line({ msg: "ops: down", check: "disk" }));
-    await sentry.flush();
-    expect(got).toHaveLength(1);
-    expect(got[0]).toMatchObject({ url: "/api/42/envelope/", auth: "Sentry sentry_version=7, sentry_client=parikshaa/1.0, sentry_key=abc123" });
-    const [head, item, event, ...rest] = got[0]!.body.split("\n").map((part) => JSON.parse(part));
-    expect(rest).toEqual([]);
-    expect(item).toEqual({ type: "event" });
-    expect(head.event_id).toBe(event.event_id);
-    expect(event.tags.check).toBe("disk");
+    const settings = { ...SETTINGS, dsn: `http://abc123@127.0.0.1:${(server.address() as AddressInfo).port}/42` };
+    sdk.init(sentryOptions(sdk, settings));
+    const sentry = new Sentry(settings, sdk);
+    const site = createServer((req, res) => {
+      sentry.line(line({ msg: "unhandled error", method: "POST", route: "/x/:id", err: { type: "TypeError", stack: STACK } }));
+      sentry.line(line({ msg: "mail is slow", ms: 9 }, 40));
+      req.resume().on("end", () => res.end("ok"));
+    });
+    await new Promise<void>((resolve) => site.listen(0, "127.0.0.1", resolve));
+    try {
+      await (await fetch(`http://127.0.0.1:${(site.address() as AddressInfo).port}/x/asha?email=asha@example.in`, { method: "POST", body: "asha's answer", headers: { cookie: "s=asha", "user-agent": "AshaPhone", "x-forwarded-for": "49.36.1.2" } })).text();
+      await sentry.flush();
+    } finally {
+      await new Promise((resolve) => site.close(resolve));
+    }
+    const all = got.map((one) => one.body).join("\n");
+    expect(new Set(got.map((one) => one.url.split("?")[0]))).toEqual(new Set(["/api/42/envelope/"]));
+    expect(all).not.toMatch(/asha|49\.36/i);
+    expect(all).not.toContain(hostname());
+    expect(all).toContain('"value":"POST /x/:id"');
+    expect(all).toContain('"mail is slow"');
+    expect(all).toContain('"name":"POST (no route)"');
   });
 
-  it("a flood is held to thirty, then one in two seconds; and Sentry away, or saying wait, is left alone a while", async () => {
+  it("a flood of faults is held to thirty, then one in two seconds", () => {
     let now = 0;
-    let answer: () => Promise<Response> = async () => new Response("{}");
-    let asked = 0;
-    const sentry = new Sentry({ dsn: "https://k@o1.ingest.sentry.io/1", ...ABOUT }, { now: () => now, fetch: (async () => ((asked += 1), answer())) as unknown as typeof fetch });
+    const sent: unknown[] = [];
+    const sentry = new Sentry(SETTINGS, { captureEvent: (event) => (sent.push(event), ""), flush: async () => true, logger: { warn: () => undefined } } satisfies SentryOut, () => now);
     const fault = line({ msg: "x", err: { type: "Error" } });
     for (let i = 0; i < 100; i += 1) sentry.line(fault);
-    await sentry.flush();
-    expect(asked).toBe(30);
+    expect(sent).toHaveLength(30);
     now += 4000;
     for (let i = 0; i < 10; i += 1) sentry.line(fault);
-    await sentry.flush();
-    expect(asked).toBe(32);
-
-    now += 60_000;
-    answer = async () => new Response("", { status: 429, headers: { "retry-after": "120" } });
-    sentry.line(fault);
-    await sentry.flush();
-    now += 119_000;
-    sentry.line(fault);
-    expect(asked).toBe(33);
-    now += 2000;
-    answer = () => Promise.reject(new Error("no network"));
-    sentry.line(fault);
-    await sentry.flush();
-    sentry.line(fault);
-    expect(asked).toBe(34);
+    expect(sent).toHaveLength(32);
   });
 
-  it("the address: as Sentry shows it, or the server does not start; none, and nothing is sent", () => {
+  it("the settings: the address as Sentry shows it and a share of requests, or the server does not start; no address, and it is off", () => {
     expect(parseDsn("https://abc123@o1.ingest.de.sentry.io/42")).toEqual({ key: "abc123", project: "42", envelope: "https://o1.ingest.de.sentry.io/api/42/envelope/" });
-    for (const wrong of ["sentry.io", "https://o1.ingest.sentry.io/42", "https://k@o1.ingest.sentry.io/", "https://k@o1.ingest.sentry.io/a", "ftp://k@h/1"]) expect(() => sentryFromEnv({ SENTRY_DSN: wrong }, ABOUT), wrong).toThrow("SENTRY_DSN should be");
-    expect(sentryFromEnv({ SENTRY_DSN: " " }, ABOUT)).toBeNull();
-    expect(sentryFromEnv({ SENTRY_DSN: "https://k@h.io/1" }, ABOUT)).toEqual({ dsn: "https://k@h.io/1", ...ABOUT });
+    for (const wrong of ["sentry.io", "https://o1.ingest.sentry.io/42", "https://k@o1.ingest.sentry.io/", "https://k@o1.ingest.sentry.io/a", "ftp://k@h/1"]) expect(() => sentryFromEnv({ SENTRY_DSN: wrong }), wrong).toThrow("SENTRY_DSN should be");
+    for (const wrong of ["2", "-1", "some"]) expect(() => sentryFromEnv({ SENTRY_DSN: "https://k@h.io/1", SENTRY_TRACES: wrong }), wrong).toThrow("SENTRY_TRACES should be");
+    expect(sentryFromEnv({ SENTRY_DSN: " ", SENTRY_REPLAY: "on" })).toBeNull();
+    // docker-compose passes what is not set as "".
+    expect(sentryFromEnv({ SENTRY_DSN: "https://k@h.io/1", SENTRY_TRACES: "", SENTRY_REPLAY: "", GIT_SHA: "", PUBLIC_URL: "" })).toEqual({ dsn: "https://k@h.io/1", environment: "parikshaa", release: null, traces: 0.1, replay: false });
+    expect(sentryFromEnv({ SENTRY_DSN: "https://k@h.io/1", SENTRY_TRACES: "0", SENTRY_REPLAY: "on", GIT_SHA: "deadbeef0", PUBLIC_URL: "https://staging.example.in/x" })).toEqual({ dsn: "https://k@h.io/1", ...ABOUT, traces: 0, replay: true });
   });
 });
 

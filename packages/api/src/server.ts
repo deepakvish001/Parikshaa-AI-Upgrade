@@ -85,6 +85,8 @@ import type { LearnAnnouncements } from "./learn-announcements.js";
 import { registerLearnAnnouncementRoutes } from "./learn-announcement-routes.js";
 import type { LearnCatalog } from "./learn-catalog.js";
 import { registerClientErrorRoutes } from "./client-errors.js";
+import type { SentrySettings } from "./sentry.js";
+import { registerTelemetryRoutes } from "./sentry-tunnel.js";
 import { registerLearnCatalogRoutes } from "./learn-catalog-routes.js";
 import { registerLearnEngageRoutes } from "./learn-engage-routes.js";
 import { registerLearnLaneRoutes, type LearnLanes } from "./learn-lanes.js";
@@ -438,6 +440,8 @@ export interface ServerOptions {
   readonly sha?: string | null;
   /** The server watching itself (ops-watch.ts): told of every answer, and asked what is down for /health/ready. Absent: ready whenever it answers. */
   readonly watch?: { count(route: string, status: number): void; down(): readonly string[] };
+  /** Where our pages' faults and times go (sentry-tunnel.ts). Absent: the pages are told to keep them. */
+  readonly telemetry?: SentrySettings | null;
   /**
    * Structured request logs. Off unless given. Each line names the route
    * pattern, status, duration and organisation — never a body, a query string,
@@ -1731,6 +1735,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     );
 
     registerClientErrorRoutes(routes);
+    registerTelemetryRoutes(routes, { settings: options.telemetry ?? null });
     registerBankRoutes(routes, { service, bank: options.bank, media: options.media, staff });
     const throttle = options.loginThrottle ?? new LoginThrottle();
     if (options.practice !== undefined) {

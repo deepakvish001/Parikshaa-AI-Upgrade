@@ -69,4 +69,4 @@ RUN node -e "import('/app/packages/api/dist/content-media-encode.js').then((m) =
 # Migrations are deliberately NOT run on boot: several instances starting at
 # once would race, and a schema change should be a deliberate step. Run
 # `npm run migrate -w @parikshaa/store` as its own task before rolling out.
-CMD ["node", "packages/api/dist/main.js"]
+CMD ["node", "--import", "./packages/api/dist/instrument.js", "packages/api/dist/main.js"]
