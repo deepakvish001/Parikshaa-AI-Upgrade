@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -384,12 +384,60 @@ describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
       // The site at the address itself (vercel-output.ts `rootSite`): demo on staging, and production's only when its variable says so.
       ROOT_SITE: ROOT_SITE_FOR,
       LIVEKIT_URL: "${{ secrets.LIVEKIT_URL }}",
+      SOURCE_MAPS: "${{ github.event_name != 'pull_request' && secrets.SENTRY_AUTH_TOKEN != '' && 'on' || '' }}",
     });
     expect(build?.run).toContain("npm run vercel-output -w @parikshaa/api");
     const answers = deploy.steps.find((s) => s.name === "It answers");
     expect(answers?.env?.["STAGING"]).toBe("${{ github.event_name != 'workflow_dispatch' || inputs.target != 'production' }}");
     expect(answers?.run).toContain("x-robots-tag: noindex");
     expect(answers?.run ?? "").not.toContain("${{");
+  });
+});
+
+describe("deploy-web.yml: the pages' source maps", () => {
+  const { steps } = job(workflow("deploy-web.yml"), "deploy");
+  const at = (name: string) => steps.findIndex((s) => s.name === name);
+  const send = steps[at("Source maps to Sentry")];
+
+  it("are taken out before the pages are laid out, and sent before they are live; a deploy goes on without Sentry", () => {
+    const build = steps[at("Build")]!.run!;
+    expect(build.indexOf("build:clients")).toBeLessThan(build.indexOf("scripts/source-maps.mjs"));
+    expect(build.indexOf("scripts/source-maps.mjs")).toBeLessThan(build.indexOf("vercel-output"));
+    expect(at("Source maps to Sentry")).toBeGreaterThan(at("Build"));
+    expect(at("Source maps to Sentry")).toBeLessThan(at("Deploy"));
+    expect((send as { "continue-on-error"?: boolean })["continue-on-error"]).toBe(true);
+    expect(send?.if).toContain("github.event_name != 'pull_request'");
+    expect(send?.run).toMatch(/sentry@\d+\.\d+\.\d+ sourcemap upload "\$SENTRY_PROJECT" \.source-maps --release "\$SHA" --no-rewrite/);
+    expect(send?.run).not.toContain("${{");
+    // The token is in no other step's reach.
+    for (const step of steps) if (step !== send) expect(JSON.stringify(step.env ?? {}).replace("secrets.SENTRY_AUTH_TOKEN != ''", ""), step.name).not.toContain("SENTRY_AUTH_TOKEN");
+  });
+
+  it("leave nothing behind in what is published, and name each source from the repository's root", async () => {
+    const { takeSourceMaps } = (await import(new URL("../../../scripts/source-maps.mjs", import.meta.url).href)) as { takeSourceMaps(root: string): number };
+    const root = mkdtempSync(join(tmpdir(), "source-maps-"));
+    const read = (path: string) => readFileSync(join(root, path), "utf8");
+    try {
+      for (const client of ["web", "console"]) mkdirSync(join(root, `packages/${client}/dist/assets`), { recursive: true });
+      const map = { version: 3, sources: ["../../src/learn/X.tsx", "../../../../node_modules/react/index.js", "../../../core/src/a.ts", "\0virtual", null], mappings: "AAAA" };
+      writeFileSync(join(root, "packages/web/dist/assets/a-1.js"), "a()");
+      writeFileSync(join(root, "packages/web/dist/assets/a-1.js.map"), JSON.stringify(map));
+      writeFileSync(join(root, "packages/web/dist/assets/a-1.css.map"), "{}");
+      writeFileSync(join(root, "packages/console/dist/assets/b-2.js"), "b()");
+      writeFileSync(join(root, "packages/console/dist/assets/b-2.js.map"), JSON.stringify(map));
+      expect(takeSourceMaps(root)).toBe(2);
+      expect(readdirSync(join(root, "packages/web/dist/assets"))).toEqual(["a-1.js"]);
+      expect(readdirSync(join(root, "packages/console/dist/assets"))).toEqual(["b-2.js"]);
+      expect(read("packages/web/dist/assets/a-1.js")).toBe("a()");
+      expect(read(".source-maps/assets/a-1.js")).toBe("a()\n//# sourceMappingURL=a-1.js.map\n");
+      expect(JSON.parse(read(".source-maps/assets/a-1.js.map")).sources).toEqual(["packages/web/src/learn/X.tsx", "node_modules/react/index.js", "packages/core/src/a.ts", "\0virtual", null]);
+      expect(JSON.parse(read(".source-maps/console/assets/b-2.js.map")).sources[0]).toBe("packages/console/src/learn/X.tsx");
+      // Built without them: nothing to do, and nothing of the last time left.
+      expect(takeSourceMaps(root)).toBe(0);
+      expect(existsSync(join(root, ".source-maps"))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

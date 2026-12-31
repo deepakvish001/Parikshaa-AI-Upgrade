@@ -237,8 +237,9 @@ export function tidySpan<S extends SpanPart>(span: S): S {
 
 /** What goes with a fault besides what {@link eventOf} chose: the runtime and the trace it was in. `transaction` is the request's address, name and all; the tag `route` says its pattern. */
 export function tidyEvent<E extends object>(event: E): E {
-  const { request: _r, user: _u, server_name: _s, breadcrumbs: _b, modules: _m, transaction: _t, ...rest } = event as Record<string, unknown>;
-  return rest as E;
+  const { request: _r, user: _u, server_name: _s, breadcrumbs: _b, modules: _m, transaction: _t, sdk, ...rest } = event as Record<string, unknown>;
+  // Sentry puts the sender's address on a browser's fault unless told not to: here that is this server's, on everyone's.
+  return { ...rest, sdk: { ...record(sdk), settings: { infer_ip: "never" } } } as unknown as E;
 }
 
 /** Asked every few seconds by machines, or a stream open for minutes: not timed. */

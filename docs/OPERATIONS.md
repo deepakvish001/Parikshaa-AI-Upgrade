@@ -170,9 +170,12 @@ mails whoever should know. A flood is held to 30 faults at once, then one every 
 
 Times need the server started with `--import ./packages/api/dist/instrument.js`, as the image does (`Dockerfile`). Without it faults still go.
 
-A page's places are those of the built file (`/assets/LearnProblems-….js:1:2345`):
-the file's name says which screen. Source maps, for the line in our source, are
-not uploaded yet.
+**A fault's line in our own source:** each deploy of the pages (`deploy-web.yml`) sends their source maps to Sentry under its commit, before
+the pages are live. None is published: `scripts/source-maps.mjs` takes them out first, and the pages' files are the same, byte for byte, with
+or without them. It needs the secret `SENTRY_AUTH_TOKEN` in the GitHub environment: an organisation token (Sentry → Settings → Organization
+Tokens), which can do no more than this kind of work. Without it, or with Sentry away, the pages are deployed all the same and a place is
+that of the built file (`/assets/LearnProblems-….js:1:2345`), whose name still says which screen. The project is `parikshaa-ai/parikshaa` unless
+the variable `SENTRY_PROJECT` says otherwise. Previews of pull requests send none.
 
 ## Rate limits
 
