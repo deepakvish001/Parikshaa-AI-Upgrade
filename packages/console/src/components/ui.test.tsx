@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Dialog, Drawer, TabPanel, Tabs, ToastProvider, Tooltip, useToast } from "@parikshaa/brand/ui";
 import { ReasonDialog } from "./ContestKit.tsx";
 
@@ -198,5 +198,22 @@ describe("Toasts", () => {
     expect(screen.getByRole("button", { name: "Save" })).toHaveFocus();
     await new Promise((resolve) => setTimeout(resolve, 120));
     expect(region).not.toHaveTextContent("Saved");
+  });
+  it("leave no timer behind when the page goes first", () => {
+    vi.useFakeTimers();
+    try {
+      const page = render(
+        <ToastProvider>
+          <ToastButton />
+        </ToastProvider>,
+      );
+      const before = vi.getTimerCount();
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      expect(vi.getTimerCount()).toBeGreaterThan(before);
+      page.unmount();
+      expect(vi.getTimerCount()).toBe(before);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

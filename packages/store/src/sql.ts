@@ -154,7 +154,10 @@ export interface Database extends SqlExecutor {
  *
  * A connection lost while idle, or while checked out for a transaction, is an
  * `error` event rather than a rejected promise; unhandled, Node treats it as
- * fatal. Both are handled here, and passed to `onError` to be logged.
+ * fatal. Both are handled here, and passed to `onError` to be logged. The
+ * listener is on each connection from its first moment to its last: the pool
+ * takes its own off as it hands one out, and one that ends before the promise
+ * is settled would find nobody (sql.test.ts; seen in the chaos run).
  */
 export function connect(
   url: string,
@@ -172,7 +175,9 @@ export function connect(
     connectionTimeoutMillis: options.connectTimeoutMs ?? 10_000,
   });
   const onError = options.onError ?? (() => undefined);
-  pool.on("error", onError);
+  pool.on("connect", (client) => client.on("error", onError));
+  // An idle connection's error comes here too, by the pool's own listener: heard above already.
+  pool.on("error", () => undefined);
 
   return {
     async query<Row>(text: string, params: readonly unknown[] = []): Promise<Row[]> {
@@ -184,7 +189,6 @@ export function connect(
     },
     async transaction<T>(fn: (tx: SqlExecutor) => Promise<T>, settings?: TransactionSettings): Promise<T> {
       const client = await pool.connect();
-      client.on("error", onError);
       let broken: Error | undefined;
       try {
         // One round trip for BEGIN and the settings. A multi-statement query
@@ -209,7 +213,6 @@ export function connect(
         }
         throw error;
       } finally {
-        client.removeListener("error", onError);
         client.release(broken);
       }
     },

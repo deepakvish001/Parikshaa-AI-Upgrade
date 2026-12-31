@@ -422,12 +422,20 @@ export const useToast = () => useContext(ToastContext);
 export function ToastProvider({ children, lingerMs = 4000 }: { children: ReactNode; lingerMs?: number }) {
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
   const next = useRef(1);
+  const going = useRef(new Set<number>());
+  // Gone with the page: a timer left running would reach for a page that is not there.
+  useEffect(() => () => going.current.forEach((timer) => window.clearTimeout(timer)), []);
   const dismiss = useCallback((id: number) => setToasts((all) => all.filter((t) => t.id !== id)), []);
   const show = useCallback(
     (message: string, tone: ToastTone = "info") => {
       const id = next.current++;
       setToasts((all) => [...all.slice(-3), { id, message, tone }]);
-      if (tone !== "error") window.setTimeout(() => dismiss(id), lingerMs);
+      if (tone === "error") return;
+      const timer = window.setTimeout(() => {
+        going.current.delete(timer);
+        dismiss(id);
+      }, lingerMs);
+      going.current.add(timer);
     },
     [dismiss, lingerMs],
   );
