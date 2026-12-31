@@ -166,12 +166,12 @@ Track = ek vishay, ek level, do ya teen lab. Tracks ki list `packages/core/src/l
 
 | Track | Lab | Stage ka project |
 |---|---|---|
-| Basic: Train a first model | Flat rents | |
-| Medium: A score you can trust | A score too good (5 leak dhoondein) | M4 |
-| | Rare alerts (30 hazaar payment, 150 me 1 fraud) | |
-| Medium: Find groups by themselves | Shoppers ke group (k-means) | |
-| Hard: Write the model yourself | House prices, apna ridge solver | M5 |
-| Expert: Trees that learn from mistakes | Mini booster, jo random forest ko haraye | M6 |
+| Basic: Train a first model | Flat rents (`flat-rents`) | |
+| Medium: A score you can trust | A score too good (`too-good-score`): 5 leak dhoondein | M4 |
+| | Rare alerts (`rare-alerts`): 30 hazaar payment, bahut kam fraud | |
+| Medium: Find groups by themselves | Kinds of shoppers (`shopper-groups`): k-means | |
+| Hard: Write the model yourself | House prices, your own model (`own-solver`): apna ridge solver | M5 |
+| Expert: Trees that learn from mistakes | Build a mini booster (`mini-booster`), jo random forest ko haraye | M6 |
 
 ## 5. Kram
 

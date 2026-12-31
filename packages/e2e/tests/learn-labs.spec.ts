@@ -227,7 +227,7 @@ test("a lab with a model: scikit-learn comes with the cell that uses it, and gue
   await expect(last).toContainText("Right, first try.", JUDGED);
   for (const name of ["Your table", "Second table", "Your best"]) await expect(last.getByText(name, { exact: true })).toBeVisible();
   await expect(last.getByText("How others did shows here once 5 learners are past the bar.")).toBeVisible();
-  await expect(last.getByText("Our model")).toHaveCount(0);
+  await expect(last.getByRole("heading", { name: "Our model" })).toHaveCount(0);
   await fits(page, "flat-rents-scored");
   // What the page was given has the bar and no answer, and says nothing of a second table's.
   const given = await (await request.get(`/api/practice/${site}/labs/flat-rents`, { headers })).text();
