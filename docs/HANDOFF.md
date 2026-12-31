@@ -11,7 +11,7 @@ yahan aata hai.
 | **HLD Problems** (system design ka course, tracker row 202) | **Poora, staging par live** (30 Dec 2026): 380 sawaal, page `/hld` on; coding sawaal char bhasha me (row 209) | `main` | [#237](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/237) merged | [learn/HLD-PLAN.md](learn/HLD-PLAN.md) §5 (baad me kya), §6 (staging, production) |
 
 
-**Migration numbers (29 Dec 2026, shaam):** `main` par Hire (PR #225) ke saath 0154 tak liye ja chuke; Projects (PR #226) `0155`, Data Labs (PR #234) `0156`, Projects P4 (PR #236) `0157`. Hire ki PR #230 0138, 0147, 0148, 0150, 0151 aur 0160–0164 leti hai. Battles (PR #232) `0170` aur `0171`. 0158 launch ke alerts (tracker row 208). Data Labs DL4 (PR #252) `0159`. Data Labs ki streak (row 210) `0165`, DL5 ke score (row 211) `0166`. Agla khaali 0167 se 0169, phir 0172. Purana: Learn 0097–0114, Hire 0115 se ([learn/launch/TUF-PARITY-PLAN.md](learn/launch/TUF-PARITY-PLAN.md) §4).
+**Migration numbers (29 Dec 2026, shaam):** `main` par Hire (PR #225) ke saath 0154 tak liye ja chuke; Projects (PR #226) `0155`, Data Labs (PR #234) `0156`, Projects P4 (PR #236) `0157`. Hire ki PR #230 0138, 0147, 0148, 0150, 0151 aur 0160–0164 leti hai. Battles (PR #232) `0170` aur `0171`. 0158 launch ke alerts (tracker row 208). Data Labs DL4 (PR #252) `0159`. Data Labs ki streak (row 210) `0165`, DL5 ke score (row 212) `0166`. Agla khaali 0167 se 0169, phir 0172. Purana: Learn 0097–0114, Hire 0115 se ([learn/launch/TUF-PARITY-PLAN.md](learn/launch/TUF-PARITY-PLAN.md) §4).
 **Niyam:**
 - Branch ya PR badle (jaise PR merge hokar kaam nayi branch par shift ho), to **sabse pehle is table ko update karke
   push karo**. Agla session isi se rasta dhoondhta hai.
