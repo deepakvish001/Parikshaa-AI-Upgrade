@@ -18,7 +18,7 @@ const NOW = new Date("2026-12-29T06:00:00.000Z");
 const clock = () => vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
 
 const result = (roundId: string, patch: Partial<RoundResult> = {}): RoundResult => ({ roundId, status: "pending", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null, ...patch });
-const at = (roundId: string, r: Partial<RoundResult> = {}, patch: Partial<Application> = {}) => application({ roundId, results: [result(roundId, r)], integrity: { level: "clear", verdict: null }, ...patch });
+const at = (roundId: string, r: Partial<RoundResult> = {}, patch: Partial<Application> = {}) => application({ roundId, results: [...(roundId === "r6" ? [result("r5", { status: "passed", detail: { samePerson: "yes" } })] : []), result(roundId, r)], integrity: { level: "clear", verdict: null }, ...patch });
 const standing = (roundId: string, status: "pending" | "invited" | "done" | "abandoned", patch: Partial<PipelineRow> = {}) => row("dev", "Dev Sharma", { roundId, current: { status, score: null }, ...patch });
 const booked = (patch: Partial<Interview> = {}): Interview => ({
   id: "i1",
@@ -315,6 +315,25 @@ describe("offers", () => {
     expect(await screen.findByText("Waiting for an answer")).toBeInTheDocument();
     expect(sent()[1]!.body).toEqual({ title: "Backend engineer", ctcLpa: 17, fixedLpa: 15, variableLpa: null, joiningDate: null, location: "Bengaluru", expiresOn: "2027-01-05", note: "" });
     expect(screen.queryByRole("button", { name: "Send offer" })).toBeNull();
+  });
+
+  it("sends one moved past the final check back to it, before an offer is written", async () => {
+    let a = at("r6", {}, { results: [result("r5", { status: "passed" }), result("r6")] });
+    const { user, sent } = open("offers", [standing("r6", "pending")], () => a, {
+      "GET /hire/applications/dev/offer": none,
+      "POST /hire/jobs/job-be/applications/move": () => {
+        a = at("r5");
+        return { done: ["dev"], refused: [] };
+      },
+    });
+    await user.click(await screen.findByRole("button", { name: "Make an offer: Dev Sharma" }));
+    expect(await screen.findByText("The final check comes before the offer.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Pay a year, all included, in lakh")).toBeNull();
+    expect(await violations()).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Back to the final check" }));
+    expect(await screen.findByRole("button", { name: "Book a time" })).toBeInTheDocument();
+    expect(window.location.search).toContain("tab=live");
+    expect(sent().map((c) => c.body)).toEqual([{ ids: ["dev"], to: "r5", from: "r6" }]);
   });
 
   it("warns of a sign nobody has looked at", async () => {

@@ -111,6 +111,19 @@ describe("what is done next", () => {
     expect(await screen.findByRole("button", { name: /^Move to/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Arrange the live interview" })).not.toBeInTheDocument();
   });
+  it("says that a booked interview is called off by moving on, only where there may be one", async () => {
+    const { unmount } = open("", application({ roundId: "r5", results: [{ roundId: "r5", status: "invited", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }] }));
+    const ask = async () => {
+      await user.click(await screen.findByRole("button", { name: "More for Dev Sharma" }));
+      await user.click(screen.getByRole("menuitem", { name: "Move to a round…" }));
+    };
+    await ask();
+    expect(screen.getByRole("dialog")).toHaveTextContent("An interview booked here and not scored yet is called off. If you have held it, save your scorecard first.");
+    unmount();
+    open();
+    await ask();
+    expect(screen.getByRole("dialog")).not.toHaveTextContent("called off");
+  });
   it("says it is the candidate's turn", async () => {
     open("", application({ roundId: "r2", results: [{ roundId: "r2", status: "invited", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }] }));
     expect(await screen.findByText("Waiting for Dev: online test")).toBeInTheDocument();
