@@ -62,44 +62,71 @@ function asKept(response) {
   return new Response(response.body, { status: response.status, headers });
 }
 
+/**
+ * Files a copy, beside the answer and never before it: what a learner waits for has come already, and the browser's
+ * storage can be slow, full, or stand still. The worker stays up until it is filed.
+ */
+function keep(event, name, write) {
+  event.waitUntil(caches.open(name).then(write).catch(() => undefined));
+}
+
+/** A kept copy, if the storage says so within a second; else as if there were none. */
+function kept(name, key) {
+  return Promise.race([
+    caches
+      .open(name)
+      .then((cache) => cache.match(key))
+      .catch(() => undefined),
+    new Promise((resolve) => setTimeout(() => resolve(undefined), 1000)),
+  ]);
+}
+
 /** The network, kept for later; the kept copy when there is no network. */
-async function dayFirstFromNetwork(request) {
+async function dayFirstFromNetwork(event) {
+  const { request } = event;
   // A query, not a fragment: the cache ignores fragments when it matches.
   const key = `${request.url}?who=${await who(request)}`;
-  const cache = await caches.open(DAY);
   try {
     const response = await fetch(request);
-    if (response.ok) await cache.put(key, response.clone());
+    if (response.ok) {
+      const copy = response.clone();
+      keep(event, DAY, (cache) => cache.put(key, copy));
+    }
     // Signed out: nothing of theirs is kept under that session any more.
-    else if (response.status === 401) await cache.delete(key);
+    else if (response.status === 401) keep(event, DAY, (cache) => cache.delete(key));
     return response;
   } catch (error) {
-    const kept = await cache.match(key);
-    if (kept !== undefined) return asKept(kept);
+    const copy = await kept(DAY, key);
+    if (copy !== undefined) return asKept(copy);
     throw error;
   }
 }
 
-async function page(request) {
-  const cache = await caches.open(SHELL);
+async function page(event) {
   try {
-    const response = await fetch(request);
-    if (response.ok) await cache.put("shell", response.clone());
+    const response = await fetch(event.request);
+    if (response.ok) {
+      const copy = response.clone();
+      keep(event, SHELL, (cache) => cache.put("shell", copy));
+    }
     return response;
   } catch (error) {
-    const kept = await cache.match("shell");
-    if (kept !== undefined) return kept;
+    const copy = await kept(SHELL, "shell");
+    if (copy !== undefined) return copy;
     throw error;
   }
 }
 
 /** Hashed file names never change: the kept copy is the copy. */
-async function asset(request) {
-  const cache = await caches.open(SHELL);
-  const kept = await cache.match(request);
-  if (kept !== undefined) return kept;
+async function asset(event) {
+  const { request } = event;
+  const found = await kept(SHELL, request);
+  if (found !== undefined) return found;
   const response = await fetch(request);
-  if (response.ok) await cache.put(request, response.clone());
+  if (response.ok) {
+    const copy = response.clone();
+    keep(event, SHELL, (cache) => cache.put(request, copy));
+  }
   return response;
 }
 
@@ -108,9 +135,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (request.mode === "navigate") event.respondWith(page(request));
-  else if (url.pathname.startsWith("/assets/")) event.respondWith(asset(request));
-  else if (KEPT.test(url.pathname) && (url.search === "" || READING.test(url.search))) event.respondWith(dayFirstFromNetwork(request));
+  if (request.mode === "navigate") event.respondWith(page(event));
+  else if (url.pathname.startsWith("/assets/")) event.respondWith(asset(event));
+  else if (KEPT.test(url.pathname) && (url.search === "" || READING.test(url.search))) event.respondWith(dayFirstFromNetwork(event));
 });
 
 self.addEventListener("push", (event) => {
