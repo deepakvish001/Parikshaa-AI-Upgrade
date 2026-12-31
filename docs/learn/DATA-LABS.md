@@ -182,7 +182,7 @@ Track = ek vishay, ek level, do ya teen lab. Tracks ki list `packages/core/src/l
 | **DL2 Lab engine** ✅ | Lab ka format, activity list, variable / number / MCQ ki jaanch, hint, progress | Khaali starter fail, sahi hal pass, har galat hal pakda jaaye; data export aur delete me lab bhi |
 | **DL3 Pilot** 🟡 | 3 lab, 31 activity: pandas filter ("Mandi prices"), pandas saaf karna ("Tiffin orders"), SQL + pandas ("City cycles"). Console → Content → Labs → "Where learners stop" | Staging par live; 5 learner poora karein; kahan atke ye dikhe |
 | **DL4 Catalogue** ✅ | Grid, track popup, tables page (§4a); 30 lab, 317 activity: pandas 10, SQL 8, NumPy 6, statistics 6 | Tests ke saath; 31 Dec se staging par 30 lab live ([import](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/52880773618)) |
-| **DL5 ML labs** 🟡 | scikit-learn judge par aur browser me, bade table, score wali activity, bina naam ka score board (§4c); 6 lab | ML ke M4–M6 ke stage project lab ban jaayein; staging par live |
+| **DL5 ML labs** 🟡 | scikit-learn judge par aur browser me, bade table, score wali activity, bina naam ka score board (§4c); 6 lab, 64 activity (kul 36 lab, 381) | ML ke M4–M6 ke stage project lab ban jaayein; staging par live |
 
 DL2 ka engine sirf data ke liye nahi: Build Labs ke E1 projects (apna shell, HTTP server) aur web ke guided labs isi par chalenge.
 Linux, Docker aur cloud labs ko asli machine chahiye, unka kharch alag hai; wo LEARN-BUILD-LABS P1 me hi rahenge.

@@ -1,0 +1,858 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-mini-booster",
+  "version": 1,
+  "title": "Build a mini booster",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "gradient-boosting",
+      "decision-tree",
+      "numpy",
+      "early-stopping",
+      "random-forest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "ml",
+  "track": "ml-trees",
+  "skill": "Gradient boosting from scratch",
+  "minutes": 60,
+  "summary": "1,600 wheat fields and what each gave. Write a small tree, let 200 of them learn from each other's mistakes, and beat a random forest with your own code.",
+  "learn": [
+    "Find the best split of a column, and grow a small tree from it",
+    "Boost: let each new tree learn what is still wrong",
+    "Stop at the right round, and beat a forest on new fields"
+  ],
+  "data": [
+    {
+      "file": "farms.csv",
+      "rows": 1600,
+      "columns": [
+        {
+          "name": "field",
+          "what": "The field's number"
+        },
+        {
+          "name": "rain",
+          "what": "Rain in the season, in mm"
+        },
+        {
+          "name": "waterings",
+          "what": "How many times the field was watered"
+        },
+        {
+          "name": "sown",
+          "what": "Days from 1 November to the sowing"
+        },
+        {
+          "name": "nitrogen",
+          "what": "Nitrogen given, kg an acre"
+        },
+        {
+          "name": "seed_rate",
+          "what": "Seed sown, kg an acre"
+        },
+        {
+          "name": "carbon",
+          "what": "Organic carbon in the soil, percent"
+        },
+        {
+          "name": "ph",
+          "what": "pH of the soil, 7 is neutral"
+        },
+        {
+          "name": "heat",
+          "what": "Average temperature while the grain fills, in degrees C"
+        },
+        {
+          "name": "weeds",
+          "what": "Weeds in a square metre"
+        },
+        {
+          "name": "crop",
+          "what": "The yield: wheat, in quintals an acre"
+        }
+      ],
+      "note": "Made for this lab. No real field was measured.",
+      "content": {
+        "$file": "farms.csv"
+      },
+      "other": {
+        "$file": "other-farms.csv"
+      }
+    },
+    {
+      "file": "new.csv",
+      "rows": 400,
+      "columns": [
+        {
+          "name": "field",
+          "what": "The field's number"
+        },
+        {
+          "name": "rain",
+          "what": "Rain in the season, in mm"
+        },
+        {
+          "name": "waterings",
+          "what": "How many times the field was watered"
+        },
+        {
+          "name": "sown",
+          "what": "Days from 1 November to the sowing"
+        },
+        {
+          "name": "nitrogen",
+          "what": "Nitrogen given, kg an acre"
+        },
+        {
+          "name": "seed_rate",
+          "what": "Seed sown, kg an acre"
+        },
+        {
+          "name": "carbon",
+          "what": "Organic carbon in the soil, percent"
+        },
+        {
+          "name": "ph",
+          "what": "pH of the soil"
+        },
+        {
+          "name": "heat",
+          "what": "Average temperature while the grain fills, in degrees C"
+        },
+        {
+          "name": "weeds",
+          "what": "Weeds in a square metre"
+        }
+      ],
+      "note": "Made for this lab. The yield of these fields is for you to guess.",
+      "content": {
+        "$file": "new.csv"
+      },
+      "other": {
+        "$file": "other-new.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "split",
+      "title": "One good question",
+      "line": "A tree asks questions such as: is the rain at most 100 mm? It wants two sides that are each alike in yield. The first 1,200 fields are for learning, the train part. The last 400 are kept for checking.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\nfarms = pd.read_csv(\"farms.csv\")      # the yield is known\nnew = pd.read_csv(\"new.csv\")          # the yield is not known\nfarms.head()",
+          "first": true
+        },
+        {
+          "id": "setup",
+          "source": "features = [\"rain\", \"waterings\", \"sown\", \"nitrogen\", \"seed_rate\", \"carbon\", \"ph\", \"heat\", \"weeds\"]\ntrain, check = farms.iloc[:1200], farms.iloc[1200:]      # the fields stand in no order, so this is fair\ny_train, y_check = train[\"crop\"].to_numpy(), check[\"crop\"].to_numpy()\nlen(train), len(check), y_train.mean()",
+          "first": true
+        },
+        {
+          "activity": "carbon-split"
+        },
+        {
+          "activity": "splits"
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "A small tree",
+      "line": "One question makes two sides. Ask each side its own best question, and you have a tree with two levels and four ends.",
+      "cells": [
+        {
+          "id": "best-column",
+          "source": "def best_column(table, y):\n    \"\"\"The column and the cut with the largest gain.\"\"\"\n    found = [(best_split(table[c].to_numpy(), y), c) for c in features]\n    (cut, gain), column = max(found, key=lambda f: f[0][1])\n    return column, cut\n\nbest_column(train, y_train)"
+        },
+        {
+          "activity": "tree-guess"
+        }
+      ]
+    },
+    {
+      "id": "boost",
+      "title": "Learn from the mistakes",
+      "line": "Your tree is right but slow. Ours sorts once and uses running sums, and leaves 10 fields or more on each side. RMSE is the root of the mean squared error: a usual error, in quintals.",
+      "cells": [
+        {
+          "id": "grow",
+          "source": "def grow(X, y, depth=2, order=None):\n    if order is None:\n        order = np.argsort(X.T, axis=1)                  # for each column, the rows from small to large\n    n = order.shape[1]\n    if depth == 0 or n < 20:\n        return y[order[0]].mean()                        # an end of the tree: one guess\n    sums = y[order].cumsum(axis=1)                       # the sum of y in the first 1, 2, 3 ... rows\n    left, total, count = sums[:, 9:-10], sums[0, -1], np.arange(10, n - 9)\n    gain = left ** 2 / count + (total - left) ** 2 / (n - count) - total ** 2 / n\n    x = np.take_along_axis(X.T, order, axis=1)\n    low, high = x[:, 9:-10], x[:, 10:-9]\n    gain[low == high] = -1                               # no cut between two equal values\n    j, i = divmod(gain.argmax(), gain.shape[1])\n    cut = (low[j, i] + high[j, i]) / 2\n    goes_left = (X[:, j] <= cut)[order]\n    parts = [order[side].reshape(len(order), -1) for side in (goes_left, ~goes_left)]\n    return j, cut, grow(X, y, depth - 1, parts[0]), grow(X, y, depth - 1, parts[1])"
+        },
+        {
+          "id": "tell",
+          "source": "def tell(tree, X):\n    if not isinstance(tree, tuple):\n        return np.full(len(X), tree)\n    j, cut, small, large = tree\n    return np.where(X[:, j] <= cut, tell(small, X), tell(large, X))\n\ndef rmse(truth, guess):\n    return np.sqrt(((truth - guess) ** 2).mean())\n\nX_train, X_check = train[features].to_numpy(float), check[features].to_numpy(float)\ntree = grow(X_train, y_train)               # our tree\nrmse(y_train, tell(tree, X_train))          # its error on the fields it has seen"
+        },
+        {
+          "activity": "after-one"
+        },
+        {
+          "activity": "train-errors"
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "title": "When to stop",
+      "line": "On the train part the error falls for ever. The check fields, which no tree has seen, show when learning turns into learning by heart.",
+      "cells": [
+        {
+          "activity": "check-errors"
+        },
+        {
+          "activity": "best-round"
+        },
+        {
+          "id": "curve-chart",
+          "source": "pd.Series(check_errors, index=range(1, 201)).plot(xlabel=\"round\", ylabel=\"RMSE on the check fields, quintals\", title=\"The error on fields the trees have not seen\")"
+        },
+        {
+          "id": "rates",
+          "source": "lines = pd.DataFrame({\"rate 0.5\": check_errors})\nfor rate in (1, 0.1):\n    guess, guess_check, errors = y_train.mean(), y_train.mean(), []\n    for turn in range(200):\n        tree = grow(X_train, y_train - guess)\n        guess = guess + rate * tell(tree, X_train)\n        guess_check = guess_check + rate * tell(tree, X_check)\n        errors.append(rmse(y_check, guess_check))\n    lines[f\"rate {rate}\"] = errors\nlines.iloc[[0, 9, 49, 99, 199]].round(2)      # after 1, 10, 50, 100 and 200 rounds"
+        },
+        {
+          "id": "rates-chart",
+          "source": "lines.plot(xlabel=\"round\", ylabel=\"RMSE on the check fields, quintals\", ylim=(1, 2.5), title=\"Three learning rates\")"
+        }
+      ]
+    },
+    {
+      "id": "beat",
+      "title": "Beat the forest",
+      "line": "A random forest grows deep trees side by side, each on its own sample of the fields, and takes the mean of their guesses. It is the one to beat.",
+      "cells": [
+        {
+          "activity": "guesses"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "carbon-split",
+      "kind": "variable",
+      "part": "split",
+      "title": "The best cut",
+      "ask": "Fill in the loop of `best_split`. A cut lies halfway between two neighbouring values, and rows with `x <= cut` go left. The gain is `before` minus what is left after the cut: the squared distances to the mean of each side, added up over both sides. Give back the cut with the largest gain, and that gain. Keep the last line, which makes the list `carbon_split`. Do not round.",
+      "name": "carbon_split",
+      "starter": "def best_split(x, y):\n    before = ((y - y.mean()) ** 2).sum()\n    best_cut, best_gain = None, 0\n    values = np.unique(x)                                  # sorted, each once\n    for low, high in zip(values[:-1], values[1:]):         # neighbours: a cut can lie between them\n        ...\n    return [best_cut, best_gain]\n\ncarbon_split = best_split(train[\"carbon\"].to_numpy(), y_train)",
+      "solution": "def best_split(x, y):\n    before = ((y - y.mean()) ** 2).sum()\n    best_cut, best_gain = None, 0\n    values = np.unique(x)                                  # sorted, each once\n    for low, high in zip(values[:-1], values[1:]):\n        cut = (low + high) / 2\n        left, right = y[x <= cut], y[x > cut]\n        after = ((left - left.mean()) ** 2).sum() + ((right - right.mean()) ** 2).sum()\n        gain = before - after\n        if gain > best_gain:\n            best_cut, best_gain = cut, gain\n    return [best_cut, best_gain]\n\ncarbon_split = best_split(train[\"carbon\"].to_numpy(), y_train)",
+      "wrong": [
+        {
+          "id": "two-variances",
+          "why": "The two variances are added as if both sides had as many rows, so a cut that sets a few rows apart looks good",
+          "source": "def best_split(x, y):\n    before = ((y - y.mean()) ** 2).sum()\n    best_cut, best_gain = None, 0\n    values = np.unique(x)                                  # sorted, each once\n    for low, high in zip(values[:-1], values[1:]):\n        cut = (low + high) / 2\n        left, right = y[x <= cut], y[x > cut]\n        after = (left.var() + right.var()) / 2 * len(y)\n        gain = before - after\n        if gain > best_gain:\n            best_cut, best_gain = cut, gain\n    return [best_cut, best_gain]\n\ncarbon_split = best_split(train[\"carbon\"].to_numpy(), y_train)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-mean-of-all",
+          "why": "Each side is measured from the mean of all fields, so nothing is ever gained",
+          "source": "def best_split(x, y):\n    before = ((y - y.mean()) ** 2).sum()\n    best_cut, best_gain = None, 0\n    values = np.unique(x)                                  # sorted, each once\n    for low, high in zip(values[:-1], values[1:]):\n        cut = (low + high) / 2\n        left, right = y[x <= cut], y[x > cut]\n        after = ((left - y.mean()) ** 2).sum() + ((right - y.mean()) ** 2).sum()\n        gain = before - after\n        if gain > best_gain:\n            best_cut, best_gain = cut, gain\n    return [best_cut, best_gain]\n\ncarbon_split = best_split(train[\"carbon\"].to_numpy(), y_train)",
+          "caught": "shown"
+        },
+        {
+          "id": "cut-at-the-value",
+          "why": "The cut is the smaller value itself, not halfway to the next. A new field between the two would go to the wrong side",
+          "source": "def best_split(x, y):\n    before = ((y - y.mean()) ** 2).sum()\n    best_cut, best_gain = None, 0\n    values = np.unique(x)                                  # sorted, each once\n    for low, high in zip(values[:-1], values[1:]):\n        cut = low\n        left, right = y[x <= cut], y[x > cut]\n        after = ((left - left.mean()) ** 2).sum() + ((right - right.mean()) ** 2).sum()\n        gain = before - after\n        if gain > best_gain:\n            best_cut, best_gain = cut, gain\n    return [best_cut, best_gain]\n\ncarbon_split = best_split(train[\"carbon\"].to_numpy(), y_train)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "In each turn: make the cut, take the yields on the left and on the right, and measure both sides.",
+        "`left = y[x <= cut]` and `right = y[x > cut]`. One side is measured by `((left - left.mean()) ** 2).sum()`.",
+        "`gain = before - after`, where `after` is the sum of the two sides. If it is above `best_gain`, keep both the cut and the gain."
+      ],
+      "explain": "The cut is at 0.475 percent of carbon and gains 2,453 of the 10,900 that were there: 23 percent, with one question. The 530 fields below it give 14.5 quintals on average, the others 17.4. The number of rows counts in the gain, so a cut that sets only a few fields apart rarely wins.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "splits",
+      "kind": "variable",
+      "part": "split",
+      "title": "Which column asks best?",
+      "ask": "`features` holds the names of the columns a tree may learn from. Find the best split of each of them, on the 1,200 train fields. Make a table `splits` with one row for each of them and the columns `column`, its name, `cut` and `gain`. Do not round.",
+      "name": "splits",
+      "starter": "",
+      "solution": "splits = pd.DataFrame([[c, *best_split(train[c].to_numpy(), y_train)] for c in features], columns=[\"column\", \"cut\", \"gain\"])",
+      "wrong": [
+        {
+          "id": "all-the-farms",
+          "why": "The check fields are used too. What they know must stay out of the trees, or they cannot check anything",
+          "source": "splits = pd.DataFrame([[c, *best_split(farms[c].to_numpy(), farms[\"crop\"].to_numpy())] for c in features], columns=[\"column\", \"cut\", \"gain\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-best",
+          "why": "Only the row of the best column. One row for each column was asked for",
+          "source": "splits = pd.DataFrame([[c, *best_split(train[c].to_numpy(), y_train)] for c in features], columns=[\"column\", \"cut\", \"gain\"])\nsplits = splits.nlargest(1, \"gain\")",
+          "caught": "shown"
+        },
+        {
+          "id": "the-field-number-too",
+          "why": "The field's number is tried too. It is a name, and a cut in it means nothing",
+          "source": "splits = pd.DataFrame([[c, *best_split(train[c].to_numpy(), y_train)] for c in [\"field\"] + features], columns=[\"column\", \"cut\", \"gain\"])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You have the function. It wants the values of one column and the yields, both as arrays.",
+        "Loop over `features`, call `best_split(train[c].to_numpy(), y_train)` for each, and collect a row: the name, the cut, the gain.",
+        "`pd.DataFrame(rows, columns=[...])` makes the table from a list of rows."
+      ],
+      "explain": "Carbon asks best, with a gain of 2,453. The number of waterings comes next with 1,257, cut at 2.5: at most two, or three and more. Rain gains only 234 alone. A small gain does not make a column useless: it can still help inside one of the sides, where the big differences are already gone.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "tree-guess",
+      "kind": "variable",
+      "part": "tree",
+      "title": "Two levels",
+      "ask": "Fill in the loop of `two_levels`: split each side once more, with the best column and cut of that side alone. The guess for a field is the mean yield of the end it lands in. Keep the last line: it makes `tree_guess`, a 1-D array with a guess for each of the 1,200 train fields, in their order.",
+      "name": "tree_guess",
+      "starter": "def two_levels(table, y):\n    guess = np.zeros(len(y))\n    column, cut = best_column(table, y)\n    left = (table[column] <= cut).to_numpy()\n    for side in (left, ~left):          # True for the rows of this side\n        ...                             # split this side once more, and fill guess for its rows\n    return guess\n\ntree_guess = two_levels(train, y_train)",
+      "solution": "def two_levels(table, y):\n    guess = np.zeros(len(y))\n    column, cut = best_column(table, y)\n    left = (table[column] <= cut).to_numpy()\n    for side in (left, ~left):\n        column, cut = best_column(table[side], y[side])\n        small = side & (table[column] <= cut).to_numpy()\n        large = side & ~small\n        guess[small], guess[large] = y[small].mean(), y[large].mean()\n    return guess\n\ntree_guess = two_levels(train, y_train)",
+      "wrong": [
+        {
+          "id": "one-question-for-both",
+          "why": "The second question is found on the left side and asked on both. Here the two sides happen to want the same one, but that is luck",
+          "source": "def two_levels(table, y):\n    guess = np.zeros(len(y))\n    column, cut = best_column(table, y)\n    left = (table[column] <= cut).to_numpy()\n    for side in (left, ~left):\n        column, cut = best_column(table[left], y[left])\n        small = side & (table[column] <= cut).to_numpy()\n        large = side & ~small\n        guess[small], guess[large] = y[small].mean(), y[large].mean()\n    return guess\n\ntree_guess = two_levels(train, y_train)",
+          "caught": "other"
+        },
+        {
+          "id": "one-level-only",
+          "why": "Each side gets its mean at once, so this tree has two ends and not four",
+          "source": "def two_levels(table, y):\n    guess = np.zeros(len(y))\n    column, cut = best_column(table, y)\n    left = (table[column] <= cut).to_numpy()\n    for side in (left, ~left):\n        guess[side] = y[side].mean()\n    return guess\n\ntree_guess = two_levels(train, y_train)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-median",
+          "why": "The median of each end. For squared errors the best single guess is the mean",
+          "source": "def two_levels(table, y):\n    guess = np.zeros(len(y))\n    column, cut = best_column(table, y)\n    left = (table[column] <= cut).to_numpy()\n    for side in (left, ~left):\n        column, cut = best_column(table[side], y[side])\n        small = side & (table[column] <= cut).to_numpy()\n        large = side & ~small\n        guess[small], guess[large] = np.median(y[small]), np.median(y[large])\n    return guess\n\ntree_guess = two_levels(train, y_train)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`best_column(table[side], y[side])` gives the best question for the fields of one side.",
+        "The left end of a side is: in this side, and at most the cut. With arrays of True and False that is `side & (...)`.",
+        "Make `small` and `large` this way, then `guess[small] = y[small].mean()`, and the same for `large`."
+      ],
+      "explain": "There are only four different guesses, from 12.5 to 17.9 quintals, for 1,200 fields. Here both sides chose the same second question, whether there were three waterings or more. Often they choose different ones. A tree this small is wrong for almost every field, but wrong in a way that the next one can learn.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "after-one",
+      "kind": "variable",
+      "part": "boost",
+      "title": "The first round",
+      "ask": "Start with the same guess for every train field: the mean of `y_train`. What is still missing, the yield minus the guess, is called the residual. Grow a tree on the residuals with `grow(X_train, ...)`, read it with `tell(tree, X_train)`, and add 0.5 times what it says to the guess. Name the new guesses `after_one`, a 1-D array. Do not round.",
+      "name": "after_one",
+      "starter": "",
+      "solution": "start = y_train.mean()\nleft_over = y_train - start\ntree = grow(X_train, left_over)\nafter_one = start + 0.5 * tell(tree, X_train)",
+      "wrong": [
+        {
+          "id": "tree-on-the-yield",
+          "why": "The tree learns the yield itself, so half a yield is added on top of the mean",
+          "source": "start = y_train.mean()\nleft_over = y_train - start\ntree = grow(X_train, y_train)\nafter_one = start + 0.5 * tell(tree, X_train)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-whole-step",
+          "why": "All that the tree says is added, not half of it. The 0.5 is the learning rate",
+          "source": "start = y_train.mean()\nleft_over = y_train - start\ntree = grow(X_train, left_over)\nafter_one = start + tell(tree, X_train)",
+          "caught": "shown"
+        },
+        {
+          "id": "residual-turned-round",
+          "why": "Guess minus yield: now every step goes away from the truth",
+          "source": "start = y_train.mean()\nleft_over = y_train - start\ntree = grow(X_train, -left_over)\nafter_one = start + 0.5 * tell(tree, X_train)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Three things in a row: the start, what is missing, and a tree that learns what is missing.",
+        "`grow` takes the columns and the numbers to be learned. Here these are not the yields.",
+        "New guess = start + 0.5 * what the tree says for each field."
+      ],
+      "explain": "The error on the train fields falls from 3.01, with the mean for all, to 2.60. With the whole step it would be 2.44. So why only half? A small step leaves something for the later trees to correct, and each of them asks other questions.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "train-errors",
+      "kind": "variable",
+      "part": "boost",
+      "title": "Twenty rounds",
+      "ask": "Do this 20 times, from the mean again. In each round take the new residuals, grow a tree on them with `grow`, and add 0.5 times what it says. After each round note the RMSE of the guesses on the train fields, with our `rmse`. Name the 20 numbers `train_errors`, a list, the first round first. Do not round them.",
+      "name": "train_errors",
+      "starter": "",
+      "solution": "guess = np.full(len(y_train), y_train.mean())\ntrain_errors = []\nfor turn in range(20):\n    tree = grow(X_train, y_train - guess)\n    guess = guess + 0.5 * tell(tree, X_train)\n    train_errors.append(rmse(y_train, guess))",
+      "wrong": [
+        {
+          "id": "old-residuals",
+          "why": "Each tree learns the residuals of the start again, so all 20 are the same tree",
+          "source": "guess = np.full(len(y_train), y_train.mean())\ntrain_errors = []\nfor turn in range(20):\n    tree = grow(X_train, y_train - y_train.mean())\n    guess = guess + 0.5 * tell(tree, X_train)\n    train_errors.append(rmse(y_train, guess))",
+          "caught": "shown"
+        },
+        {
+          "id": "no-root",
+          "why": "The mean squared error, without the root: these are squared quintals",
+          "source": "guess = np.full(len(y_train), y_train.mean())\ntrain_errors = []\nfor turn in range(20):\n    tree = grow(X_train, y_train - guess)\n    guess = guess + 0.5 * tell(tree, X_train)\n    train_errors.append(((y_train - guess) ** 2).mean())",
+          "caught": "shown"
+        },
+        {
+          "id": "one-round-too-few",
+          "why": "range(1, 20) has 19 rounds",
+          "source": "guess = np.full(len(y_train), y_train.mean())\ntrain_errors = []\nfor turn in range(1, 20):\n    tree = grow(X_train, y_train - guess)\n    guess = guess + 0.5 * tell(tree, X_train)\n    train_errors.append(rmse(y_train, guess))",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Put the lines of the last activity into a loop. What must be worked out again in every round?",
+        "The guess changes, so the residuals change: `y_train - guess` belongs inside the loop, and the start before it.",
+        "At the end of each round: `train_errors.append(rmse(y_train, guess))`."
+      ],
+      "explain": "From 2.60 after one round to 1.17 after twenty, with trees of four ends each. This is gradient boosting: a sum of many weak trees, each one built on what is still wrong. It cannot be done side by side, because each tree needs the mistakes of all the trees before it.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "check-errors",
+      "kind": "variable",
+      "part": "stop",
+      "title": "Fields it has not seen",
+      "ask": "Now run 200 rounds from the mean of `y_train`, with 0.5 again. The trees come from `grow` and learn from the train fields only, as before. But carry a second set of guesses along, for the check fields: the same start, and in each round 0.5 times what the same tree says for `X_check`. Name the list of their 200 RMSEs `check_errors`, the first round first. Do not round.",
+      "name": "check_errors",
+      "starter": "",
+      "solution": "guess = np.full(len(y_train), y_train.mean())\nguess_check = np.full(len(y_check), y_train.mean())\ncheck_errors = []\nfor turn in range(200):\n    tree = grow(X_train, y_train - guess)\n    guess = guess + 0.5 * tell(tree, X_train)\n    guess_check = guess_check + 0.5 * tell(tree, X_check)\n    check_errors.append(rmse(y_check, guess_check))",
+      "wrong": [
+        {
+          "id": "learned-from-check",
+          "why": "The trees are grown on the check fields: then the error falls and falls, and says nothing about new fields",
+          "source": "guess = np.full(len(y_train), y_train.mean())\nguess_check = np.full(len(y_check), y_train.mean())\ncheck_errors = []\nfor turn in range(200):\n    tree = grow(X_check, y_check - guess_check)\n    guess = guess + 0.5 * tell(tree, X_train)\n    guess_check = guess_check + 0.5 * tell(tree, X_check)\n    check_errors.append(rmse(y_check, guess_check))",
+          "caught": "shown"
+        },
+        {
+          "id": "train-again",
+          "why": "The errors are taken on the train fields, which the trees have seen",
+          "source": "guess = np.full(len(y_train), y_train.mean())\nguess_check = np.full(len(y_check), y_train.mean())\ncheck_errors = []\nfor turn in range(200):\n    tree = grow(X_train, y_train - guess)\n    guess = guess + 0.5 * tell(tree, X_train)\n    guess_check = guess_check + 0.5 * tell(tree, X_check)\n    check_errors.append(rmse(y_train, guess))",
+          "caught": "shown"
+        },
+        {
+          "id": "starts-at-zero",
+          "why": "The guesses for the check fields start at 0, not at the mean that the trees were built on",
+          "source": "guess = np.full(len(y_train), y_train.mean())\nguess_check = np.full(len(y_check), 0.0)\ncheck_errors = []\nfor turn in range(200):\n    tree = grow(X_train, y_train - guess)\n    guess = guess + 0.5 * tell(tree, X_train)\n    guess_check = guess_check + 0.5 * tell(tree, X_check)\n    check_errors.append(rmse(y_check, guess_check))",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You need two arrays of guesses, one for each part. Only the first one decides what the next tree learns.",
+        "In a round: grow on `y_train - guess`, then add to both arrays, with `tell(tree, X_train)` and with `tell(tree, X_check)`.",
+        "The second array starts as `np.full(len(y_check), y_train.mean())`, and its error is `rmse(y_check, ...)`."
+      ],
+      "explain": "On new fields the error falls to about 1.11, stays there for a while, and is 1.13 at the end. On the train fields it goes on falling, to 0.90. The gap between the two is overfitting: the late trees learn the luck of these 1,200 fields, which no other field shares.",
+      "tolerance": 0.005
+    },
+    {
+      "id": "best-round",
+      "kind": "variable",
+      "part": "stop",
+      "title": "The round to stop at",
+      "ask": "After how many rounds is the error in `check_errors` the smallest? Count the first round as 1. Find it with code and name the number `best_round`.",
+      "name": "best_round",
+      "starter": "",
+      "solution": "best_round = int(np.argmin(check_errors)) + 1",
+      "wrong": [
+        {
+          "id": "counted-from-zero",
+          "why": "argmin gives the place in the list, and places are counted from 0",
+          "source": "best_round = int(np.argmin(check_errors))",
+          "caught": "shown"
+        },
+        {
+          "id": "the-error-itself",
+          "why": "This is the smallest error, not the round in which it came",
+          "source": "best_round = min(check_errors)",
+          "caught": "shown"
+        },
+        {
+          "id": "read-off",
+          "why": "Read from the list and typed in. For other fields the best round is another one",
+          "source": "best_round = 151",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "First the place of the smallest number in the list, then the round.",
+        "`np.argmin` gives the place, counted from 0.",
+        "The number at place 0 came after 1 round. What does that make of the place you found?"
+      ],
+      "explain": "Round 151, with an error of 1.110. To stop there is called early stopping. The bottom of the curve is flat, so 140 or 160 would do nearly as well. And since we chose the round on these check fields, their error now looks a little better than it will on fields that are really new."
+    },
+    {
+      "id": "rate",
+      "kind": "choice",
+      "part": "stop",
+      "title": "What does the rate do?",
+      "ask": "Run the table and the chart of the three learning rates: 1, 0.5 and 0.1. Which sentence fits what you see?",
+      "options": [
+        "A small rate is slow at first and needs more rounds, but after 200 rounds its error is the lowest of the three",
+        "A large rate is best: it is down first and stays the lowest",
+        "The rate changes only how long the computer takes, not the error",
+        "A small rate gives trees with more levels, and so it learns finer things"
+      ],
+      "correct": 0,
+      "nudge": "Compare the lines twice: near round 10, and at the end. Is the same one the lowest?",
+      "hints": [
+        "Who is ahead after 10 rounds, and who after 200?",
+        "With rate 1 each tree repairs everything at once, also the noise that it takes for a rule.",
+        "All three have trees of the same depth. Only the size of the step is different."
+      ],
+      "explain": "After 10 rounds rate 0.1 is far behind, at 2.34 against 1.55 and 1.61. After 200 it is the lowest, at 1.11 and still falling, while rate 1 is stuck at 1.32. Small steps let many trees agree before anything is learned for good. The price is time, so the rate and the number of rounds are chosen together."
+    },
+    {
+      "id": "forest",
+      "kind": "number",
+      "part": "beat",
+      "title": "The one to beat",
+      "ask": "Fit a `RandomForestRegressor` from `sklearn.ensemble` with `n_estimators=60` and `random_state=0` on `X_train` and `y_train`. What is its RMSE on the check fields? Two decimals are enough.",
+      "answer": 1.42,
+      "tolerance": 0.01,
+      "solution": "from sklearn.ensemble import RandomForestRegressor\n\nforest = RandomForestRegressor(n_estimators=60, random_state=0).fit(X_train, y_train)\nrmse(y_check, forest.predict(X_check))",
+      "nudge": "Fit on the train fields, guess with `predict(X_check)`, and give `rmse` the true yields of the check fields.",
+      "hints": [
+        "Three steps: make the forest, fit it, let it guess.",
+        "`forest.predict(X_check)` gives 400 guesses.",
+        "Then `rmse(y_check, ...)` with those guesses."
+      ],
+      "explain": "The forest is off by 1.42 quintals. Your booster passed it in round 14 and came down to 1.11. Here the yield is a sum of many small effects, one from each column. Boosting adds them up tree by tree, while each tree of a forest has to find them all by itself. On other data a forest can win."
+    },
+    {
+      "id": "guesses",
+      "kind": "variable",
+      "part": "beat",
+      "title": "Four hundred new fields",
+      "ask": "Guess the yield of each field in `new`, in the order of the table, and name the guesses `guesses`. They are scored by their RMSE against the true yields, and 1.2 quintals or less is enough. Your code must reach that on a second pair of tables too, so leave some room. Any model and any columns are allowed. Your own booster can do it: choose the rate, the rounds (more than 200 are fine) and the depth, as in `grow(X, y, 3)`, on the check fields. Then learn from all of `farms`.",
+      "name": "guesses",
+      "starter": "X_all, y_all = farms[features].to_numpy(float), farms[\"crop\"].to_numpy()\nX_new = new[features].to_numpy(float)\nguesses = np.full(len(new), y_all.mean())      # one guess for all: a start, and not enough",
+      "solution": "def boost(X, y, X_new, rounds, rate, depth=2):\n    guess, guess_new = np.full(len(y), y.mean()), np.full(len(X_new), y.mean())\n    for turn in range(rounds):\n        tree = grow(X, y - guess, depth)\n        guess = guess + rate * tell(tree, X)\n        guess_new = guess_new + rate * tell(tree, X_new)\n    return guess_new\n\nX_all, y_all, X_new = farms[features].to_numpy(float), farms[\"crop\"].to_numpy(), new[features].to_numpy(float)\nguesses = boost(X_all, y_all, X_new, rounds=400, rate=0.1)",
+      "score": {
+        "metric": "rmse",
+        "bar": 1.2,
+        "content": {
+          "$file": "answers.csv"
+        },
+        "other": {
+          "$file": "answers-other.csv"
+        }
+      },
+      "wrong": [
+        {
+          "id": "one-guess-for-all",
+          "why": "The mean of all fields, whatever the field is like",
+          "source": "guesses = np.full(len(new), farms[\"crop\"].mean())",
+          "caught": "shown"
+        },
+        {
+          "id": "the-forest",
+          "why": "The forest as it comes. It smooths over many small effects that boosting adds up one by one",
+          "source": "from sklearn.ensemble import RandomForestRegressor\n\nguesses = RandomForestRegressor(random_state=0).fit(farms[features], farms[\"crop\"]).predict(new[features])",
+          "caught": "shown"
+        },
+        {
+          "id": "twenty-rounds",
+          "why": "Only 20 rounds: the booster has not finished learning",
+          "source": "def boost(X, y, X_new, rounds, rate, depth=2):\n    guess, guess_new = np.full(len(y), y.mean()), np.full(len(X_new), y.mean())\n    for turn in range(rounds):\n        tree = grow(X, y - guess, depth)\n        guess = guess + rate * tell(tree, X)\n        guess_new = guess_new + rate * tell(tree, X_new)\n    return guess_new\n\nX_all, y_all, X_new = farms[features].to_numpy(float), farms[\"crop\"].to_numpy(), new[features].to_numpy(float)\nguesses = boost(X_all, y_all, X_new, rounds=20, rate=0.5)",
+          "caught": "shown"
+        },
+        {
+          "id": "a-straight-line",
+          "why": "A line cannot bend, and here too little and too much are both bad",
+          "source": "from sklearn.linear_model import LinearRegression\n\nguesses = LinearRegression().fit(farms[features], farms[\"crop\"]).predict(new[features])",
+          "caught": "shown"
+        },
+        {
+          "id": "top-by-hand",
+          "why": "No guess may be above 23, a limit read off this table and typed in. In a better district many fields give more",
+          "source": "def boost(X, y, X_new, rounds, rate, depth=2):\n    guess, guess_new = np.full(len(y), y.mean()), np.full(len(X_new), y.mean())\n    for turn in range(rounds):\n        tree = grow(X, y - guess, depth)\n        guess = guess + rate * tell(tree, X)\n        guess_new = guess_new + rate * tell(tree, X_new)\n    return guess_new\n\nX_all, y_all, X_new = farms[features].to_numpy(float), farms[\"crop\"].to_numpy(), new[features].to_numpy(float)\nguesses = boost(X_all, y_all, X_new, rounds=400, rate=0.1)\nguesses = np.clip(guesses, 0, 23)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Make a function of your booster: it takes the columns, the yields, the new columns, the rounds and the rate, and gives back the guesses for the new fields.",
+        "Try a small rate with several hundred rounds on `X_train` and `X_check` first. `grow` also takes `depth=3`.",
+        "When the settings are chosen, start again from the mean of all 1,600 yields and learn from all of them. In each round add to both sets of guesses."
+      ],
+      "explain": "Ours is the same booster with 400 rounds at rate 0.1, learned from all 1,600 fields. It is off by 0.98 quintals, a random forest with its usual settings by 1.44, and one guess for all by 3.02. Nobody gets to 0: part of every harvest is luck that no column holds. You have written the idea behind the libraries that win many contests on tables."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhota booster banayein",
+      "skill": "Gradient boosting, shuru se",
+      "summary": "1,600 gehu ke khet aur har ek ki yield. Split karne wala tree likhein, 200 trees ko galtiyon se seekhne dein, aur apne code se random forest ko haraayein.",
+      "learn": [
+        "Column ka sabse achha split dhoondhna, aur usse chhota tree ugaana",
+        "Boost karna: har naya tree wo seekhe jo abhi bhi galat hai",
+        "Sahi round par rukna, aur naye fields par forest ko haraana"
+      ],
+      "data": [
+        {
+          "file": "farms.csv",
+          "note": "Isi lab ke liye banaya gaya. Koi asli khet nahi naapa gaya.",
+          "columns": [
+            {
+              "name": "field",
+              "what": "Field, yaani khet, ka number"
+            },
+            {
+              "name": "rain",
+              "what": "Season ki baarish, mm me"
+            },
+            {
+              "name": "waterings",
+              "what": "Khet ko kitni baar paani diya"
+            },
+            {
+              "name": "sown",
+              "what": "1 November se buaai tak kitne din"
+            },
+            {
+              "name": "nitrogen",
+              "what": "Diya gaya nitrogen, kg prati acre"
+            },
+            {
+              "name": "seed_rate",
+              "what": "Beej, kg prati acre"
+            },
+            {
+              "name": "carbon",
+              "what": "Mitti me organic carbon, percent"
+            },
+            {
+              "name": "ph",
+              "what": "Mitti ka pH, 7 neutral hai"
+            },
+            {
+              "name": "heat",
+              "what": "Daana bharne ke samay ka average temperature, degree C"
+            },
+            {
+              "name": "weeds",
+              "what": "Ek square metre me kharpatwar"
+            },
+            {
+              "name": "crop",
+              "what": "Yield, yaani upaj: gehu, quintal prati acre"
+            }
+          ]
+        },
+        {
+          "file": "new.csv",
+          "note": "Isi lab ke liye banaya gaya. In fields ki yield ka anumaan aapko lagaana hai.",
+          "columns": [
+            {
+              "name": "field",
+              "what": "Field, yaani khet, ka number"
+            },
+            {
+              "name": "rain",
+              "what": "Season ki baarish, mm me"
+            },
+            {
+              "name": "waterings",
+              "what": "Khet ko kitni baar paani diya"
+            },
+            {
+              "name": "sown",
+              "what": "1 November se buaai tak kitne din"
+            },
+            {
+              "name": "nitrogen",
+              "what": "Diya gaya nitrogen, kg prati acre"
+            },
+            {
+              "name": "seed_rate",
+              "what": "Beej, kg prati acre"
+            },
+            {
+              "name": "carbon",
+              "what": "Mitti me organic carbon, percent"
+            },
+            {
+              "name": "ph",
+              "what": "Mitti ka pH"
+            },
+            {
+              "name": "heat",
+              "what": "Daana bharne ke samay ka average temperature, degree C"
+            },
+            {
+              "name": "weeds",
+              "what": "Ek square metre me kharpatwar"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "split",
+          "title": "Ek achha sawaal",
+          "line": "Tree aise sawaal poochhta hai: kya baarish 100 mm ya kam hai? Use do hisse chahiye jinme yield ek jaisi ho. Pehle 1,200 fields seekhne ke liye hain, yaani train. Aakhri 400 jaanchne ke liye."
+        },
+        {
+          "id": "tree",
+          "title": "Ek chhota tree",
+          "line": "Ek sawaal se do hisse bante hain. Har hisse se uska apna sabse achha sawaal poochhein, to do level aur chaar siron wala tree ban jaata hai."
+        },
+        {
+          "id": "boost",
+          "title": "Galtiyon se seekhein",
+          "line": "Aapka tree sahi hai par dheema. Hamara ek baar sort karke chalte jod leta hai, aur har taraf 10 ya zyada fields rakhta hai. RMSE squared error ke mean ka root hai: ek aam galti, quintal me."
+        },
+        {
+          "id": "stop",
+          "title": "Kab rukein",
+          "line": "Train par galti hamesha ghatti rehti hai. Check wale fields kisi tree ne nahi dekhe. Wahi dikhate hain ki seekhna kab ratta lagaana ban jaata hai."
+        },
+        {
+          "id": "beat",
+          "title": "Forest ko haraayein",
+          "line": "Random forest gehre trees saath saath ugaata hai, har ek fields ke apne sample par, aur unke anumaan ka mean leta hai. Isi ko haraana hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "carbon-split",
+          "title": "Sabse achha cut",
+          "ask": "`best_split` ka loop poora karein. Cut do padosi values ke theek beech me hota hai, aur `x <= cut` wali rows left jaati hain. Gain matlab `before` minus wo jo cut ke baad bachta hai: har hisse ke mean se squared distance, dono hisson ka jod. Sabse zyada gain wala cut aur wo gain wapas dein. Aakhri line rehne dein, wahi list `carbon_split` banati hai. Round na karein.",
+          "hints": [
+            "Har baar: pehle cut banayein, phir left aur right taraf ki yield alag alag lein, aur dono hisson ko naapein.",
+            "`left = y[x <= cut]` aur `right = y[x > cut]`. Ek hissa `((left - left.mean()) ** 2).sum()` se naapa jaata hai.",
+            "`gain = before - after`, jahan `after` dono hisson ka jod hai. Wo `best_gain` se zyada ho to cut aur gain dono rakh lein."
+          ],
+          "explain": "Cut 0.475 percent carbon par hai, aur 10,900 me se 2,453 kam karta hai: ek hi sawaal se 23 percent. Uske neeche ke 530 fields average me 14.5 quintal dete hain, baaki 17.4. Gain me rows ki ginti bhi maayne rakhti hai, isliye jo cut bas thode se fields alag kare, wo kam hi jeetta hai."
+        },
+        {
+          "id": "splits",
+          "title": "Kaun sa column sabse achha poochhta hai?",
+          "ask": "`features` me un columns ke naam hain jinse tree seekh sakta hai. Unme se har ek ka sabse achha split nikaalein, 1,200 train fields par. `splits` table banayein, har column ki ek row, aur columns `column`, yaani uska naam, `cut` aur `gain`. Round na karein.",
+          "hints": [
+            "Function aapke paas hai. Wo ek column ki values aur yield leta hai, dono array me.",
+            "`features` par loop chalayein, har ek ke liye `best_split(train[c].to_numpy(), y_train)` bulaayein, aur ek row jama karein: naam, cut, gain.",
+            "`pd.DataFrame(rows, columns=[...])` rows ki list se table banata hai."
+          ],
+          "explain": "Carbon sabse achha poochhta hai, 2,453 ke gain ke saath. Uske baad kitni baar paani diya, 1,257, cut 2.5 par: do tak, ya teen aur zyada. Baarish ka akele gain sirf 234 hai. Chhote gain se column bekaar nahi ho jaata: wo kisi hisse ke andar madad kar sakta hai, jahan bade fark pehle hi hat chuke hain."
+        },
+        {
+          "id": "tree-guess",
+          "title": "Do level",
+          "ask": "`two_levels` ka loop poora karein: har hisse ko ek baar aur split karein, sirf usi hisse ke sabse achhe column aur cut se. Kisi field ka anumaan us sire ki average yield hai jahan wo pahunchta hai. Aakhri line rehne dein: wo `tree_guess` banati hai, 1-D array jisme 1,200 train fields me se har ek ka anumaan ho, unke kram me.",
+          "hints": [
+            "`best_column(table[side], y[side])` ek hisse ke fields ka sabse achha sawaal deta hai.",
+            "Kisi hisse ka left sira: isi hisse me ho, aur cut tak ho. True aur False wale arrays me wo `side & (...)` hai.",
+            "Aise `small` aur `large` banayein, phir `guess[small] = y[small].mean()`, aur `large` ke liye bhi yahi."
+          ],
+          "explain": "1,200 fields ke liye sirf chaar alag anumaan hain, 12.5 se 17.9 quintal tak. Yahan dono hisson ne doosra sawaal ek hi chuna, ki paani teen ya zyada baar diya gaya ya nahi. Aksar wo alag alag chunte hain. Itna chhota tree lagbhag har field par galat hai, par aisi galti karta hai jise agla tree seekh sakta hai."
+        },
+        {
+          "id": "after-one",
+          "title": "Pehla round",
+          "ask": "Har train field ke liye ek hi anumaan se shuru karein: `y_train` ka mean. Jo abhi baaki hai, yield minus anumaan, use residual kehte hain. `grow(X_train, ...)` se residuals par ek tree ugaayein, use `tell(tree, X_train)` se padhein, aur jo wo kahe uska 0.5 guna anumaan me jodein. Naye anumaan ka naam `after_one` rakhein, 1-D array. Round na karein.",
+          "hints": [
+            "Ek ke baad ek teen cheezein: shuruaat, jo baaki hai, aur ek tree jo baaki ko seekhe.",
+            "`grow` columns leta hai aur wo numbers jo seekhne hain. Yahan wo yield nahi hain.",
+            "Naya anumaan = shuruaat + 0.5 * har field ke liye tree jo kahe."
+          ],
+          "explain": "Train fields par galti 3.01 se, jab sabka anumaan mean tha, 2.60 tak girti hai. Poora kadam lete to 2.44 hoti. To aadha kyun? Chhota kadam baad wale trees ke liye kuch theek karne ko chhodta hai, aur unme se har ek doosre sawaal poochhta hai."
+        },
+        {
+          "id": "train-errors",
+          "title": "Bees round",
+          "ask": "Yahi 20 baar karein, phir se mean se shuru karke. Har round me naye residuals lein, un par `grow` se ek tree ugaayein, aur jo wo kahe uska 0.5 guna jodein. Har round ke baad train fields par anumaan ka RMSE likhein, hamare `rmse` se. 20 numbers ka naam `train_errors` rakhein, ek list, pehla round pehle. Unhe round na karein.",
+          "hints": [
+            "Pichhli activity ki lines ko loop me daalein. Har round me kya phir se nikaalna hoga?",
+            "Anumaan badalta hai, isliye residuals bhi badalte hain: `y_train - guess` loop ke andar hoga, aur shuruaat usse pehle.",
+            "Har round ke ant me: `train_errors.append(rmse(y_train, guess))`."
+          ],
+          "explain": "Ek round ke baad 2.60 se bees ke baad 1.17 tak, aur har tree ke bas chaar sire hain. Yahi gradient boosting hai: kai kamzor trees ka jod, har ek us par bana jo abhi bhi galat hai. Ye kaam saath saath nahi ho sakta, kyunki har tree ko pehle ke sab trees ki galtiyan chahiye."
+        },
+        {
+          "id": "check-errors",
+          "title": "Jo fields usne nahi dekhe",
+          "ask": "Ab `y_train` ke mean se 200 round chalayein, phir 0.5 ke saath. Trees pehle ki tarah `grow` se bante hain aur sirf train fields se seekhte hain. Par saath me check fields ke liye anumaan ka doosra set bhi rakhein: wahi shuruaat, aur har round me usi tree ka `X_check` ke liye kaha hua, 0.5 guna. Unke 200 RMSE ki list ka naam `check_errors` rakhein, pehla round pehle. Round na karein.",
+          "hints": [
+            "Anumaan ke do array chahiye, har hisse ke liye ek. Agla tree kya seekhega, ye sirf pehla tay karta hai.",
+            "Ek round me: `y_train - guess` par tree ugaayein, phir dono arrays me jodein, `tell(tree, X_train)` se aur `tell(tree, X_check)` se.",
+            "Doosra array `np.full(len(y_check), y_train.mean())` se shuru hota hai, aur uski galti `rmse(y_check, ...)` hai."
+          ],
+          "explain": "Naye fields par galti kareeb 1.11 tak girti hai, kuch der wahin rehti hai, aur ant me 1.13 hai. Train fields par wo girti hi jaati hai, 0.90 tak. Dono ke beech ka fark overfitting hai: baad wale trees in 1,200 fields ki kismat seekh lete hain, jo kisi aur field ki nahi hai."
+        },
+        {
+          "id": "best-round",
+          "title": "Kis round par rukein",
+          "ask": "Kitne round ke baad `check_errors` me galti sabse kam hai? Pehle round ko 1 ginein. Ise code se nikaalein aur number ka naam `best_round` rakhein.",
+          "hints": [
+            "Pehle list me sabse chhote number ki jagah, phir round.",
+            "`np.argmin` jagah deta hai, 0 se gin kar.",
+            "Jagah 0 wala number 1 round ke baad aaya tha. To aapko mili jagah ka kya matlab hai?"
+          ],
+          "explain": "Round 151, 1.110 ki galti ke saath. Wahan rukne ko early stopping kehte hain. Curve ka tala sapaat hai, isliye 140 ya 160 bhi lagbhag utne hi achhe hote. Aur round humne inhi check fields par chuna, isliye ab unki galti usse thodi achhi dikhti hai jitni sach me naye fields par hogi."
+        },
+        {
+          "id": "rate",
+          "title": "Rate kya karta hai?",
+          "ask": "Teen learning rates ki table aur chart chalayein: 1, 0.5 aur 0.1. Jo dikhta hai, us par kaun sa vaakya sahi baithta hai?",
+          "options": [
+            "Chhota rate shuru me dheema hai aur use zyada round chahiye, par 200 round ke baad teeno me uski galti sabse kam hai",
+            "Bada rate sabse achha hai: wo pehle neeche aata hai aur sabse neeche rehta hai",
+            "Rate se sirf computer ka samay badalta hai, galti nahi",
+            "Chhote rate se zyada level wale trees bante hain, isliye wo baareek baatein seekhta hai"
+          ],
+          "nudge": "Lines ki do baar tulna karein: round 10 ke paas, aur ant me. Kya dono jagah wahi sabse neeche hai?",
+          "hints": [
+            "10 round ke baad kaun aage hai, aur 200 ke baad kaun?",
+            "Rate 1 par har tree sab kuch ek saath theek karta hai, wo noise bhi jise wo niyam samajh leta hai.",
+            "Teeno ke trees ki gehraai ek hai. Sirf kadam ka size alag hai."
+          ],
+          "explain": "10 round ke baad rate 0.1 bahut peeche hai, 2.34 par, jabki baaki 1.55 aur 1.61 par hain. 200 ke baad wahi sabse neeche hai, 1.11 par, aur abhi bhi gir raha hai, jabki rate 1 1.32 par atka hai. Chhote kadam me kuch bhi pakka seekhne se pehle kai trees ko sehmat hona padta hai. Keemat samay hai, isliye rate aur rounds saath me chune jaate hain."
+        },
+        {
+          "id": "forest",
+          "title": "Jise haraana hai",
+          "ask": "`sklearn.ensemble` ka `RandomForestRegressor`, `n_estimators=60` aur `random_state=0` ke saath, `X_train` aur `y_train` par fit karein. Check fields par uska RMSE kitna hai? Dashamlav ke baad do ank kaafi hain.",
+          "nudge": "Train fields par fit karein, `predict(X_check)` se anumaan lein, aur `rmse` ko check fields ki asli yield dein.",
+          "hints": [
+            "Teen kadam: forest banayein, fit karein, anumaan lagwaayein.",
+            "`forest.predict(X_check)` 400 anumaan deta hai.",
+            "Phir un anumaanon ke saath `rmse(y_check, ...)`."
+          ],
+          "explain": "Forest 1.42 quintal se chookta hai. Aapka booster round 14 me hi usse aage nikal gaya aur 1.11 tak aaya. Yahan yield kai chhote asar ka jod hai, har column se ek. Boosting unhe ek ek tree karke jodta hai, jabki forest ke har tree ko wo sab akele dhoondhne padte hain. Doosre data par forest jeet sakta hai."
+        },
+        {
+          "id": "guesses",
+          "title": "Chaar sau naye fields",
+          "ask": "`new` ke har field ki yield ka anumaan lagaayein, table ke kram me, aur naam `guesses` rakhein. Unhe asli yield se RMSE par parkha jaata hai, aur 1.2 quintal ya kam kaafi hai. Aapke code ko tables ke doosre jode par bhi itna laana hai, isliye thodi gunjaish rakhein. Koi bhi model aur koi bhi columns chalenge. Aapka apna booster ye kar sakta hai: rate, rounds (200 se zyada bhi chalenge) aur depth, jaise `grow(X, y, 3)`, check fields par chunein. Phir poore `farms` se seekhein.",
+          "hints": [
+            "Apne booster ka ek function banayein: wo columns, yield, naye fields ke columns, rounds ki ginti aur rate le, aur naye fields ke liye anumaan wapas de.",
+            "Pehle `X_train` aur `X_check` par chhota rate aur kai sau round aazmaayein. `grow` `depth=3` bhi leta hai.",
+            "Settings chun lein to poore 1,600 fields ki yield ke mean se phir shuru karein aur sabse seekhein. Har round me anumaan ke dono sets me jodein."
+          ],
+          "explain": "Hamara wahi booster hai, 400 round aur rate 0.1 ke saath, poore 1,600 fields se seekha hua. Wo 0.98 quintal se chookta hai, aam settings wala random forest 1.44 se, aur sabke liye ek hi anumaan 3.02 se. 0 tak koi nahi pahunchta: har fasal me kuch kismat hoti hai jo kisi column me nahi hai. Aapne wahi idea likha hai jis par tables ke kai contest jeetne wali libraries chalti hain."
+        }
+      ]
+    }
+  }
+}

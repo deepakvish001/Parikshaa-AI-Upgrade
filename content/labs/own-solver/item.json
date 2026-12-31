@@ -1,0 +1,890 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-own-solver",
+  "version": 1,
+  "title": "House prices, your own model",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "machine-learning",
+      "linear-regression",
+      "ridge",
+      "cross-validation",
+      "numpy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "ml",
+  "track": "ml-own",
+  "skill": "Ridge regression from scratch",
+  "minutes": 60,
+  "summary": "Write the solver of a linear model yourself in NumPy, repair it with a log and a penalty, and guess the prices of 400 houses past a bar.",
+  "learn": [
+    "Solve for the weights of a linear model with NumPy alone",
+    "Read the residuals, and choose a better target from them",
+    "Choose the penalty of a ridge model with folds"
+  ],
+  "data": [
+    {
+      "file": "houses.csv",
+      "rows": 1500,
+      "columns": [
+        {
+          "name": "house",
+          "what": "The house's number"
+        },
+        {
+          "name": "locality",
+          "what": "The part of the city"
+        },
+        {
+          "name": "built",
+          "what": "Built area in square feet, all floors together"
+        },
+        {
+          "name": "plot",
+          "what": "Size of the plot in square yards"
+        },
+        {
+          "name": "bedrooms",
+          "what": "How many bedrooms"
+        },
+        {
+          "name": "bathrooms",
+          "what": "How many bathrooms"
+        },
+        {
+          "name": "age",
+          "what": "Years since it was built"
+        },
+        {
+          "name": "road",
+          "what": "Width of the road in front, in feet"
+        },
+        {
+          "name": "km",
+          "what": "Kilometres to the centre of the city"
+        },
+        {
+          "name": "corner",
+          "what": "1 for a corner plot, else 0"
+        },
+        {
+          "name": "price",
+          "what": "What it was sold for, in lakh rupees"
+        }
+      ],
+      "note": "Made for this lab. The houses and their prices are not real.",
+      "content": {
+        "$file": "houses.csv"
+      },
+      "other": {
+        "$file": "other-houses.csv"
+      }
+    },
+    {
+      "file": "new.csv",
+      "rows": 400,
+      "columns": [
+        {
+          "name": "house",
+          "what": "The house's number"
+        },
+        {
+          "name": "locality",
+          "what": "The part of the city"
+        },
+        {
+          "name": "built",
+          "what": "Built area in square feet, all floors together"
+        },
+        {
+          "name": "plot",
+          "what": "Size of the plot in square yards"
+        },
+        {
+          "name": "bedrooms",
+          "what": "How many bedrooms"
+        },
+        {
+          "name": "bathrooms",
+          "what": "How many bathrooms"
+        },
+        {
+          "name": "age",
+          "what": "Years since it was built"
+        },
+        {
+          "name": "road",
+          "what": "Width of the road in front, in feet"
+        },
+        {
+          "name": "km",
+          "what": "Kilometres to the centre of the city"
+        },
+        {
+          "name": "corner",
+          "what": "1 for a corner plot, else 0"
+        }
+      ],
+      "note": "Houses of the same made-up list, without the price.",
+      "content": {
+        "$file": "new.csv"
+      },
+      "other": {
+        "$file": "other-new.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "scale",
+      "title": "One scale for all columns",
+      "line": "1,500 sold houses in Jaipur. The model looks at the features and guesses the price, its target. Built area is in thousands and bedrooms are below ten, so first bring all columns to one scale.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\nhouses = pd.read_csv(\"houses.csv\")\nhouses.head()",
+          "first": true
+        },
+        {
+          "id": "raw",
+          "source": "number = [\"built\", \"plot\", \"bedrooms\", \"bathrooms\", \"age\", \"road\", \"km\", \"corner\"]\nplaces = sorted(houses[\"locality\"].unique())\n\n# the number columns, then a column of 0 and 1 for each locality but the first:\n# a house with 0 in all of them is in the first one\nraw = np.column_stack([houses[number]] + [houses[\"locality\"] == p for p in places[1:]]).astype(float)\nprice = houses[\"price\"].to_numpy()\n\ntest = np.arange(len(houses)) % 4 == 3      # every fourth house is hidden from the model\ntrain = ~test\nraw.shape, train.sum(), test.sum()",
+          "first": true
+        },
+        {
+          "id": "price-chart",
+          "source": "houses[\"price\"].plot(kind=\"hist\", bins=50, title=\"Prices of the sold houses, in lakh\")"
+        },
+        {
+          "activity": "ready"
+        },
+        {
+          "activity": "design"
+        }
+      ]
+    },
+    {
+      "id": "solve",
+      "title": "Solve for the weights",
+      "line": "A linear model gives every column a weight. Its guess is the sum of each column times its weight. The best weights can be found in one step, by solving a set of equations.",
+      "cells": [
+        {
+          "activity": "weights"
+        },
+        {
+          "activity": "gap"
+        },
+        {
+          "id": "gap-chart",
+          "source": "pd.DataFrame({\"guess\": design[test] @ weights, \"gap\": gap}).plot(kind=\"scatter\", x=\"guess\", y=\"gap\", s=10, alpha=0.6, title=\"Test houses: the guess, and what it missed\")"
+        },
+        {
+          "activity": "in-log"
+        }
+      ]
+    },
+    {
+      "id": "hold",
+      "title": "More columns, held back",
+      "line": "A bigger house gains more, in percent, in some localities. Products of two columns let the model say so. But with 91 weights it also starts to learn luck. A penalty holds the weights back.",
+      "cells": [
+        {
+          "id": "wide",
+          "source": "# the product of every two columns with a number column in it: built x plot, built x Jhotwara, ...\npairs = [(i, j) for i in range(len(number)) for j in range(i + 1, ready.shape[1])]\nproducts = np.column_stack([ready[:, i] * ready[:, j] for i, j in pairs])\nmade = (products - products[train].mean(axis=0)) / products[train].std(axis=0)      # one scale again\n\nwide = np.column_stack([design, made])\nwide.shape"
+        },
+        {
+          "activity": "ridge"
+        },
+        {
+          "id": "five-folds",
+          "source": "A = wide[train]                      # the train rows only\ny = np.log(price[train])\nfold = np.arange(len(y)) % 5         # each train row belongs to one of five folds, 0 to 4\npenalties = [0, 1, 3, 10, 30, 100, 300]"
+        },
+        {
+          "activity": "folds"
+        },
+        {
+          "id": "penalty-chart",
+          "source": "pd.Series(errors, index=[str(p) for p in penalties]).plot(marker=\"o\", title=\"Error on the fold left out, for each penalty\")"
+        },
+        {
+          "id": "two-weights",
+          "source": "# the weights of built and plot, for each penalty\npd.DataFrame({p: ridge(A, y, p)[1:3] for p in penalties}, index=[\"built\", \"plot\"]).round(2)"
+        }
+      ]
+    },
+    {
+      "id": "guess",
+      "title": "Past the bar",
+      "line": "Now use all of it on houses whose price nobody has told you.",
+      "cells": [
+        {
+          "id": "read-new",
+          "source": "new = pd.read_csv(\"new.csv\")      # no price here\nnew.head()"
+        },
+        {
+          "activity": "new-prices"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "ready",
+      "kind": "variable",
+      "part": "scale",
+      "title": "Learn the scale from train",
+      "ask": "Standardise `raw`: from each column subtract its mean, then divide by its spread, as `np.std` gives it. Take both numbers from the train rows only, and use them on all the rows. Name the 2-D array `ready`. It has the shape of `raw`.",
+      "name": "ready",
+      "starter": "",
+      "solution": "ready = (raw - raw[train].mean(axis=0)) / raw[train].std(axis=0)",
+      "wrong": [
+        {
+          "id": "all-rows",
+          "why": "The mean and the spread of all the rows: the hidden houses have helped to set the scale",
+          "source": "ready = (raw - raw.mean(axis=0)) / raw.std(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-mean",
+          "why": "Without an axis there is one mean for the whole array, square feet and bedrooms mixed together",
+          "source": "ready = (raw - raw[train].mean()) / raw[train].std()",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-mean",
+          "why": "The mean is taken away, but the columns still have very different spreads",
+          "source": "ready = raw - raw[train].mean(axis=0)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You need one mean and one spread for each of the 14 columns.",
+        "`raw[train]` keeps the train rows. `axis=0` works down the rows and gives one number for each column.",
+        "The two rows of numbers fit to every row of `raw` by themselves: first subtract, then divide."
+      ],
+      "explain": "Now every column has a mean of 0 and a spread of 1 on the train rows, so weights can be compared. The test rows play the part of houses that come later, so even their mean must stay unknown. If a test row leaks into the training, the test error looks better than it is.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "design",
+      "kind": "variable",
+      "part": "scale",
+      "title": "A column of ones",
+      "ask": "Every guess starts from one fixed amount, the same for all houses. To give it a weight of its own, put a column of ones in front of the columns of `ready`. Name the 2-D array `design`. It has one column more than `ready`.",
+      "name": "design",
+      "starter": "",
+      "solution": "design = np.column_stack([np.ones(len(ready)), ready])",
+      "wrong": [
+        {
+          "id": "ones-at-the-end",
+          "why": "The ones are the last column, so every weight would stand in another place",
+          "source": "design = np.column_stack([ready, np.ones(len(ready))])",
+          "caught": "shown"
+        },
+        {
+          "id": "zeros",
+          "why": "Zeros times any weight are zero: the fixed amount could never be more than nothing",
+          "source": "design = np.column_stack([np.zeros(len(ready)), ready])",
+          "caught": "shown"
+        },
+        {
+          "id": "ones-added",
+          "why": "A 1 was added to every number. No new column was made",
+          "source": "design = ready + 1",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You need as many ones as there are rows in `ready`.",
+        "`np.ones(n)` makes them. `np.column_stack` puts columns side by side.",
+        "`np.column_stack` takes one list, with the parts from left to right."
+      ],
+      "explain": "This array is called the design matrix: one row for each house, one column for each weight. The weight of the ones is the intercept, the fixed amount that every guess starts from. Now one product, `design @ weights`, gives the guesses for all houses.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "weights",
+      "kind": "variable",
+      "part": "solve",
+      "title": "Your own solver",
+      "ask": "Call the train rows of `design` A, and their prices y. The weights w with the smallest squared error solve the normal equations: `(A.T @ A) @ w = A.T @ y`. Solve them with `np.linalg.solve`. Name the 1-D array `weights`, with one weight for each column of `design`. Do not round.",
+      "name": "weights",
+      "starter": "",
+      "solution": "D = design[train]\nweights = np.linalg.solve(D.T @ D, D.T @ price[train])",
+      "wrong": [
+        {
+          "id": "all-houses",
+          "why": "The hidden houses were used to find the weights",
+          "source": "weights = np.linalg.solve(design.T @ design, design.T @ price)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-solving",
+          "why": "This is only the right side of the equations",
+          "source": "D = design[train]\nweights = D.T @ price[train]",
+          "caught": "shown"
+        },
+        {
+          "id": "one-by-one",
+          "why": "Each column was fitted alone. Columns that move together then both count the same thing",
+          "source": "D = design[train]\nweights = (D.T @ price[train]) / (D ** 2).sum(axis=0)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`np.linalg.solve(left, right)` finds the w in `left @ w = right`.",
+        "Make the train part first, `D = design[train]`, and use the prices of the same rows.",
+        "The left side is `D.T @ D`, a small square array. The right side is `D.T` times the train prices."
+      ],
+      "explain": "The first weight, 102.5 lakh, is the mean price of the train houses, because all other columns have a mean of 0. Built area gets 68.1, but the plot gets -7.3, as if more land made a house cheaper. Do not believe it. Built and plot have a correlation of 0.985, so they say nearly the same thing. The solver can hardly tell which of the two earns the price.",
+      "tolerance": 0.1
+    },
+    {
+      "id": "gap",
+      "kind": "variable",
+      "part": "solve",
+      "title": "What the guess missed",
+      "ask": "A residual is what a guess missed: the true price minus the guess. Use `weights` to guess the prices of the test houses, and name their residuals `gap`: a 1-D NumPy array, not a Series, in lakh and in the order of the rows. Do not round.",
+      "name": "gap",
+      "starter": "",
+      "solution": "gap = price[test] - design[test] @ weights",
+      "wrong": [
+        {
+          "id": "turned-round",
+          "why": "The guess minus the true price: every sign is the other way",
+          "source": "gap = design[test] @ weights - price[test]",
+          "caught": "shown"
+        },
+        {
+          "id": "train-houses",
+          "why": "The residuals of the train houses, which the model has already seen",
+          "source": "gap = price[train] - design[train] @ weights",
+          "caught": "shown"
+        },
+        {
+          "id": "without-signs",
+          "why": "The signs are gone: you can no longer see whether a guess was too high or too low",
+          "source": "gap = np.abs(price[test] - design[test] @ weights)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First make the guesses: one product of an array and the weights.",
+        "Take the test rows on both sides: of `design` and of `price`.",
+        "True minus guess. A house that sold for more than the guess has a residual above 0."
+      ],
+      "explain": "The mean of the residuals without their signs, `np.abs(gap).mean()`, is the mean absolute error: 23.4 lakh. If you guessed the mean train price for every house, it would be 59.5. So your solver works. One number for all houses hides a lot, though: next, look at where it misses.",
+      "tolerance": 0.1
+    },
+    {
+      "id": "misses",
+      "kind": "choice",
+      "part": "solve",
+      "title": "Read the residuals",
+      "ask": "Run the chart of `gap` against the guess. A good model leaves a flat band of dots around 0, with the same width everywhere. What do you see here?",
+      "options": [
+        "A flat band: the misses are about the same size for every guess",
+        "The misses spread much wider where the guess is high, and the lowest guesses are mostly too low",
+        "All the guesses are too high, by about the same amount",
+        "The dots rise in a straight line, so the solver has made a mistake"
+      ],
+      "correct": 1,
+      "nudge": "Compare the height of the cloud on the far right with the middle. Then look at the dots on the far left: are they above 0 or below?",
+      "hints": [
+        "Go from left to right and watch how far the dots go from the line at 0.",
+        "A dot above 0 is a house that sold for more than the guess.",
+        "Look at both ends: at the houses guessed near 0, and at those guessed above 200."
+      ],
+      "explain": "In the most expensive quarter of the test houses the misses are 38 lakh on average. In the next quarter they are 18. House prices move by percents, and 10 percent of 500 lakh is much more than 10 percent of 50. A plain sum of columns cannot say that. At the low end it even gives 19 guesses below zero, and nobody pays you to take their house."
+    },
+    {
+      "id": "in-log",
+      "kind": "variable",
+      "part": "solve",
+      "title": "Learn the log of the price",
+      "ask": "Solve the same equations again with the natural log of the price as the target, on the train rows of `design`. Guess for the test houses, and bring the guesses back from log to lakh. Name this 1-D array of prices `guess_log`. Do not round.",
+      "name": "guess_log",
+      "starter": "",
+      "solution": "D = design[train]\nin_log = np.linalg.solve(D.T @ D, D.T @ np.log(price[train]))\nguess_log = np.exp(design[test] @ in_log)",
+      "wrong": [
+        {
+          "id": "still-in-log",
+          "why": "These are logs of prices, numbers near 4, not lakh",
+          "source": "D = design[train]\nin_log = np.linalg.solve(D.T @ D, D.T @ np.log(price[train]))\nguess_log = design[test] @ in_log",
+          "caught": "shown"
+        },
+        {
+          "id": "two-kinds-of-log",
+          "why": "log10 on the way in and exp on the way back do not belong together",
+          "source": "D = design[train]\nin_log = np.linalg.solve(D.T @ D, D.T @ np.log10(price[train]))\nguess_log = np.exp(design[test] @ in_log)",
+          "caught": "shown"
+        },
+        {
+          "id": "old-weights",
+          "why": "The log of the old guesses, brought back: nothing new was learned, and guesses below zero are lost",
+          "source": "guess_log = np.exp(np.log(np.clip(design[test] @ weights, 1, None)))",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Only the target changes: `np.log(price[train])` in the place of `price[train]`.",
+        "The guesses are logs too. What turns the natural log of a number back into the number?",
+        "Solve, multiply `design[test]` by the new weights, and put `np.exp(...)` around the result."
+      ],
+      "explain": "The error falls from 23.4 to 15.4 lakh, and no guess can be below zero any more. A sum of logs is a product of prices: now each column makes a house some percent dearer, not some lakh dearer. That is how house prices work, and how salaries and incomes often work too.",
+      "tolerance": 0.1
+    },
+    {
+      "id": "ridge",
+      "kind": "variable",
+      "part": "hold",
+      "title": "A solver with a penalty",
+      "ask": "Ridge regression adds a penalty for large weights. Its equations are `(A.T @ A + penalty * H) @ w = A.T @ y`. H is a square array with 1 on the diagonal and 0 elsewhere, but its first diagonal number is also 0, so the fixed amount in the first column is not held back. Write `ridge(A, y, penalty)` so that it gives back w. Keep the last line, which makes `ridge_weights`.",
+      "name": "ridge_weights",
+      "starter": "def ridge(A, y, penalty):\n    ...\n\nridge_weights = ridge(wide[train], np.log(price[train]), 10)",
+      "solution": "def ridge(A, y, penalty):\n    hold = np.eye(A.shape[1])\n    hold[0, 0] = 0\n    return np.linalg.solve(A.T @ A + penalty * hold, A.T @ y)\n\nridge_weights = ridge(wide[train], np.log(price[train]), 10)",
+      "wrong": [
+        {
+          "id": "fixed-amount-too",
+          "why": "The fixed amount is held back too, so all guesses are pulled down",
+          "source": "def ridge(A, y, penalty):\n    return np.linalg.solve(A.T @ A + penalty * np.eye(A.shape[1]), A.T @ y)\n\nridge_weights = ridge(wide[train], np.log(price[train]), 10)",
+          "caught": "shown"
+        },
+        {
+          "id": "on-every-cell",
+          "why": "The penalty was added to every number of the array, not only on the diagonal",
+          "source": "def ridge(A, y, penalty):\n    return np.linalg.solve(A.T @ A + penalty, A.T @ y)\n\nridge_weights = ridge(wide[train], np.log(price[train]), 10)",
+          "caught": "shown"
+        },
+        {
+          "id": "penalty-lost",
+          "why": "The penalty is not used: this is the solver you had before",
+          "source": "def ridge(A, y, penalty):\n    return np.linalg.solve(A.T @ A, A.T @ y)\n\nridge_weights = ridge(wide[train], np.log(price[train]), 10)",
+          "caught": "shown"
+        },
+        {
+          "id": "columns-by-hand",
+          "why": "The 91 columns are typed as a number: with one more locality there are more",
+          "source": "def ridge(A, y, penalty):\n    hold = np.eye(91)\n    hold[0, 0] = 0\n    return np.linalg.solve(A.T @ A + penalty * hold, A.T @ y)\n\nridge_weights = ridge(wide[train], np.log(price[train]), 10)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "It is your old solver with one thing added on the left side.",
+        "`np.eye(n)` makes a square array with 1 on the diagonal. How many columns does A have?",
+        "Make H, set `H[0, 0] = 0`, add `penalty * H` to `A.T @ A`, and `return` what `np.linalg.solve` gives."
+      ],
+      "explain": "With a penalty of 0 this is the plain solver. The larger the penalty, the more a weight must earn its size. That is also why the columns had to be on one scale: a column in square feet needs a tiny weight and would hardly be punished. The first weight is still 4.41, the mean log price.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "folds",
+      "kind": "variable",
+      "part": "hold",
+      "title": "Which penalty is best?",
+      "ask": "The test houses must not choose the penalty, so let the train rows do it. For each number in `penalties`, leave out one fold at a time: train `ridge` on the rows of `A` and `y` in the other four folds, and guess the fold that was left out. Turn guesses and true logs back to lakh, and take the mean absolute error. The error of a penalty is the mean of its five. Name the 1-D array `errors`, in the order of `penalties`. Do not round.",
+      "name": "errors",
+      "starter": "errors = []\nfor penalty in penalties:\n    ...\nerrors = np.array(errors)",
+      "solution": "errors = []\nfor penalty in penalties:\n    each = []\n    for f in range(5):\n        w = ridge(A[fold != f], y[fold != f], penalty)\n        guess = np.exp(A[fold == f] @ w)\n        each.append(np.abs(guess - np.exp(y[fold == f])).mean())\n    errors.append(np.mean(each))\nerrors = np.array(errors)",
+      "wrong": [
+        {
+          "id": "all-rows-seen",
+          "why": "The weights were found on all five folds, so the fold was not left out at all",
+          "source": "errors = []\nfor penalty in penalties:\n    each = []\n    for f in range(5):\n        w = ridge(A, y, penalty)\n        guess = np.exp(A[fold == f] @ w)\n        each.append(np.abs(guess - np.exp(y[fold == f])).mean())\n    errors.append(np.mean(each))\nerrors = np.array(errors)",
+          "caught": "shown"
+        },
+        {
+          "id": "folds-swapped",
+          "why": "It learns from one fold and is tested on the other four",
+          "source": "errors = []\nfor penalty in penalties:\n    each = []\n    for f in range(5):\n        w = ridge(A[fold == f], y[fold == f], penalty)\n        guess = np.exp(A[fold != f] @ w)\n        each.append(np.abs(guess - np.exp(y[fold != f])).mean())\n    errors.append(np.mean(each))\nerrors = np.array(errors)",
+          "caught": "shown"
+        },
+        {
+          "id": "error-in-log",
+          "why": "The error is measured in logs, not in lakh",
+          "source": "errors = []\nfor penalty in penalties:\n    each = []\n    for f in range(5):\n        w = ridge(A[fold != f], y[fold != f], penalty)\n        guess = A[fold == f] @ w\n        each.append(np.abs(guess - y[fold == f]).mean())\n    errors.append(np.mean(each))\nerrors = np.array(errors)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "There are two loops, one inside the other: the penalties outside, the folds 0 to 4 inside.",
+        "`fold != f` picks the rows to learn from. `fold == f` picks the rows to guess.",
+        "Inside: `w = ridge(A[fold != f], y[fold != f], penalty)`, then compare `np.exp(A[fold == f] @ w)` with `np.exp` of the true logs."
+      ],
+      "explain": "Every train house is guessed once by a model that has not seen it. This is called cross-validation. Here the errors lie between 11.4 and 13.5 lakh. With too little penalty the model learns luck, with too much it can hardly learn at all.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "best",
+      "kind": "number",
+      "part": "hold",
+      "title": "Take one",
+      "ask": "Run the chart of `errors`. Which number in `penalties` has the lowest error?",
+      "answer": 30,
+      "tolerance": 0,
+      "solution": "penalties[np.argmin(errors)]",
+      "nudge": "Find the lowest point of the chart, and read the penalty below it, not the error beside it.",
+      "hints": [
+        "You want the smallest error on houses the model has not seen.",
+        "`np.argmin(errors)` gives the place of the smallest one, counted from 0.",
+        "The answer is a number from the list `penalties`, at that same place."
+      ],
+      "explain": "A penalty of 30 has the lowest error, 11.36 lakh against 12.04 without a penalty. That is a gain of about 6 percent, from one line of code. If the best one stood at an end of the list, you would try numbers beyond it."
+    },
+    {
+      "id": "shared",
+      "kind": "choice",
+      "part": "hold",
+      "title": "Two columns that move together",
+      "ask": "Built area and plot nearly always grow together. Run the last cell of this part and follow their two weights from a penalty of 0 to the one you chose. What did the penalty do?",
+      "options": [
+        "It set the weight of the plot to 0 and kept only the built area",
+        "It made both weights larger",
+        "It cut both weights by the same share",
+        "It took weight from the larger one and gave some to the smaller one, so the two came closer to each other"
+      ],
+      "correct": 3,
+      "nudge": "Read each of the two rows from left to right, up to the penalty you chose. Does it go up or down?",
+      "hints": [
+        "Look at one row at a time: built first, then plot.",
+        "The penalty counts the squares of the weights. Which costs less: 0.4 and 0, or 0.2 and 0.2?",
+        "If two columns say nearly the same thing, sharing the weight keeps the guess and lowers the penalty."
+      ],
+      "explain": "At a penalty of 30, built has gone from 0.32 to 0.24, and the plot from 0.16 to 0.20. The penalty is on squares, so for two columns that say the same thing it is cheaper to share. In your first model one had 68.1 and the other -7.3. Shared weights are calmer: they change less when other houses are in the table."
+    },
+    {
+      "id": "new-prices",
+      "kind": "variable",
+      "part": "guess",
+      "title": "Prices nobody has told you",
+      "ask": "Guess the price in lakh of every house in `new`, one number for each row, in the order of the rows. Name the guesses `new_price`. Prepare `new` exactly as you prepared `houses`: the same columns, on the scale you took from `houses`. Any columns and any penalty are allowed, and those of `wide` are enough. To pass, your mean absolute error must be 12.7 lakh or less.",
+      "name": "new_price",
+      "starter": "",
+      "solution": "def columns(table):\n    rows = np.column_stack([table[number]] + [table[\"locality\"] == p for p in places[1:]]).astype(float)\n    z = (rows - raw.mean(axis=0)) / raw.std(axis=0)\n    return np.column_stack([np.ones(len(z)), z] + [z[:, i] * z[:, j] for i, j in pairs])\n\nbest = penalties[np.argmin(errors)]\nfinal = ridge(columns(houses), np.log(price), best)\nnew_price = np.exp(columns(new) @ final)",
+      "score": {
+        "metric": "mae",
+        "bar": 12.7,
+        "content": {
+          "$file": "answers.csv"
+        },
+        "other": {
+          "$file": "answers-other.csv"
+        }
+      },
+      "wrong": [
+        {
+          "id": "one-for-all",
+          "why": "One guess for every house: no model at all",
+          "source": "new_price = [price.mean()] * len(new)",
+          "caught": "shown"
+        },
+        {
+          "id": "first-model",
+          "why": "The first model, a plain sum in lakh: it even guesses prices below zero",
+          "source": "rows = np.column_stack([new[number]] + [new[\"locality\"] == p for p in places[1:]]).astype(float)\nnew_design = np.column_stack([np.ones(len(new)), (rows - raw[train].mean(axis=0)) / raw[train].std(axis=0)])\nnew_price = new_design @ weights",
+          "caught": "shown"
+        },
+        {
+          "id": "log-without-products",
+          "why": "The log helps, but without products every locality pays the same for more area",
+          "source": "rows = np.column_stack([new[number]] + [new[\"locality\"] == p for p in places[1:]]).astype(float)\nnew_design = np.column_stack([np.ones(len(new)), (rows - raw[train].mean(axis=0)) / raw[train].std(axis=0)])\nnew_price = np.exp(new_design @ np.linalg.solve(design.T @ design, design.T @ np.log(price)))",
+          "caught": "shown"
+        },
+        {
+          "id": "rule-by-hand",
+          "why": "A rate and a power for each locality, typed by hand from this table: where prices are different, the rule is wrong",
+          "source": "rate = {\"Civil Lines\": 140, \"Jagatpura\": 69, \"Jhotwara\": 64, \"Malviya Nagar\": 106, \"Mansarovar\": 90, \"Sanganer\": 56, \"Vaishali Nagar\": 102}\npower = {\"Civil Lines\": 1.0, \"Jagatpura\": 0.45, \"Jhotwara\": 0.3, \"Malviya Nagar\": 0.8, \"Mansarovar\": 0.6, \"Sanganer\": 0.2, \"Vaishali Nagar\": 0.9}\nnew_price = (new[\"locality\"].map(rate).fillna(80) * (new[\"built\"] / 1600) ** new[\"locality\"].map(power).fillna(0.6)\n             * (new[\"plot\"] / 140) ** 0.3 * (new[\"road\"] / 30) ** 0.13 * (1 - 0.01 * new[\"age\"]))",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The houses in `new` must pass through the same steps as the old ones: the same columns, the same mean and spread, the ones, the products, and at the end back from log.",
+        "Write a function that takes a table and gives back its columns. Take every mean and spread in it from `houses`, never from `new`. Then call it for both tables.",
+        "The test is over, so train `ridge` on all of `houses`, with the log of the price and the best penalty. Then `np.exp(columns(new) @ w)`."
+      ],
+      "explain": "Our answer uses the products, the log and a penalty of 30, trained on all 1,500 houses. It misses by 11.5 lakh on average, where a plain sum misses by 22.6. A library such as scikit-learn does the same with `Ridge`, but now you know what is inside. For a better score, take the log of `built`, `plot` and `road` before you standardise.",
+      "tolerance": 0.01
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghar ke daam, apna model",
+      "skill": "Ridge regression shuru se",
+      "summary": "Linear model ka solver khud NumPy me likhein, log aur penalty se use sudhaarein, aur 400 gharon ke price bar ke paar guess karein.",
+      "learn": [
+        "Sirf NumPy se linear model ke weights nikaalna",
+        "Residuals padhna, aur unse behtar target chunna",
+        "Folds se ridge model ki penalty chunna"
+      ],
+      "data": [
+        {
+          "file": "houses.csv",
+          "note": "Isi lab ke liye banaya gaya. Ghar aur unke price asli nahi hain.",
+          "columns": [
+            {
+              "name": "house",
+              "what": "Ghar ka number"
+            },
+            {
+              "name": "locality",
+              "what": "Sheher ka hissa"
+            },
+            {
+              "name": "built",
+              "what": "Bana hua area square feet me, saari manzilein milakar"
+            },
+            {
+              "name": "plot",
+              "what": "Plot ka size square yard me"
+            },
+            {
+              "name": "bedrooms",
+              "what": "Kitne bedroom"
+            },
+            {
+              "name": "bathrooms",
+              "what": "Kitne bathroom"
+            },
+            {
+              "name": "age",
+              "what": "Bane kitne saal hue"
+            },
+            {
+              "name": "road",
+              "what": "Saamne ki road ki chaudaai, feet me"
+            },
+            {
+              "name": "km",
+              "what": "Sheher ke centre se kitne kilometre"
+            },
+            {
+              "name": "corner",
+              "what": "Corner plot ho to 1, nahi to 0"
+            },
+            {
+              "name": "price",
+              "what": "Kitne me bika, lakh rupaye me"
+            }
+          ]
+        },
+        {
+          "file": "new.csv",
+          "note": "Usi banayi hui list ke ghar, bina price ke.",
+          "columns": [
+            {
+              "name": "house",
+              "what": "Ghar ka number"
+            },
+            {
+              "name": "locality",
+              "what": "Sheher ka hissa"
+            },
+            {
+              "name": "built",
+              "what": "Bana hua area square feet me, saari manzilein milakar"
+            },
+            {
+              "name": "plot",
+              "what": "Plot ka size square yard me"
+            },
+            {
+              "name": "bedrooms",
+              "what": "Kitne bedroom"
+            },
+            {
+              "name": "bathrooms",
+              "what": "Kitne bathroom"
+            },
+            {
+              "name": "age",
+              "what": "Bane kitne saal hue"
+            },
+            {
+              "name": "road",
+              "what": "Saamne ki road ki chaudaai, feet me"
+            },
+            {
+              "name": "km",
+              "what": "Sheher ke centre se kitne kilometre"
+            },
+            {
+              "name": "corner",
+              "what": "Corner plot ho to 1, nahi to 0"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "scale",
+          "title": "Sab columns ek scale par",
+          "line": "Jaipur ke 1,500 bike hue ghar. Model features dekhkar price guess karta hai, jo uska target hai. Built area hazaaron me hai aur bedroom das se kam, isliye pehle sab columns ek scale par laayein."
+        },
+        {
+          "id": "solve",
+          "title": "Weights nikaalein",
+          "line": "Linear model har column ko ek weight deta hai. Uska guess har column guna uske weight ka jod hota hai. Sabse achhe weights ek hi kadam me mil jaate hain, kuch equations ek saath hal karke."
+        },
+        {
+          "id": "hold",
+          "title": "Zyada columns, par lagaam ke saath",
+          "line": "Bade ghar ka price kuch localities me zyada percent badhta hai. Do columns ka product model ko ye kehne deta hai. Par 91 weights ke saath wo kismat bhi seekhne lagta hai. Penalty weights ko rokti hai."
+        },
+        {
+          "id": "guess",
+          "title": "Bar ke paar",
+          "line": "Ab ye sab un gharon par lagayein jinka price aapko kisi ne nahi bataya."
+        }
+      ],
+      "activities": [
+        {
+          "id": "ready",
+          "title": "Scale sirf train se seekhein",
+          "ask": "`raw` ko standardise karein: har column me se uska mean ghatayein, phir uske phailaav se divide karein, jaisa `np.std` deta hai. Dono number sirf train rows se lein, aur unhe saari rows par lagayein. 2-D array ka naam `ready` rakhein. Iski shape `raw` jaisi hai.",
+          "hints": [
+            "14 columns me se har ek ka apna mean aur apna phailaav chahiye.",
+            "`raw[train]` sirf train rows rakhta hai. `axis=0` rows ke neeche ki taraf chalta hai aur har column ka ek number deta hai.",
+            "Numbers ki ye do rows `raw` ki har row par apne aap baith jaati hain: pehle ghatayein, phir divide karein."
+          ],
+          "explain": "Ab train rows par har column ka mean 0 aur phailaav 1 hai, isliye weights ki aapas me tulna ho sakti hai. Test rows un gharon ki jagah hain jo baad me aayenge, isliye unka mean bhi pata nahi hona chahiye. Agar test row training me leak ho jaaye to test error asli se behtar dikhta hai."
+        },
+        {
+          "id": "design",
+          "title": "Ones ka ek column",
+          "ask": "Har guess ek fixed amount se shuru hota hai, jo sab gharon ke liye ek hi hai. Use apna weight dene ke liye `ready` ke columns ke aage ones ka ek column lagayein. 2-D array ka naam `design` rakhein. Isme `ready` se ek column zyada hai.",
+          "hints": [
+            "Utne ones chahiye jitni `ready` me rows hain.",
+            "`np.ones(n)` unhe banata hai. `np.column_stack` columns ko aas paas rakhta hai.",
+            "`np.column_stack` ek list leta hai, jisme hisse baayein se daayein hote hain."
+          ],
+          "explain": "Is array ko design matrix kehte hain: har ghar ki ek row, har weight ka ek column. Ones ka weight intercept hai, wo fixed amount jisse har guess shuru hota hai. Ab ek hi product, `design @ weights`, sab gharon ke guess de deta hai."
+        },
+        {
+          "id": "weights",
+          "title": "Aapka apna solver",
+          "ask": "`design` ki train rows ko A kahein, aur unke prices ko y. Sabse kam squared error wale weights w normal equations ko hal karte hain: `(A.T @ A) @ w = A.T @ y`. Inhe `np.linalg.solve` se hal karein. 1-D array ka naam `weights` rakhein, `design` ke har column ka ek weight. Round na karein.",
+          "hints": [
+            "`np.linalg.solve(left, right)` wo w dhoondhta hai jisse `left @ w = right` ho.",
+            "Pehle train hissa banayein, `D = design[train]`, aur unhi rows ke prices lein.",
+            "Left side `D.T @ D` hai, ek chhota square array. Right side `D.T` guna train ke prices hai."
+          ],
+          "explain": "Pehla weight, 102.5 lakh, train gharon ka mean price hai, kyunki baaki sab columns ka mean 0 hai. Built area ko 68.1 mila, par plot ko -7.3, jaise zyada zameen se ghar sasta hota ho. Ispar yakeen na karein. Built aur plot ka correlation 0.985 hai, yaani dono lagbhag ek hi baat kehte hain. Solver mushkil se bata paata hai ki price dono me se kiski wajah se hai."
+        },
+        {
+          "id": "gap",
+          "title": "Guess kitna chooka",
+          "ask": "Residual matlab guess kitna chooka: asli price minus guess. `weights` se test gharon ke price guess karein, aur unke residuals ka naam `gap` rakhein: ek 1-D NumPy array, Series nahi, lakh me aur rows ke kram me. Round na karein.",
+          "hints": [
+            "Pehle guess banayein: ek array aur weights ka product.",
+            "Dono taraf test rows lein: `design` ki bhi aur `price` ki bhi.",
+            "Asli minus guess. Jo ghar guess se zyada me bika, uska residual 0 se upar hai."
+          ],
+          "explain": "Bina sign ke residuals ka mean, `np.abs(gap).mean()`, mean absolute error hai: 23.4 lakh. Har ghar ke liye train ka mean price guess karte to 59.5 hota. Yaani aapka solver kaam karta hai. Par sab gharon ka ek hi number bahut kuch chhupata hai: ab dekhein ki wo kahan chookta hai."
+        },
+        {
+          "id": "misses",
+          "title": "Residuals ko padhein",
+          "ask": "Guess ke saamne `gap` ka chart chalayein. Achha model 0 ke aas paas dots ki ek sapaat patti chhodta hai, jiski chaudaai har jagah ek si ho. Yahan kya dikhta hai?",
+          "options": [
+            "Sapaat patti: har guess par chook lagbhag ek jitni hai",
+            "Jahan guess ooncha hai wahan chook bahut zyada phailti hai, aur sabse neeche ke guess zyada tar asli se kam hain",
+            "Saare guess asli se zyada hain, aur lagbhag ek jitne",
+            "Dots seedhi line me upar jaate hain, yaani solver ne galti ki hai"
+          ],
+          "nudge": "Baadal ki oonchaai sabse daayein aur beech me milayein. Phir sabse baayein ke dots dekhein: wo 0 se upar hain ya neeche?",
+          "hints": [
+            "Baayein se daayein jaayein aur dekhein ki dots 0 wali line se kitni door jaate hain.",
+            "0 se upar ka dot wo ghar hai jo guess se zyada me bika.",
+            "Dono siron ko dekhein: jinka guess 0 ke paas hai, aur jinka 200 se upar."
+          ],
+          "explain": "Test gharon ke sabse mehnge chauthai hisse me chook average me 38 lakh hai. Usse agle hisse me 18 hai. Ghar ke price percent me badhte ghatte hain, aur 500 lakh ka 10 percent 50 lakh ke 10 percent se bahut zyada hai. Columns ka seedha jod ye nahi keh sakta. Neeche ke sire par to wo 19 guess zero se bhi neeche deta hai, jabki koi apna ghar dekar aapko upar se paise nahi deta."
+        },
+        {
+          "id": "in-log",
+          "title": "Price ka log seekhein",
+          "ask": "Wahi equations phir hal karein, is baar target price ka natural log ho, `design` ki train rows par. Test gharon ke liye guess karein, aur guesses ko log se wapas lakh me laayein. Prices ke is 1-D array ka naam `guess_log` rakhein. Round na karein.",
+          "hints": [
+            "Sirf target badalta hai: `price[train]` ki jagah `np.log(price[train])`.",
+            "Guess bhi log me hain. Kisi number ke natural log ko wapas number kaun banata hai?",
+            "Hal karein, `design[test]` ko naye weights se multiply karein, aur result ke bahar `np.exp(...)` lagayein."
+          ],
+          "explain": "Error 23.4 se girkar 15.4 lakh ho gaya, aur ab koi guess zero se neeche nahi ho sakta. Logs ka jod prices ka product hota hai: ab har column ghar ko kuch lakh nahi, kuch percent mehnga karta hai. Ghar ke price aise hi chalte hain, aur aksar salary aur income bhi."
+        },
+        {
+          "id": "ridge",
+          "title": "Penalty wala solver",
+          "ask": "Ridge regression bade weights par penalty lagata hai. Uski equations hain `(A.T @ A + penalty * H) @ w = A.T @ y`. H ek square array hai jiske diagonal par 1 aur baaki jagah 0 hai, par uska pehla diagonal number bhi 0 hai, taaki pehle column wala fixed amount na ruke. `ridge(A, y, penalty)` likhein jo w wapas de. Aakhri line rehne dein, wahi `ridge_weights` banati hai.",
+          "hints": [
+            "Ye aapka purana solver hi hai, bas left side par ek cheez judti hai.",
+            "`np.eye(n)` diagonal par 1 wala square array banata hai. A me kitne columns hain?",
+            "H banayein, `H[0, 0] = 0` karein, `A.T @ A` me `penalty * H` jodein, aur `np.linalg.solve` jo de use `return` karein."
+          ],
+          "explain": "Penalty 0 ho to ye seedha solver hi hai. Penalty jitni badi, weight ko apna size utna hi kamaana padta hai. Isiliye columns ka ek scale par hona zaroori tha: square feet wale column ko bahut chhota weight chahiye, aur uspar penalty lagti hi nahi. Pehla weight ab bhi 4.41 hai, log price ka mean."
+        },
+        {
+          "id": "folds",
+          "title": "Kaun si penalty sabse achhi?",
+          "ask": "Penalty chunne ka kaam test gharon ka nahi hai, isliye ye train rows se karwayein. `penalties` ke har number ke liye, ek baar me ek fold bahar rakhein: baaki chaar folds me `A` aur `y` ki rows par `ridge` train karein, aur bahar rakhe fold ko guess karein. Guess aur asli logs ko wapas lakh me laayein, aur mean absolute error lein. Ek penalty ka error uske paanch errors ka mean hai. 1-D array ka naam `errors` rakhein, `penalties` ke kram me. Round na karein.",
+          "hints": [
+            "Do loop hain, ek doosre ke andar: bahar penalties, andar folds 0 se 4.",
+            "`fold != f` wo rows chunta hai jinse seekhna hai. `fold == f` wo jinhe guess karna hai.",
+            "Andar: `w = ridge(A[fold != f], y[fold != f], penalty)`, phir `np.exp(A[fold == f] @ w)` ko asli logs ke `np.exp` se milayein."
+          ],
+          "explain": "Har train ghar ek baar aise model se guess hota hai jisne use nahi dekha. Ise cross-validation kehte hain. Yahan errors 11.4 aur 13.5 lakh ke beech hain. Penalty bahut kam ho to model kismat seekhta hai, bahut zyada ho to wo kuch seekh hi nahi paata."
+        },
+        {
+          "id": "best",
+          "title": "Ek chunein",
+          "ask": "`errors` ka chart chalayein. `penalties` ke kis number ka error sabse kam hai?",
+          "nudge": "Chart ka sabse neecha point dhoondhein, aur uske neeche likhi penalty padhein, bagal me likha error nahi.",
+          "hints": [
+            "Aapko un gharon par sabse chhota error chahiye jo model ne nahi dekhe.",
+            "`np.argmin(errors)` sabse chhote ki jagah batata hai, 0 se ginkar.",
+            "Jawab `penalties` list ka wo number hai jo usi jagah par hai."
+          ],
+          "explain": "30 wali penalty ka error sabse kam hai, 11.36 lakh, jabki bina penalty ke 12.04. Yaani code ki ek line se kareeb 6 percent ka fayda. Agar sabse achhi penalty list ke kisi sire par hoti, to aap usse aage ke numbers bhi aazmaate."
+        },
+        {
+          "id": "shared",
+          "title": "Saath chalne wale do columns",
+          "ask": "Built area aur plot lagbhag hamesha saath badhte hain. Is part ka aakhri cell chalayein aur penalty 0 se aapki chuni hui penalty tak in dono ke weights dekhein. Penalty ne kya kiya?",
+          "options": [
+            "Plot ka weight 0 kar diya aur sirf built area ko rakha",
+            "Dono weights bade kar diye",
+            "Dono weights ek hi hisse se kam kar diye",
+            "Bade weight se kuch liya aur chhote ko kuch diya, isliye dono ek doosre ke paas aa gaye"
+          ],
+          "nudge": "Dono rows ko baayein se daayein, apni chuni hui penalty tak padhein. Wo upar jaati hai ya neeche?",
+          "hints": [
+            "Ek baar me ek row dekhein: pehle built, phir plot.",
+            "Penalty weights ke square ginti hai. Kya sasta hai: 0.4 aur 0, ya 0.2 aur 0.2?",
+            "Do columns lagbhag ek hi baat kehte hon, to weight baantne se guess wahi rehta hai aur penalty kam lagti hai."
+          ],
+          "explain": "Penalty 30 par built 0.32 se 0.24 par aa gaya, aur plot 0.16 se 0.20 par. Penalty square par lagti hai, isliye ek hi baat kehne wale do columns ke liye baantna sasta padta hai. Aapke pehle model me ek ka weight 68.1 tha aur doosre ka -7.3. Bante hue weights shaant hote hain: table me doosre ghar hon to wo kam badalte hain."
+        },
+        {
+          "id": "new-prices",
+          "title": "Wo prices jo kisi ne nahi bataye",
+          "ask": "`new` ke har ghar ka price lakh me guess karein, har row ke liye ek number, rows ke kram me. Guesses ka naam `new_price` rakhein. `new` ko theek `houses` ki tarah taiyaar karein: wahi columns, usi scale par jo `houses` se liya tha. Columns aur penalty jo chahein lein, `wide` wale columns kaafi hain. Pass hone ke liye aapka mean absolute error 12.7 lakh ya kam hona chahiye.",
+          "hints": [
+            "`new` ke gharon ko unhi kadmon se guzarna hoga jinse purane guzre: wahi columns, wahi mean aur phailaav, ones, products, aur aakhir me log se wapas.",
+            "Ek function likhein jo table le aur uske columns wapas de. Usme har mean aur phailaav `houses` se lein, `new` se kabhi nahi. Phir use dono tables ke liye chalayein.",
+            "Test ho chuka, isliye `ridge` ko poore `houses` par train karein, price ke log aur sabse achhi penalty ke saath. Phir `np.exp(columns(new) @ w)`."
+          ],
+          "explain": "Hamara jawab products, log aur 30 ki penalty lagata hai, saare 1,500 gharon par train kiya hua. Wo average me 11.5 lakh chookta hai, jabki seedha jod 22.6. scikit-learn jaisi library `Ridge` se yahi karti hai, par ab aap jaante hain ki andar kya hai. Behtar score ke liye standardise karne se pehle `built`, `plot` aur `road` ka log lekar dekhein."
+        }
+      ]
+    }
+  }
+}
