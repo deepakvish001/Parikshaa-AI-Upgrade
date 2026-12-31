@@ -34,7 +34,7 @@ const panel = z.object({
   fixed: z.object({ day, note: z.string() }).nullable().describe("The latest day our team corrected, in the last two weeks."),
   newBadges: z.array(z.object({ id: z.string(), title: z.string() })),
   reached: z.object({ id: z.string(), days: z.number(), coins: z.number(), daysOff: z.number() }).nullable().describe("A milestone reached today."),
-  ways: z.object({ revision: z.boolean(), lesson: z.boolean(), quizRight: z.number() }).describe("What keeps a day, beside solving a new problem."),
+  ways: z.object({ revision: z.boolean(), lesson: z.boolean(), quizRight: z.number(), labRight: z.number().describe("Activities of labs made right in a day; 0 where labs do not count, or are off.") }).describe("What keeps a day, beside solving a new problem."),
 });
 
 const learnerBadge = z.object({
@@ -119,7 +119,7 @@ const staffBadge = z.object({
   enabled: z.boolean(),
   version: z.number(),
 });
-const rules = z.object({ lesson: z.boolean(), revision: z.boolean(), quizRight: z.number(), lateDayOff: z.boolean(), minAccountDays: z.number(), addressKeepDays: z.number(), rewardsNote: z.string() });
+const rules = z.object({ lesson: z.boolean(), revision: z.boolean(), quizRight: z.number(), labRight: z.number(), lateDayOff: z.boolean(), minAccountDays: z.number(), addressKeepDays: z.number(), rewardsNote: z.string() });
 const milestone = z.object({
   id: z.string(),
   builtin: z.boolean(),

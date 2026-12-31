@@ -8,7 +8,7 @@ import { Failed, Loading, Offline, SignedOut, SoonTag, useHome, useLearnData, us
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight, Sparkles } from "./icons.tsx";
 import { screenOn, useShownConfig } from "./dash.ts";
-import { HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
+import { HomeGoOnSlot, HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
 import { PageHead } from "./page-head.tsx";
 import { Check, Level } from "./page-kit.tsx";
 import { PinnedCards } from "./pinned-cards.tsx";
@@ -138,6 +138,7 @@ function Day({ home, offline }: { readonly home: Home; readonly offline: boolean
         <div className="vk-stack">
           <Now home={home} task={left[0] ?? null} />
           {plan === null ? <NoPlan /> : <ToDo tasks={tasks} />}
+          <HomeGoOnSlot />
           <SeeAgain config={config} />
           <PinnedCards config={config} />
           {config.popularTopics.length === 0 ? null : <PopularTopics config={config} />}

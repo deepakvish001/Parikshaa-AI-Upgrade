@@ -105,7 +105,9 @@ describe("migration 0101", () => {
     const used = new PGlite();
     try {
       await cp(MIGRATIONS_DIR, before, { recursive: true });
-      await rm(join(before, "0101_learn_badges.sql"));
+      // With it goes the one that changes a table of its own, which can only come after it.
+      const own = ["0101_learn_badges.sql", "0165_streak_labs.sql"];
+      for (const file of own) await rm(join(before, file));
       const old = pgliteExecutor(used);
       expect((await migrate(old, before)).applied.at(-1)! > "0101").toBe(true);
       await old.exec(`
@@ -117,7 +119,7 @@ describe("migration 0101", () => {
         INSERT INTO prep_store_items (org_id, id, title, kind, price_coins) VALUES ('org-a', 'i-1', 'Sticker', 'digital', 10);
         INSERT INTO prep_store_orders (org_id, id, learner_id, item_id, title, price_coins, status) VALUES ('org-a', 'o-1', 'l-1', 'i-1', 'Sticker', 10, 'placed');
       `);
-      expect((await migrate(old)).applied).toEqual(["0101_learn_badges.sql"]);
+      expect((await migrate(old)).applied).toEqual(own);
       // A day's problem set before is taken as it stands (set_at null); an older server's from now on has its time.
       expect(await old.query(`SELECT set_at FROM prep_potd`)).toEqual([{ set_at: null }]);
       await old.query(`INSERT INTO prep_potd (org_id, day, problem_id) VALUES ('org-a', '2026-10-07', 'p-1')`);

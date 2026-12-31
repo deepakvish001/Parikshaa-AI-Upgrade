@@ -47,6 +47,8 @@ export interface LabWorkRow {
   readonly cells: readonly LabCell[];
   readonly saves: number;
   readonly startedAt: string;
+  /** When they last worked in it. */
+  readonly updatedAt: string;
   readonly finishedAt: string | null;
 }
 export interface LabStepRow {
@@ -83,10 +85,10 @@ interface LabSql {
 const LAB = "id, version, title, summary, text_language, translations, subject, level, minutes, activities, track, skill, tables, published";
 const toLab = ({ text_language, translations, ...r }: LabSql): LabRow => ({ ...r, textLanguage: text_language, texts: translations });
 interface WorkSql {
-  lab_id: string; cells: LabCell[]; saves: number; started_at: string | Date; finished_at: string | Date | null;
+  lab_id: string; cells: LabCell[]; saves: number; started_at: string | Date; updated_at: string | Date; finished_at: string | Date | null;
 }
-const WORK = "lab_id, cells, saves, started_at, finished_at";
-const toWork = (r: WorkSql): LabWorkRow => ({ labId: r.lab_id, cells: r.cells, saves: r.saves, startedAt: iso(r.started_at), finishedAt: isoOrNull(r.finished_at) });
+const WORK = "lab_id, cells, saves, started_at, updated_at, finished_at";
+const toWork = (r: WorkSql): LabWorkRow => ({ labId: r.lab_id, cells: r.cells, saves: r.saves, startedAt: iso(r.started_at), updatedAt: iso(r.updated_at), finishedAt: isoOrNull(r.finished_at) });
 interface StepSql {
   lab_id: string; activity_id: string; tries: number; hints: number; answer_at: string | Date | null; right_at: string | Date | null;
 }
@@ -177,7 +179,7 @@ export class LearnLabsStore {
   /** The learner's notebooks: of one lab, or of all of them, then without their cells. */
   async work(orgId: OrgId, learnerId: string, labId: string | null = null): Promise<readonly LabWorkRow[]> {
     return this.#own(orgId, learnerId, async (tx) =>
-      (await tx.query<WorkSql>(`SELECT lab_id, CASE WHEN $3::text IS NULL THEN '[]'::jsonb ELSE cells END AS cells, saves, started_at, finished_at FROM learn_lab_work WHERE org_id = $1 AND learner_id = $2 AND ($3::text IS NULL OR lab_id = $3)`, [orgId, learnerId, labId])).map(toWork),
+      (await tx.query<WorkSql>(`SELECT lab_id, CASE WHEN $3::text IS NULL THEN '[]'::jsonb ELSE cells END AS cells, saves, started_at, updated_at, finished_at FROM learn_lab_work WHERE org_id = $1 AND learner_id = $2 AND ($3::text IS NULL OR lab_id = $3)`, [orgId, learnerId, labId])).map(toWork),
     );
   }
   async steps(orgId: OrgId, learnerId: string, labId: string | null = null): Promise<readonly LabStepRow[]> {

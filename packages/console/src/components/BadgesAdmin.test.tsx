@@ -20,7 +20,7 @@ async function violations(container: Element): Promise<string[]> {
 }
 
 const badge = (id: string, over: Partial<StaffBadge> = {}): StaffBadge => ({ id, builtin: true, position: 0, category: "solving", rule: { type: "solved", count: 15 }, title: id, line: "A line", translations: { "hi-Latn": { title: "Ek", line: "Do" } }, art: "stack", tone: "tick", enabled: true, version: 3, holders: 2, ...over });
-const RULES = { lesson: true, revision: true, quizRight: 5, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" };
+const RULES = { lesson: true, revision: true, quizRight: 5, labRight: 3, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" };
 const milestone = (id: string, over: Partial<StaffMilestone> = {}): StaffMilestone => ({ id, builtin: true, days: 21, title: "21 days", line: "", translations: {}, coins: 100, daysOff: 1, badgeId: null, itemId: null, claimDays: null, enabled: true, version: 1, reached: 0, ...over });
 const item: RewardItem = { id: "i-1", title: "Notebook", description: "", kind: "physical", plusDays: 0, couponPercent: 0, stock: 5, translations: {}, version: 1, milestoneOnly: true };
 const order = (over: Partial<Order> = {}): Order => ({ id: "o-1", learnerId: "l-1", title: "Notebook", kind: "physical", priceCoins: 0, source: "milestone", state: "checking", hasAddress: false, note: "", courier: null, tracking: null, createdAt: "2026-10-08T05:00:00.000Z", approvedBy: null, closedAt: null, closedBy: null, ...over });

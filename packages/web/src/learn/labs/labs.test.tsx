@@ -20,7 +20,7 @@ vi.mock("../../components/CodeEditor.tsx", () => ({
 }));
 
 const PAGE: LabPage = {
-  slug: "city-sales", title: "City sales", summary: "Six rows of sales.", textLanguage: "en", subject: "pandas", level: "L1", minutes: 20, activities: 3, track: "pandas-questions", skill: "Find the big ones", done: null, version: 2,
+  slug: "city-sales", title: "City sales", summary: "Six rows of sales.", textLanguage: "en", subject: "pandas", level: "L1", minutes: 20, activities: 3, track: "pandas-questions", skill: "Find the big ones", done: null, lastAt: null, version: 2,
   learn: ["Keep rows"],
   data: [{ file: "sales.csv", rows: 1200, bytes: 30_000, columns: [{ name: "city", what: "Name of the city" }], note: "Made for this lab." }],
   parts: [
@@ -72,11 +72,11 @@ afterEach(() => {
 });
 
 describe("the list", () => {
-  const CARD = { ...PAGE, done: 0 };
+  const CARD = { ...PAGE, done: null as number | null, lastAt: null as string | null };
   const LABS = [
-    { ...CARD, slug: "sums", title: "Sums", track: "sql-questions", subject: "sql", level: "L1", skill: "Add up", done: 3 },
-    { ...CARD, done: 1 },
-    { ...CARD, slug: "gaps", title: "Gaps", skill: "Fill gaps", done: 3 },
+    { ...CARD, slug: "sums", title: "Sums", track: "sql-questions", subject: "sql", level: "L1", skill: "Add up", done: 3, lastAt: "2026-12-30T10:00:00.000Z" },
+    { ...CARD, done: 1, lastAt: "2026-12-30T09:00:00.000Z" },
+    { ...CARD, slug: "gaps", title: "Gaps", skill: "Fill gaps", done: 3, lastAt: "2026-12-30T08:00:00.000Z" },
     { ...CARD, slug: "first", title: "First", track: "pandas-first", level: "L0", skill: "Look" },
   ];
   const TABLES = [
@@ -100,6 +100,11 @@ describe("the list", () => {
     expect(within(grid).getAllByRole("button").map((b) => b.textContent)).toEqual(["First look at a table 1 lab", "Questions to a table 1 of 2 labs done", "Ask a table questions 1 of 1 lab done"]);
     expect(screen.getByText("2 of 4 labs done")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /the free notebook/ })).toBeInTheDocument();
+  });
+
+  it("goes on with the one I last worked in, of two I began", async () => {
+    list([...LABS, { ...CARD, slug: "late", title: "Late", done: 0, lastAt: "2026-12-30T09:30:00.000Z" }]);
+    expect(await screen.findByRole("link", { name: "Go on Late" })).toBeInTheDocument();
   });
 
   it("opens a track: each lab by what it teaches, how far I am, and the way in", async () => {
