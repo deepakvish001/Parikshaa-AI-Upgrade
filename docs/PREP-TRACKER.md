@@ -1370,6 +1370,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 31 Dec 2026 | [#265](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/265) | **Learn ke page browser ki storage ka intezaar nahi karte** (`web/public/sw.js`): storage dheemi ya atki ho to pehle poora page atak jaata tha; ab page pehle aata hai, offline copy baad me rakhi jaati hai. Offline pehle jaisa |
 | 31 Dec 2026 | [#262](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/262) | **Sentry: hamari asli file aur line, aur IP nahi** (row 211): har deploy pages ke source maps Sentry ko bhejta hai (publish kabhi nahi hote, pages ki files waisi hi); page ki galti par ab hamare server ka IP bhi nahi likha jaata |
 | 31 Dec 2026 | [#258](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/258) | **Production ki pehli setup script aur guide** (row 212): VM par ek command, baaki khud; [PRODUCTION.md](PRODUCTION.md) me owner ke kadam. Saath me code-questions ke ek test ka samay (slow CI par galat laal) |
 | 31 Dec 2026 | [#259](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/259) | **Sentry ka poora SDK** (row 211): har request ka samay, "warn" log, aur Learn ke page par galti se pehle ki dhaki hui recording. SDK jo apne aap bhejta hai (IP, cookies, request ka content, galti ke andar ki values) sab band. Page hamare `POST /api/telemetry` ko bhejta hai, server Sentry ko. Exam, contest, interview aur jobs ke pages par SDK nahi aata. `SENTRY_DSN` lagne par chalu |
