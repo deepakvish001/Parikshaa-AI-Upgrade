@@ -6,6 +6,7 @@ import { CONTENT_TYPES, type ContentType, type GateProblem } from "@parikshaa/st
 import { CURRICULA } from "./content/curricula.js";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
 import { isProject2, schemaFileOf } from "./content/schema-file.js";
+import { pushInSteps } from "./unzip-steps.js";
 import { linkProblems } from "./content-text.js";
 import type { ManifestTrack } from "./content/types.js";
 
@@ -210,7 +211,7 @@ function unzip(bytes: Uint8Array): Map<string, Uint8Array> {
     file.start();
   };
   try {
-    reader.push(bytes, true);
+    pushInSteps(reader, bytes, () => refused !== null);
   } catch {
     refused ??= new BundleRefused("unreadable", "The ZIP is damaged or uses a compression it cannot be read with");
   }

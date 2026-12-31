@@ -81,6 +81,21 @@ import type { TestSets } from "./test-sets.js";
  * whose it is.
  */
 
+/** What one attempt may record as answers, revisions among them: each request of its reads all of it. */
+export const ANSWER_LIMITS = { times: 1_000, characters: 4 * 1024 * 1024 } as const;
+
+/** Past the limits the last draft is still kept, and handed in with the exam. */
+export function refuseEndlessAnswers(entries: readonly Pick<LedgerEntry, "event">[], answer: string): void {
+  let times = 1;
+  let characters = answer.length;
+  for (const { event } of entries) {
+    if (event.type !== "answer_submitted") continue;
+    times++;
+    characters += event.response.answer.length;
+  }
+  if (times > ANSWER_LIMITS.times || characters > ANSWER_LIMITS.characters) throw new AttemptError("too_many_runs", "This answer has been changed too many times. Your draft is kept, and goes in when you submit");
+}
+
 export class AttemptError extends Error {
   constructor(
     readonly code:
@@ -1082,7 +1097,10 @@ export class ExamService {
     const scope = candidateOf(access);
     const id = access.attemptId;
     const context = options.loaded ?? (await this.#context(scope, id));
-    if (options.refuseContest === true) this.#refuseContestRoute(context);
+    if (options.refuseContest === true) {
+      this.#refuseContestRoute(context);
+      refuseEndlessAnswers(context.entries, answer);
+    }
     if (context.projection.attempt.state !== "in_progress") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${context.projection.attempt.state}`);
     }

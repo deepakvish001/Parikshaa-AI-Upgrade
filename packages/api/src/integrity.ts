@@ -313,12 +313,12 @@ export class IntegrityService {
     inputs: readonly { readonly id: string; readonly attemptId: string; readonly questionId: string; readonly codeSha256: string; readonly seq: number }[],
     questions: ReadonlyMap<string, CodeQuestion>,
   ): Promise<ReadonlyMap<string, string>> {
-    const ledgers = await this.#o.ledger.loadExamLedgers(staffScope(orgId), toExamId(contest.examId));
     const out = new Map<string, string>();
     const byAttempt = new Map<string, (typeof inputs)[number][]>();
     for (const s of inputs) byAttempt.set(s.attemptId, [...(byAttempt.get(s.attemptId) ?? []), s]);
     for (const [attemptId, submissions] of byAttempt) {
-      const entries: readonly LedgerEntry[] = ledgers.get(attemptId as never) ?? [];
+      // One attempt's at a time, dropped before the next is read: together they are every program anyone handed in.
+      const entries: readonly LedgerEntry[] = await this.#o.ledger.load(staffScope(orgId), attemptId as never);
       const answers = new Map<string, { readonly answer: string; readonly source: string }[]>();
       const byHash = new Map<string, string>();
       for (const { event } of entries) {
