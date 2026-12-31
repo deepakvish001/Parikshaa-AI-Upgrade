@@ -334,11 +334,12 @@ describe("where it stops", () => {
 
   it("and says so when no answer comes, without counting it", async () => {
     const run = await start();
-    for (const bad of [() => Promise.reject(new Error("overloaded")), () => ({ stop: "refusal", blocks: [] }), () => ({ stop: "max_tokens", blocks: [{ type: "tool_use" as const, id: "cut", name: "propose_change", input: FIX }] }), () => says("  ")]) {
+    for (const bad of [() => Promise.reject(new Error("overloaded")), () => ({ stop: "refusal", blocks: [] }), () => ({ stop: "max_tokens", blocks: [{ type: "tool_use" as const, id: "cut", name: "propose_change", input: FIX }] }), () => says("  "), () => says("not\u0000kept")]) {
       script = [bad];
       await ask(run);
       expect((await answered(run)).turns.at(-1)).toMatchObject({ state: "failed", answer: "", change: null });
     }
+    await refused(400, "invalid_request", "POST", at(run, "/ask"), token["Asha"]!, { text: "a\u0000b", saves: run.saves });
     expect(await talk(run)).toMatchObject({ left: 40 });
     expect((await read(run)).aiUse.asked).toBe(0);
   });

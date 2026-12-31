@@ -124,6 +124,8 @@ const projectAt = laneSite.extend({ project: z.string().min(1).max(80) });
 const runAt = laneSite.extend({ id: z.string().min(1).max(64) });
 const reading = z.object({ textLang: textLang.optional() });
 const given = z.object({ files, saves: z.number().int().min(0).describe("The run's `saves` as this page last read it: 409 `changed_elsewhere` when another page has saved since.") });
+/** A learner's own words. The database keeps no NUL, and nobody types one. */
+const own = (least: number, most: number) => z.string().trim().min(least).max(most).regex(/^[^\u0000]*$/);
 const refusals = { ...laneRefusals, 503: S.errorResponse } as const;
 
 /**
@@ -348,7 +350,7 @@ export function registerLearnProjectsRoutes(routes: LaneRoutes, deps: LaneRouteD
           { 202: talk },
         ),
         params: runAt,
-        body: z.object({ text: z.string().trim().min(1).max(PROJECT_AGENT.askLength), saves: given.shape.saves }),
+        body: z.object({ text: own(1, PROJECT_AGENT.askLength), saves: given.shape.saves }),
       },
     },
     async (request, reply) => {
@@ -362,7 +364,7 @@ export function registerLearnProjectsRoutes(routes: LaneRoutes, deps: LaneRouteD
       schema: {
         ...schema("Accept or reject a change of Sahayak's", "With a line of my own on why. Accepted, it is put into my files as they are now, and they are answered: 409 `change_moved` when that part of the file is not as it was. The same word sent twice changes nothing.", { 200: z.object({ talk, files, saves: z.number().int() }) }),
         params: runAt.extend({ n: z.coerce.number().int().min(1).max(10_000) }),
-        body: z.object({ yes: z.boolean(), reason: z.string().trim().min(PROJECT_AGENT.reasonLeast).max(PROJECT_AGENT.reasonLength), saves: given.shape.saves }),
+        body: z.object({ yes: z.boolean(), reason: own(PROJECT_AGENT.reasonLeast, PROJECT_AGENT.reasonLength), saves: given.shape.saves }),
       },
     },
     async (request, reply) => {

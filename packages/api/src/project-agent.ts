@@ -357,7 +357,14 @@ export class ProjectAgent {
     } catch (error) {
       this.#base.warn(`Learn projects: Sahayak gave no answer (${error instanceof Error ? error.name : typeof error})`);
     }
-    await store.answered(orgId, work.learner.id, work.run.id, work.n, given, this.#at()).catch((error: unknown) => this.#base.warn(`Learn projects: Sahayak's answer was not kept (${error instanceof Error ? error.name : typeof error})`));
+    const keep = (what: typeof given) => store.answered(orgId, work.learner.id, work.run.id, work.n, what, this.#at());
+    // One the database does not take is no answer: the learner is not left waiting for it.
+    await keep(given)
+      .catch((error: unknown) => {
+        this.#base.warn(`Learn projects: Sahayak's answer was not kept (${error instanceof Error ? error.name : typeof error})`);
+        return keep(null);
+      })
+      .catch(() => undefined);
   }
 
   async #work(work: Work): Promise<{ readonly answer: string; readonly change: ProjectAskChange | null } | null> {
