@@ -93,7 +93,8 @@ beforeAll(async () => {
   owner = await signIn(app, "owner@nit.test");
   await enrolTotp(app, owner, now);
   await ok("PUT", "/practice-admin/site", owner, { slug: "nit-practice", title: "NIT", welcome: "", open: true });
-  for (const name of ["Asha", "Bala"]) {
+  // Checks are held to so many a minute, by the real clock: those of the scored guesses have learners of their own.
+  for (const name of ["Asha", "Bala", "Mina", "Nitin"]) {
     const made = await ok("POST", `${S}/signup`, null, { name, email: `${name.toLowerCase()}@example.com`, password: "a long enough password" });
     token[name] = made.token;
     learnerId[name] = made.learner.id;
@@ -110,7 +111,7 @@ afterAll(async () => {
 beforeEach(async () => {
   now += 60 * 60_000;
   asked.length = 0;
-  for (const name of ["Asha", "Bala"]) await learnScoped(sql, practiceStaff(org), (tx) => LEARN_LABS_DATA.erase(tx, org, learnerId[name]!));
+  for (const name of Object.keys(learnerId)) await learnScoped(sql, practiceStaff(org), (tx) => LEARN_LABS_DATA.erase(tx, org, learnerId[name]!));
 });
 
 describe("the list and a lab's page", () => {
@@ -363,31 +364,31 @@ describe("guesses that are scored", () => {
     expect(shown.list.map((a) => a.score)).toEqual([null, { metric: "mae", bar: 25 }, null, null]);
     expect(shown.data.map((d) => d.file)).toEqual(["shops.csv", "new.csv"]);
     const answers = MODEL.activities.flatMap((a) => (a.kind === "variable" && a.score !== undefined ? [a.score.content.slice(0, 60), a.score.other.slice(0, 60)] : []));
-    expect(await guess("guess = [mean_rent for a in new]", "Asha")).toMatchObject({ right: false, tables: { shown: false, other: null }, say: { en: expect.stringContaining("It should be 25 or less.") }, step: { tries: 1, best: expect.any(Number) } });
-    const byHand = await guess("guess = [40 * a + 500 for a in new]", "Asha");
+    expect(await guess("guess = [mean_rent for a in new]", "Mina")).toMatchObject({ right: false, tables: { shown: false, other: null }, say: { en: expect.stringContaining("It should be 25 or less.") }, step: { tries: 1, best: expect.any(Number) } });
+    const byHand = await guess("guess = [40 * a + 500 for a in new]", "Mina");
     expect(byHand).toMatchObject({ right: false, tables: { shown: true, other: false }, step: { tries: 2 } });
     expect(byHand.score!.shown).toBeLessThan(25);
     expect(byHand.score!.other).toBeGreaterThan(25);
     for (const a of answers) expect(JSON.stringify([shown, asked]).replaceAll("\\n", "\n")).not.toContain(a);
-    const right = await guess(fit!, "Asha");
+    const right = await guess(fit!, "Mina");
     expect(right).toMatchObject({ right: true, step: { tries: 3, right: true, best: right.score!.other, answer: null, explain: expect.any(String) } });
   });
 
   it("keep the best until our answer is opened, and it is not opened by being right", async () => {
-    const first = (await guess(off(9), "Bala")).score!.other!;
-    const better = (await guess(fit!, "Bala")).step.best!;
+    const first = (await guess(off(9), "Nitin")).score!.other!;
+    const better = (await guess(fit!, "Nitin")).step.best!;
     expect(better).toBeLessThan(first);
-    expect((await guess(off(5), "Bala")).step.best).toBe(better);
-    const opened = await ok<LabStep>("POST", `${RENTS}/activities/guess/answer`, token["Bala"]!);
+    expect((await guess(off(5), "Nitin")).step.best).toBe(better);
+    const opened = await ok<LabStep>("POST", `${RENTS}/activities/guess/answer`, token["Nitin"]!);
     expect(opened).toMatchObject({ right: true, helped: false, best: better, answer: { source: fit } });
-    const { score, step } = await guess(`${fit}\nguess = [round(g) for g in guess]`, "Bala");
+    const { score, step } = await guess(`${fit}\nguess = [round(g) for g in guess]`, "Nitin");
     expect([step.best, score!.other !== better]).toEqual([better, true]);
   });
 
   it("make a board of scores without names, once there are enough past the bar", async () => {
-    await refused(404, "not_found", "GET", `${LAB}/board`, token["Asha"]!);
+    await refused(404, "not_found", "GET", `${LAB}/board`, token["Mina"]!);
     await refused(401, "sign_in_required", "GET", `${RENTS}/board`, null);
-    expect(await board("Asha")).toEqual({ metric: "mae", bar: 25, people: null, rows: [], middle: null, me: null });
+    expect(await board("Mina")).toEqual({ metric: "mae", bar: 25, people: null, rows: [], middle: null, me: null });
     const scores: number[] = [];
     for (const [i, name] of ["Ila", "Jai", "Kiran", "Lata"].entries()) {
       const made = await ok("POST", `${S}/signup`, null, { name, email: `${name.toLowerCase()}@example.com`, password: "a long enough password" });
@@ -396,20 +397,20 @@ describe("guesses that are scored", () => {
       expect(v.right).toBe(true);
       scores.push(v.score!.other!);
     }
-    await guess("guess = [mean_rent for a in new]", "Bala");
+    await guess("guess = [mean_rent for a in new]", "Nitin");
     expect(await board("Ila")).toMatchObject({ people: null, rows: [], me: { score: scores[0], rank: null } });
-    const mine = (await guess(off(3), "Asha")).step.best!;
+    const mine = (await guess(off(3), "Mina")).step.best!;
     const all = [...scores, mine].sort((a, b) => a - b);
-    const seen = await board("Asha");
+    const seen = await board("Mina");
     expect(seen).toEqual({ metric: "mae", bar: 25, people: 5, rows: all.map((score, i) => ({ rank: i + 1, score, you: score === mine })), middle: all[2], me: { score: mine, rank: all.indexOf(mine) + 1 } });
     expect(JSON.stringify(seen)).not.toMatch(/Ila|lrn|@/);
     // One not past the bar has a score of their own, and no place.
-    expect((await board("Bala")).me).toMatchObject({ rank: null });
+    expect((await board("Nitin")).me).toMatchObject({ rank: null });
     // Other answers, another board; other words, the same one.
     await publish(modelFixture({ version: 2, summary: "Rents of eighty shops, and sixty more to guess." }));
-    expect((await board("Asha")).people).toBe(5);
+    expect((await board("Mina")).people).toBe(5);
     await publish(modelFixture({ version: 3, activities: MODEL.activities.map((a) => (a.kind === "variable" && a.score !== undefined ? { ...a, score: { ...a.score, other: a.score.other.replace(/\d+/g, (n) => String(Number(n) + 1)) } } : a)) }));
-    expect(await board("Asha")).toMatchObject({ people: null, me: null });
+    expect(await board("Mina")).toMatchObject({ people: null, me: null });
   });
 });
 
