@@ -78,7 +78,7 @@ export function DoingDialog({ jobId, rounds, doing, onDone }: { jobId: string; r
     case "mark":
       return <MarkTests people={people} onDone={onDone} />;
     case "move":
-      return doing.to === undefined ? <MoveTo {...shared} rounds={rounds} onMove={(to) => move(to)} /> : <AtOnce {...shared} title={`Moving ${who}`} start={() => move(doing.to!)} />;
+      return doing.to === undefined ? <MoveTo {...shared} rounds={rounds} held={rounds.some((r) => HELD.includes(r.kind) && people.some((p) => p.roundId === r.id))} onMove={(to) => move(to)} /> : <AtOnce {...shared} title={`Moving ${who}`} start={() => move(doing.to!)} />;
     case "reject":
       return (
         <Reject
@@ -150,11 +150,13 @@ function Sure({ title, text, word, busy, error, onYes, onClose }: Shared & { tit
     </Ask>
   );
 }
-function MoveTo({ who, rounds, busy, error, onMove, onClose }: Shared & { rounds: readonly PipelineRound[]; onMove: (to: string) => void }) {
+const HELD: readonly string[] = ["interview", "final_check"];
+function MoveTo({ who, rounds, held, busy, error, onMove, onClose }: Shared & { rounds: readonly PipelineRound[]; /** Someone stands in a round held with people. */ held: boolean; onMove: (to: string) => void }) {
   const [to, setTo] = useState(rounds[0]?.id ?? "");
   return (
     <Ask title={`Move ${who}`} onClose={onClose} onSubmit={() => onMove(to)} foot={<Buttons busy={busy} onClose={onClose}><Btn type="submit" kind="main" busy={busy}>Move</Btn></Buttons>}>
       <Pick label="To which round" value={to} options={rounds.map((r) => [r.id, r.title] as const)} onPick={setTo} hint="Rounds jumped over are marked as skipped." />
+      {held ? <Note tone="warn">An interview booked here and not scored yet is called off. If you have held it, save your scorecard first.</Note> : null}
       <Failed error={error} />
     </Ask>
   );

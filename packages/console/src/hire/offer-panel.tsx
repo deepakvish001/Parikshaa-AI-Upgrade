@@ -7,6 +7,7 @@ import { MAX_NOTE, NotYours } from "./decide-kit.tsx";
 import type { Application, Job, Offer, OfferInput } from "./hire-api.ts";
 import { Area, Ask, Box, Btn, BtnTo, day, dayTime, Field, Foot, Note, plural, Read, Tag, useAct, useHire, wordsOf } from "./hire-kit.tsx";
 import { DECLINE_REASON, OFFER_STATUS } from "./offer-words.ts";
+import { DoingDialog } from "./pipeline-actions.tsx";
 import { dateIn } from "./when.ts";
 
 /**
@@ -38,6 +39,9 @@ export function OfferPanel({ application: a, job }: { application: Application; 
   });
   if (!allowed) return <NotYours>Only those who decide on applicants see their offer.</NotYours>;
   const here = a.status === "active" && job.rounds.find((r) => r.id === a.roundId)?.kind === "offer";
+  // The server asks for it before an offer (M2): said here, before a whole offer is written for nothing.
+  const checks = job.rounds.filter((r) => r.kind === "final_check").map((r) => r.id);
+  const unchecked = checks.length > 0 && !a.results.some((r) => checks.includes(r.roundId) && "samePerson" in r.detail);
   const unseen = a.integrity.verdict === null && (a.integrity.level === "high" || a.integrity.level === "review");
   return (
     <Read query={query} what="Loading the offer">
@@ -52,10 +56,12 @@ export function OfferPanel({ application: a, job }: { application: Application; 
               </Note>
             ) : null}
             {standing ? null : here ? (
-              can("hire:offer") ? (
-                <Make a={a} job={job} again={offer !== null} />
-              ) : (
+              !can("hire:offer") ? (
                 <NotYours>Your account may not make offers. Ask an owner.</NotYours>
+              ) : unchecked ? (
+                <CheckFirst a={a} job={job} to={checks[0]!} />
+              ) : (
+                <Make a={a} job={job} again={offer !== null} />
               )
             ) : offer === null ? (
               <NotYours>{a.status === "active" ? "An offer opens once they are in the offer round." : "No offer was made."}</NotYours>
@@ -64,6 +70,35 @@ export function OfferPanel({ application: a, job }: { application: Application; 
         );
       }}
     </Read>
+  );
+}
+
+/** Moved past the final check before anyone said who they met: back to it, where it is booked and scored. */
+function CheckFirst({ a, job, to }: { a: Application; job: JobOf; to: string }) {
+  const { go } = useHire();
+  const [moving, setMoving] = useState(false);
+  return (
+    <Note
+      tone="warn"
+      action={
+        <Btn small onClick={() => setMoving(true)}>
+          Back to the final check
+        </Btn>
+      }
+    >
+      <b>The final check comes before the offer.</b> Nobody has said yet that they met this person. Book it, hold it, and save your scorecard: then the offer opens here.
+      {moving ? (
+        <DoingDialog
+          jobId={job.id}
+          rounds={job.rounds}
+          doing={{ do: "move", people: [{ id: a.id, name: a.name, roundId: a.roundId }], to }}
+          onDone={(moved) => {
+            setMoving(false);
+            if (moved) go({ page: "applicant", jobId: job.id, applicationId: a.id, tab: "live" });
+          }}
+        />
+      ) : null}
+    </Note>
   );
 }
 
@@ -289,9 +324,11 @@ function Sure({ what, a, job, onClose }: { what: Asked; a: Application; job: Job
 export function OfferOf({ applicationId, job }: { applicationId: string; job: JobOf }) {
   const { api } = useHire();
   const query = useQuery({ queryKey: ["hire", "application", applicationId], queryFn: () => api.application(applicationId) });
+  // The list names only the job's offer round. Whether a final check comes before it is in the job itself.
+  const whole = useQuery({ queryKey: ["hire", "job", job.id], queryFn: () => api.job(job.id) });
   return (
     <Read query={query} what="Opening">
-      {(a) => <OfferPanel application={a} job={job} />}
+      {(a) => (whole.isPending ? null : <OfferPanel application={a} job={whole.data ?? job} />)}
     </Read>
   );
 }
