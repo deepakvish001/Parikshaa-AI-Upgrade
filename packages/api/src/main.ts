@@ -15,7 +15,7 @@ import { mediaPurgeFromEnv } from "./media-routes.js";
 import { webPushSender } from "./push.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { RazorpayGateway } from "./razorpay.js";
-import { Sentry, sentryFromEnv } from "./sentry.js";
+import { startSentry } from "./sentry.js";
 import { shaFromEnv, trustProxyFromEnv } from "./server.js";
 import { storageFromEnv, testsStorageFromEnv } from "./storage.js";
 import { LiveKitVideo, liveVideoFromEnv } from "./live-video-provider.js";
@@ -152,8 +152,9 @@ async function main(): Promise<void> {
   // OPS_ALERTS=off mails nobody, and the log and /health/ready still say.
   const alerts = opsAlertsFromEnv(process.env);
   // Faults to Sentry as well as to the log, where SENTRY_DSN says (sentry.ts); without it the log is written as before.
-  const sentrySettings = sentryFromEnv(process.env, { environment: alerts.place, release: shaFromEnv(process.env) });
-  const sentry = sentrySettings === null ? null : new Sentry(sentrySettings);
+  // Started already by instrument.ts where the server is run with it (the image is), and here where it is not: faults go
+  // either way, and requests are timed only with it.
+  const sentry = await startSentry(process.env);
   const meter = new RequestMeter();
   let queues: Parameters<typeof judgeQueueCheck>[0] = () => [];
   let watchLog: NonNullable<ConstructorParameters<typeof OpsWatch>[0]["log"]> = () => undefined;
@@ -268,6 +269,7 @@ async function main(): Promise<void> {
       // The commit this server was built from, for /health (GIT_SHA, set by the deploy): a hex sha, or none.
       sha: shaFromEnv(process.env),
       watch: { count: (route, status) => meter.count(route, status), down: () => watch.down() },
+      telemetry: sentry?.settings ?? null,
     },
   });
   queues = judgeStats;
@@ -278,7 +280,7 @@ async function main(): Promise<void> {
       const failure = error instanceof Error ? (error as Error & { code?: unknown }) : null;
       const code = failure?.code;
       app.log.fatal({ err: { type: failure?.name ?? typeof error, ...(typeof code === "string" ? { code } : {}), stack: (failure?.stack ?? "").split("\n").filter((l) => /^\s+at /.test(l)).slice(0, 12).join("\n") } }, "the server stopped");
-      void Promise.race([sentry.flush(), new Promise((resolve) => setTimeout(resolve, 3000))]).finally(() => process.exit(1));
+      void sentry.flush().finally(() => process.exit(1));
     });
   }
   watchLog = (level, fields, message) => app.log[level](fields, message);
@@ -482,7 +484,7 @@ async function main(): Promise<void> {
       clearInterval(reminding);
       clearInterval(resuming);
       if (sweepingContests !== undefined) clearInterval(sweepingContests);
-      void app.close().then(() => sql.end()).then(() => process.exit(0));
+      void app.close().then(() => sql.end()).then(() => sentry?.flush()).then(() => process.exit(0));
     });
   }
 }

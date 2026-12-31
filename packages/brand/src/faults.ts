@@ -13,3 +13,20 @@ export function watchFaults(app: "web" | "console", load: () => Promise<typeof i
 
 /** For an error boundary: React hands it the error, and the window never hears of it. */
 export const fault = (error: unknown): void => tell(error);
+
+/**
+ * Sentry's SDK for this page (watch.ts), once the page is drawn and has nothing better to do; a fault from then on goes
+ * by it. Until then, where the server has it off, or where it does not come, as above.
+ */
+export function watchPage(app: "web" | "console", load: () => Promise<typeof import("./watch.ts")>): void {
+  const begin = () =>
+    void load()
+      .then((m) => m.start(app))
+      .then((by) => {
+        if (by !== null) tell = by;
+      })
+      .catch(() => undefined);
+  const soon = () => (typeof requestIdleCallback === "function" ? requestIdleCallback(begin, { timeout: 5000 }) : setTimeout(begin, 2000));
+  if (document.readyState === "complete") soon();
+  else addEventListener("load", soon, { once: true });
+}
