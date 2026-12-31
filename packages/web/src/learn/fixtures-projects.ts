@@ -1,4 +1,5 @@
-import type { ProjectBoard, ProjectCard, ProjectPage, ProjectRunView, ProjectSubmissionView, ProjectVotes } from "@parikshaa/core/browser";
+import type { ProjectBoard, ProjectCard, ProjectPage, ProjectRunView, ProjectSubmissionView, ProjectTalk, ProjectTurn, ProjectVotes } from "@parikshaa/core/browser";
+import { withEdits } from "@parikshaa/core/project-agent";
 import type { FakeApi } from "./fake-api.tsx";
 
 /** Projects' answers in the tests' fake API: one project, and its run as the server keeps it. A site has none unless a test asks: `projects(api)`. */
@@ -25,6 +26,10 @@ export interface ProjectServer {
   /** What the next PUT, POST or GET of the run is refused with. */
   refuse: { readonly status: number; readonly error: string } | null;
   startsLeft: number;
+  /** Null: Sahayak is not in the workspace. */
+  talk: ProjectTalk | null;
+  /** What Sahayak says to the next messages, each once the talk is read again. */
+  answers: Partial<ProjectTurn>[];
   /** The judge's word on each shown check of a Run. */
   passes: boolean;
 }
@@ -36,6 +41,7 @@ export const submission = (points: number, late = false): ProjectSubmissionView 
   late,
   by: "learner",
   afterReference: false,
+  withAi: false,
   points,
   parts: [
     { id: "basics", worth: 60, points: points >= 60 ? 60 : 0, passed: points >= 60 ? 1 : 0, of: 1 },
@@ -49,7 +55,7 @@ export const submission = (points: number, late = false): ProjectSubmissionView 
 });
 
 export function projects(api: FakeApi, { others = [] }: { readonly others?: readonly ProjectCard[] } = {}): ProjectServer {
-  const server: ProjectServer = { run: null, points: 60, refuse: null, startsLeft: 3, passes: true, votes: { helpful: null, interview: null, mine: { helpful: null, interview: null } }, board: null };
+  const server: ProjectServer = { run: null, points: 60, refuse: null, startsLeft: 3, passes: true, votes: { helpful: null, interview: null, mine: { helpful: null, interview: null } }, board: null, talk: null, answers: [] };
   const base = "/practice/demo";
   const best = () => server.run?.best ?? server.run?.lateBest ?? null;
   const running = () => (server.run === null || server.run.state === "over" ? null : { runId: RUN, slug: "seat-hold", title: "Seat Hold", state: server.run.state, endsAt: server.run.endsAt, now: iso(Date.now()), best: best() });
@@ -86,7 +92,7 @@ export function projects(api: FakeApi, { others = [] }: { readonly others?: read
       id: RUN, slug: "seat-hold", title: "Seat Hold", textLanguage: "en", state: "running", language: "node", startedAt: iso(now), endsAt: iso(now + 45 * 60_000), now: iso(now), extrasLeft: 3, endedBy: null,
       setup: { entry: "server.js", allowNew: false, runs: "server", start: "node server.js", packages: [], files: [{ path: "seats.js", content: START_FILE }, { path: "server.js", content: "// ours\n", readOnly: true }] },
       readme: "Change `seats.js` and nothing else.", files: { "seats.js": START_FILE }, saves: 0, groups: GROUPS, checks: SHOWN, hiddenChecks: 1,
-      hints: [{ title: "Two people", steps: ["Look at the wait.", "Look after it."] }], submissions: [], queue: null, best: null, lateBest: null, runs: 0, explain: [], reference: "closed",
+      hints: [{ title: "Two people", steps: ["Look at the wait.", "Look after it."] }], submissions: [], queue: null, best: null, lateBest: null, runs: 0, explain: [], reference: "closed", sahayak: server.talk !== null, aiUse: { asked: 0, accepted: 0, rejected: 0 },
     };
     return { status: 201, body: view().body };
   };
@@ -119,6 +125,37 @@ export function projects(api: FakeApi, { others = [] }: { readonly others?: read
     const { files } = body();
     return { status: 202, body: change({ files, saves: server.run!.saves + 1, queue: 0, submissions: [{ ...submission(0, server.run!.state === "late"), id: `w-${server.run!.saves}`, points: null, parts: [], checks: [] }, ...server.run!.submissions] }).body };
   };
+  const turns = (change: (turn: ProjectTurn) => ProjectTurn) => (server.talk = { ...server.talk!, turns: [...server.talk!.turns.slice(0, -1), change(server.talk!.turns.at(-1)!)] });
+  const use = () => {
+    const all = server.talk!.turns;
+    server.run = { ...server.run!, aiUse: { asked: all.filter((t) => t.state === "answered").length, accepted: all.filter((t) => t.change?.said === "accepted").length, rejected: all.filter((t) => t.change?.said === "rejected").length } };
+  };
+  api.routes[`GET ${at}/talk`] = () => {
+    if (server.talk?.turns.at(-1)?.state === "working") {
+      turns((turn) => ({ ...turn, state: "answered", ...(server.answers.shift() ?? { answer: "Yes." }) }));
+      use();
+    }
+    return { body: server.talk };
+  };
+  api.routes[`POST ${at}/ask`] = () => {
+    const no = refused();
+    if (no !== null) return no;
+    const { text } = api.calls.at(-1)!.body as { text: string };
+    server.talk = { ...server.talk!, left: server.talk!.left - 1, turns: [...server.talk!.turns, { n: server.talk!.turns.length + 1, at: iso(Date.now()), ask: text, state: "working", looked: [], answer: "", change: null }] };
+    return { status: 202, body: server.talk };
+  };
+  for (const n of [1, 2, 3]) {
+    api.routes[`POST ${at}/changes/${n}`] = () => {
+      const no = refused();
+      if (no !== null) return no;
+      const { yes, reason } = api.calls.at(-1)!.body as { yes: boolean; reason: string };
+      const { path, edits } = server.talk!.turns.at(-1)!.change!;
+      if (yes) change({ files: { ...server.run!.files, [path]: withEdits(server.run!.files[path], edits)! }, saves: server.run!.saves + 1 });
+      turns((turn) => ({ ...turn, change: { ...turn.change!, said: yes ? "accepted" : "rejected", reason } }));
+      use();
+      return { body: { talk: server.talk, files: server.run!.files, saves: server.run!.saves } };
+    };
+  }
   api.routes[`POST ${at}/extend`] = () => change({ extrasLeft: server.run!.extrasLeft - 1, endsAt: iso(Date.parse(server.run!.endsAt) + 15 * 60_000) });
   const EXPLAIN = [{ q: "Why is there no timer?", answer: null, good: null, mark: null }];
   api.routes[`POST ${at}/end`] = () => change({ state: "over", endedBy: "learner", ...(server.run!.submissions.length === 0 ? {} : { explain: EXPLAIN, reference: "open" as const }) });

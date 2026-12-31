@@ -175,7 +175,9 @@ export class PracticeError extends Error {
       | "chat_closed"
       | "chat_agree"
       | "in_battle"
-      | "too_many_friends",
+      | "too_many_friends"
+      /** The file is not as it was when Sahayak proposed its change (project-agent.ts): nothing is changed. 409. */
+      | "change_moved",
     message: string,
   ) {
     super(message);

@@ -43,6 +43,12 @@ describe("measure", () => {
     expect(usage.costMicroUsd).toBe(100 * 10 + 100 * 50);
   });
 
+  it("charges a long prompt at the long prompt's rate, its cached part counted", () => {
+    const cost = (cache_read_input_tokens: number) => measure("tutor", "claude-haiku-5-5", { input_tokens: 10_000, output_tokens: 1_000, cache_read_input_tokens }).costMicroUsd;
+    expect(cost(90_000)).toBe(10_000 * 0.1 + 1_000 * 0.5 + 90_000 * 0.01);
+    expect(cost(90_010)).toBe(Math.round(10_000 * 0.5 + 1_000 * 2.5 + 90_010 * 0.05));
+  });
+
   it("records where the provider says the inference ran", () => {
     expect(measure("assess", "claude-opus-5", { input_tokens: 1, output_tokens: 1, inference_geo: "us" }).inferenceGeo).toBe("us");
     expect(measure("assess", "claude-opus-5", { input_tokens: 1, output_tokens: 1 }).inferenceGeo).toBeNull();

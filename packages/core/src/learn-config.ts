@@ -130,6 +130,8 @@ export const LEARN_FEATURE_IDS = [
   "projects",
   // Who did a project best, and how fast: by the names of the leaderboard (migration 0157).
   "projectBoard",
+  // Sahayak in a project's workspace (§7, migration 0166). The server must be opened for it too (PROJECT_AGENT, api main.ts).
+  "projectAgent",
   // ---- Friends in Battles write to each other (docs/learn/BATTLES.md, "Dost") ----
   "battleChat",
   // ---- Code Studio: web problems (migration 0124 reads this id too: a learner sees none while it is off) ----

@@ -303,6 +303,8 @@ export async function wire(
      * sold. Off unless asked, so the tutor's own tests reach the model; a test of the "coming soon" refusals asks for it.
      */
     readonly tutorSoon?: boolean;
+    /** Opens Sahayak in projects, answered by `client`; absent: it is nowhere, as on every server today. */
+    readonly projectAgent?: { readonly model?: string };
     /** Learn's pictures (content-view.ts), when a test needs a bucket or a CDN purge of its own. */
     readonly learnMedia?: LearnMedia;
   },
@@ -810,6 +812,7 @@ export async function wire(
   const learnLanes = createLearnLanes({
     sql, practice, prep: prepService, plus: prepPlus, community: prepCommunity, service, identity, contests,
     settings: (orgId) => learnSettings.config(orgId), secret: TOKEN_SECRET, publicUrl: PUBLIC_URL, now: options.now ?? (() => Date.now()), warn: (line) => app.log.warn(line),
+    ...(options.projectAgent === undefined ? {} : { projectAgent: { client: options.client, ...options.projectAgent } }),
   });
   learnLanes.notices.useSenders({ mailer: options.mailer ?? null, push: options.push === undefined ? null : (learner, message) => prepEngage.notify(learner, message) });
   if (options.push !== undefined) learnLanes.friends.usePush((learner, message) => prepEngage.notify(learner, message));

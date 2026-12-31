@@ -13,15 +13,15 @@ export const SEAT_HOLD = readItem(fileURLToPath(new URL("../../../content/projec
 export const answerOf = (language: ProjectLanguage): string => SEAT_HOLD.languages[language]!.reference[0]!.content;
 export const wrongOf = (language: ProjectLanguage, id: string): string => SEAT_HOLD.languages[language]!.wrong[id]![0]!.content;
 
-/** A site with Projects on and Seat Hold in it, and a second project that is only a card. */
-export async function seedProjects(request: APIRequestContext, site: string): Promise<void> {
+/** A site with Projects on and Seat Hold in it, and a second project that is only a card; `sahayak`: its helper in the workspace too. */
+export async function seedProjects(request: APIRequestContext, site: string, { sahayak = false }: { readonly sahayak?: boolean } = {}): Promise<void> {
   const owner = await seedOrganisation(hashPassword, site, "Nalanda Institute of Technology");
   const staff = (await ok(request, "post", "/auth/login", { email: owner.email, password: owner.password }))["token"] as string;
   await turnOnTwoStep(request, staff, owner.password);
   await ok(request, "put", "/practice-admin/site", { slug: site, title: "Nalanda Practice", welcome: "", open: true }, staff);
   const { config, version } = (await (await request.get("/api/practice-admin/learn-config", { headers: { authorization: `Bearer ${staff}` } })).json()) as Record<string, any>;
   const screens = config.screens.map((s: { id: string }) => (["build", "practice"].includes(s.id) ? { ...s, state: "on" } : s));
-  await ok(request, "put", "/practice-admin/learn-config", { version, config: { ...config, launch: false, screens, features: { ...config.features, projects: true } } }, staff);
+  await ok(request, "put", "/practice-admin/learn-config", { version, config: { ...config, launch: false, screens, features: { ...config.features, projects: true, projectAgent: sahayak } } }, staff);
   const sql = connect(ownerUrl, { max: 1 });
   try {
     const i = SEAT_HOLD;

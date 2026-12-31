@@ -1,10 +1,9 @@
 import { Suspense, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, FileCode, GitCompare, Lightbulb, ListChecks, RotateCcw, Timer } from "lucide-react";
+import { BookOpen, FileCode, GitCompare, Lightbulb, ListChecks, RotateCcw, Sparkles, Timer } from "lucide-react";
 import { FocusBar, Panes, PHONE_QUERY, useMedia, usePanes } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { Dialog } from "@parikshaa/brand/ui";
-import { lineDiff } from "@parikshaa/core/ai-work";
 import { decodeWebFiles, startFiles, WEB_LIMITS, type WebCheck, type WebFiles } from "@parikshaa/core/web";
 import { ApiError } from "../../api.ts";
 import { PlainCode } from "../../components/PlainCode.tsx";
@@ -22,6 +21,7 @@ import { RunResults } from "../studio/Results.tsx";
 import { SW } from "../studio/words.ts";
 import { langOf, useTextLang } from "../text-lang.ts";
 import { fill } from "../text.ts";
+import { Diff } from "./diff.tsx";
 import { Clock, Groups, pointsTone, sayer, useWait } from "./project-parts.tsx";
 import { setupOf, useRunFiles } from "./run-files.ts";
 import { Tour } from "./project-start.tsx";
@@ -30,10 +30,11 @@ import "../studio/studio.css";
 
 /**
  * A project's workspace (docs/learn/PROJECTS-PLAN.md §3; the approved mock's `#work-…`): the README and the files with
- * their editor, what the judge says of them, and the author's hints. A run's clock is the server's. The editor, the
+ * their editor, what the judge says of them, and the author's hints, with Sahayak where the site has it. A run's clock is the server's. The editor, the
  * list of files, the requests and the checks are Code Studio's own (../studio).
  */
 const Requests = lazy(() => import("../studio/Requests.tsx"));
+const ProjectSahayak = lazy(() => import("./ProjectSahayak.tsx").then((m) => ({ default: m.ProjectSahayak })));
 
 const README = "README.md";
 const CHANGES = " changes";
@@ -268,7 +269,12 @@ function Work({ run, more }: { readonly run: Run; readonly more: ReactNode }) {
     </section>
   );
 
-  const hints = (
+  const mine = setup.files.find((f) => f.path === open)?.readOnly !== true && Object.hasOwn(files, open);
+  const hints = run.sahayak ? (
+    <Suspense fallback={null}>
+      <ProjectSahayak runId={run.id} api={api} work={work} stage={`${run.state} ${run.reference}`} file={mine ? open : null} hints={<Hints run={run} />} onPut={setAt} />
+    </Suspense>
+  ) : (
     <>
       <div className="kit-pane-h">
         <h2 className="pr-file-h">
@@ -358,7 +364,7 @@ function Work({ run, more }: { readonly run: Run; readonly more: ReactNode }) {
             ),
           },
           ...(phone ? [{ id: "dock" as const, label: "Checks", icon: <ListChecks />, weight: 0.5, min: 280, rail: false, content: results }] : []),
-          { id: "hints", label: "Hints", icon: <Lightbulb />, weight: 0.3, min: 260, rail: false, content: hints },
+          { id: "hints", label: run.sahayak ? "Sahayak" : "Hints", icon: run.sahayak ? <Sparkles /> : <Lightbulb />, weight: 0.3, min: 260, rail: false, content: hints },
         ]}
       />
       <div className="lw-status pr-status">
@@ -419,7 +425,7 @@ function Work({ run, more }: { readonly run: Run; readonly more: ReactNode }) {
           </div>
         </Dialog>
       ) : (
-        <Tour />
+        <Tour sahayak={run.sahayak} />
       )}
       <span className="ln-sr" role="status">
         {newest === undefined || waits !== undefined ? "" : `${newest.points} of 100 points`}
@@ -454,18 +460,6 @@ function Changes({ files, start, paths }: { readonly files: WebFiles; readonly s
         </section>
       ))}
     </div>
-  );
-}
-function Diff({ before, after }: { readonly before: string; readonly after: string }) {
-  const lines = useMemo(() => lineDiff(before, after), [before, after]);
-  return (
-    <pre data-content>
-      {lines.map((l, i) => (
-        <span key={i} className={l.kind === "+" ? "pr-add" : l.kind === "-" ? "pr-cut" : undefined}>
-          {`${l.kind} ${l.text}\n`}
-        </span>
-      ))}
-    </pre>
   );
 }
 

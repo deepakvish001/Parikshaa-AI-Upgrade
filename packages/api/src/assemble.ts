@@ -139,6 +139,8 @@ export interface AssembleOptions {
    * on purpose (`SAHAYAK=on`), and for the browser suite's stack, which answers with a scripted model.
    */
   readonly tutorSoon?: boolean;
+  /** Opens this server for Sahayak in projects (project-agent.ts), which a site then turns on (`projectAgent`). Absent: it is nowhere. */
+  readonly projectAgent?: { readonly model?: string };
   /** Who Parikshaa's tax invoices are issued by. */
   readonly supplier?: Supplier | null;
   /** Where bank transfers against a quotation go. */
@@ -673,6 +675,7 @@ export function assemble(o: AssembleOptions): {
   const learnLanes = createLearnLanes({
     sql: o.sql, practice, prep: prepService, plus: prepPlus, community: prepCommunity, service, identity, contests,
     settings: (orgId) => learnSettings.config(orgId), secret: o.secret, publicUrl: o.publicUrl, now: () => Date.now(), warn: (line) => app.log.warn(line),
+    ...(o.projectAgent === undefined ? {} : { projectAgent: { client: o.client, ...o.projectAgent } }),
   });
   learnLanes.notices.useSenders({ mailer: o.mailer ?? null, push: (o.push ?? null) === null ? null : (learner, message) => prepEngage.notify(learner, message) });
   prepEngage.useNotices(learnLanes.notices);

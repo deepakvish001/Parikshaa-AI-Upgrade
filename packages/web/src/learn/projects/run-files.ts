@@ -50,6 +50,10 @@ export interface RunFiles {
   readonly keepMine: () => void;
   /** Saves now what is not saved. */
   readonly flush: () => Promise<void>;
+  /** The server's copy these files follow, once `flush` is done. */
+  readonly saves: () => number;
+  /** The server has put a change into the files: `again` puts it into what was typed since they were sent, null where it does not fit there. */
+  readonly took: (files: WebFiles, saves: number, again: (mine: WebFiles) => WebFiles | null) => void;
   /** Sends them for points, after any save on its way. */
   readonly submit: () => Promise<Run>;
 }
@@ -158,6 +162,16 @@ export function useRunFiles(site: string, run: Run, api: ProjectsApi, onOther: (
       void save();
     },
     flush: () => save(),
+    saves: () => base.current.saves,
+    took: (files, saves, again) => {
+      const typed = ahead();
+      base.current = { saves, files };
+      if (typed) return change(withOwnFiles(setup, again(now.current.mine) ?? now.current.mine));
+      now.current = { ...now.current, mine: files };
+      setMine(files);
+      writeKept(key, null);
+      setSaved("account");
+    },
     submit: () => {
       clearTimeout(timer.current);
       const next = line.current.then(async () => {
