@@ -5,6 +5,7 @@ import type { LearnConfig, LearnFeatureId, LearnScreenId, OrgId } from "@pariksh
 import type { IdentityStore, Learner, PracticeSite, SqlExecutor } from "@parikshaa/store";
 import type { ContestServices } from "./contest-wiring.js";
 import type { PracticeService } from "./practice.js";
+import type { ProjectAgentModel } from "./project-agent.js";
 import type { PrepCommunity } from "./prep-community.js";
 import type { PrepPlus } from "./prep-plus.js";
 import type { PrepService } from "./prep.js";
@@ -37,6 +38,8 @@ export interface LaneBase {
   readonly secret: string;
   readonly publicUrl: string;
   readonly now: () => number;
+  /** What Sahayak answers with in a project's workspace (project-agent.ts); absent where the server is not opened for it. */
+  readonly projectAgent?: ProjectAgentModel | null;
   /** A line in the server's log. Never a learner's text, name, address or code. */
   readonly warn: (line: string) => void;
 }

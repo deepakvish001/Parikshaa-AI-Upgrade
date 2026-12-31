@@ -51,8 +51,8 @@ import { istDay, ownAsk, PracticeError } from "./practice.js";
  * - **What a learner is told of a hidden check** is whether it passed, and its title once they have submitted. Never its
  *   steps, nor what the judge saw. Our answer, and the questions that give it away, open once the run's clock has stopped
  *   with something submitted, or at 100 points.
- * - **All 100 points, the first time,** within the clock and before our answer, pay what a hard problem does and keep the
- *   day's streak. The same submissions make a project's board, of those who joined the site's leaderboard and agreed that
+ * - **All 100 points, the first time,** within the clock and before our answer, pay what a hard problem does (half, once
+ *   Sahayak has answered in the run) and keep the day's streak. The same submissions, without Sahayak's, make a project's board, of those who joined the site's leaderboard and agreed that
  *   it names projects.
  */
 const ID = "prj-";
@@ -226,7 +226,7 @@ export class LearnProjects implements LaneService {
   }
 
   /** The learner's own run with its project's version; another's is not found, as one that never was. */
-  async #own(site: PracticeSite, learner: Learner, id: string): Promise<{ readonly run: ProjectRun; readonly item: Project2Item }> {
+  async own(site: PracticeSite, learner: Learner, id: string): Promise<{ readonly run: ProjectRun; readonly item: Project2Item }> {
     const [run] = await this.store.runs(site.orgId, learner.id, this.#at(), { id });
     const item = run === undefined ? null : await this.#item(site, run.projectId, run.version);
     if (run === undefined || item === null) throw noRun();
@@ -235,7 +235,7 @@ export class LearnProjects implements LaneService {
 
   /** The run as it stands. Reading it also sends the judge what it had no room for, without waiting for it. */
   async run(site: PracticeSite, learner: Learner, id: string, want?: TextLanguage): Promise<ProjectRunView> {
-    const { run } = await this.#own(site, learner, id);
+    const { run } = await this.own(site, learner, id);
     await this.#judgeWaiting(site, id);
     return this.#view(site, learner, run, want);
   }
@@ -254,20 +254,20 @@ export class LearnProjects implements LaneService {
   }
 
   async save(site: PracticeSite, learner: Learner, id: string, given: ProjectFilesGiven): Promise<{ readonly saves: number }> {
-    const { run, item } = await this.#own(site, learner, id);
+    const { run, item } = await this.own(site, learner, id);
     const files = this.#given(item, run.language as ProjectLanguage, given.files);
     return { saves: held(await this.store.saveFiles(site.orgId, learner.id, id, { files, saves: given.saves }, this.#at())).saves };
   }
 
-  /** Run on the checks that are shown, or on the learner's own requests. It gives no points, and saves nothing. */
-  async tryOut(site: PracticeSite, learner: Learner, id: string, files: WebFiles, input?: string) {
-    const { run, item } = await this.#own(site, learner, id);
+  /** Run on the checks that are shown, or on the learner's own requests. It gives no points, and saves nothing. `own`: the learner pressed it, not Sahayak for them. */
+  async tryOut(site: PracticeSite, learner: Learner, id: string, files: WebFiles, input?: string, own = true) {
+    const { run, item } = await this.own(site, learner, id);
     if (run.closedAt !== null) throw over();
     const language = run.language as ProjectLanguage;
     const source = this.#source(item, language, files);
     const tests = input === undefined ? projectTests(item.groups).filter((t) => !t.hidden) : [{ id: "custom", input: ownAsk(input, item.runs) }];
     const result = await this.base.practice.judgeProject(learner, source, tests, "run");
-    if (input === undefined) await this.store.step(site.orgId, learner.id, id, this.#at(), "run");
+    if (input === undefined && own) await this.store.step(site.orgId, learner.id, id, this.#at(), "run");
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
       compiled: true as const,
@@ -282,7 +282,7 @@ export class LearnProjects implements LaneService {
   /** Keeps the files for points and has them judged; the answer does not wait for that. */
   async submit(site: PracticeSite, learner: Learner, id: string, given: ProjectFilesGiven, want?: TextLanguage): Promise<ProjectRunView> {
     const at = this.#at();
-    const { run, item } = await this.#own(site, learner, id);
+    const { run, item } = await this.own(site, learner, id);
     const files = this.#given(item, run.language as ProjectLanguage, given.files);
     this.base.practice.countSubmit(learner);
     held(await this.store.submit(site.orgId, learner.id, id, { files, saves: given.saves }, at));
@@ -318,13 +318,13 @@ export class LearnProjects implements LaneService {
     await this.store.judged(site.orgId, row.id, { points, checks });
     if (row.late || row.afterReference) return;
     this.#boards.delete(`${site.orgId}/${row.run.projectId}`);
-    if (points === 100) await this.#paid(site.orgId, row.learnerId, row.run.projectId, istDay(Date.parse(row.createdAt)));
+    if (points === 100) await this.#paid(site.orgId, row.learnerId, row.run.projectId, istDay(Date.parse(row.createdAt)), row.withAi);
   }
 
   /** What full points give: coins under the project's own key, and the day. Their own failure leaves the submission as it stands: the hourly sweep finds what was missed. */
-  async #paid(orgId: OrgId, learnerId: string, projectId: string, day: string): Promise<void> {
+  async #paid(orgId: OrgId, learnerId: string, projectId: string, day: string, withAi: boolean): Promise<void> {
     try {
-      await this.base.prep.projectDone({ orgId }, { id: learnerId }, projectId);
+      await this.base.prep.projectDone({ orgId }, { id: learnerId }, projectId, withAi);
       if (await this.#streak.keep(orgId, learnerId, day)) await this.#streak.checkBadges(orgId, learnerId, ["streak"]);
     } catch (error) {
       this.base.warn(`Learn projects: full points were not paid (${error instanceof Error ? error.name : typeof error})`);
@@ -338,7 +338,7 @@ export class LearnProjects implements LaneService {
       for (const work of await this.#judgeWaiting({ orgId }, null)) await work;
       // The day itself is the streak's own sweep's to find (learn-streak.ts).
       for (const owed of await this.store.unpaid(orgId, new Date(this.base.now() - UNPAID_MS))) {
-        await this.base.prep.projectDone({ orgId }, { id: owed.learnerId }, owed.projectId).catch((error: unknown) => this.base.warn(`Learn projects: full points were not paid (${error instanceof Error ? error.name : typeof error})`));
+        await this.base.prep.projectDone({ orgId }, { id: owed.learnerId }, owed.projectId, owed.withAi).catch((error: unknown) => this.base.warn(`Learn projects: full points were not paid (${error instanceof Error ? error.name : typeof error})`));
       }
     }
   }
@@ -387,6 +387,7 @@ export class LearnProjects implements LaneService {
           late: s.late,
           by: s.sentBy,
           afterReference: s.afterReference,
+          withAi: s.withAi,
           points: s.points,
           parts: s.points === null ? [] : projectScore(item.groups, passed).parts.map(({ weight, ...p }) => ({ ...p, worth: weight })),
           checks: s === judged ? s.checks : [],
@@ -403,14 +404,22 @@ export class LearnProjects implements LaneService {
           })
         : [],
       reference: run.referenceAt !== null ? "seen" : open ? "open" : "closed",
+      sahayak: await this.sahayak(site.orgId, item),
+      aiUse: { asked: steps["ask"] ?? 0, accepted: steps["accept"] ?? 0, rejected: steps["reject"] ?? 0 },
     };
+  }
+
+  /** Whether Sahayak is in a project's workspace here: the server is opened for it, the site wants it, and the project allows it. */
+  async sahayak(orgId: OrgId, item: Pick<Project2Item, "ai">): Promise<boolean> {
+    if ((this.base.projectAgent ?? null) === null || item.ai === "off" || !(await this.base.settings(orgId)).features.projectAgent) return false;
+    return (await this.base.plus.settings(orgId)).tutorEnabled;
   }
 
   // --- after it ----------------------------------------------------------------------------------------------------------------------
 
   /** Our answer and how it is reached. From then on what the learner submits is marked as after it. */
   async reference(site: PracticeSite, learner: Learner, id: string, want?: TextLanguage): Promise<ProjectReference> {
-    const { run, item } = await this.#own(site, learner, id);
+    const { run, item } = await this.own(site, learner, id);
     if (run.referenceAt === null && !mayOpen(run, await this.store.submissions(site.orgId, learner.id, id))) {
       throw new PracticeError("not_yet", "Our answer opens when your run is over and you have submitted once, or at 100 points");
     }
@@ -424,7 +433,7 @@ export class LearnProjects implements LaneService {
 
   /** The learner's own words to one of the project's questions, or how they held them against a good answer. */
   async say(site: PracticeSite, learner: Learner, id: string, question: number, given: { readonly answer: string } | { readonly mark: number }, want?: TextLanguage): Promise<ProjectRunView> {
-    const { run, item } = await this.#own(site, learner, id);
+    const { run, item } = await this.own(site, learner, id);
     if (question >= item.explain.length) throw new PracticeError("not_found", "There is no such question");
     if (!mayOpen(run, await this.store.submissions(site.orgId, learner.id, id))) throw new PracticeError("not_yet", "These questions open when your run is over and you have submitted once, or at 100 points");
     if (!(await this.store.say(site.orgId, learner.id, id, question, given, this.#at()))) throw new PracticeError("not_yet", "Write your own answer first");
@@ -503,7 +512,7 @@ export class LearnProjects implements LaneService {
 }
 
 /** Whether our answer, and the questions on it, may be opened: at 100 points, or once the clock has stopped with something sent. */
-const mayOpen = (run: ProjectRun, sent: readonly ProjectSubmission[]): boolean => sent.some((s) => s.points === 100) || (run.finishedAt !== null && sent.length > 0);
+export const mayOpen = (run: ProjectRun, sent: readonly ProjectSubmission[]): boolean => sent.some((s) => s.points === 100) || (run.finishedAt !== null && sent.length > 0);
 
 const groupsOf = (item: Project2Item) => item.groups.map(({ id, title, weight }) => ({ id, title, worth: weight }));
 
@@ -544,7 +553,7 @@ const REFUSALS: Readonly<Record<ProjectRunRefusal, () => PracticeError>> = {
   waiting: () => new PracticeError("not_yet", "Your last submission is still being checked"),
   too_many: () => new PracticeError("limit_reached", "This run has had all the submissions it may: start a new one"),
 };
-function held<T extends object>(got: T | { readonly refused: ProjectRunRefusal }): T {
+export function held<T extends object>(got: T | { readonly refused: ProjectRunRefusal }): T {
   if ("refused" in got) throw REFUSALS[got.refused as ProjectRunRefusal]();
   return got;
 }

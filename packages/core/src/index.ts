@@ -81,6 +81,7 @@ export * from "./server-project.js";
 export * from "./server-checks.js";
 export * from "./page-steps.js";
 export * from "./project-kit.js";
+export * from "./project-agent.js";
 export * from "./lab.js";
 export * from "./lab-check.js";
 export * from "./lab-score.js";

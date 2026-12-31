@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Play, RotateCcw, Send } from "lucide-react";
+import { Check, GitCompare, Play, RotateCcw, Send, Sparkles } from "lucide-react";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { ProjectsApi, projectPath, useRun, workPath, type Run } from "../api-projects.ts";
 import { Box, toneClass } from "../box.tsx";
@@ -34,9 +34,16 @@ function Whole({ run }: { readonly run: Run }) {
   const waits = run.submissions.some((s) => s.points === null);
   const newest = run.submissions.find((s) => s.points !== null);
   const top = run.submissions.filter((s) => s.points === best && s.late === late).at(-1);
+  const { asked, accepted, rejected } = run.aiUse;
+  const how: readonly (readonly [typeof Send, string, string | number])[] = [
+    [Send, "Submissions", run.submissions.length],
+    [Play, "Runs", run.runs],
+    ...(asked === 0 ? [] : ([[Sparkles, "Messages to Sahayak", asked]] as const)),
+    ...(accepted + rejected === 0 ? [] : ([[GitCompare, "Its changes", `${accepted} accepted, ${rejected} rejected`]] as const)),
+  ];
   return (
     <>
-      <PageHead title={best === null ? run.title : best === 100 ? "All 100 points" : `${best} of 100 points`} tone={best === 100 ? "green" : "blue"} sub={<span data-content>{`${run.title}, ${LANGUAGES[run.language]}${top === undefined ? "" : `, after ${clockOf(top.after)}`}${late ? ", when the time was over" : ""}`}</span>}>
+      <PageHead title={best === null ? run.title : best === 100 ? "All 100 points" : `${best} of 100 points`} tone={best === 100 ? "green" : "blue"} sub={<span data-content>{`${run.title}, ${LANGUAGES[run.language]}${top === undefined ? "" : `, after ${clockOf(top.after)}`}${late ? ", when the time was over" : ""}${top?.withAi === true ? ", with AI" : ""}`}</span>}>
         {run.state === "over" ? (
           <ScreenLink to={projectPath(run.slug)} className="ln-btn">
             <RotateCcw aria-hidden="true" />
@@ -63,7 +70,7 @@ function Whole({ run }: { readonly run: Run }) {
         </div>
         <aside className="vk-stack">
           <Box title="How you worked" id="pr-how" flush>
-            {([[Send, "Submissions", run.submissions.length], [Play, "Runs", run.runs]] as const).map(([Icon, name, n]) => (
+            {how.map(([Icon, name, n]) => (
               <div key={name} className={`vk-row ${toneClass("sky")}`}>
                 <span className="vk-tile" aria-hidden="true">
                   <Icon />
@@ -95,7 +102,7 @@ const MARKS = ["Yes", "Partly", "No"] as const;
 function Explain({ run, lang }: { readonly run: Run; readonly lang: string }) {
   const done = run.explain.filter((e) => e.mark !== null).length;
   return (
-    <Box title="Explain it" id="pr-explain" sub="As you would to an interviewer." side={<span className="pr-count">{done === 0 ? plural(run.explain.length, "question") : `${done} of ${run.explain.length}`}</span>} flush>
+    <Box title="Explain it" id="pr-explain" sub={`As you would to an interviewer.${run.sahayak ? " Sahayak is closed here." : ""}`} side={<span className="pr-count">{done === 0 ? plural(run.explain.length, "question") : `${done} of ${run.explain.length}`}</span>} flush>
       <ol className="pr-explain">
         {run.explain.map((e, i) => (
           <Question key={i} run={run} at={i} e={e} lang={lang} />

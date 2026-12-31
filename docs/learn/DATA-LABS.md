@@ -161,7 +161,7 @@ Track = ek vishay, ek level, do ya teen lab. Tracks ki list `packages/core/src/l
 - **matplotlib judge par nahi lagaya** (plan me tha). Tasveer se jawab jaancha nahi ja sakta; chart browser me banta hai aur uska sawaal MCQ hai. Image aur samay bache.
 - **Score wali activity:** variable me model ke anumaan, har row ka ek. Sahi jawab judge ko kabhi nahi bheje jaate: anumaan bahar aakar milaaye jaate hain (`core/src/lab-score.ts`; MAE, RMSE, accuracy, F1, ROC AUC, average precision; numbers scikit-learn jaise hi). Learner ki table aur doosri table, dono par bar paar karna hota hai. Doosri table par model wahin dobara seekhta hai, isliye haath se likha number wahan girta hai.
 - **Bar paar hone ke baad bhi behtar kar sakte hain.** Sabse achha score (doosri table wala) rakha jaata hai. "Show our model" dabane ke baad naye score nahi rakhe jaate, aur wo page par pehle se likha hota hai.
-- **Score board bina naam ka:** 5 learner bar paar karein tab khulta hai: top 10 score, beech ka score, aur aapki jagah. Naam nahi dikhte, isliye alag ijaazat bhi nahi chahiye. Jawab ya table badle to board naya; sirf shabd badle to wahi. Migration 0166.
+- **Score board bina naam ka:** 5 learner bar paar karein tab khulta hai: top 10 score, beech ka score, aur aapki jagah. Naam nahi dikhte, isliye alag ijaazat bhi nahi chahiye. Jawab ya table badle to board naya; sirf shabd badle to wahi. Migration 0167.
 - **Bade table:** 850 KB se badi table judge ko pack hokar (gzip) jaati hai, driver khol leta hai. Ek taraf 3 MB tak: kareeb 40 hazaar rows.
 
 | Track | Lab | Stage ka project |

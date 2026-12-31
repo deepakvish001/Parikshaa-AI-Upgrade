@@ -227,6 +227,9 @@ async function main(): Promise<void> {
     // Sahayak's AI is "coming soon in the paid plan" (sahayak.ts TUTOR_COMING_SOON) on every server alike, staging
     // and production. SAHAYAK=on opens it, only on purpose: once the paid plan is.
     ...(process.env["SAHAYAK"] === "on" ? { tutorSoon: false } : {}),
+    // Sahayak in a project's workspace (project-agent.ts) is apart from it: PROJECT_AGENT=on opens this server for it, and
+    // each site has its own switch. PROJECT_AGENT_MODEL: another model than the cheapest.
+    ...(process.env["PROJECT_AGENT"] === "on" ? { projectAgent: (process.env["PROJECT_AGENT_MODEL"] ?? "") === "" ? {} : { model: process.env["PROJECT_AGENT_MODEL"]! } } : {}),
     supplier: supplierFromEnv(process.env),
     bank: bankFromEnv(process.env),
     mailer,

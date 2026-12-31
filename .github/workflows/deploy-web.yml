@@ -100,6 +100,9 @@ jobs:
           ROBOTS: ${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}
           # The interview room's video provider, which the pages' security policy names; the API's machine has the same.
           LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          # Source maps for Sentry (docs/OPERATIONS.md, "Sentry"): where there is a token to send them by, and never for a
+          # preview. source-maps.mjs takes them out of the pages before they are laid out.
+          SOURCE_MAPS: ${{ github.event_name != 'pull_request' && secrets.SENTRY_AUTH_TOKEN != '' && 'on' || '' }}
           # The practice site whose landing page and blog open at the address itself; the API's machine needs the same
           # ROOT_SITE (deploy-api.yml gives it the same way): the environment's variable, else demo on staging and its
           # previews. Production without it opens the exam app, as before; so does staging until the landing is switched on.
@@ -108,7 +111,26 @@ jobs:
           npm ci
           npm run build
           npm run build:clients
+          node scripts/source-maps.mjs
           npm run vercel-output -w @parikshaa/api
+
+      # Before the pages are live, so that their first fault already finds its map. A deploy does not wait on Sentry: when
+      # it is away, the pages go out all the same and their places stay those of the built files.
+      - name: Source maps to Sentry
+        if: steps.settings.outputs.ready == 'true' && github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT || 'parikshaa-ai/parikshaa' }}
+          SENTRY_CLI_NO_TELEMETRY: "1"
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "::notice::Source maps not sent: set the secret SENTRY_AUTH_TOKEN in this environment (docs/OPERATIONS.md, Sentry)."
+            exit 0
+          fi
+          npx --yes sentry@4.9.0 sourcemap upload "$SENTRY_PROJECT" .source-maps --release "$SHA" --no-rewrite
 
       - name: Deploy
         id: deploy

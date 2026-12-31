@@ -43,6 +43,11 @@ export interface FakeModelScript {
     reply: { verdict: "strong" | "partial" | "missing"; feedback: string; stronger: string };
   };
   tutorPrompts: string[];
+  /**
+   * Sahayak in a project (project-agent.ts): it reads the learner's file, runs the checks, and proposes the edit written
+   * here for that file; to a question that starts with "Why" it says `text`.
+   */
+  agent: { edits: Readonly<Record<string, { readonly find: string; readonly replace: string }>>; why: string; before: string; text: string };
   /** Milliseconds before a probe finishes streaming, and before a grade or reading returns. */
   latencyMs: number;
 }
@@ -91,6 +96,15 @@ export function fakeModel(overrides: Partial<FakeModelScript> = {}): { client: A
       reply: { verdict: "partial", feedback: "A set finds a pair in one pass; say what it costs in memory.", stronger: "Use a hash set: O(n) time and O(n) space." },
     },
     tutorPrompts: [],
+    agent: {
+      edits: {
+        "seats.js": { find: "    return this.seats;\n", replace: "    const held = new Set([...this.holds.values()].map((h) => h.seat));\n    return this.seats.filter((seat) => !held.has(seat));\n" },
+        "seats.py": { find: "        return self.seats\n", replace: '        held = {h["seat"] for h in self.holds.values()}\n        return [s for s in self.seats if s not in held]\n' },
+      },
+      before: "`GET /seats` answers **all** the seats, held or not.",
+      why: "It leaves out the seats that are held. Run the checks: a held seat should not be in the free list any more.",
+      text: "The list is made without looking at the holds.\n\n- Look at what `free` returns.\n- Then ask what should happen when a hold is five minutes old.",
+    },
     assist: "Use a hash set: one pass, O(n).",
     assistPrompts: [],
     latencyMs: 0,
@@ -124,6 +138,7 @@ export function fakeModel(overrides: Partial<FakeModelScript> = {}): { client: A
           const text = typeof script.drafts === "string" ? script.drafts : JSON.stringify({ questions: script.drafts ?? [] });
           return { content: [{ type: "text", text }], stop_reason: script.drafts === null ? "refusal" : "end_turn", stop_details: null, usage: USAGE };
         }
+        if (JSON.stringify(params.system).includes("You are Sahayak, a helper beside a learner")) return agentSays(script, params.messages ?? []);
         script.tutorPrompts.push(asked);
         const shaped = params.output_config?.format === undefined ? null : asked.startsWith("Review") ? script.tutor.review : asked.startsWith("Ask the two") ? script.tutor.followups : script.tutor.reply;
         return { content: [{ type: "text", text: shaped === null ? script.tutor.text : JSON.stringify(shaped) }], stop_reason: "end_turn", stop_details: null, usage: USAGE };
@@ -153,6 +168,23 @@ export function fakeModel(overrides: Partial<FakeModelScript> = {}): { client: A
   } as unknown as Anthropic;
   return { client, script };
 }
+
+type Said = { readonly role?: string; readonly content: unknown };
+/** One call of the project helper's loop, by how far it has come: read the file, run the checks, then propose or answer. */
+function agentSays({ agent }: FakeModelScript, messages: readonly Said[]) {
+  const answer = (content: unknown[]) => ({ content, stop_reason: content.some((b) => (b as { type: string }).type === "tool_use") ? "tool_use" : "end_turn", stop_details: null, usage: USAGE });
+  const use = (name: string, input: object, text?: string) => answer([...(text === undefined ? [] : [{ type: "text", text }]), { type: "tool_use", id: `use-${messages.length}`, name, input }]);
+  const from = messages.map((m) => m.role === "user" && typeof m.content === "string").lastIndexOf(true);
+  const asked = String(messages[from]?.content ?? "");
+  const file = Object.keys(agent.edits).find((path) => JSON.stringify(messages.slice(from + 1)).includes(`${path}, `));
+  const steps = (messages.length - 1 - from) / 2;
+  if (steps === 0) return use("list_files", {});
+  if (steps === 1 && file !== undefined) return use("read_file", { path: file });
+  if (steps === 2) return use("run_checks", {});
+  if (file === undefined || /<learner>\s*why/i.test(asked)) return answer([{ type: "text", text: agent.text }]);
+  return steps === 3 ? use("propose_change", { path: file, edits: [agent.edits[file]], why: agent.why }, agent.before) : answer([{ type: "text", text: agent.text }]);
+}
+
 export { FakeRazorpay } from "./razorpay.js";
 // Keeps what would have been sent: the browser suite has no mail server or WhatsApp account.
 export { OutboxLog } from "./delivery.js";

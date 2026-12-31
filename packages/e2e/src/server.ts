@@ -87,6 +87,8 @@ const { app, worker, contests, questionDrafts, hireScreening, hireChecks, hireTe
   // site's overview (`ai`) whether it plays the launch (coming soon) or a paid plan, and the API's own tests hold the
   // 403 coming_soon refusals. SAHAYAK=soon runs the stack as every real server is (sahayak.ts TUTOR_COMING_SOON).
   tutorSoon: process.env["SAHAYAK"] === "soon",
+  // Sahayak in projects, on the same scripted model: a site has it once a spec turns its switch on.
+  projectAgent: {},
   secret: SECRET,
   dataKey: DATA_KEY,
   // Razorpay without Razorpay: the browser suite's Checkout signs with the fake's key secret.
