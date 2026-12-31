@@ -146,7 +146,7 @@ Track = ek vishay, ek level, do ya teen lab. Tracks ki list `packages/core/src/l
   nahi dikhta. Labs page ka pehla lab bhi ab sabse taaza adhura wala hai.
 - **Nahi:** leaderboard ke points, coins aur public profile ke khaane me lab nahi ginte. Wo alag faisla hai.
 
-## 4c. Machine learning ke lab (DL5, tracker row 211)
+## 4c. Machine learning ke lab (DL5, tracker row 212)
 
 **Naap (31 Dec, container ka 4 CPU):**
 

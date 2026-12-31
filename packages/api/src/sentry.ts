@@ -1,19 +1,24 @@
 import { randomBytes } from "node:crypto";
+import type * as Sdk from "@sentry/node";
+import type { ExhaustiveDataCollection, NodeOptions } from "@sentry/node";
 
 /**
- * Faults to Sentry (docs/OPERATIONS.md, "Sentry"), for whoever has to find them.
+ * Faults, slow requests and warnings to Sentry (docs/OPERATIONS.md, "Sentry"), for whoever has to find them.
  *
- * What goes is what the server's own log already says at "error": the log is read line by line, and a line of that
- * level becomes an event. The log never holds an answer, an address, a token or an error's message, since a message can
+ * Faults are what the server's own log already says at "error": the log is read line by line, and a line of that level
+ * becomes an event. The log never holds an answer, an address, a token or an error's message, since a message can
  * quote the row it tripped on (observability.test.ts); and of a line only the fields named here are taken, so one a
- * future line adds stays here until it is named. The browser's faults come to `POST /client-errors`, are logged, and
- * go the same way: no page of ours talks to Sentry, and no learner's network address reaches it.
+ * future line adds stays here until it is named. A line at "warn" goes the same way, to Sentry's logs.
  *
- * Sentry's own SDK is not used: it takes errors whole, message and all, and would add some 25 KB to every page. What
- * is spoken here is its envelope, one event each, in the shape the SDK sends (11.30.0).
+ * Sentry's SDK (11.30.0) carries them, and times each request and what it asked of the database and of others. Left to
+ * itself it takes an error whole, message and all, with the visitor's address, cookies, headers and what they sent. So:
+ * every kind of data it gathers by itself is off ({@link NOTHING}; a kind a later version adds fails the typecheck
+ * until someone decides), the parts of it that catch errors are left out, and of a span only what {@link KEPT} names
+ * goes, under a name with no address in it.
  *
- * Sending never holds up or fails anything: at most 30 events at once and one every two seconds after, and a pause when Sentry is
- * away or says to wait. What is not sent is still in the log.
+ * The browser's own: sentry-tunnel.ts. No page of ours talks to Sentry, and no learner's network address reaches it.
+ *
+ * Without SENTRY_DSN the SDK is not even loaded.
  */
 
 export interface SentrySettings {
@@ -22,6 +27,10 @@ export interface SentrySettings {
   readonly environment: string;
   /** The commit. */
   readonly release: string | null;
+  /** The share of requests timed, 0 to 1. */
+  readonly traces: number;
+  /** Whether Learn's pages may keep the minute before a fault as a recording, every word and picture in it covered. */
+  readonly replay: boolean;
 }
 
 /** `https://<public key>@<host>/<project>`. */
@@ -39,12 +48,25 @@ export function parseDsn(dsn: string): { readonly key: string; readonly project:
   return { key: url.username, project, envelope: `${url.protocol}//${url.host}/api/${project}/envelope/` };
 }
 
-/** From the environment; null without `SENTRY_DSN`. */
-export function sentryFromEnv(env: Readonly<Record<string, string | undefined>>, about: { readonly environment: string; readonly release: string | null }): SentrySettings | null {
+/**
+ * From the environment; null without `SENTRY_DSN`. `SENTRY_TRACES` is the share of requests timed ("0.1" unless set;
+ * "0" times none), and `SENTRY_REPLAY=on` lets Learn's pages record.
+ */
+export function sentryFromEnv(env: Readonly<Record<string, string | undefined>>): SentrySettings | null {
   const dsn = (env["SENTRY_DSN"] ?? "").trim();
   if (dsn === "") return null;
   parseDsn(dsn);
-  return { dsn, ...about };
+  const traces = Number((env["SENTRY_TRACES"] ?? "").trim() || "0.1");
+  if (!(traces >= 0 && traces <= 1)) throw new Error("SENTRY_TRACES should be a share of requests, from 0 to 1");
+  const place = env["PUBLIC_URL"] ?? "";
+  const sha = (env["GIT_SHA"] ?? "").trim();
+  return {
+    dsn,
+    environment: (URL.canParse(place) ? new URL(place).host : "") || "parikshaa",
+    release: /^[0-9a-f]{7,40}$/.test(sha) ? sha : null,
+    traces,
+    replay: (env["SENTRY_REPLAY"] ?? "").trim() === "on",
+  };
 }
 
 interface Frame {
@@ -143,68 +165,187 @@ function browserFrames(value: unknown, host: string): Frame[] {
     .reverse();
 }
 
-/** Events at once, and a second after that. */
+/** The fields of a log line that may go, as eventOf takes them for an error: a number or a short word each. */
+const LOGGED = ["method", "route", "status", "ms", "check", "area", "count", "app"] as const;
+
+/** A line at "warn": its own words, and of its fields those above, its error's type and code. Null for any other line. */
+export function warningOf(line: string): { readonly message: string; readonly attributes: Record<string, string | number> } | null {
+  if (!line.startsWith('{"level":40,')) return null;
+  let entry: Readonly<Record<string, unknown>>;
+  try {
+    entry = record(JSON.parse(line));
+  } catch {
+    return null;
+  }
+  const err = record(entry["err"]);
+  const attributes: Record<string, string | number> = {};
+  const put = (name: string, value: unknown) => {
+    const kept = typeof value === "number" && Number.isFinite(value) ? value : text(value, 120);
+    if (kept !== undefined) attributes[name] = kept;
+  };
+  for (const name of LOGGED) put(name, entry[name]);
+  put("error.type", err["type"]);
+  put("error.code", err["code"]);
+  put("reqId", entry["reqId"]);
+  return { message: text(entry["msg"]) ?? "warning", attributes };
+}
+
+/** Nothing the SDK gathers by itself but the lines of our own code round a fault. */
+const NOTHING = {
+  userInfo: false,
+  cookies: false,
+  httpHeaders: { request: false, response: false },
+  httpBodies: [],
+  urlQueryParams: false,
+  graphQL: { document: false, variables: false },
+  genAI: { inputs: false, outputs: false },
+  mcp: { inputs: false, outputs: false },
+  databaseQueryData: false,
+  queues: false,
+  hostName: false,
+  stackFrameVariables: false,
+  frameContextLines: 5,
+} satisfies ExhaustiveDataCollection;
+
+/** What a span may say: which kind, how it went, the route's pattern, the statement without its values, the model and its counts. */
+const KEPT =
+  /^(?:sentry\.(?:op|origin|source|sample_rate|kind|segment\.(?:name\.source|id)|sdk\.(?:name|version)|trace\.status|release|environment)|http\.(?:request\.method|response\.status_code|route)|server\.address|error\.type|db\.(?:system(?:\.name)?|operation(?:\.name)?|collection\.name|query\.(?:text|summary)|response\.status_code)|gen_ai\.(?:operation\.name|system|provider\.name|request\.model|response\.model|usage\.[a-z_.]+))$/;
+
+interface SpanPart {
+  name: string;
+  attributes: Record<string, unknown>;
+}
+
+/** An SQL statement of ours holds `$1` where a value goes. One written into it is taken out all the same. */
+const withoutValues = (sql: string) => sql.replace(/'(?:[^']|'')*'/g, "'?'").replace(/\s+/g, " ").slice(0, 2000);
+
+/** A span as it goes: named by the route's pattern, the statement's gist or the other server's host; never by an address. */
+export function tidySpan<S extends SpanPart>(span: S): S {
+  const was = span.attributes;
+  const attributes = Object.fromEntries(Object.entries(was).filter(([name]) => KEPT.test(name)));
+  if (typeof was["db.query.text"] === "string") attributes["db.query.text"] = withoutValues(was["db.query.text"]);
+  const op = String(was["sentry.op"] ?? "");
+  const method = text(was["http.request.method"], 10) ?? "HTTP";
+  let name = span.name;
+  if (op.startsWith("http.server")) {
+    name = `${method} ${text(was["http.route"]) ?? "(no route)"}`;
+    delete attributes["server.address"];
+  } else if (op.startsWith("http")) name = `${method} ${text(was["server.address"]) ?? "elsewhere"}`;
+  else if (op.startsWith("db")) name = withoutValues(span.name).slice(0, 200);
+  return { ...span, name, attributes };
+}
+
+/** What goes with a fault besides what {@link eventOf} chose: the runtime and the trace it was in. `transaction` is the request's address, name and all; the tag `route` says its pattern. */
+export function tidyEvent<E extends object>(event: E): E {
+  const { request: _r, user: _u, server_name: _s, breadcrumbs: _b, modules: _m, transaction: _t, ...rest } = event as Record<string, unknown>;
+  return rest as E;
+}
+
+/** Asked every few seconds by machines, or a stream open for minutes: not timed. */
+const UNTIMED = /^\/(?:api\/)?(?:health(?:\/|$)|telemetry$|client-errors$)|\.(?:js|css|woff2?|png|svg|ico|webp|json|webmanifest|map|wasm)(?:\?|$)/;
+
+export function sentryOptions(sdk: typeof Sdk, settings: SentrySettings): NodeOptions {
+  const { envelope } = parseDsn(settings.dsn);
+  return {
+    dsn: settings.dsn,
+    environment: settings.environment,
+    ...(settings.release === null ? {} : { release: settings.release }),
+    dataCollection: NOTHING,
+    // Only what is named: the SDK's own set also takes uncaught errors whole, the console's lines and what a visitor sent.
+    defaultIntegrations: false,
+    integrations: [
+      sdk.httpIntegration({ sessions: false, breadcrumbs: false, tracePropagation: false, ignoreRequestBody: () => true, ignoreIncomingRequests: (url) => UNTIMED.test(url) }),
+      // What the pages send on through here (sentry-tunnel.ts) is not work of ours to time.
+      sdk.nativeNodeFetchIntegration({ breadcrumbs: false, tracePropagation: false, ignoreOutgoingRequests: (url) => url.startsWith(envelope) }),
+      sdk.fastifyIntegration({ shouldHandleError: () => false }),
+      sdk.postgresIntegration(),
+      sdk.anthropicAIIntegration({ recordInputs: false, recordOutputs: false }),
+      sdk.contextLinesIntegration(),
+      sdk.nodeContextIntegration({ app: false, os: true, device: false, culture: false, cloudResource: false }),
+    ],
+    maxBreadcrumbs: 0,
+    // Our own trace never leaves with a call to someone else's server.
+    tracePropagationTargets: [],
+    // Many to every request, and none says anything: our own hooks, a connection taken, a transaction's ends.
+    ignoreSpans: [{ op: "middleware" }, /^pg(?:-pool)?\.connect$/, /^(?:BEGIN|COMMIT|ROLLBACK)\b/i],
+    tracesSampler: ({ inheritOrSampleWith }) => inheritOrSampleWith(settings.traces),
+    beforeSend: (event) => tidyEvent(event),
+    beforeSendSpan: (span) => tidySpan(span),
+  };
+}
+
+/** Events at once, and a second after that. A fault that repeats is told by its first few; the log has them all. */
 const BURST = 30;
 const PER_SECOND = 0.5;
-const PAUSE_MS = 60_000;
 
-export class Sentry {
-  readonly #settings: SentrySettings;
-  readonly #to: ReturnType<typeof parseDsn>;
-  readonly #fetch: typeof fetch;
+/** So many tokens at once, and so many more each second. */
+class Bucket {
+  readonly #most: number;
+  readonly #perSecond: number;
   readonly #now: () => number;
-  readonly #under = new Set<Promise<void>>();
-  #tokens = BURST;
+  #tokens: number;
   #at: number;
-  #pausedUntil = 0;
-
-  constructor(settings: SentrySettings, options: { readonly fetch?: typeof fetch; readonly now?: () => number } = {}) {
-    this.#settings = settings;
-    this.#to = parseDsn(settings.dsn);
-    this.#fetch = options.fetch ?? fetch;
-    this.#now = options.now ?? Date.now;
-    this.#at = this.#now();
+  constructor(most: number, perSecond: number, now: () => number) {
+    this.#most = most;
+    this.#perSecond = perSecond;
+    this.#now = now;
+    this.#tokens = most;
+    this.#at = now();
   }
-
-  /** A line of the log, as it is written. Never throws, never waits. */
-  line(line: string): void {
-    const event = eventOf(line, this.#settings);
-    if (event === null || !this.#room()) return;
-    const sending = this.#send(event).finally(() => this.#under.delete(sending));
-    this.#under.add(sending);
-  }
-
-  /** When what is on its way has gone, or could not go. */
-  async flush(): Promise<void> {
-    await Promise.all(this.#under);
-  }
-
-  #room(): boolean {
+  take(): boolean {
     const now = this.#now();
-    if (now < this.#pausedUntil) return false;
-    this.#tokens = Math.min(BURST, this.#tokens + ((now - this.#at) / 1000) * PER_SECOND);
+    this.#tokens = Math.min(this.#most, this.#tokens + ((now - this.#at) / 1000) * this.#perSecond);
     this.#at = now;
     if (this.#tokens < 1) return false;
     this.#tokens -= 1;
     return true;
   }
+}
 
-  async #send(event: Record<string, unknown>): Promise<void> {
-    const body = [{ event_id: event["event_id"], sent_at: new Date(this.#now()).toISOString() }, { type: "event" }, event].map((part) => JSON.stringify(part)).join("\n");
-    try {
-      const answer = await this.#fetch(this.#to.envelope, {
-        method: "POST",
-        headers: { "content-type": "application/x-sentry-envelope", "x-sentry-auth": `Sentry sentry_version=7, sentry_client=parikshaa/1.0, sentry_key=${this.#to.key}` },
-        body,
-        signal: AbortSignal.timeout(5000),
-      });
-      await answer.arrayBuffer().catch(() => undefined);
-      if (answer.ok) return;
-      const wait = Number(answer.headers.get("retry-after"));
-      this.#pausedUntil = this.#now() + (Number.isFinite(wait) && wait > 0 ? Math.min(wait, 3600) * 1000 : PAUSE_MS);
-    } catch {
-      // Not logged: a line at "error" would come back here.
-      this.#pausedUntil = this.#now() + PAUSE_MS;
-    }
+/** The part of the SDK the log's lines go through. */
+export type SentryOut = Pick<typeof Sdk, "captureEvent" | "flush"> & { readonly logger: Pick<typeof Sdk.logger, "warn"> };
+
+export class Sentry {
+  readonly settings: SentrySettings;
+  readonly #out: SentryOut;
+  readonly #events: Bucket;
+  readonly #warnings: Bucket;
+
+  constructor(settings: SentrySettings, out: SentryOut, now: () => number = Date.now) {
+    this.settings = settings;
+    this.#out = out;
+    this.#events = new Bucket(BURST, PER_SECOND, now);
+    this.#warnings = new Bucket(BURST * 4, PER_SECOND * 4, now);
   }
+
+  /** A line of the log, as it is written. Never throws, never waits. */
+  line(line: string): void {
+    const event = eventOf(line, this.settings);
+    if (event !== null) {
+      if (this.#events.take()) this.#out.captureEvent(event as Parameters<SentryOut["captureEvent"]>[0]);
+      return;
+    }
+    const warning = warningOf(line);
+    if (warning !== null && this.#warnings.take()) this.#out.logger.warn(warning.message, warning.attributes);
+  }
+
+  /** When what is on its way has gone, or could not go within three seconds. */
+  async flush(): Promise<void> {
+    await this.#out.flush(3000);
+  }
+}
+
+let started: Sentry | null = null;
+
+/**
+ * Starts the SDK where `SENTRY_DSN` says so. From instrument.ts, before the server's own code is loaded: what it times
+ * (Fastify, Postgres) it has to see arrive.
+ */
+export async function startSentry(env: Readonly<Record<string, string | undefined>>): Promise<Sentry | null> {
+  const settings = sentryFromEnv(env);
+  if (settings === null || started !== null) return started;
+  const sdk = await import("@sentry/node");
+  sdk.init(sentryOptions(sdk, settings));
+  started = new Sentry(settings, sdk);
+  return started;
 }
