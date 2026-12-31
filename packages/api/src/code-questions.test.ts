@@ -14,7 +14,12 @@ let options: SandboxOptions;
 beforeAll(async () => {
   options = { workRoot: await mkdtemp(join(tmpdir(), "questions-")), slot: null };
 });
-const run = (request: RunRequest) => execute(request, options);
+/**
+ * The judge, without the learner's wait: these tests ask what the questions are, and on a busy machine the values' run
+ * (the compile is part of it) can pass QUESTION_BUDGET.wallMs, after which there is rightly no "value" question. What
+ * the engine itself asks for is held by "stays inside its budget"; a program that never ends still stops at one time limit.
+ */
+const run = (request: RunRequest) => execute(request.stop?.wallMs === undefined ? request : { ...request, stop: { ...request.stop, wallMs: 45_000 } }, options);
 
 const code = (over: Partial<CodeQuestion>): CodeQuestion => ({ id: "q", kind: "code", prompt: "", maxScore: 1, language: "python", languages: ["python", "cpp", "java", "javascript"], ...over }) as unknown as CodeQuestion;
 const tests = (...inputs: readonly string[]) => inputs.map((input, i) => ({ id: `t${i}`, input, expected: "", hidden: false, weight: 1 }));
