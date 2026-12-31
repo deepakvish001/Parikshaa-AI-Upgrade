@@ -137,7 +137,7 @@ export const LAB_TRACKS: readonly LabTrack[] = [
   { id: "stats-decide", subject: "statistics", level: "L3", name: { en: "Did the change work?", hg: "Badlaav se fayda hua?" } },
   { id: "ml-first", subject: "ml", level: "L1", name: { en: "Train a first model", hg: "Pehla model banayein" } },
   { id: "ml-honest", subject: "ml", level: "L2", name: { en: "A score you can trust", hg: "Bharose wala score" } },
-  { id: "ml-groups", subject: "ml", level: "L2", name: { en: "Find groups by themselves", hg: "Apne aap group dhoondhein" } },
+  { id: "ml-groups", subject: "ml", level: "L2", name: { en: "Find groups nobody named", hg: "Apne aap group dhoondhein" } },
   { id: "ml-own", subject: "ml", level: "L3", name: { en: "Write the model yourself", hg: "Model khud likhein" } },
   { id: "ml-trees", subject: "ml", level: "L4", name: { en: "Trees that learn from mistakes", hg: "Galti se seekhne wale tree" } },
 ];
