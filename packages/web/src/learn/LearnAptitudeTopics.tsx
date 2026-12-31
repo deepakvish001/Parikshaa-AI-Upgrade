@@ -74,7 +74,7 @@ const HOME: SetHome = { base: "aptitude", name: AT.eyebrow };
 export function AptitudeHome({ sub }: { readonly sub: string | null }) {
   const hub = useAptitude();
   const { textLang } = useTextLang();
-  const problems = useProblemSet("dsa");
+  const problems = useProblemSet("dsa", true, "questions");
   const online = useOnline();
   const { signedIn } = useLearnData();
   const csOn = screenOn(useSettings(), "core-cs");

@@ -16,6 +16,7 @@ import {
   type SearchType,
   type SheetView,
   type ProblemFamily,
+  type ProblemPart,
 } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import {
@@ -462,8 +463,12 @@ export const useLesson = (slug: string): UseQueryResult<Lesson | null> =>
     { session: false },
   );
 
-/** One page's problems with the headings of their order: DSA, ML or Web Problems (core problem-families.ts), each read alone. Open to anyone. */
-export const useProblemSet = (family: ProblemFamily, enabled = true): UseQueryResult<ProblemSet> => useReading(["problems", family], (client, reading) => client.problemSet({ ...reading, family }), { session: false, enabled });
+/**
+ * One page's problems with the headings of their order: DSA, ML or Web Problems (core problem-families.ts), each read
+ * alone. DSA's are many: `part` reads only the piece a page needs. Open to anyone.
+ */
+export const useProblemSet = (family: ProblemFamily, enabled = true, part?: ProblemPart): UseQueryResult<ProblemSet> =>
+  useReading(part === undefined ? ["problems", family] : ["problems", family, part], (client, reading) => client.problemSet({ ...reading, family, part }), { session: false, enabled });
 
 /** Every problem of the site, whichever page it is on, each with the learner's standing (K2-4), titled in the reading language: for what holds or names any of them (a list, an experience). Open to anyone. */
 export const useProblems = (enabled = true): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false, enabled });

@@ -15,6 +15,7 @@ import type {
   SheetView,
   NoticeKind,
   ProblemFamily,
+  ProblemPart,
 } from "@parikshaa/core/browser";
 import { ApiError, stoppedByHost, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
@@ -85,10 +86,25 @@ export interface CoursePart {
   readonly track?: string;
 }
 
+/** Which problems are read, and in which language. */
+type ProblemSetOptions = ReadingOptions & { readonly family?: ProblemFamily | undefined; readonly part?: ProblemPart | undefined };
+
 /** A page's problems with the headings of their order, those that hold no problem yet too. */
 export interface ProblemSet {
   readonly problems: readonly ProblemSummary[];
   readonly parts: readonly CoursePart[];
+  /** What the whole list comes to, when this is its start alone (`part: "start"`). */
+  readonly start?: ListStart;
+}
+
+/** The totals that come with the start of DSA Problems' list, for the page to draw before the rest is here. */
+export interface ListStart {
+  readonly total: number;
+  /** How many of them the course numbers. */
+  readonly numbered: number;
+  readonly topics: readonly { readonly name: string; readonly problems: number }[];
+  readonly allTopics: number;
+  readonly languages: readonly string[];
 }
 
 export interface ProblemSummary {
@@ -621,20 +637,23 @@ export class PracticeClient {
     await this.#request("/me", { method: "DELETE" });
   }
 
-  async problems(options: ReadingOptions & { readonly family?: ProblemFamily | undefined } = {}): Promise<readonly ProblemSummary[]> {
+  async problems(options: ProblemSetOptions = {}): Promise<readonly ProblemSummary[]> {
     return (await this.problemSet(options)).problems;
   }
 
-  /** `family`: one page's problems alone (DSA, ML or Web Problems); without, every problem of the site. */
-  async problemSet(options: ReadingOptions & { readonly family?: ProblemFamily | undefined } = {}): Promise<ProblemSet> {
-    const { problems, course } = await this.#request<{
+  /** `family`: one page's problems alone (DSA, ML or Web Problems); without, every problem of the site. `part`: a piece of those (core `PROBLEM_PARTS`); an API from before the pieces answers with the whole. */
+  async problemSet(options: ProblemSetOptions = {}): Promise<ProblemSet> {
+    const { problems, course, start } = await this.#request<{
       problems: (Omit<ProblemSummary, "part"> & { module?: number })[];
       course?: { modules: Omit<CoursePart, "index">[] };
-    }>(`/problems${query({ family: options.family, textLang: options.textLang })}`);
-    if (course === undefined) return { problems, parts: [] };
+      start?: ListStart;
+    }>(`/problems${query({ family: options.family, part: options.part, textLang: options.textLang })}`);
+    const totals = start === undefined ? {} : { start };
+    if (course === undefined) return { problems, parts: [], ...totals };
     // Each heading comes once, beside the list; a problem names it by its place.
     const parts = course.modules.map((m, index): CoursePart => ({ ...m, index }));
     return {
+      ...totals,
       parts,
       problems: problems.map(({ module, ...p }) => {
         const part = module === undefined ? undefined : parts[module];

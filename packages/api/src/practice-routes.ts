@@ -1,7 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { CONTEST_KINDS, PROBLEM_FAMILIES, PROBLEM_LEVELS, TEXT_LANGUAGES } from "@parikshaa/core";
+import { CONTEST_KINDS, PROBLEM_FAMILIES, PROBLEM_LEVELS, PROBLEM_PARTS, START_PROBLEMS, TEXT_LANGUAGES } from "@parikshaa/core";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { ListCheck, PracticeService } from "./practice.js";
@@ -90,10 +90,22 @@ const courseHeadings = z
   .optional()
   .describe("The main course's order, so that Practice can go from 1 to the last. Absent without that course, and while staff keep the order off. With `family` ml, web, fde, lld or hld: that page's stages and chapters, those with no problem yet too.");
 
+const listStart = z
+  .object({
+    total: z.number().int().describe("How many problems `part=code` holds."),
+    numbered: z.number().int().describe("How many of them have a number (`no`)."),
+    topics: z.array(z.object({ name: z.string(), problems: z.number().int() })).readonly().describe("The topics most of them are about, each with how many problems its filter keeps."),
+    allTopics: z.number().int().describe("How many topics there are in all."),
+    languages: z.array(z.string()).readonly().describe("The languages at least one of them is solved in."),
+  })
+  .optional()
+  .describe("With `part=start`: what the whole list comes to.");
+
 /** The problem set's parts as JSON, by the same schemas the route names (problem-list.ts keeps the text). */
 const LIST_CHECK: ListCheck = {
   problem: (item) => JSON.stringify(problemListItem.encode(item)),
   course: (headings) => JSON.stringify(courseHeadings.encode(headings)),
+  start: (totals) => JSON.stringify(listStart.encode(totals)),
 };
 
 export const problemView = z.object({
@@ -423,16 +435,17 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       schema: {
         tags: PRACTICE,
         summary: "The problem set",
-        description: "With `family`, one page's problems alone: `dsa` (DSA Problems: every one that is not of the others), `ml` (ML Problems), `web` (Web Problems), `fde` (FDE Problems), `lld` (LLD Problems) or `hld` (HLD Problems), the last five in their own order. Without, every problem. With `textLang`, each title in that language where the problem has one, and each problem's languages.",
+        description:
+          "With `family`, one page's problems alone: `dsa` (DSA Problems: every one that is not of the others), `ml` (ML Problems), `web` (Web Problems), `fde` (FDE Problems), `lld` (LLD Problems) or `hld` (HLD Problems), the last five in their own order. Without, every problem. With `part`, one piece of that alone, so that a page need not wait for the rest: `start` (the first " + START_PROBLEMS + " of `code` as the page lists them, numbered ones first, with the totals in `start`), `code` (the code problems; every one where there are none), `sql` (the SQL ones among them) or `questions` (those that are not code). With `textLang`, each title in that language where the problem has one, and each problem's languages.",
         security: OPEN,
         params: siteParams,
-        querystring: readingQuery.extend({ family: z.enum(PROBLEM_FAMILIES).optional() }),
-        response: { 200: z.object({ problems: z.array(problemListItem).readonly(), course: courseHeadings }), 304: notModified, ...refusals },
+        querystring: readingQuery.extend({ family: z.enum(PROBLEM_FAMILIES).optional(), part: z.enum(PROBLEM_PARTS).optional() }),
+        response: { 200: z.object({ problems: z.array(problemListItem).readonly(), course: courseHeadings, start: listStart }), 304: notModified, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return sendList(request, reply, await practice.problems(site, await maybeLearner(site, request), LIST_CHECK, { textLang: request.query.textLang }, request.query.family));
+      return sendList(request, reply, await practice.problems(site, await maybeLearner(site, request), LIST_CHECK, { textLang: request.query.textLang }, request.query.family, request.query.part));
     },
   );
 

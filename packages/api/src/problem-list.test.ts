@@ -41,9 +41,11 @@ describe("the list as it goes out", () => {
     expect(brotliDecompressSync(list.compressed!).toString("utf8")).toBe(list.text());
   });
 
-  it("keeps the last dozen, the one used longest ago going first", () => {
+  it("keeps so many letters in all, the one used longest ago going first", () => {
     write.mockClear();
-    const lists = new WrittenLists();
+    const size = new WrittenLists().of("a", new Map(), write).text().length;
+    write.mockClear();
+    const lists = new WrittenLists(12 * size);
     for (let i = 0; i < 12; i += 1) lists.of(`k${i}`, new Map(), write);
     lists.of("k0", new Map(), write);
     lists.of("new", new Map(), write);
@@ -52,6 +54,9 @@ describe("the list as it goes out", () => {
     expect(write).toHaveBeenCalledTimes(13);
     lists.of("k1", new Map(), write);
     expect(write).toHaveBeenCalledTimes(14);
+    // One longer than all of it is answered all the same.
+    const small = new WrittenLists(1);
+    expect(small.of("a", new Map(), write).text()).toHaveLength(size);
   });
 });
 

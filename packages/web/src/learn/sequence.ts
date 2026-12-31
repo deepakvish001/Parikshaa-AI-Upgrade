@@ -150,10 +150,10 @@ export function courseSequenceIn(all: readonly ProblemSummary[], slug: string): 
 
 export function useSequence(at: SequencePlace): Sequence {
   const seq = at.seq === undefined ? sequenceFromAddress() : at.seq;
-  // Opened from Practice's list: the list is here already, so its order reads nothing more.
+  // Opened from Practice's list: that is here already (all but SQL Problems', which reads its own problems alone), so its order reads nothing more.
   const order = at.kind === "problem" && seq === null ? orderFamily() : null;
   const practice = order !== null;
-  const problems = useProblemSet(order ?? "dsa", practice);
+  const problems = useProblemSet(order ?? "dsa", practice, order === "dsa" ? "code" : undefined);
   const course = useCourseDef(at.course ?? null) ?? null;
   const sheet = useSheet(seq);
   // Read in a sheet, the track is not needed: nothing is read for it.

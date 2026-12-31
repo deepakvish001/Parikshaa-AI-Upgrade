@@ -150,7 +150,7 @@ function Frame({ home, children }: { readonly home: SetHome; readonly children: 
 /** `topic`: a topic's address (`aptitude-quant-percentages`), "misses" or "quick". */
 export function Questions({ topic, home }: { readonly topic: string; readonly home: SetHome }) {
   const { textLang } = useTextLang();
-  const problems = useProblemSet("dsa");
+  const problems = useProblemSet("dsa", true, "questions");
   if (waitingForNetwork(problems)) {
     return (
       <Frame home={home}>

@@ -25,6 +25,7 @@ async function ok<T = any>(method: Method, token: string | null, url: string, pa
 interface Listed {
   readonly problems: readonly { readonly title: string; readonly slug: string; readonly no?: number; readonly module?: number }[];
   readonly course?: { readonly track: string; readonly total: number; readonly modules: readonly { readonly title: string; readonly stage: string | null; readonly lang: string }[] };
+  readonly start?: object;
 }
 const list = (query = "") => ok<Listed>("GET", null, `${S}/problems${query}`);
 const numbers = (l: Listed) => Object.fromEntries(l.problems.filter((p) => p.no !== undefined).map((p) => [Object.keys(problems).find((k) => problems[k]!.slug === p.slug), p.no]));
@@ -114,5 +115,24 @@ describe("the course's order", () => {
     const off = await list();
     expect(off.course).toBeUndefined();
     expect(off.problems.every((p) => p.no === undefined)).toBe(true);
+  });
+
+  it("comes in pieces: its start with the totals, then the code, the SQL ones and the questions, each alone", async () => {
+    const slugs = async (query: string) => (await list(query)).problems.map((p) => p.slug);
+    await ok("POST", owner, "/practice-admin/tracks", track([module("Loops", "for-loop", "c", "b")]));
+    const whole = await list("?family=dsa");
+    const quiz = problems["quiz"]!.slug;
+    const start = await list("?family=dsa&part=start");
+    // As the page lists them: the course's first, then the rest in the site's order.
+    const rest = whole.problems.filter((p) => p.no === undefined && p.slug !== quiz);
+    expect(start.problems).toEqual([...["c", "b"].map((key) => whole.problems.find((p) => p.slug === problems[key]!.slug)), ...rest]);
+    expect(start.course).toEqual(whole.course);
+    expect(start.start).toEqual({ total: 5, numbered: 2, topics: [], allTopics: 0, languages: ["cpp"] });
+    expect(whole.start).toBeUndefined();
+    expect(await list("?family=dsa&part=code")).toEqual({ ...whole, problems: whole.problems.filter((p) => p.slug !== quiz) });
+    expect(await slugs("?family=dsa&part=sql")).toEqual([]);
+    expect(await slugs("?family=dsa&part=questions")).toEqual([quiz]);
+    expect((await list("?family=ml&part=start")).start).toMatchObject({ total: 0, numbered: 0 });
+    expect((await app.inject({ method: "GET", url: `${S}/problems?part=half` })).statusCode).toBe(400);
   });
 });
