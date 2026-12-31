@@ -36,6 +36,7 @@ export const submission = (points: number, late = false): ProjectSubmissionView 
   late,
   by: "learner",
   afterReference: false,
+  withAi: false,
   points,
   parts: [
     { id: "basics", worth: 60, points: points >= 60 ? 60 : 0, passed: points >= 60 ? 1 : 0, of: 1 },
@@ -86,7 +87,7 @@ export function projects(api: FakeApi, { others = [] }: { readonly others?: read
       id: RUN, slug: "seat-hold", title: "Seat Hold", textLanguage: "en", state: "running", language: "node", startedAt: iso(now), endsAt: iso(now + 45 * 60_000), now: iso(now), extrasLeft: 3, endedBy: null,
       setup: { entry: "server.js", allowNew: false, runs: "server", start: "node server.js", packages: [], files: [{ path: "seats.js", content: START_FILE }, { path: "server.js", content: "// ours\n", readOnly: true }] },
       readme: "Change `seats.js` and nothing else.", files: { "seats.js": START_FILE }, saves: 0, groups: GROUPS, checks: SHOWN, hiddenChecks: 1,
-      hints: [{ title: "Two people", steps: ["Look at the wait.", "Look after it."] }], submissions: [], queue: null, best: null, lateBest: null, runs: 0, explain: [], reference: "closed",
+      hints: [{ title: "Two people", steps: ["Look at the wait.", "Look after it."] }], submissions: [], queue: null, best: null, lateBest: null, runs: 0, explain: [], reference: "closed", sahayak: false, aiUse: { asked: 0, accepted: 0, rejected: 0 },
     };
     return { status: 201, body: view().body };
   };

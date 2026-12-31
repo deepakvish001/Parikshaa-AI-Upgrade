@@ -2,7 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { OrgId } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
-import { LEARN_PROJECTS_DATA, LearnProjectsStore, PROJECT_SUBMISSIONS, type ProjectDraft, type ProjectRun, type ProjectRunRefusal } from "./learn-projects-store.js";
+import { LEARN_PROJECTS_DATA, LearnProjectsStore, PROJECT_SUBMISSIONS, type ProjectAskLimits, type ProjectDraft, type ProjectRun, type ProjectRunRefusal } from "./learn-projects-store.js";
 import { migrate } from "./migrate.js";
 import { practiceLearner, practiceStaff } from "./practice-store.js";
 import { pgliteExecutor, type SqlExecutor } from "./sql.js";
@@ -242,7 +242,7 @@ describe("what others did and say", () => {
     expect(await store.done(A, "l-1", 61)).toEqual([]);
     expect(await store.unpaid(A, at(0))).toEqual([]);
     await did("l-2", 0, 10, 100);
-    expect(await store.unpaid(A, at(0))).toEqual([{ learnerId: "l-2", projectId: "prj-seat-hold" }]);
+    expect(await store.unpaid(A, at(0))).toEqual([{ learnerId: "l-2", projectId: "prj-seat-hold", withAi: false }]);
     expect(await store.unpaid(A, at(30))).toEqual([]);
     await learnScoped(sql, practiceStaff(A), (tx) => tx.query(`INSERT INTO prep_coins (org_id, id, learner_id, rule, amount, key, created_at) VALUES ($1, 'c-1', 'l-2', 'project', 20, 'project:prj-seat-hold', now())`, [A]));
     expect(await store.unpaid(A, at(0))).toEqual([]);
@@ -261,5 +261,108 @@ describe("what others did and say", () => {
     expect(await learnScoped(sql, practiceStaff(A), (tx) => LEARN_PROJECTS_DATA.read(tx, A, "l-1"))).toMatchObject([{ said: { helpful: true, interview: true } }]);
     await learnScoped(sql, practiceStaff(A), (tx) => LEARN_PROJECTS_DATA.erase(tx, A, "l-1"));
     expect((await store.votes(A, "prj-seat-hold", null)).helpful.of).toBe(0);
+  });
+});
+
+describe("what is asked of Sahayak", () => {
+  const LIMITS: ProjectAskLimits = { asks: 3, cost: 1_000, day: { from: at(-300), asks: 4, cost: 1_500 }, gone: at(-10) };
+  const CHANGE = { path: "seats.js", edits: [{ find: "start", replace: "better" }], why: "It was not right" };
+  const ask = (id: string, when: Date, more: Partial<ProjectAskLimits> = {}, saves = 0, who = "l-1") => store.ask(A, who, id, { ask: "Why does it fail?", saves, model: "m" }, { ...LIMITS, ...more }, when);
+  const put = (files: Readonly<Record<string, string>>, c: typeof CHANGE) => (files[c.path]?.includes("start") === true ? { ...files, [c.path]: files[c.path]!.replace("start", "better") } : null);
+  const decide = (id: string, n: number, yes: boolean, saves: number, when = at(5)) => store.decide(A, "l-1", id, n, { yes, reason: "I read it", saves }, put as never, when);
+
+  it("goes one at a time, and the next waits for a yes or no to the last change", async () => {
+    const run = await start();
+    expect(await ask(run.id, at(1), {}, 7)).toEqual({ refused: "stale" });
+    expect(await ask("no-such-run", at(1))).toEqual({ refused: "not_found" });
+    expect(await ask(run.id, at(1), {}, 0, "l-2")).toEqual({ refused: "not_found" });
+    const first = done(await ask(run.id, at(1)));
+    expect([first.n, first.run.files, first.before]).toEqual([1, START.files, []]);
+    expect(await ask(run.id, at(1))).toEqual({ refused: "asking" });
+    expect(await store.askGoes(A, run.id, 1, [{ did: "read", what: "seats.js" }], 40)).toBe(true);
+    await store.answered(A, "l-1", run.id, 1, { answer: "Change this.", change: CHANGE }, at(2));
+    expect(await ask(run.id, at(3))).toEqual({ refused: "undecided" });
+    expect((await one(run.id, at(3))).files).toEqual(START.files);
+    const after = done(await decide(run.id, 1, true, 0));
+    expect([after.files, after.saves]).toEqual([{ "seats.js": "better" }, 1]);
+    expect(done(await ask(run.id, at(6), {}, 1)).before).toMatchObject([{ n: 1, state: "answered", said: "accepted", reason: "I read it", looked: [{ did: "read", what: "seats.js" }] }]);
+    expect(await store.steps(A, "l-1", run.id)).toEqual({ start: 1, ask: 1, accept: 1 });
+  });
+
+  it("takes a yes once, never over what the learner has changed since, and a no leaves the files", async () => {
+    const run = await start();
+    done(await ask(run.id, at(1)));
+    expect(await decide(run.id, 1, true, 0)).toEqual({ refused: "not_found" });
+    await store.answered(A, "l-1", run.id, 1, { answer: "", change: CHANGE }, at(2));
+    expect(await decide(run.id, 1, true, 3)).toEqual({ refused: "stale" });
+    done(await store.saveFiles(A, "l-1", run.id, { files: { "seats.js": "my own" }, saves: 0 }, at(3)));
+    expect(await decide(run.id, 1, true, 1)).toEqual({ refused: "moved" });
+    expect((await store.asks(A, "l-1", run.id))[0]!.said).toBeNull();
+    done(await store.saveFiles(A, "l-1", run.id, { files: { "seats.js": "start, mine" }, saves: 1 }, at(4)));
+    expect(done(await decide(run.id, 1, true, 2)).files).toEqual({ "seats.js": "better, mine" });
+    // Sent twice, from a slow phone: as it was.
+    expect(done(await decide(run.id, 1, true, 2)).saves).toBe(3);
+    expect(await decide(run.id, 1, false, 3)).toEqual({ refused: "decided" });
+    done(await ask(run.id, at(6), {}, 3));
+    await store.answered(A, "l-1", run.id, 2, { answer: "", change: CHANGE }, at(7));
+    expect(done(await decide(run.id, 2, false, 0)).files).toEqual({ "seats.js": "better, mine" });
+    expect(await store.steps(A, "l-1", run.id)).toMatchObject({ ask: 2, accept: 1, reject: 1 });
+  });
+
+  it("is held to the run's messages, the day's, and what they may cost; one that failed counts only its cost", async () => {
+    const run = await start();
+    const go = async (n: number, cost: number, ok = true) => {
+      done(await ask(run.id, at(n)));
+      await store.askGoes(A, run.id, n, [], cost);
+      await store.answered(A, "l-1", run.id, n, ok ? { answer: "Yes.", change: null } : null, at(n, 30));
+    };
+    await go(1, 10);
+    await go(2, 10, false);
+    await go(3, 10);
+    expect(await store.askUse(A, "l-1", run.id, LIMITS)).toEqual({ asks: 2, asksToday: 2, spent: false });
+    expect(await ask(run.id, at(4), { asks: 2 })).toEqual({ refused: "no_asks" });
+    expect(await ask(run.id, at(4), { day: { ...LIMITS.day, asks: 2 } })).toEqual({ refused: "no_asks_today" });
+    expect(await ask(run.id, at(4), { cost: 30 })).toEqual({ refused: "spent" });
+    expect(await ask(run.id, at(4), { day: { ...LIMITS.day, cost: 30 } })).toEqual({ refused: "spent" });
+    // The day before is another day's.
+    expect((await store.askUse(A, "l-1", run.id, { ...LIMITS, day: { ...LIMITS.day, from: at(3) } })).asksToday).toBe(1);
+    done(await ask(run.id, at(4)));
+  });
+
+  it("gives up one whose server is gone, and what comes of it later changes nothing", async () => {
+    const run = await start();
+    done(await ask(run.id, at(1)));
+    expect(done(await ask(run.id, at(20), { gone: at(10) })).n).toBe(2);
+    expect(await store.askGoes(A, run.id, 1, [], 5)).toBe(false);
+    await store.answered(A, "l-1", run.id, 1, { answer: "Late.", change: CHANGE }, at(21));
+    expect((await store.asks(A, "l-1", run.id)).map((a) => [a.n, a.state, a.answer])).toEqual([[1, "failed", ""], [2, "working", ""]]);
+  });
+
+  it("marks what is sent after an answer, and no board names it", async () => {
+    const run = await start();
+    const send = async (text: string, minute: number, saves: number) => done(await store.submit(A, "l-1", run.id, { files: { "seats.js": text }, saves }, at(minute)));
+    const before = await send("a", 1, 0);
+    await store.judged(A, before.id, { points: 40, checks: [] });
+    done(await ask(run.id, at(2), {}, 1));
+    await store.answered(A, "l-1", run.id, 1, { answer: "Yes.", change: null }, at(3));
+    const after = await send("b", 4, 1);
+    await store.judged(A, after.id, { points: 100, checks: [] });
+    expect([before.withAi, after.withAi]).toEqual([false, true]);
+    expect(await store.ownBest(A, "l-1", "prj-seat-hold")).toMatchObject({ points: 40 });
+    expect(await store.unpaid(A, at(0))).toEqual([{ learnerId: "l-1", projectId: "prj-seat-hold", withAi: true }]);
+  });
+
+  it("is the learner's alone to read, nobody's to write but the service's, and goes with the account", async () => {
+    const run = await start();
+    done(await ask(run.id, at(1)));
+    await store.answered(A, "l-1", run.id, 1, { answer: "Yes.", change: null }, at(2));
+    const as = (who: string, text: string) => learnScoped(sql, practiceLearner(A, who), (tx) => tx.query(text));
+    expect([(await as("l-1", `SELECT 1 FROM learn_project_asks`)).length, (await as("l-2", `SELECT 1 FROM learn_project_asks`)).length]).toEqual([1, 0]);
+    expect(await as("l-1", `UPDATE learn_project_asks SET cost_micro_usd = 0 RETURNING n`)).toEqual([]);
+    await expect(as("l-1", `INSERT INTO learn_project_asks (org_id, run_id, n, learner_id, asked_at, ask, model) VALUES ('org-a', '${run.id}', 9, 'l-1', now(), 'x', 'm')`)).rejects.toThrow();
+    const data = (who: string) => learnScoped(sql, practiceStaff(A), (tx) => LEARN_PROJECTS_DATA.read(tx, A, who));
+    expect(await data("l-1")).toMatchObject([{ sahayak: [{ asked: "Why does it fail?", answer: "Yes.", said: null }] }]);
+    await learnScoped(sql, practiceStaff(A), (tx) => LEARN_PROJECTS_DATA.erase(tx, A, "l-1"));
+    expect((await learnScoped(sql, practiceStaff(A), (tx) => tx.query(`SELECT 1 FROM learn_project_asks`))).length).toBe(0);
   });
 });

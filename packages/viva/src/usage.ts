@@ -6,7 +6,7 @@
  * `onUsage`, and this module turns them into money.
  *
  * Prices are per million tokens, in US dollars, from Anthropic's published
- * rates as of 2026-06. Cache reads are billed at 0.1x the input price; cache
+ * rates as of 2026-06; the newest models' as of 2026-12. Cache reads are billed at 0.1x the input price; cache
  * writes at 1.25x for the five-minute TTL and 2x for the one-hour TTL. Fast
  * mode doubles the base rates, and the cache multipliers are applied to the
  * rate actually charged. Output tokens include thinking tokens, which are
@@ -42,6 +42,13 @@ const STANDARD: Readonly<Record<string, Rate>> = {
   "claude-opus-5": { input: 5, output: 25 },
   "claude-sonnet-5": { input: 2, output: 10 },
   "claude-haiku-4-5": { input: 1, output: 5 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+};
+
+/** Models whose price goes up for a prompt over `LONG_PROMPT` tokens, cached ones among them. */
+const LONG_PROMPT = 100_000;
+const LONG: Readonly<Record<string, Rate>> = {
+  "claude-haiku-5-5": { input: 0.5, output: 2.5 },
 };
 
 const FAST: Readonly<Record<string, Rate>> = {
@@ -56,8 +63,8 @@ const FAST: Readonly<Record<string, Rate>> = {
  */
 const UNKNOWN: Rate = { input: 10, output: 50 };
 
-export function rateFor(model: string, speed: "standard" | "fast"): Rate {
-  return (speed === "fast" ? FAST[model] : undefined) ?? STANDARD[model] ?? UNKNOWN;
+export function rateFor(model: string, speed: "standard" | "fast", promptTokens = 0): Rate {
+  return (promptTokens > LONG_PROMPT ? LONG[model] : undefined) ?? (speed === "fast" ? FAST[model] : undefined) ?? STANDARD[model] ?? UNKNOWN;
 }
 
 /** Whether `rateFor` is using the conservative fallback for this model. */
@@ -90,7 +97,7 @@ export function measure(route: ModelRoute, model: string, usage: ReportedUsage):
       ? (usage.cache_creation_input_tokens ?? 0)
       : 0);
 
-  const rate = rateFor(model, speed);
+  const rate = rateFor(model, speed, usage.input_tokens + cacheRead + write5m + write1h);
   const cost =
     usage.input_tokens * rate.input +
     usage.output_tokens * rate.output +

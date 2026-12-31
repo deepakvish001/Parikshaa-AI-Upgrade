@@ -30,6 +30,7 @@ import { registerLearnSpaceRoutes } from "./learn-space-routes.js";
 import { LearnStageTests } from "./learn-stage-tests.js";
 import { registerLearnStageTestsRoutes } from "./learn-stage-tests-routes.js";
 import { LearnProjects } from "./learn-projects.js";
+import { ProjectAgent } from "./project-agent.js";
 import { registerLearnProjectsRoutes } from "./learn-projects-routes.js";
 import { LearnLabs } from "./learn-labs.js";
 import { registerLearnLabsRoutes } from "./learn-labs-routes.js";
@@ -61,6 +62,8 @@ export interface LearnLanes {
   readonly stageTests: LearnStageTests;
   readonly aiWork: LearnAiWork;
   readonly projects: LearnProjects;
+  /** Sahayak in a project's workspace. */
+  readonly projectAgent: ProjectAgent;
   readonly labs: LearnLabs;
   readonly battles: LearnBattles;
   readonly friends: LearnFriends;
@@ -95,6 +98,9 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const battles = new LearnBattles(base);
   const friends = new LearnFriends(base, battles, async (site, learner) => ((await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner))) !== null);
   const proof = new LearnProof(base);
+  // A stage test closes the tutor everywhere, as nobody can tell which problem a question is about.
+  const runningPaper = async (site: PracticeSite, learner: Learner) => (await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner)) ?? (await battles.runningPaper(site, learner));
+  const projectAgent = new ProjectAgent(base, projects, { test: async (site, learner) => (await runningPaper(site, learner)) !== null, contest: (orgId) => battles.closed(orgId) });
   // The profile's page shows it to whoever may open the page.
   space.useProof((orgId, id) => proof.proofOf({ orgId, id }));
   space.useBuilt(projects.done);
@@ -135,12 +141,12 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
     stageTests,
     aiWork,
     projects,
+    projectAgent,
     labs,
     battles,
     friends,
     proof,
-    // A stage test closes the tutor everywhere, as nobody can tell which problem a question is about.
-    runningPaper: async (site, learner) => (await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner)) ?? (await battles.runningPaper(site, learner)),
+    runningPaper,
     sweep: async () => {
       for (const service of services) {
         try {
@@ -169,7 +175,7 @@ export function registerLearnLaneRoutes(routes: LaneRoutes, lanes: LearnLanes, d
   registerLearnNoticeRoutes(routes, all, lanes.notices);
   registerLearnStageTestsRoutes(routes, all, lanes.stageTests);
   registerLearnAiWorkRoutes(routes, all, lanes.aiWork);
-  registerLearnProjectsRoutes(routes, all, lanes.projects);
+  registerLearnProjectsRoutes(routes, all, lanes.projects, lanes.projectAgent);
   registerLearnLabsRoutes(routes, all, lanes.labs);
   registerLearnBattlesRoutes(routes, all, lanes.battles, lanes.friends);
   registerLearnFriendsRoutes(routes, all, lanes.friends);

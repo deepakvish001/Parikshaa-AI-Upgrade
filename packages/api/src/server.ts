@@ -793,6 +793,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         reserved: 409,
         test_over: 409,
         changed_elsewhere: 409,
+        change_moved: 409,
         test_running: 409,
         battles_closed: 403,
         battle_running: 409,
