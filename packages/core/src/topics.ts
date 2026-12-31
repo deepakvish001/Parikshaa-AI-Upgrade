@@ -34,3 +34,33 @@ export function topicsToRead(problem: { readonly slug?: string; readonly tags: r
 
 /** The one topic a list has room for beside a problem's name: the first of those, by the list every site starts with. */
 export const topicToRead = (problem: { readonly slug?: string; readonly tags: readonly string[]; readonly languages?: readonly string[] }): string | undefined => topicsToRead(problem, patternsOfTags(problem.tags))[0];
+
+/** What a list of problems says of each, enough to name its topics. */
+type Tagged = Parameters<typeof topicsToRead>[0] & { readonly patterns: readonly string[] };
+
+/** What a problem is about, as a learner reads it: its topics by name, else its tags without those that name none. */
+export const topicNames = (p: Tagged): readonly string[] => {
+  const topics = topicsToRead(p, p.patterns);
+  return topics.length > 0 ? topics : readableTags(p.tags);
+};
+
+/** Names in the reader's order, as `localeCompare` puts them (one collator: a bank has thousands of topics). */
+const byName = new Intl.Collator().compare;
+
+/**
+ * The chips over a list: the topics by name (of a bank without any, its tags), each with how many problems its filter
+ * keeps. The ones most problems are about come first; a problem that only carries a chip's name as a tag is counted, as
+ * the filter keeps it, and moves no chip up.
+ */
+export function topicsOf(all: readonly Tagged[]): readonly (readonly [name: string, problems: number])[] {
+  const tally = (names: (p: Tagged) => readonly string[]) => {
+    const count = new Map<string, number>();
+    for (const p of all) for (const name of new Set(names(p))) count.set(name, (count.get(name) ?? 0) + 1);
+    return count;
+  };
+  let about = tally((p) => topicsToRead(p, p.patterns));
+  if (about.size === 0) about = tally((p) => readableTags(p.tags));
+  // As the filter keeps them (web LearnProblems.tsx `filterProblems`): a tag, its slug, or the topics the row names.
+  const kept = tally((p) => [...topicNames(p), ...p.tags.flatMap((tag) => [tag, tagSlug(tag)])]);
+  return [...about].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map(([name]) => [name, kept.get(name)!] as const);
+}

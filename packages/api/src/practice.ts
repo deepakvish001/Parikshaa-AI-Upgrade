@@ -45,6 +45,9 @@ import {
   topicsToRead,
   type OwnFamily,
   type ProblemFamily,
+  type ProblemPart,
+  START_PROBLEMS,
+  topicsOf,
   type RightNumber,
 } from "@parikshaa/core";
 import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult, type StopReason, type StopRule } from "@parikshaa/runner";
@@ -263,6 +266,29 @@ export interface ProblemListItem {
 export interface ListCheck {
   problem(item: ProblemListItem): string;
   course(headings: CourseHeadings): string;
+  start(totals: ListStart): string;
+}
+
+/** What `part=start` says of the whole list, whose head it is. */
+export interface ListStart {
+  readonly total: number;
+  /** How many of them have a number: the course's, which the page lists first. */
+  readonly numbered: number;
+  /** The first topics, each with how many problems its filter keeps, and how many topics there are. */
+  readonly topics: readonly { readonly name: string; readonly problems: number }[];
+  readonly allTopics: number;
+  readonly languages: readonly string[];
+}
+/** More than the page has room for before "more". */
+const START_TOPICS = 12;
+
+/** The problems of a piece, in the site's order (@parikshaa/core `PROBLEM_PARTS`). */
+function pieceOf<T extends { readonly kind: string; readonly languages: readonly string[] }>(all: readonly T[], part: ProblemPart | undefined): readonly T[] {
+  if (part === undefined) return all;
+  if (part === "questions") return all.filter((p) => p.kind !== "code");
+  const code = all.filter((p) => p.kind === "code");
+  if (part === "sql") return code.filter((p) => p.languages.includes("sql"));
+  return code.length > 0 ? code : all;
 }
 
 /** How a learner asks to read a problem, a lesson or a list (plan P21): `textLang`, or unset for each row's own language. */
@@ -912,7 +938,7 @@ export class PracticeService {
    * As it goes out (problem-list.ts): written once for all, `check` making each part's JSON by the route's schema, and
    * the learner's standing put in for each.
    */
-  async problems(site: PracticeSite, learner: Learner | null, check: ListCheck, reading: ReadingOptions = {}, family?: ProblemFamily): Promise<ListAnswer> {
+  async problems(site: PracticeSite, learner: Learner | null, check: ListCheck, reading: ReadingOptions = {}, family?: ProblemFamily, part?: ProblemPart): Promise<ListAnswer> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     // The published ones as briefs, kept while none has changed (published-content.ts), and the counts, kept a while;
     // the learner's standing and the companies they may see are read each time.
@@ -929,10 +955,16 @@ export class PracticeService {
     const want = reading.textLang;
     const titles = want === undefined ? null : published.titles;
     const standing = new Map<string, Standing>([...progress.attempted.map((id) => [id, "attempted"] as const), ...progress.solved.map(({ problemId }) => [problemId, "solved"] as const)]);
-    const key = keyOf([site.orgId, family ?? "", want ?? "", course !== null, this.#numberOf(published), stats.key, [...companies]]);
+    // The start says the topics too, by staff's own list of patterns.
+    const patterns = part === "start" ? config.patterns : null;
+    const key = keyOf([site.orgId, family ?? "", part ?? "", want ?? "", course !== null, this.#numberOf(published), stats.key, [...companies], patterns]);
     return this.#lists.of(key, standing, () => {
       const headings = own !== null ? familyHeadings(family as OwnFamily, own, want) : course === null ? undefined : courseHeadings(course, want);
-      const problems = (family === undefined ? published.briefs : published.briefs.filter((p) => familyOf(p.slug) === family)).map((p): readonly [string, string] => {
+      const listed = pieceOf(family === undefined ? published.briefs : published.briefs.filter((p) => familyOf(p.slug) === family), part);
+      const numberOf = (p: (typeof listed)[number]) => order?.problems.get(p.id)?.no ?? Infinity;
+      // As the page lists them: the numbered ones, 1 first, then the rest as they stand.
+      const head = patterns === null ? listed : listed.map((p, i) => [p, i] as const).sort((a, b) => (numberOf(a[0]) === numberOf(b[0]) ? a[1] - b[1] : numberOf(a[0]) - numberOf(b[0]))).slice(0, START_PROBLEMS).map(([p]) => p);
+      const problems = head.map((p): readonly [string, string] => {
         const s = stats.byId.get(p.id);
         const texts = titles?.get(p.id);
         const item: ProblemListItem = {
@@ -953,7 +985,17 @@ export class PracticeService {
         };
         return [p.id, check.problem(item)];
       });
-      return { problems, rest: headings === undefined ? "" : `,"course":${check.course(headings)}` };
+      const rest = headings === undefined ? "" : `,"course":${check.course(headings)}`;
+      if (patterns === null) return { problems, rest };
+      const topics = topicsOf(listed.map((p) => ({ slug: p.slug, tags: p.tags, languages: p.languages, patterns: patternsNamed(published.slugs.get(p.id) ?? new Set(), patterns) })));
+      const start = check.start({
+        total: listed.length,
+        numbered: listed.filter((p) => numberOf(p) !== Infinity).length,
+        topics: topics.slice(0, START_TOPICS).map(([name, n]) => ({ name, problems: n })),
+        allTopics: topics.length,
+        languages: [...new Set(listed.flatMap((p) => p.languages))],
+      });
+      return { problems, rest: `${rest},"start":${start}` };
     });
   }
 

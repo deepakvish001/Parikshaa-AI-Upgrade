@@ -40,11 +40,17 @@ export interface ListAnswer {
   text(): string;
 }
 
-/** Each some 4 MB for the longest page of the largest site. */
-const KEPT_LISTS = 12;
+/** The letters kept in all: a dozen of the longest page of the largest site (some 4 million), or many of its pieces. */
+const KEPT_LETTERS = 48_000_000;
 
 export class WrittenLists {
   readonly #kept = new Map<string, Written>();
+  readonly #most: number;
+  #letters = 0;
+
+  constructor(most = KEPT_LETTERS) {
+    this.#most = most;
+  }
 
   /**
    * The list under this key, with a learner's standing put in. `write` gives each problem's id with its JSON, whose
@@ -52,11 +58,17 @@ export class WrittenLists {
    */
   of(key: string, standing: ReadonlyMap<string, Standing>, write: () => { readonly problems: Iterable<readonly [id: string, json: string]>; readonly rest: string }): ListAnswer {
     let written = this.#kept.get(key);
-    this.#kept.delete(key);
-    written ??= this.#write(write());
+    if (written === undefined) {
+      written = this.#write(write());
+      this.#letters += written.text.length;
+    } else this.#kept.delete(key);
     // Put back last: the first of the map is the one used longest ago.
     this.#kept.set(key, written);
-    if (this.#kept.size > KEPT_LISTS) this.#kept.delete(this.#kept.keys().next().value!);
+    for (const [oldest, { text }] of this.#kept) {
+      if (this.#letters <= this.#most || oldest === key) break;
+      this.#kept.delete(oldest);
+      this.#letters -= text.length;
+    }
     const { text, hash, places, compressed } = written;
     const own = [...standing].flatMap(([id, status]) => (places.has(id) ? [[places.get(id)!, status] as const] : [])).sort((a, b) => a[0] - b[0]);
     if (own.length === 0) return { hash, compressed, text: () => text };

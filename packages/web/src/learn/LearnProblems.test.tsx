@@ -8,7 +8,8 @@ import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.ts
 import { CATALOG, PROGRESS, SHEET_CARD } from "./fixtures-tp1.ts";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
 import type { CompanyCard } from "../practice/client.ts";
-import { byAcceptance, filterProblems, groupProblems, sameTopic, mostAsked, PB, PV, readParams, stagesOf, topicsOf, withPatterns, writeParams } from "./LearnProblems.tsx";
+import { byAcceptance, filterProblems, groupProblems, sameTopic, mostAsked, PB, PV, readParams, stagesOf, withPatterns, writeParams } from "./LearnProblems.tsx";
+import { topicsOf } from "@parikshaa/core/topics";
 import { FP, stageAt, stagesOfParts } from "./family-path.tsx";
 import { pagesToName } from "./page-kit.tsx";
 import { PC } from "./plan-cards.tsx";
@@ -250,6 +251,104 @@ describe("the problems bank", () => {
     renderLearn();
     await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
     expect(within(screen.getByRole("main")).getByRole("heading", { level: 1 })).toHaveTextContent("Problems");
+  });
+});
+
+describe("the list in pieces", () => {
+  const NUMBERED = PROBLEMS.map((p, i) => ({ ...p, no: i + 1, languages: ["cpp"] }));
+  const OTHER = problem("loose-end", "A loose end", { tags: ["arrays"], languages: ["cpp"] });
+  const ALL = [...NUMBERED, OTHER];
+  const START = { problems: NUMBERED.slice(0, 50), start: { total: 64, numbered: 63, topics: [{ name: "Arrays", problems: 62 }, { name: "Stacks and queues", problems: 1 }], allTopics: 3, languages: ["cpp", "java"] } };
+  /** The pieces asked for, in order; the rest waits for `rest`. */
+  const inPieces = () => {
+    const asked: (string | null)[] = [];
+    const held: { rest: (answer?: object) => void } = { rest: () => undefined };
+    api.routes["GET /practice/demo/problems"] = (url) => {
+      const part = url.searchParams.get("part");
+      asked.push(part);
+      return part === "start" ? { body: START } : new Promise((resolve) => (held.rest = (answer = { body: { problems: ALL } }) => resolve(answer as never)));
+    };
+    return { asked, held };
+  };
+
+  it("shows the first page, the counts and the topics from the start, and asks for the rest after it", async () => {
+    const { asked, held } = inPieces();
+    at("/practice");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("link", { name: /Pair with target sum/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum?order=course`);
+    expect(asked).toEqual(["start", "code"]);
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(51);
+    expect(screen.getByRole("searchbox", { name: en(PB.search) })).toHaveAttribute("placeholder", "Search 64 problems");
+    expect(screen.getByText("63 of 63 problems")).toBeInTheDocument();
+    const topics = within(screen.getByRole("group", { name: TT.topics }));
+    expect(topics.getByRole("button", { name: /Arrays/ })).toHaveTextContent("62");
+    expect(topics.getByRole("button", { name: "1 more" })).toBeInTheDocument();
+    // Nothing is picked at random, or said of where the learner is, from a part.
+    expect(screen.getByRole("button", { name: en(PB.random) })).toBeDisabled();
+    expect(await violations(container)).toEqual([]);
+
+    await act(async () => held.rest());
+    await waitFor(() => expect(screen.getByRole("button", { name: en(PB.random) })).toBeEnabled());
+    expect(screen.getByText("63 of 63 problems")).toBeInTheDocument();
+    expect(asked).toEqual(["start", "code"]);
+  });
+
+  it("a search typed, a filter or a later page waits for the rest and then says what it finds; no \"none\" before", async () => {
+    const { held } = inPieces();
+    at("/practice");
+    renderLearn();
+    const search = await screen.findByRole("searchbox", { name: en(PB.search) });
+    await userEvent.type(search, "set 60");
+    expect(screen.queryByText(en(PB.noMatch))).toBeNull();
+    expect(screen.queryByRole("table")).toBeNull();
+    await act(async () => held.rest());
+    // What was typed stays, with the page.
+    expect(await screen.findByRole("link", { name: /Practice set 60/ })).toBeInTheDocument();
+    expect(search).toHaveValue("set 60");
+    expect(screen.getByText("1 of 63 problems")).toBeInTheDocument();
+  });
+
+  it("the second page is there with the rest", async () => {
+    const { held } = inPieces();
+    at("/practice");
+    renderLearn();
+    await screen.findByRole("link", { name: /Pair with target sum/ });
+    await userEvent.click(screen.getByRole("button", { name: /Next/ }));
+    expect(screen.queryByRole("table")).toBeNull();
+    await act(async () => held.rest());
+    expect(within(await screen.findByRole("table")).getAllByRole("row")).toHaveLength(14);
+  });
+
+  it("keeps the first page when the rest cannot come, and offers it again where it is needed", async () => {
+    const { asked, held } = inPieces();
+    at("/practice");
+    renderLearn();
+    await screen.findByRole("link", { name: /Pair with target sum/ });
+    await act(async () => held.rest({ status: 500, body: { error: "internal", message: "boom" } }));
+    expect(screen.getByRole("link", { name: /Pair with target sum/ })).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("searchbox", { name: en(PB.search) }), "loose");
+    await userEvent.click(await screen.findByRole("button", { name: /Try again/ }));
+    await waitFor(() => expect(asked).toEqual(["start", "code", "code"]));
+    await act(async () => held.rest());
+    expect(await screen.findByText("0 of 63 problems")).toBeInTheDocument();
+  });
+
+  it("asks for the whole at once when the start cannot come; SQL Problems asks for its own alone", async () => {
+    const asked: (string | null)[] = [];
+    api.routes["GET /practice/demo/problems"] = (url) => {
+      const part = url.searchParams.get("part");
+      asked.push(part);
+      return part === "start" ? { status: 500, body: { error: "internal", message: "boom" } } : { body: { problems: part === "sql" ? [problem("q", "A query", { languages: ["sql"] })] : ALL } };
+    };
+    at("/practice");
+    const first = renderLearn();
+    expect(await screen.findByRole("link", { name: /Pair with target sum/ })).toBeInTheDocument();
+    expect(asked).toEqual(["start", "code"]);
+    first.unmount();
+    at("/sql");
+    renderLearn();
+    expect(await screen.findByRole("link", { name: /A query/ })).toBeInTheDocument();
+    expect(asked.slice(2)).toEqual(["sql"]);
   });
 });
 

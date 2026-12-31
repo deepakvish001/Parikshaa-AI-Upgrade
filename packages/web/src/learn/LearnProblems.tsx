@@ -1,9 +1,9 @@
 import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { Empty, Seg, Skel } from "@parikshaa/brand/kit";
-import { DEFAULT_PATTERNS, FAMILY_SCREEN, familyOf, patternsOfTags, readableTags, tagSlug, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
-import { sqlTopicOf, topicsToRead } from "@parikshaa/core/topics";
-import type { CompanyCard, CoursePart, Difficulty, ProblemList, ProblemSummary, Standing, TrackSummary } from "../practice/client.ts";
+import { DEFAULT_PATTERNS, FAMILY_SCREEN, familyOf, patternsOfTags, tagSlug, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
+import { sqlTopicOf, topicNames, topicsOf } from "@parikshaa/core/topics";
+import type { CompanyCard, CoursePart, Difficulty, ListStart, ProblemList, ProblemSet, ProblemSummary, Standing, TrackSummary } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblemSet, useTracks, waitingForNetwork } from "./data.tsx";
 import { continueAt, coursePath, courseProblems, type CourseProblem } from "./course-order.ts";
@@ -35,6 +35,9 @@ import "./learn-problems.css";
  * Search by title; filter by topic, language, level, standing (signed in), pattern and company; sort by acceptance. The
  * view and the filters are in the address (`?view=&topic=&company=&pattern=&level=&lang=`), so a link (the dashboard's
  * topics, search's results) opens the page filtered, and back and forward move through them. 10, 25 or 50 to a page.
+ *
+ * The page works all of that out from the whole list. Until that is here it stands on the list's start (`usePageProblems`):
+ * the first pages, the counts and the topics are there; a search, a filter or a later page waits for the rest.
  *
  * In the course's order a strip has its stages, each as wide as its problems: press one and the list goes there; the last
  * piece is the problems outside the course.
@@ -333,9 +336,29 @@ export function withPatterns(all: readonly ProblemSummary[], patterns: readonly 
 const NO_PARTS: readonly CoursePart[] = [];
 const NO_TRACKS: readonly TrackSummary[] = [];
 
+/**
+ * The page's problems. DSA's list is thousands long, 300 KB on the way: its start (the first page of it and the totals,
+ * 3 KB) is asked for first and drawn, and the rest after it, so a phone on a slow line has problems to open while that
+ * comes. `start` is there while only the start is; `failed`, when the rest could not be read.
+ */
+function usePageProblems(page: ProblemsPage) {
+  const dsa = page === "dsa";
+  const [go, setGo] = useState(false);
+  const whole = useProblemSet(FAMILY[page], !dsa || go, dsa ? "code" : page === "sql" ? "sql" : undefined);
+  const start = useProblemSet("dsa", dsa && whole.data === undefined, "start");
+  // The rest goes once the start is in, or cannot come; at once when the list was read before. An API from before the
+  // pieces answers with the whole list, and no totals: there is no rest.
+  const settled = whole.data !== undefined || start.data?.start !== undefined || start.isError || start.fetchStatus === "paused";
+  useEffect(() => {
+    if (settled) setGo(true);
+  }, [settled]);
+  if (whole.data !== undefined || start.data === undefined) return { problems: whole, start: undefined, failed: null };
+  return { problems: start, start: start.data.start, failed: whole.isError ? whole : null };
+}
+
 export function Problems({ page = "dsa" }: { readonly page?: ProblemsPage }) {
   const { textLang } = useTextLang();
-  const problems = useProblemSet(FAMILY[page]);
+  const { problems, start, failed } = usePageProblems(page);
   const tracks = useTracks(page === "dsa").data;
   // The same list while the answer is the same: the page works out its topics, companies and sections from it once.
   const listed = useMemo(() => (problems.data === undefined ? [] : page === "sql" ? problems.data.problems.filter(isSqlProblem) : page === "fde" || page === "lld" || page === "hld" ? problems.data.problems : problemsOnly(problems.data.problems)), [problems.data, page]);
@@ -364,7 +387,7 @@ export function Problems({ page = "dsa" }: { readonly page?: ProblemsPage }) {
   }
   // The language the list on show was read in: while a switch waits for the other, still the one it came in.
   const listIn = shownIn(textLang, problems.isPlaceholderData);
-  return <Bank all={listed} parts={page === "ml" || page === "web" || page === "fde" || page === "lld" || page === "hld" ? problems.data.parts : NO_PARTS} listIn={listIn} tracks={page === "dsa" ? sheets : NO_TRACKS} page={page} />;
+  return <Bank all={listed} start={start} failed={failed} parts={page === "ml" || page === "web" || page === "fde" || page === "lld" || page === "hld" ? problems.data.parts : NO_PARTS} listIn={listIn} tracks={page === "dsa" ? sheets : NO_TRACKS} page={page} />;
 }
 
 /** Whether a problem's tag is the `?topic=`: the tag itself, or its slug (the dashboard's popular topics link by slug, and count the tag). A topic's name is another thing: `Math` has more problems than the tag `math`. */
@@ -458,32 +481,8 @@ export function stagesOf(course: readonly CourseProblem[]): readonly CourseStage
   return out;
 }
 
-/** Names in the reader's order, as `localeCompare` puts them (one collator: a bank has thousands of topics). */
+/** Names in the reader's order, as `localeCompare` puts them (one collator: a bank has many companies). */
 const byName = new Intl.Collator().compare;
-
-/** What a problem is about, as a learner reads it: its topics by name, else its tags without those that name none. */
-export const topicNames = (p: Pick<ProblemSummary, "patterns" | "tags" | "languages"> & { readonly slug?: string }): readonly string[] => {
-  const topics = topicsToRead(p, p.patterns);
-  return topics.length > 0 ? topics : readableTags(p.tags);
-};
-
-/**
- * The chips: the topics by name (of a bank without any, its tags), each with how many problems its filter keeps. The ones
- * most problems are about come first; a problem that only carries a chip's name as a tag is counted, as the filter keeps
- * it, and moves no chip up.
- */
-export function topicsOf(all: readonly ProblemSummary[]): readonly (readonly [name: string, problems: number])[] {
-  const tally = (names: (p: ProblemSummary) => readonly string[]) => {
-    const count = new Map<string, number>();
-    for (const p of all) for (const name of new Set(names(p))) count.set(name, (count.get(name) ?? 0) + 1);
-    return count;
-  };
-  let about = tally((p) => topicsToRead(p, p.patterns));
-  if (about.size === 0) about = tally((p) => readableTags(p.tags));
-  // As filterProblems: a tag, its slug, or the topics the row names.
-  const kept = tally((p) => [...topicNames(p), ...p.tags.flatMap((tag) => [tag, tagSlug(tag)])]);
-  return [...about].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])).map(([name]) => [name, kept.get(name)!] as const);
-}
 
 /** Names after the first `n` as "+N more", the rest in its title. */
 function Names({ names, lead = "" }: { readonly names: readonly string[]; readonly lead?: string }) {
@@ -505,7 +504,7 @@ function Names({ names, lead = "" }: { readonly names: readonly string[]; readon
   );
 }
 
-function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: readonly ProblemSummary[]; /** The chapters of ML and Web Problems' path; none on the other pages. */ readonly parts: readonly CoursePart[]; readonly listIn: TextLang; readonly tracks: readonly TrackSummary[]; readonly page: ProblemsPage }) {
+function Bank({ all: served, start, failed, parts, listIn, tracks, page }: { readonly all: readonly ProblemSummary[]; /** What the whole list comes to, while `all` is only its start. */ readonly start: ListStart | undefined; /** The read of the rest, when it failed. */ readonly failed: UseQueryResult<ProblemSet> | null; /** The chapters of ML and Web Problems' path; none on the other pages. */ readonly parts: readonly CoursePart[]; readonly listIn: TextLang; readonly tracks: readonly TrackSummary[]; readonly page: ProblemsPage }) {
   const sql = page === "sql";
   const dsa = page === "dsa";
   const { t, go } = useLearn();
@@ -548,12 +547,12 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
   const chapterOn = stageOn === null || params.chapter === undefined ? null : (stageOn.chapters[params.chapter - 1] ?? null);
   const within = useMemo(() => (stageOn === null ? null : new Set(chapterOn === null ? stageOn.chapters.map((c) => c.index) : [chapterOn.index])), [stageOn, chapterOn]);
   const kept = useCallback((list: readonly ProblemSummary[]) => (within === null ? list : list.filter((p) => p.part !== undefined && within.has(p.part.index))), [within]);
-  const topics = useMemo(() => topicsOf(kept(all)).filter(([, n]) => parts.length === 0 || n >= CHIP_LEAST), [all, kept, parts]);
+  const topics = useMemo(() => (start === undefined ? topicsOf(kept(all)).filter(([, n]) => parts.length === 0 || n >= CHIP_LEAST) : start.topics.map((x) => [x.name, x.problems] as const)), [all, kept, parts, start]);
   // A link names a topic by its tag (`linear-algebra`): of ML and Web Problems that is the chip of the same name.
   const topic = useMemo(() => (asked === null || parts.length === 0 ? asked : (topics.find(([name]) => tagSlug(name) === tagSlug(asked))?.[0] ?? asked)), [asked, parts, topics]);
   const patterns = useMemo(() => [...new Set(all.flatMap((p) => p.patterns))].sort(byName), [all]);
   const companies = useMemo(() => [...new Map(all.flatMap((p) => p.companies).map((c) => [c.slug, c.name])).entries()].sort((a, b) => byName(a[1], b[1])), [all]);
-  const langs = useMemo(() => LANGS.filter(([lang]) => all.some((p) => p.languages?.includes(lang) === true)), [all]);
+  const langs = useMemo(() => LANGS.filter(([lang]) => (start === undefined ? all.some((p) => p.languages?.includes(lang) === true) : start.languages.includes(lang))), [all, start]);
   // The course from 1 to the last, and the rest: two lists of the "All" view (the other views sort every problem).
   const course = useMemo(() => courseProblems(all), [all]);
   const others = useMemo(() => all.filter((p) => p.no === undefined), [all]);
@@ -561,7 +560,8 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
   const inCourse = view === "all" && course.length > 0;
   const inOther = inCourse && within === null && params.list === "other" && others.length > 0;
   const scope = useMemo(() => (inOther ? others : kept(inCourse ? course : all)), [inOther, inCourse, others, course, all, kept]);
-  const goOn = useMemo(() => continueAt(course), [course]);
+  // Where a learner is on the way is told by the whole of it.
+  const goOn = useMemo(() => (start !== undefined && signedIn ? null : continueAt(course)), [course, start, signedIn]);
   const filters = useMemo<Filters>(() => ({ text, level, status, topic, pattern, company, lang }), [text, level, status, topic, pattern, company, lang]);
   const shown = useMemo(() => filterProblems(scope, filters), [scope, filters]);
   // What the same filters keep in the list that is not on show: said, so that a search never seems to miss a problem.
@@ -583,9 +583,14 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
   const grouped = useMemo(() => (view === "company" || view === "pattern" ? groupProblems(shown, view) : null), [shown, view]);
   const sorted = view === "all" && sort !== "order";
   const rows = useMemo(() => (view === "asked" ? mostAsked(shown) : view === "all" && sort !== "order" ? byAcceptance(shown, sort) : shown), [shown, view, sort]);
-  const total = grouped === null ? rows.length : grouped.groups.length;
+  // Only the start of the list is here: enough for its first pages, not to look through.
+  const partly = start !== undefined && (filtered || view !== "all" || sorted || params.list === "other");
+  const inAll = start?.total ?? all.length;
+  const inScope = start === undefined ? scope.length : start.numbered > 0 ? start.numbered : start.total;
+  const total = partly ? 0 : start !== undefined ? inScope : grouped === null ? rows.length : grouped.groups.length;
   const at = Math.min(at0, Math.max(1, Math.ceil(total / size)) - 1);
   const listed = useMemo(() => rows.slice(at * size, at * size + size), [rows, at, size]);
+  const coming = partly || (start !== undefined && Math.min(total, (at + 1) * size) > rows.length);
   const groups = useMemo(() => grouped?.groups.slice(at * size, at * size + size) ?? [], [grouped, at, size]);
 
   // A page or a stage from the strip: the list goes on from its top, or from that stage's heading.
@@ -701,7 +706,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
           <h2 className="ln-sr" id={`${id}-bank`}>
             {t(PB.problems)}
           </h2>
-          <TopicTiles topics={topics} on={topic} choose={chooseTopic} />
+          <TopicTiles topics={topics} all={start?.allTopics} on={topic} choose={chooseTopic} />
           {sql || langs.length < 2 ? null : (
             <div className="pk-pills" role="group" aria-label={PV.lang}>
               <button type="button" className="pk-pill" aria-pressed={lang === undefined} onClick={() => update({ lang: undefined })}>
@@ -718,7 +723,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
           <div className="pk-bar" role="search">
             <Finder
               label={t(PB.search)}
-              placeholder={within !== null && scope.length === 0 ? t(PB.search) : fill(t(PB.searchIn), { n: count(within === null ? all.length : scope.length) })}
+              placeholder={within !== null && scope.length === 0 ? t(PB.search) : fill(t(PB.searchIn), { n: count(within === null ? inAll : inScope) })}
               value={text}
               onChange={(next) => {
                 setText(next);
@@ -776,9 +781,10 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
                 {more ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
               </button>
             )}
-            {unsolved.length === 0 ? null : (
+            {start === undefined && unsolved.length === 0 ? null : (
               <button
                 type="button"
+                disabled={start !== undefined}
                 className="ln-icon-btn pc-arrow"
                 aria-label={t(PB.random)}
                 title={t(PB.random)}
@@ -798,26 +804,28 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
                 {patterns.length === 0 ? null : <Choose label={t(PB.pattern)} value={pattern} none="" onChange={(next) => update({ pattern: next })} options={[["", t(PB.pattern)], ...patterns.map((name) => [name, name] as const)]} />}
                 {companies.length === 0 ? null : <Choose label={t(PB.company)} value={company} none="" onChange={(next) => update({ company: next })} options={[["", t(PB.company)], ...companies]} />}
               </div>
-              {strip ? <StageStrip stages={stages} others={others.length} here={inOther ? "other" : here} choose={toStage} other={() => update({ list: "other" })} /> : null}
+              {strip && start === undefined ? <StageStrip stages={stages} others={others.length} here={inOther ? "other" : here} choose={toStage} other={() => update({ list: "other" })} /> : null}
               {panelOn ? <CompanyPanel chosen={company} choose={(slug) => update({ company: slug === company ? "" : slug, view: view === "company" ? "all" : view })} /> : null}
             </div>
           )}
           {/* Said to a reader always; on the page once a filter makes it news (the pages' line has the rest). */}
           <div className={filtered ? "lp-count" : "ln-sr"}>
-            <p role="status">{within !== null && scope.length === 0 ? null : fill(t(PB.count), { shown: shown.length, n: scope.length })}</p>
+            <p role="status">{coming || (within !== null && scope.length === 0) ? null : fill(t(PB.count), { shown: start === undefined ? shown.length : inScope, n: inScope })}</p>
             {filtered ? (
               <button type="button" className="ln-btn ln-btn-sm" onClick={clear}>
                 {t(PB.clear)}
               </button>
             ) : null}
-            {filtered && elsewhere > 0 ? (
+            {filtered && !partly && elsewhere > 0 ? (
               <button type="button" className="ln-btn ln-btn-sm" onClick={() => update({ list: inOther ? undefined : "other" })}>
                 {fill(PV.elsewhere, { n: elsewhere, list: inOther ? PV.courseShort : PV.otherShort })}
               </button>
             ) : null}
           </div>
           <div ref={list} className="lp-list">
-            {shown.length === 0 ? (
+            {coming ? (
+              failed === null ? <Loading shape="list" /> : <Failed error={failed.error} onRetry={() => void failed.refetch()} retrying={failed.isFetching} />
+            ) : shown.length === 0 ? (
               <p className="pk-none">{t(within !== null && scope.length === 0 ? PB.unwritten : PB.noMatch)}</p>
             ) : grouped !== null ? (
               <Groups groups={groups} without={grouped.without} by={view as "company" | "pattern"} listIn={listIn} levels={levels} first={at === 0} />
@@ -841,7 +849,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
               />
             </Pager>
           ) : null}
-          {signedIn && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok lp-all">{t(PB.allSolved)}</p> : null}
+          {signedIn && start === undefined && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok lp-all">{t(PB.allSolved)}</p> : null}
         </section>
         <aside className="vk-stack lp-side" aria-label={PV.beside}>
           {dsa ? <PrepBox config={config} /> : null}
@@ -853,7 +861,7 @@ function Bank({ all: served, parts, listIn, tracks, page }: { readonly all: read
               </ScreenLink>
             )}
           </ProgressBox>
-          <LatelyBox config={config} of={all} />
+          {start === undefined ? <LatelyBox config={config} of={all} /> : null}
           {dsa ? <PotdBox config={config} /> : null}
         </aside>
       </div>
