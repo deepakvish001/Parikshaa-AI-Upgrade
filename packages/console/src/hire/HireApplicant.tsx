@@ -1,12 +1,12 @@
 import { Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FileSignature, Undo2 } from "lucide-react";
+import { ArrowRight, CalendarPlus, FileSignature, Undo2 } from "lucide-react";
 import { Menu } from "@parikshaa/brand/ui";
 import { hasTab, TABS } from "./applicant-tabs.ts";
 import type { Application, Job } from "./hire-api.ts";
 import { Btn, BtnTo, day, Face, Loading, plural, Read, Tag, To, useAct, useHire, useShown } from "./hire-kit.tsx";
-import type { HireRoute } from "./hire-nav.ts";
-import { integrityTag, REJECT_REASON, sourceName, standing, waitsForTeam, within } from "./hire-words.ts";
+import type { ApplicantTab, HireRoute } from "./hire-nav.ts";
+import { integrityTag, REJECT_REASON, sourceName, standing, waitsForTeam, waitsToBeArranged, within } from "./hire-words.ts";
 import { waitsForPerson } from "./mark-tests.tsx";
 import { DoingDialog, optionIcon, useOptions, type Doing } from "./pipeline-actions.tsx";
 import "./jobs.css";
@@ -62,7 +62,7 @@ function Applicant({ a, job, at }: { a: Application; job: Job; at: Extract<HireR
           <span className="visually-hidden">Integrity: </span>
           {level}
         </Tag>
-        <Next a={a} job={job} />
+        <Next a={a} job={job} tab={tab.id} />
       </header>
       <div className="hr-tabs" ref={row} role="group" aria-label={`About ${a.name}`}>
         {shown.map((t) => (
@@ -80,7 +80,7 @@ function Applicant({ a, job, at }: { a: Application; job: Job; at: Extract<HireR
 }
 
 /** What can be done with them now: the next step first. */
-function Next({ a, job }: { a: Application; job: Job }) {
+function Next({ a, job, tab }: { a: Application; job: Job; tab: ApplicantTab }) {
   const { api, can } = useHire();
   const [doing, setDoing] = useState<Doing | null>(null);
   const optionsFor = useOptions(job.rounds);
@@ -108,6 +108,8 @@ function Next({ a, job }: { a: Application; job: Job }) {
   const options = optionsFor([{ ...person, state: result?.status, active: true, unmarked: a.results.some(waitsForPerson) }]);
   const first = options.find((o) => (o.doing.do === "send_test" || o.doing.do === "send_ai") && (result === null || result.status === "pending" || result.status === "expired"));
   const others = options.filter((o) => o !== first);
+  // Nor is an interview with people jumped over by the button beside it: arranging it comes first, and moving on without it is asked for by name.
+  const toArrange = waitsToBeArranged({ status: a.status, current: result }, round?.kind);
   return (
     <div className="hr-row hr-wrap hr-next">
       {ours ? null : (
@@ -127,6 +129,13 @@ function Next({ a, job }: { a: Application; job: Job }) {
             {ours ? "Make an offer" : "See the offer"}
           </BtnTo>
         ) : null
+      ) : toArrange ? (
+        // On that tab its own buttons are in view.
+        tab === "live" ? null : (
+          <BtnTo kind="main" icon={CalendarPlus} to={{ page: "applicant", jobId: job.id, applicationId: a.id, tab: "live" }}>
+            Arrange the {within(round!.title)}
+          </BtnTo>
+        )
       ) : ours && first === undefined && after !== undefined ? (
         <Btn kind="main" icon={ArrowRight} onClick={() => setDoing({ do: "move", people: [person], to: "next" })}>
           Move to {within(after.title)}
@@ -139,6 +148,7 @@ function Next({ a, job }: { a: Application; job: Job }) {
             const Icon = optionIcon(o.kind);
             return { label: o.label, icon: <Icon />, onSelect: () => setDoing(o.doing) };
           }),
+          ...(toArrange && after !== undefined ? [{ label: `Move to ${within(after.title)} without it`, icon: <ArrowRight />, onSelect: () => setDoing({ do: "move", people: [person], to: "next" }) }] : []),
           { label: "Move to a round…", icon: <ArrowRight />, onSelect: () => setDoing({ do: "move", people: [person] }) },
         ]}
       />

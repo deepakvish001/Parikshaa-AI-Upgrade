@@ -95,6 +95,10 @@ saare factor lagao ki final bachcha achha hi ho." Learn (user platform), college
 3. [#230](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/230): company settings, careers pata, company ko likhna, company ka sawaal, AI interview ke marks
    insaan ki haan se, pahunch aur mitaane ke tests. 29 Dec ko merge hui, staging par hai (`7c52447f80`). Migrations 0164 tak.
 
+**31 Dec 2026, staging par owner ke saath poori bharti:** asli mail, asli AI aur super admin chal rahe hain. Ho chuka: job banana, company verify, apply, AI ka
+resume padhna, AI interview (sirf ek chhota jawab). Baaki: live interview (LiveKit), final check, offer, joining. Isme mili kami: interview book hue bina "Move to
+final check" bada button tha; theek (tracker row 215).
+
 **Uske baad jo bacha hai wo code nahi, jaanch hai:** staging par ek poori bharti asli mail, asli AI aur asli LiveKit ke saath; asli phone; asli Safe Exam
 Browser; ~30 resume par AI ka naap; owner ka 144 sawaal padhna. Owner ke hisse [PREP-TRACKER.md](PREP-TRACKER.md) ke "Ruka hua kaam" me. Production
 sirf owner ke alag, saaf order par. **Neeche ka text purana hai, sandarbh ke liye.**
