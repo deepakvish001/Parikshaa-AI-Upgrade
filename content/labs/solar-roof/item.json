@@ -1,0 +1,701 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-solar-roof",
+  "version": 1,
+  "title": "Solar roof",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "numpy",
+      "least-squares",
+      "regression",
+      "residuals",
+      "holdout"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "numpy",
+  "track": "numpy-models",
+  "skill": "Fit a line and more",
+  "minutes": 60,
+  "summary": "Six years of a hostel's solar panels. Fit a line with NumPy, find where it is wrong, and work out how often to wash the panels.",
+  "learn": [
+    "Fit a line on many columns with np.linalg.lstsq",
+    "Read residuals to see what a line misses",
+    "Compare two models on days that neither has seen"
+  ],
+  "data": [
+    {
+      "file": "days.csv",
+      "rows": 2192,
+      "columns": [
+        {
+          "name": "date",
+          "what": "The day"
+        },
+        {
+          "name": "units",
+          "what": "Units of electricity the roof made (1 unit is 1 kWh). Some days are empty, some are 0"
+        },
+        {
+          "name": "sun",
+          "what": "Hours of sunshine"
+        },
+        {
+          "name": "temp",
+          "what": "Heat in the afternoon, in °C"
+        },
+        {
+          "name": "dust",
+          "what": "Days since the panels were last clean, washed by hand or by heavy rain"
+        }
+      ],
+      "note": "Made for this lab. The hostel, its roof and its weather are not real.",
+      "content": {
+        "$file": "days.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "look",
+      "title": "Six years on a roof",
+      "line": "Each evening somebody at the hostel notes what the panels made that day. Three things may matter: sunshine, heat and dust.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\ndays = pd.read_csv(\"days.csv\")\ndays.head()",
+          "first": true
+        },
+        {
+          "id": "sizes",
+          "source": "days.describe()",
+          "first": true
+        },
+        {
+          "activity": "good"
+        },
+        {
+          "id": "arrays",
+          "source": "units = good[\"units\"].to_numpy()\nsun = good[\"sun\"].to_numpy()\ntemp = good[\"temp\"].to_numpy()\ndust = good[\"dust\"].to_numpy()"
+        },
+        {
+          "id": "sun-chart",
+          "source": "good.plot(kind=\"scatter\", x=\"sun\", y=\"units\", s=6, title=\"Units made, by hours of sunshine\")"
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "title": "Fit a line on all three",
+      "line": "The plan: units = a + b × sun + c × temp + d × dust. NumPy finds the four numbers that miss the least.",
+      "cells": [
+        {
+          "activity": "design"
+        },
+        {
+          "activity": "coef"
+        },
+        {
+          "id": "alone",
+          "source": "# how closely each column follows a straight line with units, on its own:\n# 1 up together, -1 one up and one down, 0 no straight line\ngood[[\"units\", \"sun\", \"temp\", \"dust\"]].corr()[\"units\"].round(2)"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Where is the line wrong?",
+      "line": "Every fit gives an answer, also a poor one. What is left over tells you which it is.",
+      "cells": [
+        {
+          "activity": "left"
+        },
+        {
+          "id": "left-chart",
+          "source": "pd.DataFrame({\"sun\": sun, \"left\": left}).plot(kind=\"scatter\", x=\"sun\", y=\"left\", s=6, title=\"What the line missed, by hours of sunshine\")"
+        },
+        {
+          "activity": "bend"
+        },
+        {
+          "activity": "held-out"
+        }
+      ]
+    },
+    {
+      "id": "wash",
+      "title": "When to wash the panels",
+      "line": "One wash costs 600 rupees. A unit the roof does not make has to be bought for 8 rupees.",
+      "cells": [
+        {
+          "id": "prices",
+          "source": "wash = 600\nprice = 8\nevery = np.arange(1, 61)      # wash every 1 day, every 2 days, ... every 60 days"
+        },
+        {
+          "activity": "per-day"
+        },
+        {
+          "id": "cost-chart",
+          "source": "pd.Series(per_day, index=every).plot(ylim=(0, 200), title=\"Rupees a day, if washed every so many days\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "good",
+      "kind": "variable",
+      "part": "look",
+      "title": "Days that count",
+      "ask": "On some days `units` is empty: nobody noted it. On some it is 0: the supply was off, and the panels were cut from the line. Keep only the days on which the roof really made something. Name the table `good`.",
+      "name": "good",
+      "starter": "",
+      "solution": "good = days[days[\"units\"] > 0]",
+      "wrong": [
+        {
+          "id": "zeros-stay",
+          "why": "The empty days are gone, but the days of 0 units are still there and would pull the line down",
+          "source": "good = days.dropna()",
+          "caught": "shown"
+        },
+        {
+          "id": "empty-stay",
+          "why": "An empty value is not equal to 0, so != keeps the empty days",
+          "source": "good = days[days[\"units\"] != 0]",
+          "caught": "shown"
+        },
+        {
+          "id": "a-cut-off",
+          "why": "A cut-off read from this table: a very dark day on another roof can make less than 10 units",
+          "source": "good = days[days[\"units\"] >= 10]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "You need rows, picked by one column.",
+        "What is true of a good day, and not of a 0, and not of an empty one?",
+        "Try `np.nan > 0` in a cell of your own: it is False."
+      ],
+      "explain": "23 days are empty and 16 are 0, so 2,153 of 2,192 stay. `> 0` drops both kinds at once, because no comparison with an empty value is true, except `!=`. The zeros tell of the supply line, not of the sun.",
+      "order": "any"
+    },
+    {
+      "id": "design",
+      "kind": "variable",
+      "part": "fit",
+      "title": "The table for the fit",
+      "ask": "The four numbers a, b, c and d each need a column, and a needs a column of ones. Make the 2-D NumPy array `x_line` with a row for each row of `good` and four columns, in this order: ones, `sun`, `temp`, `dust`.",
+      "name": "x_line",
+      "starter": "",
+      "solution": "x_line = np.column_stack([np.ones(len(good)), sun, temp, dust])",
+      "wrong": [
+        {
+          "id": "no-ones",
+          "why": "Without the ones the line must give 0 units at 0 sun, 0 heat and 0 dust: it has no start of its own",
+          "source": "x_line = np.column_stack([sun, temp, dust])",
+          "caught": "shown"
+        },
+        {
+          "id": "lying-down",
+          "why": "Four rows and 2,153 columns: np.array puts the lists one under the other",
+          "source": "x_line = np.array([np.ones(len(good)), sun, temp, dust])",
+          "caught": "shown"
+        },
+        {
+          "id": "rows-by-hand",
+          "why": "The number of rows typed by hand: another roof has another number of days",
+          "source": "x_line = np.column_stack([np.ones(2153), sun, temp, dust])",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The arrays `sun`, `temp` and `dust` are ready in the cell above. One more is missing: the ones.",
+        "`np.ones(n)` makes n ones. How many do you need?",
+        "`np.column_stack([...])` stands arrays side by side as columns. Look at `x_line.shape` after it."
+      ],
+      "explain": "`x_line` has 2,153 rows and 4 columns, and is called a design matrix. In each row, 1 × a + sun × b + temp × c + dust × d is what the line says for that day. The ones let the line start from a height that is not 0."
+    },
+    {
+      "id": "coef",
+      "kind": "variable",
+      "part": "fit",
+      "title": "Find the four numbers",
+      "ask": "Use `np.linalg.lstsq` with `rcond=None` to fit `units` on `x_line`. It gives back four things: keep only the first, the coefficients. Name the 1-D array `coef`. Do not round.",
+      "name": "coef",
+      "starter": "",
+      "solution": "coef = np.linalg.lstsq(x_line, units, rcond=None)[0]",
+      "wrong": [
+        {
+          "id": "all-four-things",
+          "why": "The whole answer of lstsq: the coefficients, the leftover, the rank and more, in one tuple",
+          "source": "coef = np.linalg.lstsq(x_line, units, rcond=None)",
+          "caught": "shown"
+        },
+        {
+          "id": "solve",
+          "why": "np.linalg.solve wants as many rows as columns, and no line goes through 2,153 days exactly",
+          "source": "coef = np.linalg.solve(x_line, units)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-leftover",
+          "why": "The second thing is the sum of the squared misses, not the coefficients",
+          "source": "coef = np.linalg.lstsq(x_line, units, rcond=None)[1]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Least squares: of all lines, the one whose squared misses add up to the least.",
+        "`np.linalg.lstsq(A, b, rcond=None)`: A is the table with the columns, b is what you want to get.",
+        "The answer is a tuple. `[0]` takes its first part."
+      ],
+      "explain": "units = 57.68 + 7.42 × sun − 0.84 × temp − 0.40 × dust. An hour more of sun gives about 7.4 units, if heat and dust stay the same. Each day of dust costs 0.4 units. That is what a coefficient says: the change for one step of its own column, with the others held still.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "heat",
+      "kind": "choice",
+      "part": "fit",
+      "title": "Does heat help?",
+      "ask": "Run the cell under `coef`. On its own, `temp` goes up together with `units`. Now look at the sign of its number in `coef`. Which reading is right?",
+      "options": [
+        "The fit is wrong: the two must have the same sign",
+        "Heat helps the panels, but only on some days",
+        "Hot days are often sunny days. Between days with the same sunshine and dust, the hotter one makes less on average",
+        "The table has too few days to say anything about heat"
+      ],
+      "correct": 2,
+      "nudge": "What else is usually true of a hot day? Look at how `sun` and `temp` go together.",
+      "hints": [
+        "One of the two numbers looks at `temp` alone. The other also knows the sunshine.",
+        "`np.corrcoef(sun, temp)` shows how the two go together.",
+        "Think of two days with the same sunshine, one at 30 degrees and one at 40."
+      ],
+      "explain": "`temp` alone gets the praise for the sunshine that comes with it: 0.49. With `sun` in the fit, heat has to speak for itself, and it costs 0.84 units for each degree. Real panels do work worse when hot. Dust is hidden in the same way: alone 0.07, which looks harmless, but −0.40 in `coef`, because dry and dusty weeks are sunny."
+    },
+    {
+      "id": "left",
+      "kind": "variable",
+      "part": "check",
+      "title": "What is left over",
+      "ask": "For each day of `good`, take what the roof made minus what the line says. Name this 1-D array `left`. These numbers are called residuals. It has one number for each row of `good`. Do not round.",
+      "name": "left",
+      "starter": "",
+      "solution": "left = units - x_line @ coef",
+      "wrong": [
+        {
+          "id": "turned-round",
+          "why": "The line minus the roof: every sign is turned round",
+          "source": "left = x_line @ coef - units",
+          "caught": "shown"
+        },
+        {
+          "id": "what-the-line-says",
+          "why": "What the line says, not what it missed",
+          "source": "left = x_line @ coef",
+          "caught": "shown"
+        },
+        {
+          "id": "without-sign",
+          "why": "The size of each miss, but not whether the roof made more or less",
+          "source": "left = np.abs(units - x_line @ coef)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First you need what the line says for each day.",
+        "Each row of `x_line`, times the four numbers, added up. NumPy has a sign for this: `@`.",
+        "`x_line @ coef` gives one number for each day. Put it on the right side of the minus."
+      ],
+      "explain": "`x_line @ coef` works out the line for all 2,153 days at once. A `left` of 5 means that the roof made 5 units more than the line said. Their average is always 0 when there is a column of ones, so the average cannot tell you how good the fit is.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "typical",
+      "kind": "number",
+      "part": "check",
+      "title": "How far off, as a rule?",
+      "ask": "Square every number in `left`, take the mean, then the square root. This is the RMSE, the size of a usual miss, in units. How much is it, to two places?",
+      "answer": 7.1,
+      "tolerance": 0.02,
+      "solution": "np.sqrt((left ** 2).mean())",
+      "nudge": "Work from the inside out: square first, then the mean, and the root last.",
+      "hints": [
+        "RMSE is short for root mean squared error. Read the name backwards and you have the steps.",
+        "`left ** 2` squares each number.",
+        "`np.sqrt` goes round everything, after the mean."
+      ],
+      "explain": "The line is off by about 7.1 units on a usual day, and a usual day makes about 76. Squaring makes every miss positive and counts a large one more. Is 7.1 good? You can only say so beside another model."
+    },
+    {
+      "id": "shape",
+      "kind": "choice",
+      "part": "check",
+      "title": "A shape in the leftovers",
+      "ask": "Run the chart of `left` against `sun`. A good fit leaves an even cloud round 0. What do most of the points do here?",
+      "options": [
+        "They lie evenly round 0 all along",
+        "Above 0 at both ends, below 0 in the middle",
+        "They climb steadily from left to right",
+        "Below 0 at both ends, above 0 in the middle"
+      ],
+      "correct": 3,
+      "solution": "ends = left[(sun < 2) | (sun > 10)].mean()\nmiddle = left[(sun > 4) & (sun < 8)].mean()\n\"Below 0 at both ends\" if ends < 0 < middle else \"no\"",
+      "gives": "Below 0 at both ends",
+      "nudge": "Look at the days under 2 hours, then at those from 4 to 8, then at those over 10. Is most of the cloud over 0 or under it?",
+      "hints": [
+        "Follow the cloud with your eye from left to right.",
+        "Is the middle of the cloud over 0 or under it at 1 hour of sun? At 6? At 11?",
+        "You can check without the chart: `left[sun > 10].mean()` is the average leftover of the brightest days."
+      ],
+      "explain": "Under 2 hours of sun the line says about 16 units too much, from 4 to 8 hours nearly 4 too little, and over 10 hours about 10 too much. The truth bends and a straight line cannot. The tenth hour of sun, low in the sky, gives less than the first bright one."
+    },
+    {
+      "id": "bend",
+      "kind": "variable",
+      "part": "check",
+      "title": "Let the line bend",
+      "ask": "Add a fifth column to `x_line`, after the other four: the square of `sun`. Fit `units` again. Name the 1-D array of five coefficients `coef_bend`. Do not round.",
+      "name": "coef_bend",
+      "starter": "",
+      "solution": "coef_bend = np.linalg.lstsq(np.column_stack([x_line, sun ** 2]), units, rcond=None)[0]",
+      "wrong": [
+        {
+          "id": "sun-replaced",
+          "why": "The square put in the place of sun: the line then has no straight part",
+          "source": "coef_bend = np.linalg.lstsq(np.column_stack([np.ones(len(good)), sun ** 2, temp, dust]), units, rcond=None)[0]",
+          "caught": "shown"
+        },
+        {
+          "id": "two-times",
+          "why": "sun times 2 is no new shape: the fit only shares the same slope between two columns",
+          "source": "coef_bend = np.linalg.lstsq(np.column_stack([x_line, sun * 2]), units, rcond=None)[0]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-units-squared",
+          "why": "The units were squared, not the sunshine",
+          "source": "coef_bend = np.linalg.lstsq(np.column_stack([x_line, sun]), units ** 2, rcond=None)[0]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Nothing new is needed: one more column, and the same fit as before.",
+        "`sun ** 2` is the new column. `np.column_stack` can also take a 2-D array and one more column.",
+        "The order is `x_line` first, then the square. Then `lstsq`, and its first part."
+      ],
+      "explain": "The new number is −0.80: every further hour of sun adds less than the one before. The usual miss falls from 7.10 to 4.34 units. Heat now costs 0.56 for a degree, not 0.84: the straight line had put a part of the bend on heat. It is still called a linear fit, since each column is only multiplied and added.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "held-out",
+      "kind": "variable",
+      "part": "check",
+      "title": "An honest test",
+      "ask": "A model with one more column never fits its own days worse, and nearly always better, even when the column is useless. So hold back the last 56 rows of `good`. Fit the straight model and the one with the square on all the rows before them, then find the RMSE of each on those 56 rows. Name the 1-D array `missed`, with two numbers: straight first, then with the square. Do not round.",
+      "name": "missed",
+      "starter": "",
+      "solution": "x_bend = np.column_stack([x_line, sun ** 2])\nmissed = []\nfor M in [x_line, x_bend]:\n    c = np.linalg.lstsq(M[:-56], units[:-56], rcond=None)[0]\n    miss = units[-56:] - M[-56:] @ c\n    missed.append(np.sqrt((miss ** 2).mean()))\nmissed = np.array(missed)",
+      "wrong": [
+        {
+          "id": "seen-before",
+          "why": "Fitted on all the days: the 56 were already seen, so the test is not honest",
+          "source": "x_bend = np.column_stack([x_line, sun ** 2])\nmissed = []\nfor M in [x_line, x_bend]:\n    c = np.linalg.lstsq(M, units, rcond=None)[0]\n    miss = units[-56:] - M[-56:] @ c\n    missed.append(np.sqrt((miss ** 2).mean()))\nmissed = np.array(missed)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-old-days",
+          "why": "The RMSE of the days they were fitted on, not of the days held back",
+          "source": "x_bend = np.column_stack([x_line, sun ** 2])\nmissed = []\nfor M in [x_line, x_bend]:\n    c = np.linalg.lstsq(M[:-56], units[:-56], rcond=None)[0]\n    miss = units[:-56] - M[:-56] @ c\n    missed.append(np.sqrt((miss ** 2).mean()))\nmissed = np.array(missed)",
+          "caught": "shown"
+        },
+        {
+          "id": "row-by-hand",
+          "why": "The place of the cut typed by hand: in another table the last 56 rows begin elsewhere",
+          "source": "x_bend = np.column_stack([x_line, sun ** 2])\nmissed = []\nfor M in [x_line, x_bend]:\n    c = np.linalg.lstsq(M[:2097], units[:2097], rcond=None)[0]\n    miss = units[2097:] - M[2097:] @ c\n    missed.append(np.sqrt((miss ** 2).mean()))\nmissed = np.array(missed)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "`[:-56]` is everything but the last 56, and `[-56:]` is the last 56. Cut the table and `units` at the same place.",
+        "Fit on the first part only. Then take the misses on the last part, with those coefficients.",
+        "Do it once for `x_line` and once for the table with the square, and put the two RMSE in `np.array([...])`."
+      ],
+      "explain": "On eight weeks that neither had seen, the straight line misses by 5.38 units and the bent one by 4.48. So the bend is real and not a trick of the old days. For numbers that go on in time, hold back the last ones: tomorrow is what you want to be right about.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "per-day",
+      "kind": "variable",
+      "part": "wash",
+      "title": "What dust costs",
+      "ask": "`loss` is what one more day of dust takes, in units: the dust number of `coef_bend`, without its minus. Washed every n days, the roof loses `loss * n * (n - 1) / 2` units between one wash and the next: for n = 3 that is `loss` times 0 + 1 + 2. For each n in `every`, find the rupees per day: one `wash` plus the lost units at `price`, divided by n. Name the 1-D array `per_day`. It has 60 numbers. Do not round.",
+      "name": "per_day",
+      "starter": "",
+      "solution": "loss = -coef_bend[3]\nper_day = (wash + price * loss * every * (every - 1) / 2) / every",
+      "wrong": [
+        {
+          "id": "sign-kept",
+          "why": "The minus was kept: dust then seems to earn money, and it is never time to wash",
+          "source": "loss = coef_bend[3]\nper_day = (wash + price * loss * every * (every - 1) / 2) / every",
+          "caught": "shown"
+        },
+        {
+          "id": "whole-round",
+          "why": "The cost of all the days between two washes, not of one day",
+          "source": "loss = -coef_bend[3]\nper_day = wash + price * loss * every * (every - 1) / 2",
+          "caught": "shown"
+        },
+        {
+          "id": "units-not-rupees",
+          "why": "The lost units were added to rupees without their price",
+          "source": "loss = -coef_bend[3]\nper_day = (wash + loss * every * (every - 1) / 2) / every",
+          "caught": "shown"
+        },
+        {
+          "id": "loss-by-hand",
+          "why": "The loss typed from this roof: another roof gathers dust at its own speed",
+          "source": "loss = 0.418387\nper_day = (wash + price * loss * every * (every - 1) / 2) / every",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Which place in `coef_bend` is dust? The columns were ones, sun, temp, dust, sun squared. Python counts from 0.",
+        "`every` is an array, so the formula can work on all sixty at once. No loop is needed.",
+        "First work out all the days from one wash to the next: the wash, plus the lost units times the price. Then divide by `every`."
+      ],
+      "explain": "The dust is 0 days old after a wash, then 1, up to n − 1, and those numbers add up to n × (n − 1) / 2. Every day costs 600 rupees for washing alone. Every 60 days costs about 109 a day, nearly all of it for units that were never made.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "best",
+      "kind": "number",
+      "part": "wash",
+      "title": "What do you tell the warden?",
+      "ask": "In dry months no rain washes the panels. After how many days should the hostel wash them again, so that a day costs the least? Give a whole number.",
+      "answer": 19,
+      "solution": "every[per_day.argmin()]",
+      "nudge": "Look for the lowest point of `per_day`. Then ask which n it belongs to: the first place is n = 1, not 0.",
+      "hints": [
+        "Run the chart. The line falls, turns, and climbs again.",
+        "`argmin` gives the place of the smallest number, not the number itself.",
+        "Use that place in `every` to read the days."
+      ],
+      "explain": "Every 19 days costs 62 rupees a day. The hostel used to wash about every 40 days, which costs 80. The curve is very flat there: 18, 19 and 20 days cost within about 10 paise a day of each other, so a day more or less does not matter. Tell the warden: about every third week. When rain falls it washes for free, and the count begins again."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Solar chhat",
+      "skill": "Line fit karna, aur aage",
+      "summary": "Hostel ke solar panels ke chhe saal. NumPy se line fit karein, dekhein wo kahan galat hai, aur nikaalein ki panels kitne din me dhone chahiye.",
+      "learn": [
+        "np.linalg.lstsq se kai columns par line fit karna",
+        "Residuals padhkar dekhna ki line se kya chhoot gaya",
+        "Do models ko un dino par milana jo dono ne nahi dekhe"
+      ],
+      "data": [
+        {
+          "file": "days.csv",
+          "note": "Isi lab ke liye banaya gaya. Hostel, uski chhat aur mausam asli nahi.",
+          "columns": [
+            {
+              "name": "date",
+              "what": "Din"
+            },
+            {
+              "name": "units",
+              "what": "Chhat ne kitne unit bijli banayi (1 unit yaani 1 kWh). Kuch din khaali hain, kuch 0"
+            },
+            {
+              "name": "sun",
+              "what": "Dhoop ke ghante"
+            },
+            {
+              "name": "temp",
+              "what": "Dopahar ki garmi, °C me"
+            },
+            {
+              "name": "dust",
+              "what": "Panels ko saaf hue kitne din hue, haath se ya tez baarish se"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "look",
+          "title": "Chhat par chhe saal",
+          "line": "Har shaam hostel me koi likhta hai ki panels ne us din kitna banaya. Teen cheezein asar kar sakti hain: dhoop, garmi aur dhool."
+        },
+        {
+          "id": "fit",
+          "title": "Teeno par ek line",
+          "line": "Yojana: units = a + b × sun + c × temp + d × dust. NumPy wo chaar number dhoondhta hai jinse galti sabse kam ho."
+        },
+        {
+          "id": "check",
+          "title": "Line kahan galat hai?",
+          "line": "Har fit koi na koi jawab deta hai, kamzor fit bhi. Jo bach jaata hai, wahi batata hai ki fit kaisa hai."
+        },
+        {
+          "id": "wash",
+          "title": "Panels kab dhoyein",
+          "line": "Ek dhulai me 600 rupaye lagte hain. Jo unit chhat nahi banati, use 8 rupaye me khareedna padta hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "good",
+          "title": "Kaam ke din",
+          "ask": "Kuch dino par `units` khaali hai: kisi ne likha nahi. Kuch par 0 hai: supply band thi, aur panels line se kate hue the. Sirf wo din rakhein jab chhat ne sach me kuch banaya. Table ka naam `good` dein.",
+          "hints": [
+            "Aapko rows chahiye, ek column se chuni hui.",
+            "Achhe din ke baare me kya sach hai, jo 0 aur khaali ke baare me sach nahi?",
+            "Apne ek cell me `np.nan > 0` chalayein: jawab False hai."
+          ],
+          "explain": "23 din khaali hain aur 16 par 0 hai, isliye 2,192 me se 2,153 bachte hain. `> 0` dono ko ek saath hata deta hai, kyunki khaali value ke saath `!=` ke siwa koi tulna sach nahi hoti. Zero wale din supply line ki baat batate hain, dhoop ki nahi."
+        },
+        {
+          "id": "design",
+          "title": "Fit ke liye table",
+          "ask": "a, b, c aur d, har number ko ek column chahiye, aur a ko ones ka column. 2-D NumPy array `x_line` banayein: `good` ki har row ke liye ek row, aur chaar columns, is kram me: ones, `sun`, `temp`, `dust`.",
+          "hints": [
+            "`sun`, `temp` aur `dust` arrays upar wale cell me taiyaar hain. Ek baaki hai: ones.",
+            "`np.ones(n)` n ones banata hai. Aapko kitne chahiye?",
+            "`np.column_stack([...])` arrays ko bagal me columns banakar rakhta hai. Uske baad `x_line.shape` dekhein."
+          ],
+          "explain": "`x_line` me 2,153 rows aur 4 columns hain, aur ise design matrix kehte hain. Har row me 1 × a + sun × b + temp × c + dust × d wahi hai jo line us din ke liye kehti hai. Ones ki wajah se line 0 ke siwa kisi aur oonchai se bhi shuru ho sakti hai."
+        },
+        {
+          "id": "coef",
+          "title": "Chaaron number nikaalein",
+          "ask": "`np.linalg.lstsq` se, `rcond=None` ke saath, `units` ko `x_line` par fit karein. Ye chaar cheezein lautata hai: sirf pehli rakhein, yaani coefficients. 1-D array ka naam `coef` dein. Round na karein.",
+          "hints": [
+            "Least squares: saari lines me se wo, jiski galtiyon ke square ka jod sabse kam ho.",
+            "`np.linalg.lstsq(A, b, rcond=None)`: A columns wali table hai, b wo hai jo aap paana chahte hain.",
+            "Jawab ek tuple hai. `[0]` uska pehla hissa leta hai."
+          ],
+          "explain": "units = 57.68 + 7.42 × sun − 0.84 × temp − 0.40 × dust. Garmi aur dhool wahi rahein, to dhoop ka ek ghanta zyada kareeb 7.4 unit deta hai. Dhool ka har din 0.4 unit le jaata hai. Coefficient yahi kehta hai: apne column ke ek kadam se kitna badlaav, jab baaki wahi rahein."
+        },
+        {
+          "id": "heat",
+          "title": "Kya garmi se fayda hai?",
+          "ask": "`coef` ke neeche wala cell chalayein. Akele dekhein to `temp`, `units` ke saath saath badhta hai. Ab `coef` me uske number ka sign dekhein. Kaun si baat sahi hai?",
+          "options": [
+            "Fit galat hai: dono ka sign ek hona chahiye",
+            "Garmi se panels ko fayda hai, par sirf kuch dino par",
+            "Garam din aksar dhoop wale din hote hain. Dhoop aur dhool barabar ho, to zyada garam din average me kam banata hai",
+            "Garmi ke baare me kuch kehne ke liye table me din kam hain"
+          ],
+          "nudge": "Garam din ke baare me aur kya aksar sach hota hai? Dekhein ki `sun` aur `temp` saath kaise chalte hain.",
+          "hints": [
+            "Do me se ek number sirf `temp` ko dekhta hai. Doosra dhoop ko bhi jaanta hai.",
+            "`np.corrcoef(sun, temp)` dikhata hai ki dono saath kaise chalte hain.",
+            "Barabar dhoop wale do din sochein, ek 30 degree par aur ek 40 par."
+          ],
+          "explain": "Akele `temp` ko us dhoop ki taareef mil jaati hai jo uske saath aati hai: 0.49. Fit me `sun` bhi ho to garmi ko apni baat khud kehni padti hai, aur har degree par 0.84 unit kam hoti hai. Asli panels bhi garam hokar kam banate hain. Dhool bhi aise hi chhupi hai: akele 0.07, jaise kuch bigaadti hi na ho, par `coef` me −0.40, kyunki sookhe, dhool wale hafte dhoop wale hote hain."
+        },
+        {
+          "id": "left",
+          "title": "Kya bacha",
+          "ask": "`good` ke har din ke liye, chhat ne jo banaya usme se wo ghatayein jo line kehti hai. Is 1-D array ka naam `left` dein. In numbers ko residuals kehte hain. Isme `good` ki har row ka ek number hai. Round na karein.",
+          "hints": [
+            "Pehle ye chahiye ki line har din ke liye kya kehti hai.",
+            "`x_line` ki har row ko chaar numbers se multiply karke jodna hai. NumPy me iska ek nishaan hai: `@`.",
+            "`x_line @ coef` har din ka ek number deta hai. Use minus ke daayin taraf rakhein."
+          ],
+          "explain": "`x_line @ coef` 2,153 dino ke liye line ek saath nikaal deta hai. `left` 5 ho to chhat ne line se 5 unit zyada banaya. Ones ka column ho to inka average hamesha 0 hota hai, isliye average nahi bata sakta ki fit kitna achha hai."
+        },
+        {
+          "id": "typical",
+          "title": "Aam taur par kitni galti?",
+          "ask": "`left` ke har number ka square lein, phir mean, phir square root. Ye RMSE hai, yaani aam galti kitne unit ki hai. Do dashamlav tak ye kitna hai?",
+          "nudge": "Andar se bahar ki taraf chalein: pehle square, phir mean, aur aakhir me root.",
+          "hints": [
+            "RMSE matlab root mean squared error. Naam ko ulta padhein to wahi kadam hain.",
+            "`left ** 2` har number ka square leta hai.",
+            "`np.sqrt` sabke bahar lagta hai, mean ke baad."
+          ],
+          "explain": "Aam din par line kareeb 7.1 unit se chookti hai, aur aam din me kareeb 76 unit bante hain. Square karne se har galti positive ho jaati hai aur badi galti zyada gini jaati hai. Kya 7.1 achha hai? Ye kisi doosre model ke saath rakhkar hi keh sakte hain."
+        },
+        {
+          "id": "shape",
+          "title": "Bache hue me ek shakl",
+          "ask": "`left` aur `sun` wala chart chalayein. Achha fit 0 ke aas paas barabar phaila baadal chhodta hai. Yahan zyada tar points kya karte hain?",
+          "options": [
+            "Har jagah 0 ke aas paas barabar phaile hain",
+            "Dono siron par 0 se upar, beech me 0 se neeche",
+            "Baayein se daayein lagataar upar chadhte hain",
+            "Dono siron par 0 se neeche, beech me 0 se upar"
+          ],
+          "nudge": "Pehle 2 ghante se kam wale din dekhein, phir 4 se 8 wale, phir 10 se zyada wale. Baadal ka zyada hissa 0 ke upar hai ya neeche?",
+          "hints": [
+            "Baadal ke saath nazar baayein se daayein le jaayein.",
+            "1 ghante ki dhoop par baadal ka beech 0 se upar hai ya neeche? 6 par? 11 par?",
+            "Chart ke bina bhi dekh sakte hain: `left[sun > 10].mean()` sabse zyada dhoop wale dino ka average residual hai."
+          ],
+          "explain": "2 ghante se kam dhoop par line kareeb 16 unit zyada batati hai, 4 se 8 ghante par kareeb 4 kam, aur 10 se upar kareeb 10 zyada. Sachai mudti hai aur seedhi line mud nahi sakti. Dhoop ka dasva ghanta, jab sooraj neeche hota hai, pehle tez ghante se kam deta hai."
+        },
+        {
+          "id": "bend",
+          "title": "Line ko mudne dein",
+          "ask": "`x_line` me baaki chaar ke baad paanchva column jodein: `sun` ka square. `units` ko phir se fit karein. Paanch coefficients ke 1-D array ka naam `coef_bend` dein. Round na karein.",
+          "hints": [
+            "Kuch naya nahi chahiye: ek column zyada, aur wahi pehle wala fit.",
+            "`sun ** 2` naya column hai. `np.column_stack` ek 2-D array aur ek aur column bhi le sakta hai.",
+            "Pehle `x_line`, phir square. Uske baad `lstsq`, aur uska pehla hissa."
+          ],
+          "explain": "Naya number −0.80 hai: dhoop ka har agla ghanta pichhle se kam jodta hai. Aam galti 7.10 se 4.34 unit ho jaati hai. Garmi ab har degree par 0.84 nahi, 0.56 leti hai: seedhi line ne mudne ka ek hissa garmi par daal diya tha. Ise phir bhi linear fit kehte hain, kyunki har column sirf multiply hokar judta hai."
+        },
+        {
+          "id": "held-out",
+          "title": "Ek imaandaar test",
+          "ask": "Ek column zyada ho to model apne dino par kabhi bura nahi baithta, lagbhag hamesha behtar baithta hai, chahe column bekaar ho. Isliye `good` ki aakhri 56 rows alag rakhein. Unse pehle ki saari rows par seedha model aur square wala model fit karein, phir un 56 rows par dono ka RMSE nikaalein. 1-D array ka naam `missed` dein, do number ke saath: pehle seedha, phir square wala. Round na karein.",
+          "hints": [
+            "`[:-56]` matlab aakhri 56 ke siwa sab, aur `[-56:]` matlab aakhri 56. Table aur `units` ko ek hi jagah se kaatein.",
+            "Fit sirf pehle hisse par karein. Phir unhi coefficients se aakhri hisse par galti nikaalein.",
+            "Ek baar `x_line` ke liye aur ek baar square wali table ke liye karein, aur dono RMSE `np.array([...])` me rakhein."
+          ],
+          "explain": "Jo aath hafte dono ne nahi dekhe the, un par seedhi line 5.38 unit se chookti hai aur mudi hui 4.48 se. Yaani mudna asli hai, purane dino ka dhokha nahi. Jo numbers samay ke saath chalte hain, unme aakhri wale alag rakhein: sahi to aapko aane wale kal ke baare me hona hai."
+        },
+        {
+          "id": "per-day",
+          "title": "Dhool ka kharcha",
+          "ask": "`loss` wo hai jo dhool ka ek aur din le jaata hai, unit me: `coef_bend` ka dhool wala number, bina minus ke. Har n din me dhulai ho, to ek dhulai se agli tak `loss * n * (n - 1) / 2` unit jaate hain: n = 3 ho to `loss` guna 0 + 1 + 2. `every` ke har n ke liye rupaye per day nikaalein: ek `wash`, plus khoye hue unit `price` par, phir n se divide. 1-D array ka naam `per_day` dein. Isme 60 number hain. Round na karein.",
+          "hints": [
+            "`coef_bend` me dhool kaun si jagah par hai? Columns the ones, sun, temp, dust, sun ka square. Python 0 se ginta hai.",
+            "`every` ek array hai, isliye formula saathon par ek saath chal sakta hai. Loop nahi chahiye.",
+            "Pehle ek dhulai se agli tak ka kharcha nikaalein: dhulai, plus khoye unit guna price. Phir `every` se divide karein."
+          ],
+          "explain": "Dhulai ke din dhool 0 din purani hoti hai, phir 1, aur aise n − 1 tak, aur in numbers ka jod n × (n − 1) / 2 hai. Roz dhoyein to sirf dhulai ke 600 rupaye per day. 60 din me dhoyein to kareeb 109 per day, aur lagbhag sab un units ka jo kabhi bane hi nahi."
+        },
+        {
+          "id": "best",
+          "title": "Aap warden se kya kahenge?",
+          "ask": "Sookhe mahino me baarish panels nahi dhoti. Hostel unhe kitne din baad phir dhoye, taaki ek din ka kharcha sabse kam ho? Poora number dein.",
+          "nudge": "`per_day` ka sabse neecha point dhoondhein. Phir dekhein ki wo kis n ka hai: pehli jagah n = 1 ki hai, 0 ki nahi.",
+          "hints": [
+            "Chart chalayein. Line girti hai, mudti hai, aur phir chadhti hai.",
+            "`argmin` sabse chhote number ki jagah deta hai, wo number nahi.",
+            "Us jagah ko `every` me lagayein, to din mil jaayenge."
+          ],
+          "explain": "Har 19 din par 62 rupaye per day lagte hain. Hostel kareeb har 40 din me dhota tha, jisme 80 lagte hain. Wahan curve bahut sapaat hai: 18, 19 aur 20 din ke kharche me kareeb 10 paise per day ka hi farak hai, isliye ek din aage peeche se farak nahi padta. Warden se kahein: kareeb har teesre hafte. Baarish ho to dhulai muft hai, aur ginti phir se shuru hoti hai."
+        }
+      ]
+    }
+  }
+}

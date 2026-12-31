@@ -1,0 +1,664 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-sleep-and-marks",
+  "version": 1,
+  "title": "Sleep and marks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "correlation",
+      "scatter-plot",
+      "outliers",
+      "ranks",
+      "confounding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "statistics",
+  "track": "stats-sample",
+  "skill": "Correlation, with care",
+  "minutes": 45,
+  "summary": "2,600 students told us how they sleep, study, use the phone and drink tea. See what goes with marks, and three ways one number can fool you.",
+  "learn": [
+    "Read a correlation, and check it on a chart",
+    "Protect it from one wrong value, by repair or with ranks",
+    "Look for a third thing that stands behind two others"
+  ],
+  "data": [
+    {
+      "file": "students.csv",
+      "rows": 2600,
+      "columns": [
+        {
+          "name": "student",
+          "what": "The student's number"
+        },
+        {
+          "name": "year",
+          "what": "Year of college, 1 to 4"
+        },
+        {
+          "name": "lives",
+          "what": "home, with the family, or hostel"
+        },
+        {
+          "name": "sleep",
+          "what": "Hours of sleep on a usual night"
+        },
+        {
+          "name": "study",
+          "what": "Hours of own study on a usual day"
+        },
+        {
+          "name": "phone",
+          "what": "Hours on the phone on a usual day"
+        },
+        {
+          "name": "tea",
+          "what": "Cups of tea a day, the average of a week"
+        },
+        {
+          "name": "marks",
+          "what": "Marks in the last exam, out of 100"
+        }
+      ],
+      "note": "Made for this lab. No real student was asked.",
+      "content": {
+        "$file": "students.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "one",
+      "title": "One number for two columns",
+      "line": "Correlation is a number from -1 to 1. Near 1, two columns rise together. Near -1, one falls as the other rises. Near 0, the points show no straight-line rise or fall.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nstudents = pd.read_csv(\"students.csv\")",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "students.head(6)",
+          "first": true
+        },
+        {
+          "activity": "with-marks"
+        },
+        {
+          "id": "dots",
+          "source": "students.plot(kind=\"scatter\", x=\"sleep\", y=\"marks\", s=6, alpha=0.4, title=\"One dot for each student\")"
+        },
+        {
+          "activity": "sides"
+        }
+      ]
+    },
+    {
+      "id": "slip",
+      "title": "One slip of the finger",
+      "line": "The students typed their own answers. One of them did not read the question well.",
+      "cells": [
+        {
+          "activity": "fixed"
+        },
+        {
+          "activity": "ranks"
+        }
+      ]
+    },
+    {
+      "id": "behind",
+      "title": "Something behind the two",
+      "line": "Tea goes with marks in this table. Before you order a second cup, look at who drinks it.",
+      "cells": [
+        {
+          "activity": "groups"
+        },
+        {
+          "activity": "inside"
+        },
+        {
+          "id": "two-clouds",
+          "source": "ax = None\nfor name, colour in zip(students[\"lives\"].unique(), [\"tab:blue\", \"tab:orange\", \"tab:green\"]):\n    part = students[students[\"lives\"] == name]\n    ax = part.plot(kind=\"scatter\", x=\"tea\", y=\"marks\", s=6, alpha=0.4, color=colour, label=name, ax=ax, title=\"Tea and marks, by where they live\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "with-marks",
+      "kind": "variable",
+      "part": "one",
+      "title": "What goes with marks?",
+      "ask": "For each of the four columns `sleep`, `study`, `phone` and `tea`, find its correlation with `marks`, as pandas' `corr` gives it. Put the four numbers in a Series `with_marks`, with the names of the columns as its labels. Do not round.",
+      "name": "with_marks",
+      "starter": "",
+      "solution": "with_marks = students[[\"sleep\", \"study\", \"phone\", \"tea\"]].corrwith(students[\"marks\"])",
+      "wrong": [
+        {
+          "id": "marks-with-itself",
+          "why": "marks is in it too: its correlation with itself is always 1",
+          "source": "with_marks = students[[\"sleep\", \"study\", \"phone\", \"tea\", \"marks\"]].corr()[\"marks\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-covariance",
+          "why": "cov also says whether two columns rise together, but it is not kept between -1 and 1, so the four cannot be compared",
+          "source": "with_marks = students[[\"sleep\", \"study\", \"phone\", \"tea\"]].apply(lambda c: c.cov(students[\"marks\"]))",
+          "caught": "shown"
+        },
+        {
+          "id": "with-study",
+          "why": "Each column held against study, not against marks",
+          "source": "with_marks = students[[\"sleep\", \"study\", \"phone\", \"tea\"]].corrwith(students[\"study\"])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "For one pair it is `students[\"sleep\"].corr(students[\"marks\"])`. You want four such numbers.",
+        "`corr()` on a table of several columns gives every pair, with a row and a column too many. `corrwith` takes a table and one column.",
+        "First the four columns in double brackets, then `.corrwith(...)` with the marks inside."
+      ],
+      "explain": "Study goes with marks most clearly, at 0.53, then tea at 0.34. The phone is at -0.09, and sleep at 0.01, which is as good as nothing. Three of these four numbers are misleading. The rest of the lab shows why.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "zero",
+      "kind": "choice",
+      "part": "one",
+      "title": "Does sleep not matter?",
+      "ask": "The correlation of sleep and marks is almost 0. Run the chart cell and look at the cloud of dots. What does it show?",
+      "options": [
+        "Sleep makes no difference to marks",
+        "Those who sleep more have more marks, but only a little",
+        "Marks are mostly best in the middle, and mostly lower with very little and with very much sleep",
+        "Somebody typed wrong values for sleep"
+      ],
+      "correct": 2,
+      "nudge": "Look at the top of the cloud at 4 hours, at 7 and at 10. Where is it highest?",
+      "hints": [
+        "Follow the cloud from left to right, as you would follow a road.",
+        "Compare the students near 4 hours, near 7 and near 10.",
+        "Correlation asks one thing only: how close are the dots to a straight line?"
+      ],
+      "explain": "The dots make a hill. On the way up sleep and marks rise together, on the way down one falls as the other rises, and the two halves cancel out. A correlation of 0 means no straight line. It does not mean no link, so always draw the dots."
+    },
+    {
+      "id": "sides",
+      "kind": "variable",
+      "part": "one",
+      "title": "Up the hill, down the hill",
+      "ask": "Find the correlation of `sleep` and `marks` twice: for the students who sleep 7 hours or less, and for those who sleep more than 7. Put the two numbers in a list `sides`, in that order, not rounded.",
+      "name": "sides",
+      "starter": "",
+      "solution": "short = students[students[\"sleep\"] <= 7]\nlong = students[students[\"sleep\"] > 7]\nsides = [short[\"sleep\"].corr(short[\"marks\"]), long[\"sleep\"].corr(long[\"marks\"])]",
+      "wrong": [
+        {
+          "id": "cut-by-marks",
+          "why": "Cut at the middle of marks, not at 7 hours of sleep",
+          "source": "low = students[students[\"marks\"] <= students[\"marks\"].median()]\nhigh = students[students[\"marks\"] > students[\"marks\"].median()]\nsides = [low[\"sleep\"].corr(low[\"marks\"]), high[\"sleep\"].corr(high[\"marks\"])]",
+          "caught": "shown"
+        },
+        {
+          "id": "other-way-round",
+          "why": "The long sleepers come first",
+          "source": "short = students[students[\"sleep\"] <= 7]\nlong = students[students[\"sleep\"] > 7]\nsides = [long[\"sleep\"].corr(long[\"marks\"]), short[\"sleep\"].corr(short[\"marks\"])]",
+          "caught": "shown"
+        },
+        {
+          "id": "means-not-correlations",
+          "why": "The mean marks of the two groups, not their correlations",
+          "source": "short = students[students[\"sleep\"] <= 7]\nlong = students[students[\"sleep\"] > 7]\nsides = [short[\"marks\"].mean(), long[\"marks\"].mean()]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Make two smaller tables first, one for each side of 7.",
+        "In each of them, take `corr` of its sleep with its own marks.",
+        "A list is written with square brackets: `[first, second]`."
+      ],
+      "explain": "Up to 7 hours it is 0.46, above 7 hours it is -0.44: two clear links that made 0.01 together. When a link bends, cut it where it bends, or describe the curve. One number for both sides hides it.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "fixed",
+      "kind": "variable",
+      "part": "slip",
+      "title": "Minutes, not hours",
+      "ask": "A day has 24 hours, but `phone` holds more than that somewhere: it was typed in minutes. Copy `students` to `fixed`, and there turn every phone value above 24 into hours. All other values stay as they are.",
+      "name": "fixed",
+      "starter": "",
+      "solution": "fixed = students.copy()\nfixed[\"phone\"] = fixed[\"phone\"].where(fixed[\"phone\"] <= 24, fixed[\"phone\"] / 60)",
+      "wrong": [
+        {
+          "id": "thrown-away",
+          "why": "The row is dropped: a student who can be repaired is lost with all other answers",
+          "source": "fixed = students[students[\"phone\"] <= 24]",
+          "caught": "shown"
+        },
+        {
+          "id": "all-of-them",
+          "why": "Every value is divided by 60, also the ones that were right",
+          "source": "fixed = students.copy()\nfixed[\"phone\"] = fixed[\"phone\"] / 60",
+          "caught": "shown"
+        },
+        {
+          "id": "cut-at-24",
+          "why": "clip writes 24 hours in its place, and nobody is on the phone all day and night",
+          "source": "fixed = students.copy()\nfixed[\"phone\"] = fixed[\"phone\"].clip(upper=24)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-value-by-hand",
+          "why": "It turns 240 into 4 and nothing else: another table has other slips",
+          "source": "fixed = students.copy()\nfixed[\"phone\"] = fixed[\"phone\"].replace(240, 4)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Find it first: `students[students[\"phone\"] > 24]`. What would it be in hours?",
+        "60 minutes are one hour. Divide only where the value is above 24.",
+        "`.where(condition, other)` keeps a value where the condition is true, and takes `other` where it is not. `.loc[rows, column]` can do it too."
+      ],
+      "explain": "Student 5250 typed 240 minutes, which is 4 hours. We can be sure of what was meant, so we repair it and keep the student. When you cannot be sure, leave the value empty, and say how many you left out.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "after",
+      "kind": "number",
+      "part": "slip",
+      "title": "What one value did",
+      "ask": "In `with_marks` the phone had a correlation of only -0.09 with marks. What is it now, in `fixed`? Two decimals are enough.",
+      "answer": -0.31,
+      "tolerance": 0.01,
+      "solution": "fixed[\"phone\"].corr(fixed[\"marks\"])",
+      "nudge": "Take both columns from `fixed`, and do not forget the minus sign.",
+      "hints": [
+        "It is the same step as before, on the repaired table.",
+        "`corr` of one column with the other, both from `fixed`.",
+        "Expect it to be further from 0 than before."
+      ],
+      "explain": "It is -0.31. One wrong value among 2,600 had hidden most of the link: 240 lies so far from all others that the line had to care about it more than about hundreds of students. Look at `describe()` before you trust any correlation."
+    },
+    {
+      "id": "ranks",
+      "kind": "variable",
+      "part": "slip",
+      "title": "Places instead of values",
+      "ask": "A rank is a place in line: the smallest value gets 1. Equal values share the average of their places, as pandas' `rank` does by itself: two at places 3 and 4 both get 3.5. Go back to `students`, with the wrong value still in it. For the same four columns, find the correlation of their ranks with the ranks of `marks`, as a Series `by_rank` with the column names as labels, not rounded.",
+      "name": "by_rank",
+      "starter": "",
+      "solution": "by_rank = students[[\"sleep\", \"study\", \"phone\", \"tea\"]].rank().corrwith(students[\"marks\"].rank())",
+      "wrong": [
+        {
+          "id": "values-again",
+          "why": "The values themselves, not their ranks",
+          "source": "by_rank = students[[\"sleep\", \"study\", \"phone\", \"tea\"]].corrwith(students[\"marks\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "one-side-only",
+          "why": "Only the four columns are ranked. The marks must be ranked too",
+          "source": "by_rank = students[[\"sleep\", \"study\", \"phone\", \"tea\"]].rank().corrwith(students[\"marks\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "largest-first",
+          "why": "One side is ranked from the largest and the other from the smallest, so every sign is turned round",
+          "source": "by_rank = students[[\"sleep\", \"study\", \"phone\", \"tea\"]].rank(ascending=False).corrwith(students[\"marks\"].rank())",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`rank()` turns each column of a table into places in line.",
+        "Do it to the four columns, and also to marks.",
+        "Then it is `corrwith` again, as in the first activity."
+      ],
+      "explain": "The phone is at -0.30 here, although 240 is still in the table: in a line it is only the last place, however wild it is. This is called Spearman's correlation. It cannot help sleep, which stays near 0, because a hill is not a line in ranks either.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "groups",
+      "kind": "variable",
+      "part": "behind",
+      "title": "Who drinks the tea?",
+      "ask": "Make a table `groups` with one row for each value of `lives` and the columns `lives`, `tea`, `study` and `marks`: the mean of each, not rounded.",
+      "name": "groups",
+      "starter": "",
+      "solution": "groups = students.groupby(\"lives\")[[\"tea\", \"study\", \"marks\"]].mean().reset_index()",
+      "wrong": [
+        {
+          "id": "lives-is-a-label",
+          "why": "After groupby, lives is the label of a row, not a column",
+          "source": "groups = students.groupby(\"lives\")[[\"tea\", \"study\", \"marks\"]].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "the-middle-one",
+          "why": "The median, not the mean",
+          "source": "groups = students.groupby(\"lives\")[[\"tea\", \"study\", \"marks\"]].median().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "two-by-hand",
+          "why": "Home and hostel written by hand: students who live in another way are left out",
+          "source": "some = students[students[\"lives\"].isin([\"home\", \"hostel\"])]\ngroups = some.groupby(\"lives\")[[\"tea\", \"study\", \"marks\"]].mean().reset_index()",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Group by `lives`.",
+        "Take the three columns in double brackets, then their mean.",
+        "Then make a column again of the label."
+      ],
+      "explain": "In the hostel students drink 3.4 cups a day and at home 1.3. They also study 4.1 hours and not 2.6, and have 67 marks and not 57. So where a student lives goes with tea and also with marks. That alone can make the two look linked.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "inside",
+      "kind": "variable",
+      "part": "behind",
+      "title": "Tea among equals",
+      "ask": "Now compare only students who live in the same way. Find the correlation of `tea` and `marks` inside each group of `lives`. Name the Series `inside`, with the groups as its labels. Do not round.",
+      "name": "inside",
+      "starter": "",
+      "solution": "inside = students.groupby(\"lives\")[[\"tea\", \"marks\"]].apply(lambda g: g[\"tea\"].corr(g[\"marks\"]))",
+      "wrong": [
+        {
+          "id": "still-together",
+          "why": "The loop goes over the groups but never uses them: it is the same number each time",
+          "source": "inside = pd.Series({name: students[\"tea\"].corr(students[\"marks\"]) for name in students[\"lives\"].unique()})",
+          "caught": "shown"
+        },
+        {
+          "id": "study-not-tea",
+          "why": "This is the study, not the tea",
+          "source": "inside = students.groupby(\"lives\")[[\"study\", \"marks\"]].apply(lambda g: g[\"study\"].corr(g[\"marks\"]))",
+          "caught": "shown"
+        },
+        {
+          "id": "two-by-hand",
+          "why": "Two groups written by hand: a third way to live is left out",
+          "source": "home = students[students[\"lives\"] == \"home\"]\nhostel = students[students[\"lives\"] == \"hostel\"]\ninside = pd.Series({\"home\": home[\"tea\"].corr(home[\"marks\"]), \"hostel\": hostel[\"tea\"].corr(hostel[\"marks\"])})",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "For one group: keep its rows, then `corr` as before. You need this for every group.",
+        "`groupby(...)[[...]].apply(...)` hands each group to a small function. A loop over `students[\"lives\"].unique()` that fills a dict works too.",
+        "The function takes a table `g` and gives back the `corr` of its two columns: `lambda g: ...`."
+      ],
+      "explain": "At home it is 0.01, in the hostel -0.01. Among students who live alike, tea tells nothing about marks. The 0.34 came only from putting two groups in one heap: run the chart and you see two flat clouds, one lower and to the left of the other.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "lots",
+      "kind": "choice",
+      "part": "behind",
+      "title": "How to find out",
+      "ask": "The canteen still believes that tea brings marks. Which of these would tell us most?",
+      "options": [
+        "Ask 10,000 more students the same questions",
+        "Draw lots: for a term one half drinks tea and the other half does not. Then compare their marks",
+        "Use ranks in place of values, since they are safer",
+        "Look only at students with more than 80 marks"
+      ],
+      "correct": 1,
+      "nudge": "The trouble was that tea drinkers were different in other ways too. Which plan takes that away?",
+      "hints": [
+        "A larger table of the same kind has the same trouble in it.",
+        "We want two groups that are alike in all things, except the tea.",
+        "Who should decide who drinks tea: the student, or chance?"
+      ],
+      "explain": "When lots decide, home and hostel, long study and short, good sleep and bad are spread over both halves by chance. If the marks then differ clearly, tea is very likely the reason. This is an experiment, and companies call the same idea an A/B test."
+    },
+    {
+      "id": "say",
+      "kind": "choice",
+      "part": "behind",
+      "title": "What may you write?",
+      "ask": "Study passes this one test, which tea failed: its correlation with marks is 0.31 at home and 0.47 in the hostel. Which sentence can you write in your report?",
+      "options": [
+        "One more hour of study will raise anybody's marks",
+        "A correlation never tells us anything, so there is nothing to write",
+        "High marks make students study longer",
+        "Students who study longer tend to have higher marks, also among those who live alike. This table cannot say why"
+      ],
+      "correct": 3,
+      "nudge": "Which sentence says what was seen in the table, and nothing more?",
+      "hints": [
+        "We checked one third thing, where a student lives. Is it the only one there could be?",
+        "Perhaps those who like a subject study it longer and also score better in it.",
+        "Look for the sentence that tells what goes together, how far you checked, and what is not known."
+      ],
+      "explain": "The link survives, which makes it more believable, but liking the subject, good teachers or money at home could still stand behind both. \"Tend to\" is honest. \"Will raise\" is a promise that only an experiment could support."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Neend aur marks",
+      "skill": "Correlation, saavdhaani se",
+      "summary": "2,600 students ne bataya ki wo kitna sote, padhte, phone dekhte aur chai peete hain. Dekhein marks ke saath kya chalta hai, aur ek number kaise behkaata hai.",
+      "learn": [
+        "Correlation padhna, aur use chart par jaanchna",
+        "Use ek galat value se bachana, theek karke ya ranks se",
+        "Wo teesri baat dhoondhna jo do cheezon ke peeche khadi ho"
+      ],
+      "data": [
+        {
+          "file": "students.csv",
+          "note": "Isi lab ke liye banaya gaya. Kisi asli student se nahi poochha gaya.",
+          "columns": [
+            {
+              "name": "student",
+              "what": "Student ka number"
+            },
+            {
+              "name": "year",
+              "what": "College ka saal, 1 se 4"
+            },
+            {
+              "name": "lives",
+              "what": "home, yaani parivaar ke saath, ya hostel"
+            },
+            {
+              "name": "sleep",
+              "what": "Aam raat me kitne ghante ki neend"
+            },
+            {
+              "name": "study",
+              "what": "Aam din me khud ki padhaai ke ghante"
+            },
+            {
+              "name": "phone",
+              "what": "Aam din me phone par kitne ghante"
+            },
+            {
+              "name": "tea",
+              "what": "Din me chai ke cup, ek hafte ka average"
+            },
+            {
+              "name": "marks",
+              "what": "Pichhle exam ke marks, 100 me se"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "one",
+          "title": "Do columns ka ek number",
+          "line": "Correlation -1 se 1 tak ka number hai. 1 ke paas: dono columns saath badhte hain. -1 ke paas: ek badhe to doosra ghatta hai. 0 ke paas: dots me seedhi line jaisa chadhaav ya utaar nahi dikhta."
+        },
+        {
+          "id": "slip",
+          "title": "Ek chhoti si galti",
+          "line": "Students ne apne jawab khud likhe. Unme se ek ne sawaal theek se nahi padha."
+        },
+        {
+          "id": "behind",
+          "title": "Dono ke peeche kuch aur",
+          "line": "Is table me chai aur marks saath chalte hain. Doosra cup mangane se pehle dekhein ki chai peeta kaun hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "with-marks",
+          "title": "Marks ke saath kya chalta hai?",
+          "ask": "Chaaron columns `sleep`, `study`, `phone` aur `tea` me se har ek ka `marks` ke saath correlation nikaalein, jaisa pandas ka `corr` deta hai. Chaaron number `with_marks` naam ki Series me rakhein, jisme columns ke naam labels hon. Round na karein.",
+          "hints": [
+            "Ek jode ke liye wo `students[\"sleep\"].corr(students[\"marks\"])` hai. Aapko aise chaar number chahiye.",
+            "Kai columns wali table par `corr()` har jode ka number deta hai, jisme ek row aur ek column zyada hota hai. `corrwith` ek table aur ek column leta hai.",
+            "Pehle chaaron columns double brackets me, phir `.corrwith(...)` jiske andar marks ho."
+          ],
+          "explain": "Marks ke saath sabse saaf study chalti hai, 0.53, phir tea, 0.34. Phone -0.09 par hai, aur sleep 0.01 par, yaani na ke barabar. In chaar me se teen number behkaate hain. Baaki lab dikhati hai ki kaise."
+        },
+        {
+          "id": "zero",
+          "title": "Kya neend se farak nahi padta?",
+          "ask": "Neend aur marks ka correlation kareeb 0 hai. Chart wala cell chalayein aur dots ke baadal ko dekhein. Wo kya dikhata hai?",
+          "options": [
+            "Neend se marks par koi farak nahi padta",
+            "Zyada sone walon ke marks zyada hain, par bas thode se",
+            "Marks zyada tar beech me sabse achhe hain, aur bahut kam ya bahut zyada neend par zyada tar kam hain",
+            "Kisi ne neend ki galat values likh di"
+          ],
+          "nudge": "Baadal ka upar wala sira 4 ghante, 7 aur 10 par dekhein. Sabse ooncha kahan hai?",
+          "hints": [
+            "Baadal ko baayein se daayein dekhte jaayein, jaise raaste par chalte hain.",
+            "4 ghante ke paas, 7 ke paas aur 10 ke paas wale students ki tulna karein.",
+            "Correlation ek hi baat poochhta hai: dots ek seedhi line ke kitne paas hain?"
+          ],
+          "explain": "Dots ek pahaadi banate hain. Chadhaai par neend aur marks saath badhte hain, utraai par ek badhta hai to doosra girta hai, aur dono aadhe ek doosre ko kaat dete hain. Correlation 0 ka matlab hai seedhi line nahi. Iska matlab ye nahi ki koi rishta nahi, isliye dots hamesha banakar dekhein."
+        },
+        {
+          "id": "sides",
+          "title": "Chadhaai aur utraai",
+          "ask": "`sleep` aur `marks` ka correlation do baar nikaalein: un students ke liye jo 7 ghante ya kam sote hain, aur unke liye jo 7 se zyada sote hain. Dono number `sides` naam ki list me rakhein, isi kram me, bina round kiye.",
+          "hints": [
+            "Pehle do chhoti tables banayein, 7 ke dono taraf ki ek ek.",
+            "Har ek me uski sleep ka uske apne marks se `corr` lein.",
+            "List square brackets se likhte hain: `[first, second]`."
+          ],
+          "explain": "7 ghante tak wo 0.46 hai, aur 7 ke upar -0.44: do saaf rishte jo milkar 0.01 ban gaye the. Jab rishta mudta ho to use wahin se kaatein jahan wo mudta hai, ya curve ko shabdon me batayein. Dono taraf ka ek hi number use chhupa leta hai."
+        },
+        {
+          "id": "fixed",
+          "title": "Minute, ghante nahi",
+          "ask": "Din me 24 ghante hote hain, par `phone` me kahin usse zyada likha hai: wo minute me likha gaya tha. `students` ki copy `fixed` me banayein, aur usme 24 se upar ki har phone value ko ghanton me badlein. Baaki sab waisa hi rahe.",
+          "hints": [
+            "Pehle use dhoondhein: `students[students[\"phone\"] > 24]`. Ghanton me wo kitna hoga?",
+            "60 minute ka ek ghanta hota hai. Wahin bhaag dein jahan value 24 se upar ho.",
+            "`.where(condition, other)` jahan shart sach ho wahan value rakhta hai, aur jahan nahi wahan `other` leta hai. `.loc[rows, column]` se bhi ho sakta hai."
+          ],
+          "explain": "Student 5250 ne 240 minute likhe, yaani 4 ghante. Yahan pakka pata hai ki matlab kya tha, isliye hum use theek karke student ko rakhte hain. Jab pakka na ho to value khaali chhodein, aur batayein ki kitni chhodi."
+        },
+        {
+          "id": "after",
+          "title": "Ek value ne kya kiya",
+          "ask": "`with_marks` me phone ka marks ke saath correlation sirf -0.09 tha. Ab `fixed` me kitna hai? Dashamlav ke baad do ank kaafi hain.",
+          "nudge": "Dono columns `fixed` se lein, aur minus ka nishaan na bhoolein.",
+          "hints": [
+            "Wahi kadam hai jo pehle tha, bas theek ki hui table par.",
+            "Ek column ka doosre ke saath `corr`, dono `fixed` se.",
+            "Ummeed rakhein ki wo pehle se zyada, 0 se door hoga."
+          ],
+          "explain": "Wo -0.31 hai. 2,600 me se ek galat value ne rishte ka zyada hissa chhupa rakha tha: 240 baaki sabse itni door hai ki line ko sainkdon students se zyada uski parwaah karni padi. Kisi bhi correlation par bharosa karne se pehle `describe()` dekhein."
+        },
+        {
+          "id": "ranks",
+          "title": "Value ki jagah rank",
+          "ask": "Rank matlab line me jagah: sabse chhoti value ko 1. Barabar values apni jagahon ka average lete hain, jaisa pandas ka `rank` khud karta hai: jagah 3 aur 4 wale dono ko 3.5. `students` par wapas jaayein, jisme galat value abhi bhi hai. Unhi chaar columns ke ranks ka `marks` ke ranks se correlation nikaalein, `by_rank` naam ki Series me, jisme columns ke naam labels hon, bina round kiye.",
+          "hints": [
+            "`rank()` table ke har column ko line ki jagah me badal deta hai.",
+            "Ye chaaron columns par karein, aur marks par bhi.",
+            "Phir wahi `corrwith`, jaise pehli activity me tha."
+          ],
+          "explain": "Yahan phone -0.30 par hai, jabki 240 abhi bhi table me hai: line me wo sirf aakhri jagah hai, chahe kitni bhi badi ho. Ise Spearman correlation kehte hain. Neend ko isse madad nahi milti, wo 0 ke paas hi rehti hai, kyunki pahaadi ranks me bhi seedhi line nahi banti."
+        },
+        {
+          "id": "groups",
+          "title": "Chai kaun peeta hai?",
+          "ask": "`groups` table banayein, `lives` ki har value ki ek row, columns `lives`, `tea`, `study` aur `marks`: har ek ka mean, bina round kiye.",
+          "hints": [
+            "`lives` se group karein.",
+            "Teeno columns double brackets me lein, phir unka mean.",
+            "Phir label ko wapas column banayein."
+          ],
+          "explain": "Hostel me students din me 3.4 cup peete hain aur ghar par 1.3. Wo padhte bhi 4.1 ghante hain, 2.6 nahi, aur unke marks 67 hain, 57 nahi. Yaani student kahan rehta hai, ye chai ke saath bhi chalta hai aur marks ke saath bhi. Itne se hi dono jude hue dikh sakte hain."
+        },
+        {
+          "id": "inside",
+          "title": "Barabar walon me chai",
+          "ask": "Ab sirf un students ki aapas me tulna karein jo ek hi tarah rehte hain. `lives` ke har group ke andar `tea` aur `marks` ka correlation nikaalein. Series ka naam `inside` dein, jisme groups labels hon. Round na karein.",
+          "hints": [
+            "Ek group ke liye: uski rows rakhein, phir pehle jaisa `corr`. Yahi har group ke liye chahiye.",
+            "`groupby(...)[[...]].apply(...)` har group ek chhote function ko deta hai. `students[\"lives\"].unique()` par loop jo ek dict bhare, wo bhi chalega.",
+            "Function ek table `g` leta hai aur uske do columns ka `corr` wapas deta hai: `lambda g: ...`."
+          ],
+          "explain": "Ghar par wo 0.01 hai, hostel me -0.01. Ek jaisa rehne wale students me chai marks ke baare me kuch nahi batati. 0.34 sirf do groups ko ek dher me rakhne se aaya tha: chart chalayein, do sapaat baadal dikhenge, ek doosre se neeche aur baayein."
+        },
+        {
+          "id": "lots",
+          "title": "Kaise pata karein",
+          "ask": "Canteen ab bhi maanti hai ki chai se marks aate hain. Inme se kis se sabse zyada pata chalega?",
+          "options": [
+            "10,000 aur students se yahi sawaal poochhein",
+            "Parchi nikaalein: ek term tak aadhe chai piyein aur aadhe nahi. Phir unke marks ki tulna karein",
+            "Value ki jagah ranks lein, kyunki wo zyada surakshit hain",
+            "Sirf 80 se zyada marks wale students ko dekhein"
+          ],
+          "nudge": "Dikkat ye thi ki chai peene wale doosri baaton me bhi alag the. Kaun sa tareeka ise hataata hai?",
+          "hints": [
+            "Usi tarah ki badi table me bhi wahi dikkat rahegi.",
+            "Hume do group chahiye jo chai chhod kar har baat me ek jaise hon.",
+            "Kaun chai piyega, ye kaun tay kare: student, ya kismat?"
+          ],
+          "explain": "Jab parchi tay karti hai to ghar aur hostel, zyada aur kam padhaai, achhi aur kharab neend, sab dono hisson me apne aap bant jaate hain. Phir bhi marks saaf alag hon to wajah lagbhag pakka chai hai. Ise experiment kehte hain, aur companies isi baat ko A/B test kehti hain."
+        },
+        {
+          "id": "say",
+          "title": "Aap kya likh sakte hain?",
+          "ask": "Study is ek jaanch me paas hoti hai, jisme chai fail hui: marks ke saath uska correlation ghar par 0.31 hai aur hostel me 0.47. Apni report me kaun sa vaakya likh sakte hain?",
+          "options": [
+            "Ek ghanta aur padhne se kisi ke bhi marks badh jaayenge",
+            "Correlation se kabhi kuch pata nahi chalta, isliye likhne ko kuch nahi",
+            "Achhe marks students se zyada padhaai karwaate hain",
+            "Zyada padhne walon ke marks aksar zyada hote hain, ek jaisa rehne walon me bhi. Kyun, ye is table se nahi pata chalta"
+          ],
+          "nudge": "Kaun sa vaakya wahi kehta hai jo table me dikha, aur usse zyada kuch nahi?",
+          "hints": [
+            "Humne ek teesri baat jaanchi, ki student kahan rehta hai. Kya sirf wahi ek ho sakti hai?",
+            "Ho sakta hai jise koi subject pasand ho, wo use zyada padhe aur usme achhe marks bhi laaye.",
+            "Wo vaakya dhoondhein jo bataye ki kya saath chalta hai, aapne kahan tak jaancha, aur kya pata nahi hai."
+          ],
+          "explain": "Rishta bacha rehta hai, isliye us par zyada bharosa hota hai, par subject pasand hona, achhe teacher ya ghar ke paise ab bhi dono ke peeche ho sakte hain. \"Aksar zyada hote hain\" imaandaar baat hai. \"Badh jaayenge\" aisa vaada hai jise sirf experiment sahi saabit kar sakta hai."
+        }
+      ]
+    }
+  }
+}

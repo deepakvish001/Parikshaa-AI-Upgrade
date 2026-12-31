@@ -1,0 +1,746 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-kirana-ledger",
+  "version": 1,
+  "title": "Kirana ledger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "sql",
+      "window-functions",
+      "running-total",
+      "lag",
+      "moving-average"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "sql",
+  "track": "sql-windows",
+  "skill": "Running totals and the row before",
+  "minutes": 55,
+  "summary": "Six months of a small shop's credit book. Give every line its balance, watch the gaps between payments, and find who is overdue.",
+  "learn": [
+    "Keep a running balance that is right even when a day has many entries",
+    "Look at the row before with LAG, and count the days between",
+    "Choose between the last 7 rows and the last 7 days"
+  ],
+  "data": [
+    {
+      "file": "ledger.csv",
+      "rows": 4776,
+      "columns": [
+        {
+          "name": "entry_id",
+          "what": "The entry's number, in the order it was written into the book"
+        },
+        {
+          "name": "entry_date",
+          "what": "The day it happened"
+        },
+        {
+          "name": "customer_id",
+          "what": "Whose account"
+        },
+        {
+          "name": "kind",
+          "what": "goods taken on credit, a payment, or a return of goods"
+        },
+        {
+          "name": "amount",
+          "what": "In rupees, never below 0"
+        }
+      ],
+      "note": "Made for this lab. The shop, its customers and their accounts are not real.",
+      "content": {
+        "$file": "ledger.csv"
+      },
+      "other": {
+        "$file": "other-ledger.csv"
+      }
+    },
+    {
+      "file": "customers.csv",
+      "rows": 44,
+      "columns": [
+        {
+          "name": "customer_id",
+          "what": "The customer's own number"
+        },
+        {
+          "name": "name",
+          "what": "What the shop calls them"
+        },
+        {
+          "name": "lane",
+          "what": "Where they live"
+        }
+      ],
+      "note": "Made for this lab, with the ledger.",
+      "content": {
+        "$file": "customers.csv"
+      },
+      "other": {
+        "$file": "other-customers.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "book",
+      "title": "Open the credit book",
+      "line": "Families take goods today and pay later: this is udhaar. Every line of the book is one entry. The first cell puts both files in a small database. Dates in it are text, like 2025-01-31, and stay text.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\nfor name in [\"ledger\", \"customers\"]:\n    pd.read_csv(f\"{name}.csv\").to_sql(name, con, index=False)",
+          "first": true
+        },
+        {
+          "id": "see-ledger",
+          "source": "pd.read_sql(\"SELECT * FROM ledger LIMIT 8\", con)",
+          "first": true
+        },
+        {
+          "id": "see-kinds",
+          "source": "pd.read_sql(\"SELECT kind, COUNT(*) AS entries, SUM(amount) AS rupees FROM ledger GROUP BY kind\", con)",
+          "first": true
+        },
+        {
+          "id": "see-customers",
+          "source": "pd.read_sql(\"SELECT * FROM customers LIMIT 5\", con)",
+          "first": true
+        },
+        {
+          "activity": "moves"
+        },
+        {
+          "id": "put-moves",
+          "source": "moves.to_sql(\"moves\", con, index=False, if_exists=\"replace\")"
+        }
+      ]
+    },
+    {
+      "id": "balance",
+      "title": "A balance on every line",
+      "line": "The cell above put your table into the database as moves. A balance is every change so far, added up. The next cell tries it for one customer.",
+      "cells": [
+        {
+          "id": "try",
+          "source": "pd.read_sql(\"\"\"\nSELECT entry_id, entry_date, change,\n       SUM(change) OVER (ORDER BY entry_date) AS balance\nFROM moves\nWHERE customer_id = 'C17'\nORDER BY entry_date, entry_id\nLIMIT 7\n\"\"\", con)"
+        },
+        {
+          "activity": "running"
+        },
+        {
+          "id": "put-running",
+          "source": "running.to_sql(\"running\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "activity": "peak"
+        },
+        {
+          "id": "chart",
+          "source": "one = running[running[\"customer_id\"] == \"C11\"].sort_values([\"entry_date\", \"entry_id\"])\none.set_index(pd.to_datetime(one[\"entry_date\"]))[\"balance\"].plot(drawstyle=\"steps-post\", title=\"What customer C11 owes, in rupees\")"
+        }
+      ]
+    },
+    {
+      "id": "rhythm",
+      "title": "The row before, the week before",
+      "line": "How long do people take to pay, and how much goes out on credit in a week? The shop was closed on some days, so those days have no row.",
+      "cells": [
+        {
+          "activity": "gaps"
+        },
+        {
+          "id": "daily",
+          "source": "daily = pd.read_sql(\"\"\"\nSELECT entry_date AS day, SUM(amount) AS given\nFROM ledger\nWHERE kind = 'goods'\nGROUP BY entry_date\n\"\"\", con)\ndaily.to_sql(\"daily\", con, index=False, if_exists=\"replace\")\ndaily.head()"
+        },
+        {
+          "activity": "week"
+        },
+        {
+          "id": "week-chart",
+          "source": "week.set_index(pd.to_datetime(week[\"day\"]))[[\"given\", \"days7\"]].plot(title=\"Goods on credit: each day, and the 7 day average\")"
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "title": "Who is overdue?",
+      "line": "The book is at its last day. The owner wants a short list of people to call.",
+      "cells": [
+        {
+          "activity": "overdue"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "moves",
+      "kind": "variable",
+      "part": "book",
+      "title": "Plus or minus",
+      "ask": "Goods add to what a customer owes. Every other kind of entry takes away from it. Make `moves` with entry_id, customer_id, entry_date, kind and change, where change is the amount with a plus or a minus sign.",
+      "name": "moves",
+      "starter": "moves = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "moves = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date, kind,\n       CASE WHEN kind = 'goods' THEN amount ELSE -amount END AS change\nFROM ledger\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "returns-added",
+          "why": "Only payments are taken away: goods that came back still add to the debt",
+          "source": "moves = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date, kind,\n       CASE WHEN kind = 'payment' THEN -amount ELSE amount END AS change\nFROM ledger\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-known",
+          "why": "The kinds are named one by one, with no ELSE: another book has a kind called discount, and its change is empty",
+          "source": "moves = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date, kind,\n       CASE WHEN kind = 'goods' THEN amount\n            WHEN kind = 'payment' THEN -amount\n            WHEN kind = 'return' THEN -amount END AS change\nFROM ledger\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "upside-down",
+          "why": "The signs are the other way round: a payment makes the debt grow",
+          "source": "moves = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date, kind,\n       CASE WHEN kind = 'goods' THEN -amount ELSE amount END AS change\nFROM ledger\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Look at the small table of kinds above. Which of them make the debt grow?",
+        "`CASE WHEN ... THEN ... ELSE ... END` chooses a value for each row.",
+        "Test for the one kind that adds. Let ELSE take care of all the others, with `-amount`."
+      ],
+      "explain": "Only goods add to a debt, so that is the one kind to test for. ELSE then covers the 353 payments, the 88 returns, and any kind the owner starts next year. With signs in place, a balance is an ordinary sum.",
+      "order": "any"
+    },
+    {
+      "id": "trap",
+      "kind": "choice",
+      "part": "balance",
+      "title": "Three lines, one balance",
+      "ask": "Run the cell that shows the balance of customer C17. On 7 January there are three entries, and all three show the same balance, 40. Why?",
+      "options": [
+        "SUM skipped two of the entries",
+        "The balance really was 40 after each of them",
+        "Rows with the same date are added together, so each shows the end of the day",
+        "The three entries are copies of one entry"
+      ],
+      "correct": 2,
+      "nudge": "Add the changes by hand, line by line, from the first row. What should the balance be after the first entry of that day?",
+      "hints": [
+        "Read the change column of those three rows. Is any of them 0?",
+        "The window says `ORDER BY entry_date`, and nothing else. What does it know about the order inside a day?",
+        "1 January has two entries as well. Look at the balance beside the first of them."
+      ],
+      "explain": "With only ORDER BY, the window runs from the first row up to all rows that tie with this one. The three entries tie on their date, so each gets the sum of all three. This is called RANGE, and it is what you get if you do not choose. The last line of a day is right, the lines before it are not."
+    },
+    {
+      "id": "running",
+      "kind": "variable",
+      "part": "balance",
+      "title": "The balance after each entry",
+      "ask": "Make `running`: every row of moves with entry_id, customer_id, entry_date, change and balance, what that customer owes after that entry. Go by entry_date. Inside one day, go by entry_id.",
+      "name": "running",
+      "starter": "running = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "running = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date, change,\n       SUM(change) OVER (PARTITION BY customer_id ORDER BY entry_date, entry_id) AS balance\nFROM moves\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "day-by-day",
+          "why": "Entries of one day tie, so each of them shows the balance at the end of the day",
+          "source": "running = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date, change,\n       SUM(change) OVER (PARTITION BY customer_id ORDER BY entry_date) AS balance\nFROM moves\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "as-written",
+          "why": "Ordered by entry_id alone: an entry written into the book some days late lands on the wrong day",
+          "source": "running = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date, change,\n       SUM(change) OVER (PARTITION BY customer_id ORDER BY entry_id) AS balance\nFROM moves\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-big-account",
+          "why": "Without PARTITION BY the whole shop is one account",
+          "source": "running = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date, change,\n       SUM(change) OVER (ORDER BY entry_date, entry_id) AS balance\nFROM moves\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Take the query of the cell above. It needs one account for each customer, and an order with no ties.",
+        "`PARTITION BY` inside the brackets starts a new sum for each customer.",
+        "ORDER BY can take two columns. The second one decides when the first is the same."
+      ],
+      "explain": "No two rows share both entry_date and entry_id, so nothing ties, and the sum moves one line at a time. With entry_date alone, 1,035 of the 4,776 lines show a wrong balance. `ROWS` would go line by line, but it leaves the order inside a day to luck. A running total needs an order that decides every tie.",
+      "order": "any"
+    },
+    {
+      "id": "peak",
+      "kind": "variable",
+      "part": "balance",
+      "title": "The highest it ever was",
+      "ask": "For each customer, find the highest balance they ever had. Make `peak` with customer_id, peak and reached_on, the date it was reached. If it was reached more than once, give the first time.",
+      "name": "peak",
+      "starter": "peak = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "peak = pd.read_sql(\"\"\"\nWITH placed AS (\n    SELECT customer_id, balance, entry_date,\n           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY balance DESC, entry_date, entry_id) AS place\n    FROM running\n)\nSELECT customer_id, balance AS peak, entry_date AS reached_on\nFROM placed\nWHERE place = 1\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "two-firsts",
+          "why": "RANK gives place 1 to both lines when the highest balance came twice, so one customer has two rows",
+          "source": "peak = pd.read_sql(\"\"\"\nWITH placed AS (\n    SELECT customer_id, balance, entry_date,\n           RANK() OVER (PARTITION BY customer_id ORDER BY balance DESC) AS place\n    FROM running\n)\nSELECT customer_id, balance AS peak, entry_date AS reached_on\nFROM placed\nWHERE place = 1\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-last-line",
+          "why": "The balance on the customer's last line, not the highest one",
+          "source": "peak = pd.read_sql(\"\"\"\nWITH placed AS (\n    SELECT customer_id, balance, entry_date,\n           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY entry_date DESC, entry_id DESC) AS place\n    FROM running\n)\nSELECT customer_id, balance AS peak, entry_date AS reached_on\nFROM placed\nWHERE place = 1\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-largest-entry",
+          "why": "The largest single entry, not the largest balance",
+          "source": "peak = pd.read_sql(\"\"\"\nSELECT customer_id, MAX(change) AS peak, entry_date AS reached_on\nFROM running\nGROUP BY customer_id\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The highest balance is easy with MAX. The date that belongs to it is the harder part.",
+        "Number the rows of each customer with `ROW_NUMBER()`, the highest balance first, and keep number 1.",
+        "Two rows can have the same balance. After `balance DESC`, order by the date and then by entry_id."
+      ],
+      "explain": "`ROW_NUMBER()` keeps the whole row, so the date comes along with the balance. For 10 of the 44 customers the highest balance is also the balance of today: their debt has never been larger. RANK would list one customer twice, because that peak was reached two times.",
+      "order": "any"
+    },
+    {
+      "id": "gaps",
+      "kind": "variable",
+      "part": "rhythm",
+      "title": "Days since the last payment",
+      "ask": "For every payment in moves, count the days since the same customer's payment before it. Make `gaps` with entry_id, customer_id, entry_date and days. A customer's first payment stays in the table, with days empty.",
+      "name": "gaps",
+      "starter": "gaps = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "gaps = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date,\n       julianday(entry_date) - julianday(LAG(entry_date) OVER (PARTITION BY customer_id ORDER BY entry_date, entry_id)) AS days\nFROM moves\nWHERE kind = 'payment'\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "years-only",
+          "why": "The dates are text. Minus reads only the 2025 at the start of each, so every gap is 0",
+          "source": "gaps = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date,\n       entry_date - LAG(entry_date) OVER (PARTITION BY customer_id ORDER BY entry_date, entry_id) AS days\nFROM moves\nWHERE kind = 'payment'\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "since-any-entry",
+          "why": "LAG looked at all entries before the payments were picked out: these are days since the last visit",
+          "source": "gaps = pd.read_sql(\"\"\"\nWITH every AS (\n    SELECT entry_id, customer_id, entry_date, kind,\n           julianday(entry_date) - julianday(LAG(entry_date) OVER (PARTITION BY customer_id ORDER BY entry_date, entry_id)) AS days\n    FROM moves\n)\nSELECT entry_id, customer_id, entry_date, days\nFROM every\nWHERE kind = 'payment'\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "anybody",
+          "why": "Without PARTITION BY the payment before may be another customer's",
+          "source": "gaps = pd.read_sql(\"\"\"\nSELECT entry_id, customer_id, entry_date,\n       julianday(entry_date) - julianday(LAG(entry_date) OVER (ORDER BY entry_date, entry_id)) AS days\nFROM moves\nWHERE kind = 'payment'\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`LAG(column)` brings a value from the row before. Before in what order, and whose row?",
+        "WHERE works before the window does. So `WHERE kind = 'payment'` leaves only payments for LAG to look at.",
+        "The dates are text. `julianday(entry_date)` turns one into a number of days, and two of those can be subtracted."
+      ],
+      "explain": "WHERE runs first, so LAG sees only payments, and PARTITION BY keeps each customer apart. `julianday()` is needed because SQLite keeps dates as text: a plain minus between two dates of 2025 gives 0, with no error. The middle one of these gaps is 13 days.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "rare",
+      "kind": "number",
+      "part": "rhythm",
+      "title": "More than a month",
+      "ask": "How many payments came more than 30 days after the same customer's payment before them?",
+      "answer": 42,
+      "solution": "(gaps[\"days\"] > 30).sum()",
+      "nudge": "Count rows of `gaps`, not customers. A gap of exactly 30 days stays out, and so does an empty one.",
+      "hints": [
+        "Everything you need is in `gaps`.",
+        "You may ask it in pandas: a condition on a column gives True or False.",
+        "Add up the True ones with `sum()`."
+      ],
+      "explain": "42 of the 311 gaps, about one in seven. People here usually pay within a month, so more than 30 days of silence is a fair sign that something is wrong. Look at what is normal before you choose a limit."
+    },
+    {
+      "id": "week",
+      "kind": "variable",
+      "part": "rhythm",
+      "title": "Seven rows or seven days",
+      "ask": "The cell above made the table daily. Make `week` with day, given and two averages of given: rows7 over this row and the 6 rows before it, and days7 over this date and the 6 dates before it. Near the start, or after closed days, average the rows there are. Do not round.",
+      "name": "week",
+      "starter": "week = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "week = pd.read_sql(\"\"\"\nSELECT day, given,\n       AVG(given) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS rows7,\n       AVG(given) OVER (ORDER BY julianday(day)\n                        RANGE BETWEEN 6 PRECEDING AND CURRENT ROW) AS days7\nFROM daily\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "rows-twice",
+          "why": "ROWS counts lines, so after closed days the average still holds sales from two weeks ago",
+          "source": "week = pd.read_sql(\"\"\"\nSELECT day, given,\n       AVG(given) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS rows7,\n       AVG(given) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS days7\nFROM daily\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "range-on-text",
+          "why": "day is text, and 6 cannot be taken from text: each row is averaged only with itself",
+          "source": "week = pd.read_sql(\"\"\"\nSELECT day, given,\n       AVG(given) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS rows7,\n       AVG(given) OVER (ORDER BY day RANGE BETWEEN 6 PRECEDING AND CURRENT ROW) AS days7\nFROM daily\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "eight-days",
+          "why": "7 PRECEDING and the current day make eight days",
+          "source": "week = pd.read_sql(\"\"\"\nSELECT day, given,\n       AVG(given) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS rows7,\n       AVG(given) OVER (ORDER BY julianday(day)\n                        RANGE BETWEEN 7 PRECEDING AND CURRENT ROW) AS days7\nFROM daily\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The part of a window that says how far back it looks is its frame. It starts with ROWS or with RANGE.",
+        "ROWS counts lines. RANGE compares the values of the ORDER BY column.",
+        "RANGE with a number needs numbers in ORDER BY, and `julianday(day)` gives them. Today and the 6 days before it make 7."
+      ],
+      "explain": "`ROWS 6 PRECEDING` takes seven lines, however old they are. `RANGE 6 PRECEDING` on `julianday(day)` takes only what is at most six days back. The two agree on 137 of the 167 days, and part near each day the shop was closed, so it is easy to miss.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "oldest",
+      "kind": "choice",
+      "part": "rhythm",
+      "title": "After ten closed days",
+      "ask": "The shop opened again on 22 April 2025 after ten closed days. What is the oldest date whose goods are inside rows7 of that day?",
+      "options": [
+        "2025-04-16",
+        "2025-04-15",
+        "2025-04-11",
+        "2025-04-06"
+      ],
+      "correct": 3,
+      "solution": "daily.sort_values(\"day\")[\"day\"].shift(6)[daily[\"day\"] == \"2025-04-22\"].iloc[0]",
+      "gives": "2025-04-06",
+      "nudge": "Show the rows of `daily` around that day, and count back six lines, not six days.",
+      "hints": [
+        "rows7 holds this row and six more. Which rows of `daily` are they?",
+        "Closed days have no row in `daily`, so they are not counted.",
+        "In SQL, `LAG(day, 6)` gives the value of the sixth row before."
+      ],
+      "explain": "Six rows back from 22 April is 6 April, so rows7 speaks of 17 days and calls them a week. days7 has one day in it, 22 April itself, and says 3,165 where rows7 says 3,327. If the owner asks about the last seven days, use days7."
+    },
+    {
+      "id": "overdue",
+      "kind": "variable",
+      "part": "end",
+      "title": "The people to call",
+      "ask": "The last day is the latest entry_date in the book. A customer is overdue if they still owe money at the end and their last payment is more than 30 days before the last day, or they never paid. Make `overdue` with customer_id, name, balance and days. days counts from the last payment to the last day, and is empty for one who never paid.",
+      "name": "overdue",
+      "starter": "overdue = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "overdue = pd.read_sql(\"\"\"\nWITH owed AS (\n    SELECT customer_id, SUM(change) AS balance\n    FROM moves\n    GROUP BY customer_id\n),\npaid AS (\n    SELECT customer_id, julianday((SELECT MAX(entry_date) FROM moves)) - julianday(MAX(entry_date)) AS days\n    FROM moves\n    WHERE kind = 'payment'\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.name, o.balance, p.days\nFROM owed o\nJOIN customers c ON c.customer_id = o.customer_id\nLEFT JOIN paid p ON p.customer_id = o.customer_id\nWHERE o.balance > 0 AND (p.days > 30 OR p.days IS NULL)\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "never-paid-lost",
+          "why": "Nothing is greater than an empty value, so the customers who never paid at all are missing",
+          "source": "overdue = pd.read_sql(\"\"\"\nWITH owed AS (\n    SELECT customer_id, SUM(change) AS balance\n    FROM moves\n    GROUP BY customer_id\n),\npaid AS (\n    SELECT customer_id, julianday((SELECT MAX(entry_date) FROM moves)) - julianday(MAX(entry_date)) AS days\n    FROM moves\n    WHERE kind = 'payment'\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.name, o.balance, p.days\nFROM owed o\nJOIN customers c ON c.customer_id = o.customer_id\nLEFT JOIN paid p ON p.customer_id = o.customer_id\nWHERE o.balance > 0 AND p.days > 30\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "settled-stay",
+          "why": "Two who paid all of it and stopped coming are on the list, and they owe nothing",
+          "source": "overdue = pd.read_sql(\"\"\"\nWITH owed AS (\n    SELECT customer_id, SUM(change) AS balance\n    FROM moves\n    GROUP BY customer_id\n),\npaid AS (\n    SELECT customer_id, julianday((SELECT MAX(entry_date) FROM moves)) - julianday(MAX(entry_date)) AS days\n    FROM moves\n    WHERE kind = 'payment'\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.name, o.balance, p.days\nFROM owed o\nJOIN customers c ON c.customer_id = o.customer_id\nLEFT JOIN paid p ON p.customer_id = o.customer_id\nWHERE p.days > 30 OR p.days IS NULL\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "day-by-hand",
+          "why": "The last day written by hand: another book ends on another day",
+          "source": "overdue = pd.read_sql(\"\"\"\nWITH owed AS (\n    SELECT customer_id, SUM(change) AS balance\n    FROM moves\n    GROUP BY customer_id\n),\npaid AS (\n    SELECT customer_id, julianday('2025-06-30') - julianday(MAX(entry_date)) AS days\n    FROM moves\n    WHERE kind = 'payment'\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.name, o.balance, p.days\nFROM owed o\nJOIN customers c ON c.customer_id = o.customer_id\nLEFT JOIN paid p ON p.customer_id = o.customer_id\nWHERE o.balance > 0 AND (p.days > 30 OR p.days IS NULL)\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "last-visit",
+          "why": "Days since the last entry of any kind: people who still take goods look fine",
+          "source": "overdue = pd.read_sql(\"\"\"\nWITH owed AS (\n    SELECT customer_id, SUM(change) AS balance\n    FROM moves\n    GROUP BY customer_id\n),\npaid AS (\n    SELECT customer_id, julianday((SELECT MAX(entry_date) FROM moves)) - julianday(MAX(entry_date)) AS days\n    FROM moves\n    GROUP BY customer_id\n)\nSELECT c.customer_id, c.name, o.balance, p.days\nFROM owed o\nJOIN customers c ON c.customer_id = o.customer_id\nLEFT JOIN paid p ON p.customer_id = o.customer_id\nWHERE o.balance > 0 AND (p.days > 30 OR p.days IS NULL)\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You need two small tables, one row for each customer: what they owe, and how long ago they paid. `WITH` lets you name each of them.",
+        "Some customers have no payment at all. Which kind of join keeps them, and what is in their days?",
+        "The last day is `(SELECT MAX(entry_date) FROM moves)`. An empty value passes no `> 30`, so ask for it with `IS NULL`."
+      ],
+      "explain": "12 of the 44 customers are on the list. Two of them never paid, and only LEFT JOIN with `IS NULL` finds them: they are the easiest to lose and the most important to call. Two others were silent for weeks as well, but they owe 0, so `balance > 0` leaves them out.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "share",
+      "kind": "number",
+      "part": "end",
+      "title": "How much is at risk?",
+      "ask": "Think of all the money that all customers owe the shop at the end. What percent of it is owed by the people in `overdue`? Give one decimal, like 12.3.",
+      "answer": 47.9,
+      "tolerance": 0.1,
+      "solution": "round(100 * overdue[\"balance\"].sum() / moves[\"change\"].sum(), 1)",
+      "nudge": "Divide the balance of the overdue people by the balance of everybody, then multiply by 100.",
+      "hints": [
+        "You need two totals: one of the list, one of the whole shop.",
+        "All changes added together are what the whole shop is owed.",
+        "`overdue[\"balance\"].sum()` is the top of the division. The bottom comes from `moves`."
+      ],
+      "explain": "₹49,100 of ₹1,02,580. About a quarter of the customers owe almost half of the money. Twelve phone calls are a small job, and now the owner knows which twelve."
+    },
+    {
+      "id": "worry",
+      "kind": "choice",
+      "part": "end",
+      "title": "Large, or silent?",
+      "ask": "Customer C22 owes the shop more than C38 does, yet only C38 is in `overdue`. The owner wants to stop credit for everybody who owes more than ₹3,000. What would you say?",
+      "options": [
+        "Good plan: the larger the balance, the larger the risk",
+        "Look at the payments too: C22 owes much but still pays, C38 owes less and has stopped",
+        "Stop credit for everybody, because nobody can be trusted",
+        "Stop only the two customers who never paid"
+      ],
+      "correct": 1,
+      "nudge": "Look for both customers in `gaps`. When did each of them last pay?",
+      "hints": [
+        "A balance says how much. What says whether it will come back?",
+        "Would the owner's rule catch C38 at all? Look at its balance.",
+        "Compare the last rows of the two in `gaps`."
+      ],
+      "explain": "C22 owes ₹6,795 and paid six days before the end. C38 owes ₹1,825, has paid nothing for 66 days, and still takes goods. A limit on the balance alone would stop a customer who pays and miss one who does not. Size and silence are two different things, so look at both."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kirana ka khaata",
+      "skill": "Running total aur pichhli row",
+      "summary": "Ek chhoti dukaan ki udhaar ki kitaab, chhe mahine ki. Har line ka balance nikaalein, payments ke beech ke din ginein, aur dekhein kiska samay nikal gaya.",
+      "learn": [
+        "Aisa running balance rakhna jo ek din me kai entries hone par bhi sahi ho",
+        "LAG se pichhli row dekhna, aur beech ke din ginna",
+        "Pichhli 7 rows aur pichhle 7 din me se sahi chunna"
+      ],
+      "data": [
+        {
+          "file": "ledger.csv",
+          "note": "Isi lab ke liye banaya gaya. Dukaan, uske customers aur unke khaate asli nahi.",
+          "columns": [
+            {
+              "name": "entry_id",
+              "what": "Entry ka number, jis kram me kitaab me likhi gayi"
+            },
+            {
+              "name": "entry_date",
+              "what": "Jis din wo hua"
+            },
+            {
+              "name": "customer_id",
+              "what": "Kiska khaata"
+            },
+            {
+              "name": "kind",
+              "what": "goods matlab udhaar par liya saamaan, payment matlab diye paise, return matlab lautaya saamaan"
+            },
+            {
+              "name": "amount",
+              "what": "Rupaye me, kabhi 0 se kam nahi"
+            }
+          ]
+        },
+        {
+          "file": "customers.csv",
+          "note": "Isi lab ke liye, ledger ke saath banaya gaya.",
+          "columns": [
+            {
+              "name": "customer_id",
+              "what": "Customer ka apna number"
+            },
+            {
+              "name": "name",
+              "what": "Dukaan me unhe kya kehte hain"
+            },
+            {
+              "name": "lane",
+              "what": "Wo kahan rehte hain"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "book",
+          "title": "Udhaar ki kitaab kholein",
+          "line": "Parivaar saamaan aaj lete hain, paise baad me dete hain: yahi udhaar hai. Kitaab ki har line ek entry hai. Pehla cell dono files ko database me rakhta hai. Dates wahan text hain, jaise 2025-01-31."
+        },
+        {
+          "id": "balance",
+          "title": "Har line par balance",
+          "line": "Upar wale cell ne aapki table ko moves naam se database me rakh diya. Balance matlab ab tak ke saare change ka jod. Agla cell ise ek customer ke liye karke dekhta hai."
+        },
+        {
+          "id": "rhythm",
+          "title": "Pichhli row, pichhla hafta",
+          "line": "Log paise dene me kitna samay lete hain, aur ek hafte me kitna udhaar jaata hai? Dukaan kuch din band thi, isliye un dinon ki koi row nahi hai."
+        },
+        {
+          "id": "end",
+          "title": "Kiska samay nikal gaya?",
+          "line": "Kitaab apne aakhri din par hai. Dukaandaar ko un logon ki chhoti list chahiye jinhe phone karna hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "moves",
+          "title": "Plus ya minus",
+          "ask": "goods se customer ka udhaar badhta hai. Baaki har tarah ki entry use ghataati hai. `moves` banayein jisme entry_id, customer_id, entry_date, kind aur change hon. change matlab amount, plus ya minus ke nishaan ke saath.",
+          "hints": [
+            "Upar kind wali chhoti table dekhein. Unme se kaun udhaar badhata hai?",
+            "`CASE WHEN ... THEN ... ELSE ... END` har row ke liye ek value chunta hai.",
+            "Us ek kind ko jaanchein jo jodta hai. Baaki sab ELSE par chhod dein, `-amount` ke saath."
+          ],
+          "explain": "Udhaar sirf goods se badhta hai, isliye usi ek kind ko jaanchna hai. Phir ELSE 353 payments, 88 returns, aur agle saal shuru hone wali kisi bhi nayi kind ko sambhaal leta hai. Nishaan lag gaye to balance ek seedha jod hai."
+        },
+        {
+          "id": "trap",
+          "title": "Teen line, ek balance",
+          "ask": "Wo cell chalayein jo customer C17 ka balance dikhata hai. 7 January ko teen entries hain, aur teeno par ek hi balance hai, 40. Kyun?",
+          "options": [
+            "SUM ne do entries chhod di",
+            "Har entry ke baad balance sach me 40 hi tha",
+            "Ek hi date wali rows ek saath judti hain, isliye har row din ka ant dikhati hai",
+            "Teeno entries ek hi entry ki copies hain"
+          ],
+          "nudge": "Pehli row se change ko khud line dar line jodein. Us din ki pehli entry ke baad balance kitna hona chahiye?",
+          "hints": [
+            "Un teen rows ka change column padhein. Kya koi 0 hai?",
+            "Window me sirf `ORDER BY entry_date` likha hai. Din ke andar ke kram ke baare me use kya pata hai?",
+            "1 January ko bhi do entries hain. Unme se pehli ke bagal ka balance dekhein."
+          ],
+          "explain": "Sirf ORDER BY likhein to window pehli row se un saari rows tak jaati hai jo is row ke barabar hain. Teeno entries ki date barabar hai, isliye har ek ko teeno ka jod milta hai. Ise RANGE kehte hain, aur kuch na chunein to yahi milta hai. Din ki aakhri line sahi hoti hai, usse pehle wali nahi."
+        },
+        {
+          "id": "running",
+          "title": "Har entry ke baad ka balance",
+          "ask": "`running` banayein: moves ki har row, entry_id, customer_id, entry_date, change aur balance ke saath. balance matlab us entry ke baad us customer ka kul udhaar. Kram entry_date se rakhein, aur ek din ke andar entry_id se.",
+          "hints": [
+            "Upar wale cell ki query lein. Use har customer ka alag khaata chahiye, aur aisa kram jisme koi do rows barabar na hon.",
+            "Bracket ke andar `PARTITION BY` har customer ke liye naya jod shuru karta hai.",
+            "ORDER BY do columns le sakta hai. Pehla barabar ho to doosra faisla karta hai."
+          ],
+          "explain": "entry_date aur entry_id dono kisi do rows me ek jaise nahi hain, isliye koi row barabar nahi, aur jod ek ek line karke badhta hai. Sirf entry_date ho to 4,776 me se 1,035 lines par balance galat dikhta hai. `ROWS` line dar line chalta, par din ke andar ka kram kismat par chhod deta. Running total ko aisa kram chahiye jo har barabari ka faisla kare."
+        },
+        {
+          "id": "peak",
+          "title": "Sabse zyada kab tha",
+          "ask": "Har customer ka ab tak ka sabse bada balance dhoondhein. `peak` banayein jisme customer_id, peak aur reached_on hon. reached_on wo date hai jis din wo balance hua. Ek se zyada baar hua ho to pehli baar wali date dein.",
+          "hints": [
+            "Sabse bada balance MAX se aasani se mil jaata hai. Uske saath wali date nikaalna mushkil hissa hai.",
+            "Har customer ki rows ko `ROW_NUMBER()` se number dein, sabse bada balance pehle, aur number 1 rakhein.",
+            "Do rows ka balance barabar ho sakta hai. `balance DESC` ke baad date aur phir entry_id se kram dein."
+          ],
+          "explain": "`ROW_NUMBER()` poori row rakhta hai, isliye balance ke saath uski date bhi aati hai. 44 me se 10 customers ka sabse bada balance wahi hai jo aaj hai: unka udhaar isse zyada kabhi nahi tha. RANK ek customer ko do baar dikhata, kyunki uska sabse bada balance do baar aaya."
+        },
+        {
+          "id": "gaps",
+          "title": "Pichhle payment ko kitne din hue",
+          "ask": "moves ke har payment ke liye ginein ki usi customer ke pichhle payment ko kitne din hue the. `gaps` banayein jisme entry_id, customer_id, entry_date aur days hon. Customer ka pehla payment bhi table me rahe, days khaali ke saath.",
+          "hints": [
+            "`LAG(column)` pichhli row ki value laata hai. Pichhli kis kram me, aur kiski row?",
+            "WHERE window se pehle kaam karta hai. Isliye `WHERE kind = 'payment'` ke baad LAG ko sirf payments dikhte hain.",
+            "Dates text hain. `julianday(entry_date)` date ko dinon ka number bana deta hai, aur aise do numbers ghataaye ja sakte hain."
+          ],
+          "explain": "WHERE pehle chalta hai, isliye LAG ko sirf payments dikhte hain, aur PARTITION BY har customer ko alag rakhta hai. `julianday()` zaroori hai kyunki SQLite dates ko text rakhta hai: 2025 ki do dates ko seedha ghataayein to 0 aata hai, bina kisi error ke. In gaps me beech wala 13 din ka hai."
+        },
+        {
+          "id": "rare",
+          "title": "Ek mahine se zyada",
+          "ask": "Kitne payments usi customer ke pichhle payment ke 30 se zyada din baad aaye?",
+          "nudge": "`gaps` ki rows ginein, customers nahi. Theek 30 din wala gap bahar rahega, aur khaali wala bhi.",
+          "hints": [
+            "Jo chahiye wo sab `gaps` me hai.",
+            "Aap ye pandas me poochh sakte hain: column par lagi shart True ya False deti hai.",
+            "True wale `sum()` se jod lein."
+          ],
+          "explain": "311 gaps me se 42, yaani kareeb saat me se ek. Yahan log aam taur par ek mahine ke andar paise de dete hain, isliye 30 din se zyada ki chuppi ishaara hai ki kuch gadbad hai. Seema chunne se pehle dekhein ki aam baat kya hai."
+        },
+        {
+          "id": "week",
+          "title": "Saat rows ya saat din",
+          "ask": "Upar wale cell ne daily table banayi. `week` banayein jisme day, given aur given ke do average hon: rows7 is row aur isse pehle ki 6 rows ka, aur days7 is date aur isse pehle ki 6 dates ka. Shuru me, ya band dinon ke baad, jitni rows hon unhi ka average lein. Round na karein.",
+          "hints": [
+            "Window kitna peeche dekhti hai, ye batane wala hissa uska frame hai. Wo ROWS ya RANGE se shuru hota hai.",
+            "ROWS lines ginta hai. RANGE us column ki values milata hai jo ORDER BY me hai.",
+            "Number wale RANGE ko ORDER BY me number chahiye, aur `julianday(day)` wahi deta hai. Aaj aur pichhle 6 din milkar 7 hote hain."
+          ],
+          "explain": "`ROWS 6 PRECEDING` saat lines leta hai, chahe wo kitni bhi purani hon. `julianday(day)` par `RANGE 6 PRECEDING` sirf wahi leta hai jo zyada se zyada chhe din purana ho. 167 me se 137 dinon par dono ek jaise hain, aur dukaan ke band dinon ke paas alag ho jaate hain, isliye ye galti aasani se chhoot jaati hai."
+        },
+        {
+          "id": "oldest",
+          "title": "Das band dinon ke baad",
+          "ask": "Dukaan das din band rehne ke baad 22 April 2025 ko phir khuli. Us din ke rows7 me sabse purani kis date ka saamaan juda hai?",
+          "options": [
+            "2025-04-16",
+            "2025-04-15",
+            "2025-04-11",
+            "2025-04-06"
+          ],
+          "nudge": "`daily` me us din ke aas paas ki rows dekhein, aur chhe din nahi, chhe line peeche ginein.",
+          "hints": [
+            "rows7 me ye row aur chhe aur hain. `daily` ki wo kaun si rows hain?",
+            "Band dinon ki `daily` me koi row nahi hai, isliye wo gine nahi jaate.",
+            "SQL me `LAG(day, 6)` chhe row pehle ki value deta hai."
+          ],
+          "explain": "22 April se chhe row peeche 6 April hai, yaani rows7 asal me 17 din ki baat karta hai aur unhe ek hafta kehta hai. days7 me ek hi din hai, khud 22 April, aur wo 3,165 kehta hai jahan rows7 3,327 kehta hai. Dukaandaar pichhle saat dinon ka poochhe to days7 dein."
+        },
+        {
+          "id": "overdue",
+          "title": "Kinhe phone karna hai",
+          "ask": "Aakhri din matlab kitaab ki sabse baad wali entry_date. Customer overdue hai agar ant me uska udhaar baaki hai, aur uska aakhri payment aakhri din se 30 se zyada din pehle ka hai, ya usne kabhi payment kiya hi nahi. `overdue` banayein jisme customer_id, name, balance aur days hon. days matlab aakhri payment se aakhri din tak kitne din, aur jisne kabhi payment nahi kiya uska khaali rahe.",
+          "hints": [
+            "Do chhoti tables chahiye, har customer ki ek row: kitna udhaar hai, aur payment ko kitne din hue. `WITH` se dono ko naam de sakte hain.",
+            "Kuch customers ka ek bhi payment nahi hai. Kaun sa join unhe rakhta hai, aur unke days me kya hoga?",
+            "Aakhri din `(SELECT MAX(entry_date) FROM moves)` hai. Khaali value `> 30` me kabhi paas nahi hoti, isliye use `IS NULL` se poochhein."
+          ],
+          "explain": "44 me se 12 customers list me hain. Do ne kabhi payment kiya hi nahi, aur unhe sirf LEFT JOIN aur `IS NULL` milkar dhoondhte hain: wahi sabse aasani se chhoot jaate hain aur unhe phone karna sabse zaroori hai. Do aur log bhi hafton se chup the, par unka udhaar 0 hai, isliye `balance > 0` unhe bahar rakhta hai."
+        },
+        {
+          "id": "share",
+          "title": "Kitna paisa khatre me hai?",
+          "ask": "Sochiye ki ant me saare customers ka dukaan par kul kitna udhaar hai. Uska kitna percent `overdue` wale logon ka hai? Ek dashamlav tak dein, jaise 12.3.",
+          "nudge": "Overdue logon ke balance ko sabke balance se divide karein, phir 100 se guna karein.",
+          "hints": [
+            "Do jod chahiye: ek list ka, ek poori dukaan ka.",
+            "Saare change jod dein to wahi poori dukaan ka baaki udhaar hai.",
+            "`overdue[\"balance\"].sum()` upar aayega. Neeche wala `moves` se aata hai."
+          ],
+          "explain": "₹1,02,580 me se ₹49,100. Kareeb ek chauthai customers par lagbhag aadha paisa baaki hai. Baarah phone karna chhota kaam hai, aur ab dukaandaar ko pata hai ki kaun se baarah."
+        },
+        {
+          "id": "worry",
+          "title": "Bada udhaar, ya chuppi?",
+          "ask": "Customer C22 ka udhaar C38 se zyada hai, phir bhi `overdue` me sirf C38 hai. Dukaandaar un sabka udhaar band karna chahta hai jin par ₹3,000 se zyada baaki hai. Aap kya kahenge?",
+          "options": [
+            "Achhi soch: jitna bada balance, utna bada khatra",
+            "Payments bhi dekhein: C22 par zyada baaki hai par wo deta rehta hai, C38 par kam hai aur usne dena band kar diya",
+            "Sabka udhaar band karein, kisi par bharosa nahi kar sakte",
+            "Sirf un do ka band karein jinhone kabhi payment nahi kiya"
+          ],
+          "nudge": "`gaps` me dono customers ko dhoondhein. Har ek ne aakhri payment kab kiya?",
+          "hints": [
+            "Balance batata hai kitna. Wo wapas aayega ya nahi, ye kya batata hai?",
+            "Kya dukaandaar ka niyam C38 ko pakdega bhi? Uska balance dekhein.",
+            "`gaps` me dono ki aakhri rows milaayein."
+          ],
+          "explain": "C22 par ₹6,795 baaki hai aur usne ant se chhe din pehle payment kiya. C38 par ₹1,825 hai, usne 66 din se kuch nahi diya, aur saamaan ab bhi le raha hai. Sirf balance ki seema dene wale customer ko rok deti aur na dene wale ko chhod deti. Udhaar ka size aur chuppi do alag baatein hain, isliye dono dekhein."
+        }
+      ]
+    }
+  }
+}

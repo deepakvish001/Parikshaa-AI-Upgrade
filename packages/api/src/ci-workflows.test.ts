@@ -119,7 +119,7 @@ describe("ci.yml: e2e in two halves", () => {
   const ops = job(ci, "e2e-ops");
 
   it("keeps every other job's name", () => {
-    expect(Object.keys(ci.jobs).sort()).toEqual(["check", "deploy", "docker", "e2e", "e2e-browsers", "e2e-ops", "mongo", "sandboxes", "security", "tests"]);
+    expect(Object.keys(ci.jobs).sort()).toEqual(["check", "deploy", "docker", "e2e", "e2e-browsers", "e2e-ops", "labs-in-browser", "mongo", "sandboxes", "security", "tests"]);
   });
 
   it("gives each half its own Postgres 16 and 45 minutes, and neither waits for the other", () => {

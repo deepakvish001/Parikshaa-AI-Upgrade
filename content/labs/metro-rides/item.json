@@ -1,0 +1,759 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-metro-rides",
+  "version": 1,
+  "title": "Metro rides",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "pandas",
+      "dates",
+      "resample",
+      "groupby",
+      "time-series"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "track": "pandas-time",
+  "skill": "Weeks, months and holidays",
+  "minutes": 50,
+  "summary": "A year of riders at eight metro stations. Compare weeks, months and holidays, and do not be fooled by a week or a month that is short.",
+  "learn": [
+    "Add up a table by day, week and month",
+    "Spot a week or a month that is shorter than the others",
+    "Compare a day with the same day of the week before"
+  ],
+  "data": [
+    {
+      "file": "rides.csv",
+      "rows": 2920,
+      "columns": [
+        {
+          "name": "day",
+          "what": "The day, like 01-Mar-2025"
+        },
+        {
+          "name": "station",
+          "what": "Name of the station"
+        },
+        {
+          "name": "riders",
+          "what": "How many people entered there that day"
+        }
+      ],
+      "note": "Made for this lab. The city, its metro and its riders are not real.",
+      "content": {
+        "$file": "rides.csv"
+      },
+      "other": {
+        "$file": "other-rides.csv"
+      }
+    },
+    {
+      "file": "holidays.csv",
+      "rows": 13,
+      "columns": [
+        {
+          "name": "day",
+          "what": "The day, like 2025-03-14"
+        },
+        {
+          "name": "holiday",
+          "what": "What it is called"
+        }
+      ],
+      "note": "Made for this lab: some of the public holidays of that year.",
+      "content": {
+        "$file": "holidays.csv"
+      },
+      "other": {
+        "$file": "other-holidays.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "days",
+      "title": "From stations to days",
+      "line": "Eight rows a day, one for each station. First make real dates, then one number for the whole city.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nrides = pd.read_csv(\"rides.csv\")\nrides.head(10)",
+          "first": true
+        },
+        {
+          "id": "info",
+          "source": "rides.info()",
+          "first": true
+        },
+        {
+          "activity": "dated"
+        },
+        {
+          "activity": "daily"
+        },
+        {
+          "id": "line",
+          "source": "daily.plot(title=\"Riders in the whole city, each day\", figsize=(9, 4))"
+        }
+      ]
+    },
+    {
+      "id": "weeks",
+      "title": "Weeks",
+      "line": "The daily line goes up and down like a saw. Every tooth is a week.",
+      "cells": [
+        {
+          "activity": "by-weekday"
+        },
+        {
+          "activity": "weeks"
+        },
+        {
+          "id": "week-line",
+          "source": "weeks.plot(x=\"week\", y=\"riders\", title=\"Riders in each week\", figsize=(9, 4))"
+        },
+        {
+          "activity": "whole"
+        }
+      ]
+    },
+    {
+      "id": "holidays",
+      "title": "Holidays",
+      "line": "The second table says which days were holidays. How much does a holiday take away?",
+      "cells": [
+        {
+          "id": "read-holidays",
+          "source": "holidays = pd.read_csv(\"holidays.csv\", parse_dates=[\"day\"])\nholidays",
+          "first": true
+        },
+        {
+          "activity": "change"
+        },
+        {
+          "activity": "festivals"
+        }
+      ]
+    },
+    {
+      "id": "months",
+      "title": "Months",
+      "line": "The head office wants to stop some trains in the quietest month. Which one is it?",
+      "cells": [
+        {
+          "activity": "months"
+        },
+        {
+          "id": "month-bars",
+          "source": "months.plot(x=\"month\", y=[\"riders\", \"per_day\"], kind=\"bar\", subplots=True, legend=False, figsize=(8, 6),\n            title=[\"Riders in the month\", \"Riders a day\"])"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "dated",
+      "kind": "variable",
+      "part": "days",
+      "title": "Days that are dates",
+      "ask": "Copy `rides` to `dated`. In it, make day a real date in place of text.",
+      "name": "dated",
+      "starter": "",
+      "solution": "dated = rides.copy()\ndated[\"day\"] = pd.to_datetime(dated[\"day\"], format=\"%d-%b-%Y\")",
+      "wrong": [
+        {
+          "id": "month-as-a-number",
+          "why": "%m waits for a number like 03, and here the month is a word like Mar",
+          "source": "dated = rides.copy()\ndated[\"day\"] = pd.to_datetime(dated[\"day\"], format=\"%d-%m-%Y\")",
+          "caught": "shown"
+        },
+        {
+          "id": "made-empty",
+          "why": "errors=\"coerce\" hides the wrong format: every date becomes empty",
+          "source": "dated = rides.copy()\ndated[\"day\"] = pd.to_datetime(dated[\"day\"], format=\"%d-%m-%Y\", errors=\"coerce\")",
+          "caught": "shown"
+        },
+        {
+          "id": "still-text",
+          "why": "The dashes are gone, but it is still text",
+          "source": "dated = rides.copy()\ndated[\"day\"] = dated[\"day\"].str.replace(\"-\", \" \")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`rides[\"day\"].max()` gives 31-Oct-2025, though the table goes on to 2026. That is what text does.",
+        "`pd.to_datetime` turns text into dates.",
+        "You can tell it the `format`: `%d` is the day, `%b` a short month name like Mar, `%Y` the year with four digits."
+      ],
+      "explain": "As text, 31-Oct-2025 was the last day of the table, because text is compared letter by letter, and it begins with a 3. As a date, the last day is 28 February 2026. Dates can be sorted, grouped and counted; text that looks like a date cannot.",
+      "order": "any"
+    },
+    {
+      "id": "daily",
+      "kind": "variable",
+      "part": "days",
+      "title": "One number a day",
+      "ask": "From `dated`, add up the riders of all stations for each day. Name it `daily`: a Series with the day as its label, the first day on top.",
+      "name": "daily",
+      "starter": "",
+      "solution": "daily = dated.groupby(\"day\")[\"riders\"].sum()",
+      "wrong": [
+        {
+          "id": "text-days",
+          "why": "Grouped by the text: 01-Apr stands above 01-Mar, and the labels are not dates",
+          "source": "daily = rides.groupby(\"day\")[\"riders\"].sum()",
+          "caught": "shown"
+        },
+        {
+          "id": "average-station",
+          "why": "The average of the stations, not the whole city",
+          "source": "daily = dated.groupby(\"day\")[\"riders\"].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "each-station",
+          "why": "The total of each station over the year, not of each day",
+          "source": "daily = dated.groupby(\"station\")[\"riders\"].sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You want one value for each day: that is a group.",
+        "`groupby` the day, take riders, then add up.",
+        "Use `dated`, not `rides`: groups of real dates come out in the order of time."
+      ],
+      "explain": "`groupby(\"day\")` puts the stations of one day together and `sum()` adds them. The day is now the label of each value, its index. A Series with dates as its index can be cut into weeks and months, which is what comes next.",
+      "labels": true
+    },
+    {
+      "id": "by-weekday",
+      "kind": "variable",
+      "part": "weeks",
+      "title": "A usual Monday, a usual Sunday",
+      "ask": "From `daily`, find the average riders of each day of the week. Name it `by_weekday`: a Series labelled Monday, Tuesday and so on, in that order, ending with Sunday. Do not round.",
+      "name": "by_weekday",
+      "starter": "",
+      "solution": "names = [\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"]\nby_weekday = daily.groupby(daily.index.day_name()).mean().reindex(names)",
+      "wrong": [
+        {
+          "id": "abc-order",
+          "why": "groupby puts names in the order of the alphabet, so Friday comes first",
+          "source": "by_weekday = daily.groupby(daily.index.day_name()).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "added-up",
+          "why": "Added up, not averaged: a year has 53 of one weekday and 52 of the others",
+          "source": "by_weekday = daily.groupby(daily.index.day_name()).sum().reindex([\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "one-station",
+          "why": "The average of one station's row, not of the whole city's day",
+          "source": "by_weekday = dated.groupby(dated[\"day\"].dt.day_name())[\"riders\"].mean().reindex([\"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The dates are the index of `daily`, so you can ask `daily.index` about them.",
+        "`daily.index.day_name()` gives the name of each day. Group by it and take the average.",
+        "The names come out in the order of the alphabet. `reindex` puts a Series in the order of a list that you write."
+      ],
+      "explain": "On a usual Wednesday about 1,41,000 people ride, on a usual Sunday about 86,000. So every week has a fall in it, and it means nothing. Whenever you compare two days, first ask which day of the week each one is.",
+      "labels": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "weeks",
+      "kind": "variable",
+      "part": "weeks",
+      "title": "Week by week",
+      "ask": "A week runs from Monday to Sunday. Make a table `weeks` from `daily`, one row for each week, the oldest first. Columns: week (the date of the Sunday on which it ends), days (how many days of that week are in `daily`) and riders (their total).",
+      "name": "weeks",
+      "starter": "",
+      "solution": "weeks = daily.resample(\"W\").agg([\"count\", \"sum\"]).reset_index()\nweeks.columns = [\"week\", \"days\", \"riders\"]",
+      "wrong": [
+        {
+          "id": "week-numbers",
+          "why": "The week's number starts again each year: the first and the last week here are both week 9 and become one",
+          "source": "weeks = daily.groupby(daily.index.isocalendar().week).agg([\"count\", \"sum\"]).reset_index()\nweeks.columns = [\"week\", \"days\", \"riders\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "ends-on-monday",
+          "why": "W-MON makes weeks that end on a Monday, so they run from Tuesday",
+          "source": "weeks = daily.resample(\"W-MON\").agg([\"count\", \"sum\"]).reset_index()\nweeks.columns = [\"week\", \"days\", \"riders\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "counts-rows",
+          "why": "Counted the rows of the stations: 8 for each day, not 1",
+          "source": "weeks = dated.resample(\"W\", on=\"day\")[\"riders\"].agg([\"count\", \"sum\"]).reset_index()\nweeks.columns = [\"week\", \"days\", \"riders\"]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`resample` groups a Series by time. It needs dates as the index, and `daily` has them.",
+        "`daily.resample(\"W\")` makes weeks that end on Sunday, and labels each with that Sunday.",
+        "`.agg([\"count\", \"sum\"])` gives both numbers. Then `reset_index()`, and write the three names into `weeks.columns`."
+      ],
+      "explain": "`resample(\"W\")` is a `groupby` for time: weeks that end on Sunday, 53 of them here. Counting the days beside the total costs nothing, and it is the first thing to look at: most weeks have 7, but not all.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "last-week",
+      "kind": "choice",
+      "part": "weeks",
+      "title": "Did riders leave?",
+      "ask": "Run the chart of the weeks. The line falls at its right end: the last week has 10 percent fewer riders than the week before it. What happened?",
+      "options": [
+        "Some riders went over to buses",
+        "There was a big festival in that week",
+        "A station sent no numbers",
+        "The table stops on a Saturday, so that week has only 6 days"
+      ],
+      "correct": 3,
+      "solution": "int(weeks[\"days\"].iloc[-1])",
+      "gives": 6,
+      "nudge": "Look at `weeks.tail()`, at all of its columns.",
+      "hints": [
+        "The chart shows only riders. `weeks` knows one thing more.",
+        "`weeks.tail(3)` shows the last three weeks.",
+        "Compare the days column of the last row with the rows above it."
+      ],
+      "explain": "The last week ends on Sunday 1 March, but the table stops on Saturday 28 February. The day that is missing is a quiet Sunday, but it still takes its riders out of the total. The first week is worse: it has only 2 days. A chart of weeks nearly always has such false falls at its ends."
+    },
+    {
+      "id": "whole",
+      "kind": "variable",
+      "part": "weeks",
+      "title": "Only whole weeks",
+      "ask": "From `weeks`, keep only the weeks that have all their 7 days. Name the table `whole`.",
+      "name": "whole",
+      "starter": "",
+      "solution": "whole = weeks[weeks[\"days\"] == 7]",
+      "wrong": [
+        {
+          "id": "both-ends-cut",
+          "why": "Cuts off the first and the last row without looking: where a table starts on a Monday, a whole week is lost",
+          "source": "whole = weeks.iloc[1:-1]",
+          "caught": "other"
+        },
+        {
+          "id": "only-the-last",
+          "why": "The last week is gone, but the first one, with 2 days, is still there",
+          "source": "whole = weeks.iloc[:-1]",
+          "caught": "shown"
+        },
+        {
+          "id": "by-riders",
+          "why": "Keeps the busy weeks: a whole week with a festival in it is thrown out",
+          "source": "whole = weeks[weeks[\"riders\"] > weeks[\"riders\"].mean()]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One column of `weeks` says whether a week is whole.",
+        "Compare that column with a number. This gives True or False for each row.",
+        "Do not cut rows by their place. Another table may begin on a Monday, and then its first week is fine."
+      ],
+      "explain": "51 of the 53 weeks are whole. Asking for `days == 7` says exactly what you mean, so it works on every table. Cutting the first and the last row gives the same answer here, but only because this table happens to start on a Saturday.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "change",
+      "kind": "variable",
+      "part": "holidays",
+      "title": "Against the same day last week",
+      "ask": "For each day in `daily`, find by how many percent its riders changed from 7 days before: -20 means 20 percent fewer. Name the Series `change`, with the day as its label. The first seven days have nothing to compare with, so leave them empty (NaN). Do not round.",
+      "name": "change",
+      "starter": "",
+      "solution": "change = daily.pct_change(7) * 100",
+      "wrong": [
+        {
+          "id": "day-before",
+          "why": "Compared with the day before: every Sunday looks like a disaster and every Monday like a success",
+          "source": "change = daily.pct_change() * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "not-in-percent",
+          "why": "-0.2 is a part of one, not a percent",
+          "source": "change = daily.pct_change(7)",
+          "caught": "shown"
+        },
+        {
+          "id": "in-riders",
+          "why": "The difference in riders, not in percent",
+          "source": "change = daily.diff(7)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-week-after",
+          "why": "shift(-7) brings the value of the week after, not of the week before",
+          "source": "change = (daily / daily.shift(-7) - 1) * 100",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`daily.shift(7)` moves every value seven rows down, so the value of last week stands beside today.",
+        "Change in percent is (today / before - 1) * 100.",
+        "There is one tool for both steps: look at `pct_change`, and tell it how many rows to go back."
+      ],
+      "explain": "Going back 7 rows is going back one week, because `daily` has a row for every day. A Friday is now held against a Friday, so the saw is gone and what is left is news. If days were missing from the table, 7 rows would not be 7 days: check that first.",
+      "labels": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "festivals",
+      "kind": "variable",
+      "part": "holidays",
+      "title": "What each holiday did",
+      "ask": "Make a table `festivals` with every row of `holidays` and one column more, change, which has that day's value from `change`. Columns: day, holiday, change. Keep a holiday even if its change is empty.",
+      "name": "festivals",
+      "starter": "",
+      "solution": "festivals = holidays.copy()\nfestivals[\"change\"] = festivals[\"day\"].map(change)",
+      "wrong": [
+        {
+          "id": "labels-do-not-meet",
+          "why": "pandas matches the labels 0, 1, 2 of holidays with the dates of change, finds no pair and leaves all empty",
+          "source": "festivals = holidays.copy()\nfestivals[\"change\"] = change",
+          "caught": "shown"
+        },
+        {
+          "id": "first-values",
+          "why": "Takes the first values of change, whatever day they belong to",
+          "source": "festivals = holidays.copy()\nfestivals[\"change\"] = change.values[:len(holidays)]",
+          "caught": "shown"
+        },
+        {
+          "id": "empty-dropped",
+          "why": "dropna throws out a holiday in the first week of the table",
+          "source": "festivals = holidays.copy()\nfestivals[\"change\"] = festivals[\"day\"].map(change)\nfestivals = festivals.dropna()",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "For each day in `holidays` you want to look up a value in `change`.",
+        "`change` has the days as its labels, so it works like a dictionary: give it a day, get a number.",
+        "`map` on the day column does this look-up for all rows. A merge can do it too."
+      ],
+      "explain": "Holi took away 60 percent of the riders and Diwali 52, while Ganesh Chaturthi took only 23. Ram Navami and Maha Shivaratri show almost no change, for they fell on a Sunday and were held against another Sunday. `map` looks each day up by its label, not by its place.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "new-year",
+      "kind": "choice",
+      "part": "holidays",
+      "title": "A busy New Year's Day?",
+      "ask": "In `festivals`, New Year's Day has 9 percent more riders than the same weekday a week before. Every other weekday holiday has far fewer. Why is this one different?",
+      "options": [
+        "Many people take the metro to parties",
+        "The day it is compared with was Christmas, which was low too",
+        "It fell on a Sunday",
+        "The metro grew a lot in that week"
+      ],
+      "correct": 1,
+      "nudge": "A percent has two numbers in it. Look at the other one.",
+      "hints": [
+        "The change is held against a day too. Which date was that?",
+        "Go back seven days from 1 January.",
+        "Look for that date in `holidays`."
+      ],
+      "explain": "1,05,003 people rode on 1 January, against a usual Thursday of about 1,38,000: a quiet day. It only looks busy because 25 December, seven days before, had 96,122. A comparison is as good as the day you compare with."
+    },
+    {
+      "id": "months",
+      "kind": "variable",
+      "part": "months",
+      "title": "Month by month",
+      "ask": "From `daily`, make a table `months`, one row for each month, the oldest first. Columns: month (text like 2025-03), days (how many days it has in `daily`), riders (their total) and per_day (the average of a day). Do not round.",
+      "name": "months",
+      "starter": "",
+      "solution": "months = daily.groupby(daily.index.strftime(\"%Y-%m\")).agg([\"count\", \"sum\", \"mean\"]).reset_index()\nmonths.columns = [\"month\", \"days\", \"riders\", \"per_day\"]",
+      "wrong": [
+        {
+          "id": "thirty-days",
+          "why": "Divided by 30 every time, but months have 28 to 31 days",
+          "source": "months = daily.groupby(daily.index.strftime(\"%Y-%m\")).agg([\"count\", \"sum\", \"mean\"]).reset_index()\nmonths.columns = [\"month\", \"days\", \"riders\", \"per_day\"]\nmonths[\"per_day\"] = months[\"riders\"] / 30",
+          "caught": "shown"
+        },
+        {
+          "id": "days-by-hand",
+          "why": "February written as 28 days: it has 29 in a leap year",
+          "source": "months = daily.groupby(daily.index.strftime(\"%Y-%m\")).agg([\"count\", \"sum\", \"mean\"]).reset_index()\nmonths.columns = [\"month\", \"days\", \"riders\", \"per_day\"]\nmonths[\"days\"] = months[\"month\"].str[-2:].map({\"02\": 28, \"04\": 30, \"06\": 30, \"09\": 30, \"11\": 30}).fillna(31)\nmonths[\"per_day\"] = months[\"riders\"] / months[\"days\"]",
+          "caught": "other"
+        },
+        {
+          "id": "a-stations-average",
+          "why": "Made from the rows of the stations: 8 rows a day, and the average of one station",
+          "source": "months = dated.groupby(dated[\"day\"].dt.strftime(\"%Y-%m\"))[\"riders\"].agg([\"count\", \"sum\", \"mean\"]).reset_index()\nmonths.columns = [\"month\", \"days\", \"riders\", \"per_day\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "month-names",
+          "why": "The names come out in the order of the alphabet, and say no year",
+          "source": "months = daily.groupby(daily.index.month_name()).agg([\"count\", \"sum\", \"mean\"]).reset_index()\nmonths.columns = [\"month\", \"days\", \"riders\", \"per_day\"]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The same plan as for the weeks: make groups, then count, add up and take the average.",
+        "`daily.index.strftime(\"%Y-%m\")` writes each date as its year and month. Group by that.",
+        "`.agg([\"count\", \"sum\", \"mean\"])` gives the three numbers. Then `reset_index()` and four names for the columns."
+      ],
+      "explain": "Written as 2025-03, months stand in the order of time even as text, and March of one year is never mixed with March of the next. The days are counted from the table, not remembered: February has 28 days in one year and 29 in another.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "quietest",
+      "kind": "choice",
+      "part": "months",
+      "title": "The quietest month",
+      "ask": "Draw the two charts of the months. The upper one shows totals, the lower one riders a day. The head office wants to run fewer trains each day in the quietest month. Which month should you tell them?",
+      "options": [
+        "2025-03",
+        "2025-05",
+        "2025-08",
+        "2026-02"
+      ],
+      "correct": 1,
+      "solution": "months.loc[months[\"per_day\"].idxmin(), \"month\"]",
+      "gives": "2025-05",
+      "nudge": "The trains run every day. Do you need the total of the month, or what one day is like?",
+      "hints": [
+        "The two charts do not agree on the lowest bar.",
+        "A month with fewer days has a smaller total, even if each day is busy.",
+        "Sort `months` by per_day and look at the first row."
+      ],
+      "explain": "February has the smallest total, 35 lakh, but only because it has 28 days: a day of it has 1,25,745 riders, more than in five other months. May is really the quietest, with 1,16,394 a day, when colleges are closed. Totals of months are fair only between months of the same length."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Metro ke yatri",
+      "skill": "Hafte, mahine aur chhuttiyan",
+      "summary": "Aath metro stations ke ek saal ke yatri. Hafte, mahine aur chhuttiyan milayein, aur chhote hafte ya mahine se dhokha na khaayein.",
+      "learn": [
+        "Table ko din, hafte aur mahine se jodna",
+        "Wo hafta ya mahina pehchaanna jo baaki se chhota hai",
+        "Kisi din ko pichhle hafte ke usi din se milana"
+      ],
+      "data": [
+        {
+          "file": "rides.csv",
+          "note": "Isi lab ke liye banaya gaya. Sheher, uski metro aur yatri asli nahi.",
+          "columns": [
+            {
+              "name": "day",
+              "what": "Din, jaise 01-Mar-2025"
+            },
+            {
+              "name": "station",
+              "what": "Station ka naam"
+            },
+            {
+              "name": "riders",
+              "what": "Us din wahan kitne log andar gaye"
+            }
+          ]
+        },
+        {
+          "file": "holidays.csv",
+          "note": "Isi lab ke liye banaya gaya: us saal ki kuch chhuttiyan.",
+          "columns": [
+            {
+              "name": "day",
+              "what": "Din, jaise 2025-03-14"
+            },
+            {
+              "name": "holiday",
+              "what": "Uska naam"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "days",
+          "title": "Station se din tak",
+          "line": "Ek din ki aath rows hain, har station ki ek. Pehle asli dates banayein, phir poore sheher ka ek number."
+        },
+        {
+          "id": "weeks",
+          "title": "Hafte",
+          "line": "Roz wali line aari ke daanton jaisi upar neeche jaati hai. Har daanta ek hafta hai."
+        },
+        {
+          "id": "holidays",
+          "title": "Chhuttiyan",
+          "line": "Doosri table batati hai ki kaun se din chhutti thi. Chhutti kitne yatri kam kar deti hai?"
+        },
+        {
+          "id": "months",
+          "title": "Mahine",
+          "line": "Head office sabse shaant mahine me kuch trains band karna chahta hai. Wo mahina kaun sa hai?"
+        }
+      ],
+      "activities": [
+        {
+          "id": "dated",
+          "title": "Din jo sach me dates hon",
+          "ask": "`rides` ki copy `dated` me banayein. Usme day ko text ki jagah asli date banayein.",
+          "hints": [
+            "`rides[\"day\"].max()` 31-Oct-2025 deta hai, jabki table 2026 tak jaati hai. Text aisa hi karta hai.",
+            "`pd.to_datetime` text ko date banata hai.",
+            "Use `format` bata sakte hain: `%d` din hai, `%b` mahine ka chhota naam jaise Mar, aur `%Y` chaar ank ka saal."
+          ],
+          "explain": "Text ke roop me table ka aakhri din 31-Oct-2025 tha, kyunki text akshar dar akshar milaya jaata hai, aur ye 3 se shuru hota hai. Date ke roop me aakhri din 28 February 2026 hai. Dates ko sort, group aur gin sakte hain; date jaisa dikhne wale text ko nahi."
+        },
+        {
+          "id": "daily",
+          "title": "Har din ka ek number",
+          "ask": "`dated` me har din ke saare stations ke riders jodein. Naam `daily` dein: ek Series jisme din label ho, aur pehla din sabse upar.",
+          "hints": [
+            "Har din ki ek value chahiye: yahi group hai.",
+            "day se `groupby` karein, riders lein, phir jodein.",
+            "`rides` nahi, `dated` lein: asli dates ke group samay ke kram me aate hain."
+          ],
+          "explain": "`groupby(\"day\")` ek din ke saare stations ko saath rakhta hai aur `sum()` unhe jodta hai. Ab din har value ka label hai, yaani index. Jis Series ka index dates ho, use hafton aur mahinon me kaata ja sakta hai. Aage yahi karna hai."
+        },
+        {
+          "id": "by-weekday",
+          "title": "Aam Monday, aam Sunday",
+          "ask": "`daily` se hafte ke har din ke average riders nikaalein. Naam `by_weekday` dein: ek Series jiske label Monday, Tuesday wagairah hon, isi kram me, aur Sunday sabse aakhir me. Round na karein.",
+          "hints": [
+            "Dates `daily` ka index hain, isliye unke baare me `daily.index` se poochh sakte hain.",
+            "`daily.index.day_name()` har din ka naam deta hai. Usse group karke average lein.",
+            "Naam alphabet ke kram me aate hain. `reindex` Series ko aapki likhi list ke kram me rakhta hai."
+          ],
+          "explain": "Aam Wednesday ko kareeb 1,41,000 log safar karte hain, aam Sunday ko kareeb 86,000. Yaani har hafte me ek giraawat hoti hai, aur uska koi khaas matlab nahi. Do din milane se pehle hamesha dekhein ki dono hafte ke kaun se din hain."
+        },
+        {
+          "id": "weeks",
+          "title": "Hafta dar hafta",
+          "ask": "Hafta Monday se Sunday tak hota hai. `daily` se `weeks` table banayein, har hafte ki ek row, sabse purana pehle. Columns: week (us Sunday ki date jis par hafta khatam hota hai), days (us hafte ke kitne din `daily` me hain) aur riders (unka jod).",
+          "hints": [
+            "`resample` Series ko samay se group karta hai. Iske liye index me dates chahiye, aur `daily` me wo hain.",
+            "`daily.resample(\"W\")` Sunday ko khatam hone wale hafte banata hai, aur har ek par usi Sunday ka label lagata hai.",
+            "`.agg([\"count\", \"sum\"])` dono number deta hai. Phir `reset_index()`, aur teeno naam `weeks.columns` me likhein."
+          ],
+          "explain": "`resample(\"W\")` samay ka `groupby` hai: Sunday ko khatam hone wale hafte, yahan 53. Jod ke saath din ginne me koi mehnat nahi lagti, aur sabse pehle wahi dekhna chahiye: zyadatar hafton me 7 din hain, par sab me nahi."
+        },
+        {
+          "id": "last-week",
+          "title": "Kya yatri chale gaye?",
+          "ask": "Hafton wala chart chalayein. Line daayen sire par girti hai: aakhri hafte me usse pehle wale hafte se 10 percent kam riders hain. Kya hua?",
+          "options": [
+            "Kuch yatri bus se jaane lage",
+            "Us hafte koi bada tyohaar tha",
+            "Ek station ne apne number nahi bheje",
+            "Table Saturday par ruk jaati hai, isliye us hafte me sirf 6 din hain"
+          ],
+          "nudge": "`weeks.tail()` dekhein, uske saare columns.",
+          "hints": [
+            "Chart sirf riders dikhata hai. `weeks` ko ek baat aur pata hai.",
+            "`weeks.tail(3)` aakhri teen hafte dikhata hai.",
+            "Aakhri row ka days column upar wali rows se milayein."
+          ],
+          "explain": "Aakhri hafta Sunday 1 March ko khatam hota hai, par table Saturday 28 February ko ruk jaati hai. Jo din nahi hai wo ek shaant Sunday hai, phir bhi uske yatri jod se kam ho jaate hain. Pehla hafta aur bhi adhoora hai: usme sirf 2 din hain. Hafton ke chart ke siron par aisi jhoothi giraawat aksar hoti hai."
+        },
+        {
+          "id": "whole",
+          "title": "Sirf poore hafte",
+          "ask": "`weeks` me se sirf wo hafte rakhein jinke poore 7 din hain. Table ka naam `whole` dein.",
+          "hints": [
+            "`weeks` ka ek column batata hai ki hafta poora hai ya nahi.",
+            "Us column ko ek number se milayein. Isse har row ke liye True ya False milta hai.",
+            "Rows ko unki jagah dekhkar na kaatein. Doosri table Monday se shuru ho sakti hai, aur tab uska pehla hafta theek hoga."
+          ],
+          "explain": "53 me se 51 hafte poore hain. `days == 7` wahi kehta hai jo aapko chahiye, isliye har table par chalta hai. Pehli aur aakhri row kaat dene se yahan bhi yahi jawab milta hai, par sirf isliye ki ye table Saturday se shuru hoti hai."
+        },
+        {
+          "id": "change",
+          "title": "Pichhle hafte ke usi din se",
+          "ask": "`daily` ke har din ke liye nikaalein ki riders 7 din pehle se kitne percent badle: -20 matlab 20 percent kam. Series ka naam `change` dein, label me din ho. Pehle saat din ke paas milane ko kuch nahi hai, unhe khaali (NaN) rehne dein. Round na karein.",
+          "hints": [
+            "`daily.shift(7)` har value ko saat row neeche le jaata hai, to pichhle hafte ki value aaj ke bagal me aa jaati hai.",
+            "Percent me badlaav hai (aaj / pehle - 1) * 100.",
+            "Dono kaam ke liye ek hi auzaar hai: `pct_change` dekhein, aur use batayein ki kitni rows peeche jaana hai."
+          ],
+          "explain": "7 row peeche jaana ek hafta peeche jaana hai, kyunki `daily` me har din ki row hai. Ab Friday ko Friday se milaya jaata hai, isliye aari ke daante gayab hain aur jo bacha wo sach me khabar hai. Agar table me kuch din na hote to 7 rows 7 din nahi hoti: pehle ye jaanch lein."
+        },
+        {
+          "id": "festivals",
+          "title": "Har chhutti ne kya kiya",
+          "ask": "`festivals` table banayein jisme `holidays` ki har row ho aur ek column aur, change, jisme us din ki value `change` se aaye. Columns: day, holiday, change. Kisi chhutti ka change khaali ho to bhi use rakhein.",
+          "hints": [
+            "`holidays` ke har din ke liye aapko `change` me ek value dhoondhni hai.",
+            "`change` ke label din hain, isliye wo dictionary jaisa kaam karta hai: din dein, number lein.",
+            "day column par `map` saari rows ke liye yahi karta hai. Merge se bhi ho sakta hai."
+          ],
+          "explain": "Holi ne 60 percent yatri kam kiye aur Diwali ne 52, jabki Ganesh Chaturthi ne sirf 23. Ram Navami aur Maha Shivaratri me lagbhag koi badlaav nahi, kyunki wo Sunday ko padi aur unhe doosre Sunday se milaya gaya. `map` har din ko uske label se dhoondhta hai, jagah se nahi."
+        },
+        {
+          "id": "new-year",
+          "title": "Naye saal par bheed?",
+          "ask": "`festivals` me New Year's Day par ek hafte pehle ke usi din se 9 percent zyada riders hain. Kaam ke din padi baaki har chhutti me bahut kam hain. Ye alag kyun hai?",
+          "options": [
+            "Bahut log metro se party me jaate hain",
+            "Jis din se milaya gaya wo Christmas tha, aur wo bhi kam tha",
+            "Wo Sunday ko pada",
+            "Us hafte metro bahut badh gayi"
+          ],
+          "nudge": "Percent me do number hote hain. Doosre wale ko dekhein.",
+          "hints": [
+            "change bhi kisi din se milakar banta hai. Wo kaun si date thi?",
+            "1 January se saat din peeche jaayein.",
+            "Wo date `holidays` me dhoondhein."
+          ],
+          "explain": "1 January ko 1,05,003 log chale, jabki aam Thursday ko kareeb 1,38,000 chalte hain: yaani shaant din. Wo bheed wala sirf isliye dikhta hai ki saat din pehle, 25 December ko, 96,122 hi the. Milaan utna hi achha hota hai jitna wo din jisse aap milate hain."
+        },
+        {
+          "id": "months",
+          "title": "Mahina dar mahina",
+          "ask": "`daily` se `months` table banayein, har mahine ki ek row, sabse purana pehle. Columns: month (text, jaise 2025-03), days (`daily` me uske kitne din hain), riders (unka jod) aur per_day (ek din ka average). Round na karein.",
+          "hints": [
+            "Hafton wala hi tareeka: group banayein, phir ginein, jodein aur average lein.",
+            "`daily.index.strftime(\"%Y-%m\")` har date ko saal aur mahine ke roop me likhta hai. Usse group karein.",
+            "`.agg([\"count\", \"sum\", \"mean\"])` teeno number deta hai. Phir `reset_index()` aur columns ke chaar naam."
+          ],
+          "explain": "2025-03 jaisa likhne par mahine text hokar bhi samay ke kram me rehte hain, aur ek saal ka March agle saal ke March se kabhi nahi milta. Din table se gine gaye hain, yaad se nahi: February me kisi saal 28 din hote hain aur kisi me 29."
+        },
+        {
+          "id": "quietest",
+          "title": "Sabse shaant mahina",
+          "ask": "Mahinon ke dono chart banayein. Upar wala jod dikhata hai, neeche wala ek din ke riders. Head office sabse shaant mahine me roz kam trains chalana chahta hai. Aap use kaun sa mahina batayenge?",
+          "options": [
+            "2025-03",
+            "2025-05",
+            "2025-08",
+            "2026-02"
+          ],
+          "nudge": "Trains roz chalti hain. Aapko poore mahine ka jod chahiye, ya ye ki ek din kaisa hota hai?",
+          "hints": [
+            "Sabse chhoti patti par dono chart sehmat nahi hain.",
+            "Kam din wale mahine ka jod chhota hota hai, chahe har din bheed ho.",
+            "`months` ko per_day se sort karein aur pehli row dekhein."
+          ],
+          "explain": "February ka jod sabse chhota hai, 35 lakh, par sirf isliye ki usme 28 din hain: uske ek din me 1,25,745 yatri hain, paanch doosre mahinon se zyada. Sach me sabse shaant May hai, roz 1,16,394 yatri, jab college band hote hain. Mahinon ke jod tabhi barabari se milte hain jab unke din barabar hon."
+        }
+      ]
+    }
+  }
+}

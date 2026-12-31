@@ -1,0 +1,715 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-blood-camps",
+  "version": 1,
+  "title": "Blood camps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sql",
+      "group-by",
+      "having",
+      "case-when",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "sql",
+  "track": "sql-questions",
+  "skill": "Group and count",
+  "minutes": 40,
+  "summary": "A year of blood donation camps in one city. Count people, bags and gaps with GROUP BY, then find where too many are sent back.",
+  "learn": [
+    "Count rows, values and different people, and know which is which",
+    "Group by one or two columns, and keep groups with HAVING",
+    "Work out a share in SQL without losing it to whole numbers"
+  ],
+  "data": [
+    {
+      "file": "visits.csv",
+      "rows": 3405,
+      "columns": [
+        {
+          "name": "visit_id",
+          "what": "The visit's number"
+        },
+        {
+          "name": "day",
+          "what": "Day of the camp, always a Sunday"
+        },
+        {
+          "name": "camp",
+          "what": "Where the camp was"
+        },
+        {
+          "name": "donor_id",
+          "what": "The person who came. The same person may come again"
+        },
+        {
+          "name": "sex",
+          "what": "F or M"
+        },
+        {
+          "name": "age",
+          "what": "Age in years"
+        },
+        {
+          "name": "blood_group",
+          "what": "One of the eight blood groups"
+        },
+        {
+          "name": "hb",
+          "what": "Haemoglobin in the blood, measured before giving. 12.5 or more is needed. Some are empty"
+        },
+        {
+          "name": "result",
+          "what": "given, or sent back without giving"
+        }
+      ],
+      "note": "Made for this lab. The blood bank, its camps and its donors are not real.",
+      "content": {
+        "$file": "visits.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "everyone",
+      "title": "Count everyone",
+      "line": "Farhan runs the camps of a blood bank in Jabalpur. One row is one visit: a person came, hb was measured, and the person gave one bag of blood or was sent back.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\npd.read_csv(\"visits.csv\").to_sql(\"visits\", con, index=False)",
+          "first": true
+        },
+        {
+          "id": "see",
+          "source": "pd.read_sql(\"SELECT * FROM visits LIMIT 6\", con)",
+          "first": true
+        },
+        {
+          "id": "two-counts",
+          "source": "pd.read_sql(\"SELECT COUNT(*) AS all_rows, COUNT(hb) AS with_hb FROM visits\", con)",
+          "first": true
+        }
+      ]
+    },
+    {
+      "id": "groups",
+      "title": "One row for each group",
+      "line": "GROUP BY puts the rows that share a value together, and COUNT or AVG then works on each group.",
+      "cells": [
+        {
+          "activity": "by-camp"
+        },
+        {
+          "activity": "by-sex"
+        },
+        {
+          "activity": "two-columns"
+        }
+      ]
+    },
+    {
+      "id": "some-groups",
+      "title": "Keep some groups",
+      "line": "WHERE chooses rows before the counting. HAVING chooses groups after it.",
+      "cells": [
+        {
+          "activity": "big"
+        },
+        {
+          "activity": "regulars"
+        }
+      ]
+    },
+    {
+      "id": "shares",
+      "title": "How many are sent back?",
+      "line": "A person who is sent back came for nothing, and may not come again. Farhan wants to know where it happens most.",
+      "cells": [
+        {
+          "activity": "sent-back"
+        },
+        {
+          "id": "try-share",
+          "source": "# your table goes into the database, so that SQL can ask it too\nturned.to_sql(\"turned\", con, index=False, if_exists=\"replace\")\npd.read_sql(\"\"\"\nSELECT camp, back / visits AS share\nFROM turned\n\"\"\", con)"
+        },
+        {
+          "activity": "share"
+        },
+        {
+          "id": "chart",
+          "source": "share.sort_values(\"share\").plot(kind=\"barh\", x=\"camp\", y=\"share\", legend=False, title=\"Percent of visitors sent back\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "less",
+      "kind": "choice",
+      "part": "everyone",
+      "title": "Two counts, two numbers",
+      "ask": "The third cell counts the same table in two ways, and `COUNT(hb)` is smaller than `COUNT(*)`. Why?",
+      "options": [
+        "COUNT(hb) counts only different values",
+        "COUNT(hb) leaves out the rows where hb is empty",
+        "COUNT(hb) counts only hb of 12.5 or more",
+        "Some rows are in the table twice"
+      ],
+      "correct": 1,
+      "nudge": "Look at the rows that `SELECT * FROM visits WHERE hb IS NULL` brings.",
+      "hints": [
+        "Look at the first six rows. Is there something in hb in each of them?",
+        "`COUNT(*)` counts rows, whatever is in them.",
+        "`COUNT` of a column counts the values it finds there. What does it do where there is no value?"
+      ],
+      "explain": "`COUNT(*)` counts rows: 3,405. `COUNT(hb)` counts the rows that have a value in hb: 3,267. The difference, 138, is the visits where hb was not written down, so the two together show how much is missing."
+    },
+    {
+      "id": "people",
+      "kind": "number",
+      "part": "everyone",
+      "title": "Visits are not people",
+      "ask": "One person may come to several camps in the year. How many different people came at least once? Count those who were sent back too.",
+      "answer": 1730,
+      "solution": "int(pd.read_sql(\"SELECT COUNT(DISTINCT donor_id) AS people FROM visits\", con)[\"people\"][0])",
+      "nudge": "Every person has one donor_id. Count each one once, however many rows it has.",
+      "hints": [
+        "Which column says who came?",
+        "Counting that column counts every visit again. You want each value once.",
+        "`DISTINCT` drops repeats, and it can also stand inside the brackets of `COUNT`."
+      ],
+      "explain": "`COUNT(DISTINCT donor_id)` counts each person once, so 3,405 visits were made by 1,730 people, about two visits each. Say which one you mean: a report that writes 3,405 donors is wrong by half."
+    },
+    {
+      "id": "by-camp",
+      "kind": "variable",
+      "part": "groups",
+      "title": "Where the meter failed",
+      "ask": "At one camp the hb meter broke for a day. Make a table `by_camp` with one row for each camp: `camp`, `visits` (all its rows) and `measured` (only its rows where `hb` is not empty).",
+      "name": "by_camp",
+      "starter": "by_camp = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "by_camp = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS visits, COUNT(hb) AS measured\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "no-group",
+          "why": "Without GROUP BY there is one row for the whole table",
+          "source": "by_camp = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS visits, COUNT(hb) AS measured\nFROM visits\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "filtered-first",
+          "why": "WHERE dropped the empty rows before the counting, so both counts are the same",
+          "source": "by_camp = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS visits, COUNT(hb) AS measured\nFROM visits\nWHERE hb IS NOT NULL\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "different-values",
+          "why": "DISTINCT counts the different values of hb, like 13.4, and not the people measured",
+          "source": "by_camp = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS visits, COUNT(DISTINCT hb) AS measured\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You know both counts from the cell above. Now you want them for each camp.",
+        "`GROUP BY` goes after FROM, with the column that makes the groups.",
+        "Write camp and the two counts after SELECT, and give each count its name with `AS`."
+      ],
+      "explain": "GROUP BY makes one group for each camp, and both counts work inside it. Cloth Market has 372 visits and only 293 measured. The others miss 14 or fewer, so the broken meter was there.",
+      "order": "any"
+    },
+    {
+      "id": "by-sex",
+      "kind": "variable",
+      "part": "groups",
+      "title": "Average hb",
+      "ask": "Find the average hb of women and of men, also of those who were sent back. Leave out the visits where `hb` is empty. The table `avg_hb` has `sex` (F or M, as in the data) and `hb`, which is now the average. Do not round.",
+      "name": "avg_hb",
+      "starter": "avg_hb = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "avg_hb = pd.read_sql(\"\"\"\nSELECT sex, AVG(hb) AS hb\nFROM visits\nGROUP BY sex\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "divided-by-all",
+          "why": "The sum has only the measured ones, but it is divided by all visits, so each missing hb counts as 0",
+          "source": "avg_hb = pd.read_sql(\"\"\"\nSELECT sex, SUM(hb) / COUNT(*) AS hb\nFROM visits\nGROUP BY sex\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-givers",
+          "why": "Those who were sent back are left out, and their hb was the lowest",
+          "source": "avg_hb = pd.read_sql(\"\"\"\nSELECT sex, AVG(hb) AS hb\nFROM visits\nWHERE result = 'given'\nGROUP BY sex\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "middle-of-two",
+          "why": "This is the middle between the smallest and the largest value, not the average",
+          "source": "avg_hb = pd.read_sql(\"\"\"\nSELECT sex, (MIN(hb) + MAX(hb)) / 2 AS hb\nFROM visits\nGROUP BY sex\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You want two rows, one for F and one for M.",
+        "SQL has its own word for the average, used like COUNT.",
+        "`AVG` of a column leaves out the empty values by itself. Name it with `AS hb`."
+      ],
+      "explain": "The average is 12.9 for women and 14.6 for men. `AVG(hb)` adds the values it has and divides by how many it has, so an empty hb changes nothing. `SUM(hb) / COUNT(*)` would divide by the empty ones too, and say 12.45 for women.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "two-columns",
+      "kind": "variable",
+      "part": "groups",
+      "title": "Which blood comes from where",
+      "ask": "Each visit whose `result` is 'given' is one bag of blood. Count the bags for each camp and each blood group. The table `bags` has `camp`, `blood_group` and a count that is also called bags, one row for each pair that has a bag.",
+      "name": "bags",
+      "starter": "bags = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "bags = pd.read_sql(\"\"\"\nSELECT camp, blood_group, COUNT(*) AS bags\nFROM visits\nWHERE result = 'given'\nGROUP BY camp, blood_group\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "one-column",
+          "why": "Grouped by camp alone: all its blood is one row, and the blood group beside it is only from one of the rows",
+          "source": "bags = pd.read_sql(\"\"\"\nSELECT camp, blood_group, COUNT(*) AS bags\nFROM visits\nWHERE result = 'given'\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "sent-back-too",
+          "why": "The people who were sent back are counted, but they gave no bag",
+          "source": "bags = pd.read_sql(\"\"\"\nSELECT camp, blood_group, COUNT(*) AS bags\nFROM visits\nGROUP BY camp, blood_group\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First keep the rows where a bag was given. That is a question about one row.",
+        "A group here is a camp and a blood group together.",
+        "`GROUP BY` takes two columns with a comma between them."
+      ],
+      "explain": "With two columns, each pair that appears is a group: 66 rows here. 9 camps and 8 blood groups could make 72, so 6 pairs never came, and SQL does not write a row for them. If you forget the second column, SQLite gives no error, only a wrong table.",
+      "order": "any"
+    },
+    {
+      "id": "big",
+      "kind": "variable",
+      "part": "some-groups",
+      "title": "Camps that need a van",
+      "ask": "A camp that gave more than 300 bags in the year gets a second van. A bag is a visit whose `result` is 'given'. The table `big_camps` has `camp` and `bags`, only for those camps.",
+      "name": "big_camps",
+      "starter": "big_camps = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "big_camps = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS bags\nFROM visits\nWHERE result = 'given'\nGROUP BY camp\nHAVING COUNT(*) > 300\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "all-visits",
+          "why": "Those who were sent back are counted as bags, so the counts are too high and two camps too many pass",
+          "source": "big_camps = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS bags\nFROM visits\nGROUP BY camp\nHAVING COUNT(*) > 300\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "where-the-count",
+          "why": "WHERE works before the counting, so SQL stops with an error: misuse of aggregate",
+          "source": "big_camps = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS bags\nFROM visits\nWHERE result = 'given' AND COUNT(*) > 300\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "top-four",
+          "why": "Four camps pass this year. Next year it may be one, and LIMIT 4 still gives four",
+          "source": "big_camps = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS bags\nFROM visits\nWHERE result = 'given'\nGROUP BY camp\nORDER BY COUNT(*) DESC\nLIMIT 4\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Begin with the bags of each camp: which rows, and grouped by what?",
+        "One condition is about a row, the other is about a count. They do not stand in the same place.",
+        "`HAVING` comes after GROUP BY, and there you may ask about `COUNT(*)`."
+      ],
+      "explain": "WHERE first drops the visits without a bag. Then the groups are counted, and HAVING keeps the four camps above 300. Temple Ground had 345 visits but only 297 bags, so it matters that the WHERE is there.",
+      "order": "any"
+    },
+    {
+      "id": "regulars",
+      "kind": "variable",
+      "part": "some-groups",
+      "title": "Donors to thank",
+      "ask": "Farhan wants to thank the people who gave blood 3 times or more in the year. The table `regulars` has `donor_id` and `times`, which is how often the person gave. A visit where the person was sent back does not count.",
+      "name": "regulars",
+      "starter": "regulars = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "regulars = pd.read_sql(\"\"\"\nSELECT donor_id, COUNT(*) AS times\nFROM visits\nWHERE result = 'given'\nGROUP BY donor_id\nHAVING COUNT(*) >= 3\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "came-not-gave",
+          "why": "This counts how often they came. Some of those times they were sent back",
+          "source": "regulars = pd.read_sql(\"\"\"\nSELECT donor_id, COUNT(*) AS times\nFROM visits\nGROUP BY donor_id\nHAVING COUNT(*) >= 3\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "more-than-3",
+          "why": "> 3 asks for four times or more, and those who gave exactly three times are lost",
+          "source": "regulars = pd.read_sql(\"\"\"\nSELECT donor_id, COUNT(*) AS times\nFROM visits\nWHERE result = 'given'\nGROUP BY donor_id\nHAVING COUNT(*) > 3\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The last query made one row for each camp. Here you want one row for each person.",
+        "Giving is not the same as coming: which rows count?",
+        "At least 3 means 3 is enough."
+      ],
+      "explain": "It is the same query as for the camps, with another column in GROUP BY. 426 people gave three times or more. 530 came that often, but 104 of them were sent back at least once and gave fewer than three.",
+      "order": "any"
+    },
+    {
+      "id": "sent-back",
+      "kind": "variable",
+      "part": "shares",
+      "title": "Count only some rows",
+      "ask": "Now both numbers side by side. The table `turned` has `camp`, `visits` (all its rows) and `back` (its rows whose `result` is 'sent back'), one row for each camp.",
+      "name": "turned",
+      "starter": "turned = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "turned = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS visits, SUM(CASE WHEN result = 'sent back' THEN 1 ELSE 0 END) AS back\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "count-counts-zero",
+          "why": "COUNT counts every value it is given, and 0 is a value too, so back is the same as visits",
+          "source": "turned = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS visits, COUNT(CASE WHEN result = 'sent back' THEN 1 ELSE 0 END) AS back\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "where-for-both",
+          "why": "WHERE dropped the givers from both counts, so visits is too small",
+          "source": "turned = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS visits, COUNT(*) AS back\nFROM visits\nWHERE result = 'sent back'\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "low-hb-only",
+          "why": "Some people were sent back with a good hb, or with none written",
+          "source": "turned = pd.read_sql(\"\"\"\nSELECT camp, COUNT(*) AS visits, SUM(CASE WHEN hb < 12.5 THEN 1 ELSE 0 END) AS back\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "WHERE would also take rows away from visits. The choice must happen inside the second count.",
+        "`CASE WHEN condition THEN 1 ELSE 0 END` gives a 1 or a 0 for each row.",
+        "Add up every 1 and 0 with `SUM`, for each camp."
+      ],
+      "explain": "CASE writes 1 beside each person who was sent back and 0 beside the others, and SUM adds up every 1. So one query can count all rows and some rows together. Town Hall sent back the most people: 102 of 630.",
+      "order": "any"
+    },
+    {
+      "id": "zero",
+      "kind": "choice",
+      "part": "shares",
+      "title": "Every share is 0",
+      "ask": "In the cell below your table, Farhan divided the two columns to get each camp's share of people sent back. Run it. Why is every share 0?",
+      "options": [
+        "SQL cannot divide one column by another",
+        "Nobody was sent back",
+        "The query has no GROUP BY",
+        "Both numbers are whole, so SQL cuts off what is after the point"
+      ],
+      "correct": 3,
+      "nudge": "In a new cell run `SELECT 1 / 4, 1.0 / 4` and compare the two answers.",
+      "hints": [
+        "You saw in the last table that some people were sent back at every camp.",
+        "What is 102 divided by 630? Is it more or less than 1?",
+        "Try `SELECT 7 / 2` in a new cell."
+      ],
+      "explain": "Two whole numbers divided in SQLite give a whole number: 102 / 630 is 0.16, and only the 0 stays. If one of the two has a point in it, like 100.0, the answer keeps its decimals. pandas does not do this, so it surprises many people."
+    },
+    {
+      "id": "share",
+      "kind": "variable",
+      "part": "shares",
+      "title": "The real share",
+      "ask": "Now fix it. The table `share` has `camp` and a number that is also called share: in what percent of all visits to that camp the person was sent back. If that is 10 of 40 visits, it is 25.0. Do not round.",
+      "name": "share",
+      "starter": "share = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "share = pd.read_sql(\"\"\"\nSELECT camp, 100.0 * SUM(CASE WHEN result = 'sent back' THEN 1 ELSE 0 END) / COUNT(*) AS share\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "whole-hundred",
+          "why": "100 is whole too, so the decimals are still cut off: 16 and not 16.19",
+          "source": "share = pd.read_sql(\"\"\"\nSELECT camp, 100 * SUM(CASE WHEN result = 'sent back' THEN 1 ELSE 0 END) / COUNT(*) AS share\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "too-late",
+          "why": "The whole numbers are divided first, inside the brackets. The 100.0 comes too late and multiplies a 0",
+          "source": "share = pd.read_sql(\"\"\"\nSELECT camp, 100.0 * (SUM(CASE WHEN result = 'sent back' THEN 1 ELSE 0 END) / COUNT(*)) AS share\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "of-everyone",
+          "why": "Divided by all visits of the city, not by the visits of the same camp",
+          "source": "share = pd.read_sql(\"\"\"\nSELECT camp, 100.0 * SUM(CASE WHEN result = 'sent back' THEN 1 ELSE 0 END) / (SELECT COUNT(*) FROM visits) AS share\nFROM visits\nGROUP BY camp\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Farhan's query has the right parts. Only the division has to keep its decimals.",
+        "One number with a point in it is enough, if it is there before the division.",
+        "Begin the sum with `100.0 *`, and do not put brackets around the division."
+      ],
+      "explain": "SQL works from left to right: 100.0 times 102 is 10200.0, and that divided by 630 is 16.19. Now camps of any size can be compared. Farhan would have gone to Town Hall, where 102 people were sent back, but another camp sends back a far larger share.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "why",
+      "kind": "choice",
+      "part": "shares",
+      "title": "What is different there?",
+      "ask": "Run the chart. Nursing College sends back about 30 of 100 visitors, far more than any other camp. What in the table explains it best?",
+      "options": [
+        "Its hb meter was broken",
+        "Most of its visitors are women, and their hb is lower on average",
+        "Its donors come back too soon",
+        "It has more visitors than any other camp"
+      ],
+      "correct": 1,
+      "nudge": "Check each one with a query: `by_camp` has two of them. For another, count F and M among the visits of this one camp.",
+      "hints": [
+        "Look at `by_camp`: how many visitors did it have, and how many were measured?",
+        "Think back to `avg_hb`, and to the 12.5 that a donor needs.",
+        "Count the rows of Nursing College for each value of sex."
+      ],
+      "explain": "226 of its 241 visits are by women, and in this table women have an average hb of 12.9, close to the limit of 12.5. So nothing is wrong with the camp. A useful step is a talk about food with iron and a free hb test some weeks before, so that fewer people come for nothing."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Blood donation ke camp",
+      "skill": "Group banana aur ginna",
+      "summary": "Ek sheher me saal bhar ke blood donation camps. GROUP BY se log, bags aur khaali jagah ginein, phir dekhein kahan zyada log wapas bheje jaate hain.",
+      "learn": [
+        "Rows, values aur alag alag log ginna, aur teeno ka farak jaanna",
+        "Ek ya do columns se group karna, aur HAVING se groups chunna",
+        "SQL me share nikaalna, bina decimals khoye"
+      ],
+      "data": [
+        {
+          "file": "visits.csv",
+          "note": "Isi lab ke liye banaya gaya. Blood bank, uske camps aur donors asli nahi hain.",
+          "columns": [
+            {
+              "name": "visit_id",
+              "what": "Visit ka number"
+            },
+            {
+              "name": "day",
+              "what": "Camp ka din, hamesha Sunday"
+            },
+            {
+              "name": "camp",
+              "what": "Camp kahan tha"
+            },
+            {
+              "name": "donor_id",
+              "what": "Kaun aaya. Wahi insaan dobara bhi aa sakta hai"
+            },
+            {
+              "name": "sex",
+              "what": "F ya M"
+            },
+            {
+              "name": "age",
+              "what": "Umar, saal me"
+            },
+            {
+              "name": "blood_group",
+              "what": "Aath blood groups me se ek"
+            },
+            {
+              "name": "hb",
+              "what": "Khoon me haemoglobin, dene se pehle naapa gaya. 12.5 ya zyada chahiye. Kuch khaali hain"
+            },
+            {
+              "name": "result",
+              "what": "given, ya sent back yaani bina diye wapas bheja gaya"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "everyone",
+          "title": "Sabko ginein",
+          "line": "Farhan Jabalpur ke ek blood bank ke camps chalate hain. Ek row ek visit hai: koi aaya, hb naapa gaya, aur usne ek bag khoon diya ya use wapas bhej diya gaya."
+        },
+        {
+          "id": "groups",
+          "title": "Har group ki ek row",
+          "line": "GROUP BY ek jaisi value wali rows ko saath rakhta hai, phir COUNT ya AVG har group par kaam karta hai."
+        },
+        {
+          "id": "some-groups",
+          "title": "Kuch hi groups rakhein",
+          "line": "WHERE ginti se pehle rows chunta hai. HAVING ginti ke baad groups chunta hai."
+        },
+        {
+          "id": "shares",
+          "title": "Kitne wapas bheje gaye?",
+          "line": "Jise wapas bheja gaya wo bekaar me aaya, aur shayad dobara na aaye. Farhan jaanna chahte hain ki ye sabse zyada kahan hota hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "less",
+          "title": "Do ginti, do number",
+          "ask": "Teesra cell ek hi table ko do tareeke se ginta hai, aur `COUNT(hb)`, `COUNT(*)` se chhota hai. Kyun?",
+          "options": [
+            "COUNT(hb) sirf alag alag values ginta hai",
+            "COUNT(hb) wo rows chhod deta hai jinme hb khaali hai",
+            "COUNT(hb) sirf 12.5 ya usse zyada hb ginta hai",
+            "Kuch rows table me do baar hain"
+          ],
+          "nudge": "`SELECT * FROM visits WHERE hb IS NULL` se jo rows aati hain unhe dekhein.",
+          "hints": [
+            "Pehli chhe rows dekhein. Kya har ek ke hb me kuch likha hai?",
+            "`COUNT(*)` rows ginta hai, unme kuch bhi ho.",
+            "Column ka `COUNT` wahan mili values ginta hai. Jahan value hi na ho, wahan wo kya karega?"
+          ],
+          "explain": "`COUNT(*)` rows ginta hai: 3,405. `COUNT(hb)` wo rows ginta hai jinke hb me value hai: 3,267. Dono ka farak, 138, wo visits hain jahan hb likha nahi gaya. Yaani dono ginti saath me batati hain ki kitna gayab hai."
+        },
+        {
+          "id": "people",
+          "title": "Visits aur log alag hain",
+          "ask": "Ek hi insaan saal me kai camps me aa sakta hai. Kam se kam ek baar aane wale kitne alag alag log hain? Jo wapas bheje gaye unhe bhi ginein.",
+          "nudge": "Har insaan ka ek donor_id hai. Use ek hi baar ginein, chahe uski kitni bhi rows hon.",
+          "hints": [
+            "Kaun sa column batata hai ki kaun aaya?",
+            "Us column ko ginne se har visit phir se gini jaati hai. Aapko har value ek hi baar chahiye.",
+            "`DISTINCT` dohrav hata deta hai, aur wo `COUNT` ke brackets ke andar bhi aa sakta hai."
+          ],
+          "explain": "`COUNT(DISTINCT donor_id)` har insaan ko ek baar ginta hai, isliye 3,405 visits 1,730 logon ne ki, yaani har ek ki kareeb do. Saaf batayein ki aap kya gin rahe hain: jis report me 3,405 donors likha ho wo aadhe ki galti hai."
+        },
+        {
+          "id": "by-camp",
+          "title": "Meter kahan kharab hua",
+          "ask": "Ek camp me hb ka meter ek din kharab ho gaya. Har camp ki ek row wali table `by_camp` banayein: `camp`, `visits` (uski saari rows) aur `measured` (sirf uski wo rows jinme `hb` khaali nahi hai).",
+          "hints": [
+            "Dono ginti aap upar wale cell se jaante hain. Ab wahi har camp ke liye chahiye.",
+            "`GROUP BY`, FROM ke baad aata hai, us column ke saath jisse groups bante hain.",
+            "SELECT ke baad camp aur dono ginti likhein, aur har ginti ko `AS` se naam dein."
+          ],
+          "explain": "GROUP BY har camp ka ek group banata hai, aur dono ginti usi ke andar hoti hain. Cloth Market me 372 visits hain aur sirf 293 naape gaye. Baaki sab me 14 ya usse kam chhoote, yaani kharab meter wahin tha."
+        },
+        {
+          "id": "by-sex",
+          "title": "Average hb",
+          "ask": "Mahilaon aur purushon ka average hb nikaalein, wapas bheje gaye logon ko bhi lekar. Jin visits me `hb` khaali hai unhe chhod dein. `avg_hb` table me `sex` (F ya M, jaisa data me hai) aur `hb` hon, jo ab average hai. Round na karein.",
+          "hints": [
+            "Aapko do rows chahiye, ek F ki aur ek M ki.",
+            "Average ke liye SQL ka apna shabd hai, jo COUNT ki tarah likha jaata hai.",
+            "Column ka `AVG` khaali values ko khud chhod deta hai. Use `AS hb` se naam dein."
+          ],
+          "explain": "Average mahilaon ka 12.9 aur purushon ka 14.6 hai. `AVG(hb)` jo values hain unhe jodta hai aur utne se hi divide karta hai, isliye khaali hb se kuch nahi badalta. `SUM(hb) / COUNT(*)` khaali walon se bhi divide karta, aur mahilaon ka 12.45 batata."
+        },
+        {
+          "id": "two-columns",
+          "title": "Kaun sa khoon kahan se",
+          "ask": "Jis visit ka `result` 'given' hai wo khoon ka ek bag hai. Har camp aur har blood group ke bags ginein. `bags` table me `camp`, `blood_group` aur ek ginti ho, uska naam bhi bags, har us jode ki ek row jiska koi bag hai.",
+          "hints": [
+            "Pehle wo rows rakhein jahan bag diya gaya. Ye ek akeli row ka sawaal hai.",
+            "Yahan ek group camp aur blood group dono milkar banate hain.",
+            "`GROUP BY` do columns le sakta hai, beech me comma."
+          ],
+          "explain": "Do columns ke saath, jo bhi jodi dikhti hai wo ek group hai: yahan 66 rows. 9 camps aur 8 blood groups se 72 ban sakte the, yaani 6 jodiyan kabhi aayi hi nahi, aur unki row SQL nahi likhta. Doosra column bhool jaayein to SQLite error nahi deta, bas galat table deta hai."
+        },
+        {
+          "id": "big",
+          "title": "Kin camps ko van chahiye",
+          "ask": "Jis camp ne saal me 300 se zyada bags diye use doosri van milegi. Bag wahi visit hai jiska `result` 'given' hai. `big_camps` table me `camp` aur `bags` hon, sirf unhi camps ke.",
+          "hints": [
+            "Har camp ke bags se shuru karein: kaun si rows, aur kisse group?",
+            "Ek shart ek row ke baare me hai, doosri ginti ke baare me. Dono ek jagah nahi aati.",
+            "`HAVING`, GROUP BY ke baad aata hai, aur wahan aap `COUNT(*)` ke baare me pooch sakte hain."
+          ],
+          "explain": "WHERE pehle bina bag wali visits hata deta hai. Phir groups gine jaate hain, aur HAVING 300 se upar ke chaar camps rakhta hai. Temple Ground me 345 visits thi par bags sirf 297, isliye WHERE ka hona zaroori hai."
+        },
+        {
+          "id": "regulars",
+          "title": "Kin donors ko dhanyavaad dein",
+          "ask": "Farhan un logon ko dhanyavaad dena chahte hain jinhone saal me 3 ya zyada baar khoon diya. `regulars` table me `donor_id` aur `times` hon, yaani us insaan ne kitni baar diya. Jis visit me use wapas bheja gaya wo nahi ginni hai.",
+          "hints": [
+            "Pichhli query har camp ki ek row banati thi. Yahan har insaan ki ek row chahiye.",
+            "Aana aur khoon dena ek baat nahi hai: kaun si rows ginni hain?",
+            "Kam se kam 3 ka matlab hai ki 3 kaafi hai."
+          ],
+          "explain": "Ye camps wali hi query hai, bas GROUP BY me doosra column hai. 426 logon ne teen ya zyada baar khoon diya. Itni baar aaye to 530 the, par unme se 104 kam se kam ek baar wapas bheje gaye aur teen se kam baar de paaye."
+        },
+        {
+          "id": "sent-back",
+          "title": "Sirf kuch rows ginein",
+          "ask": "Ab dono number saath me. `turned` table me `camp`, `visits` (uski saari rows) aur `back` (uski wo rows jinka `result` 'sent back' hai) hon, har camp ki ek row.",
+          "hints": [
+            "WHERE lagane se visits me se bhi rows chali jaayengi. Chunaav doosri ginti ke andar hona chahiye.",
+            "`CASE WHEN condition THEN 1 ELSE 0 END` har row ke liye 1 ya 0 deta hai.",
+            "Har camp me un 1 aur 0 ko `SUM` se jodein."
+          ],
+          "explain": "CASE har wapas bheje gaye insaan ke aage 1 aur baaki ke aage 0 likhta hai, aur SUM har 1 ko jodta hai. Isliye ek hi query saari rows aur kuch rows saath gin sakti hai. Town Hall ne sabse zyada log wapas bheje: 630 me se 102."
+        },
+        {
+          "id": "zero",
+          "title": "Har share 0 hai",
+          "ask": "Aapki table ke neeche wale cell me Farhan ne dono columns ko divide kiya, taaki har camp me wapas bheje gaye logon ka share mile. Use chalayein. Har share 0 kyun hai?",
+          "options": [
+            "SQL ek column ko doosre se divide nahi kar sakta",
+            "Kisi ko wapas nahi bheja gaya",
+            "Query me GROUP BY nahi hai",
+            "Dono number poore hain, isliye SQL point ke baad ka hissa kaat deta hai"
+          ],
+          "nudge": "Naye cell me `SELECT 1 / 4, 1.0 / 4` chalayein aur dono jawab milayein.",
+          "hints": [
+            "Pichhli table me aapne dekha ki har camp me kuch log wapas bheje gaye.",
+            "102 ko 630 se divide karein to kitna hota hai? 1 se zyada ya kam?",
+            "Naye cell me `SELECT 7 / 2` chala kar dekhein."
+          ],
+          "explain": "SQLite me do poore numbers ko divide karne par poora number hi milta hai: 102 / 630 hota hai 0.16, aur sirf 0 bachta hai. Dono me se ek me point ho, jaise 100.0, to jawab me decimals rehte hain. pandas aisa nahi karta, isliye kai log yahan chaunk jaate hain."
+        },
+        {
+          "id": "share",
+          "title": "Asli share",
+          "ask": "Ab ise theek karein. `share` table me `camp` aur ek number ho, uska naam bhi share: us camp ki saari visits me se kitne percent me insaan ko wapas bheja gaya. 40 me se 10 visits me aisa hua ho to wo 25.0 hai. Round na karein.",
+          "hints": [
+            "Farhan ki query ke hisse sahi hain. Bas division me decimals bachane hain.",
+            "Point wala ek number kaafi hai, agar wo division se pehle ho.",
+            "Hisaab `100.0 *` se shuru karein, aur division ke aas paas brackets na lagayein."
+          ],
+          "explain": "SQL baayein se daayein chalta hai: 100.0 guna 102 hota hai 10200.0, aur use 630 se divide karein to 16.19. Ab kisi bhi size ke camps ki tulna ho sakti hai. Farhan Town Hall jaate, jahan 102 log wapas bheje gaye, par ek doosra camp kahin bada hissa wapas bhejta hai."
+        },
+        {
+          "id": "why",
+          "title": "Wahan alag kya hai?",
+          "ask": "Chart chalayein. Nursing College 100 me se kareeb 30 logon ko wapas bhejta hai, baaki sab camps se kahin zyada. Table ki kaun si baat ise sabse achhe se samjhati hai?",
+          "options": [
+            "Uska hb meter kharab tha",
+            "Wahan aane wali zyadatar mahilayen hain, aur unka average hb kam hai",
+            "Uske donors bahut jaldi wapas aate hain",
+            "Wahan baaki sab camps se zyada log aate hain"
+          ],
+          "nudge": "Har baat ko query se jaanchein: do to `by_camp` me hi hain. Ek aur ke liye is ek camp ki visits me F aur M ginein.",
+          "hints": [
+            "`by_camp` dekhein: wahan kitne log aaye, aur kitnon ka hb naapa gaya?",
+            "`avg_hb` yaad karein, aur wo 12.5 jo donor ko chahiye.",
+            "Nursing College ki rows ko sex ki har value ke liye ginein."
+          ],
+          "explain": "Uski 241 me se 226 visits mahilaon ki hain, aur is table me mahilaon ka average hb 12.9 hai, yaani 12.5 ki had ke paas. To camp me koi kharabi nahi hai. Kaam ka kadam ye hai ki kuch hafte pehle iron wale khaane par baat ho aur hb ki free jaanch ho, taaki kam log bekaar me aayen."
+        }
+      ]
+    }
+  }
+}

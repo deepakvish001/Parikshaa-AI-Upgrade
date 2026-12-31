@@ -1,0 +1,683 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-power-meters",
+  "version": 1,
+  "title": "Power meters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "pandas",
+      "data-cleaning",
+      "outliers",
+      "quantiles",
+      "missing-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "track": "pandas-clean",
+  "skill": "Values that cannot be true",
+  "minutes": 50,
+  "summary": "Four months of electricity readings from 36 flats. Some cannot be true, some only look strange. Clean the first, check the second, and show what changed.",
+  "learn": [
+    "Find impossible values with a rule of sense",
+    "Set limits for each group with quantiles, not one for all",
+    "Tell an honest high value from a fault, and report what you changed"
+  ],
+  "data": [
+    {
+      "file": "readings.csv",
+      "rows": 4374,
+      "columns": [
+        {
+          "name": "flat",
+          "what": "Block, floor and flat, like A-203"
+        },
+        {
+          "name": "home",
+          "what": "Size of the flat: 1 BHK, 2 BHK or 3 BHK"
+        },
+        {
+          "name": "day",
+          "what": "Day of the reading: year, month, day"
+        },
+        {
+          "name": "units",
+          "what": "Units of electricity used on that day, as the meter sent it"
+        }
+      ],
+      "note": "Made for this lab. The building, its flats and their meters are not real.",
+      "content": {
+        "$file": "readings.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "sense",
+      "title": "What cannot be true",
+      "line": "Start with rules that come from the world, not from the numbers: what can a meter in a flat never show? Each step makes a new table, so raw stays as it came.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\nraw = pd.read_csv(\"readings.csv\")",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "raw.head()",
+          "first": true
+        },
+        {
+          "id": "describe",
+          "source": "raw[\"units\"].describe()",
+          "first": true
+        },
+        {
+          "activity": "impossible"
+        },
+        {
+          "activity": "fixed"
+        },
+        {
+          "activity": "working"
+        }
+      ]
+    },
+    {
+      "id": "strange",
+      "title": "What is strange for this flat",
+      "line": "What is left is possible, but some of it is far from usual. A common rule takes the middle half of the values, and allows one and a half times its width on each side.",
+      "cells": [
+        {
+          "id": "one-rule",
+          "source": "# One limit for the whole building. (The lower one is below zero, so nothing is under it.)\nq1, q3 = working[\"units\"].quantile([0.25, 0.75])\nfar = working[working[\"units\"] > q3 + 1.5 * (q3 - q1)]\nfar[\"home\"].value_counts()"
+        },
+        {
+          "activity": "limits"
+        },
+        {
+          "activity": "odd"
+        },
+        {
+          "id": "odd-chart",
+          "source": "odd[\"day\"].value_counts().sort_index().plot(kind=\"bar\", title=\"Flats outside their own limits, day by day\")"
+        },
+        {
+          "activity": "clean"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "title": "Say what you changed",
+      "line": "Cleaning changes the answer. Who reads your total should know how many values you touched, and how far the total moved.",
+      "cells": [
+        {
+          "activity": "totals"
+        },
+        {
+          "id": "totals-chart",
+          "source": "totals.set_index(\"home\").plot(kind=\"bar\", title=\"Units before and after the cleaning\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "impossible",
+      "kind": "variable",
+      "part": "sense",
+      "title": "Readings that cannot be",
+      "ask": "No flat can use less than 0 units, and the wire into a flat cannot carry more than 120 units in a day. Take the rows of `raw` that break one of these rules, with all columns. Name the table `impossible`.",
+      "name": "impossible",
+      "starter": "",
+      "solution": "impossible = raw[(raw[\"units\"] < 0) | (raw[\"units\"] > 120)]",
+      "wrong": [
+        {
+          "id": "and-not-or",
+          "why": "No number is below 0 and above 120 at once, so nothing is found",
+          "source": "impossible = raw[(raw[\"units\"] < 0) & (raw[\"units\"] > 120)]",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-large",
+          "why": "The readings below zero are left out",
+          "source": "impossible = raw[raw[\"units\"] > 120]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-good-ones",
+          "why": "between keeps the readings that are possible, which is the other half",
+          "source": "impossible = raw[raw[\"units\"].between(0, 120)]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Read `describe()` above. Which two of its numbers cannot be true?",
+        "You need two conditions, and a row is wanted if one or the other is true.",
+        "Put each condition in round brackets, with `|` between them. `&` would ask for both at once."
+      ],
+      "explain": "64 readings of 4,374 break a rule: 26 are below zero and 38 are above 120. The limits came from what a wire can carry, not from the table. That is why a rule of sense is the first and safest check.",
+      "order": "any"
+    },
+    {
+      "id": "fixed",
+      "kind": "variable",
+      "part": "sense",
+      "title": "Repair one, empty the other",
+      "ask": "Every reading above 120 lost its decimal point: 742 should be 7.42. For a reading below 0, nobody knows the true value. Copy `raw` to `fixed`. In it, divide the units above 120 by 100, and make the units below 0 empty (NaN). Keep all rows.",
+      "name": "fixed",
+      "starter": "",
+      "solution": "fixed = raw.copy()\nfixed.loc[fixed[\"units\"] > 120, \"units\"] /= 100\nfixed.loc[fixed[\"units\"] < 0, \"units\"] = np.nan",
+      "wrong": [
+        {
+          "id": "zero-for-unknown",
+          "why": "0 says that the flat used nothing on that day. We do not know that",
+          "source": "fixed = raw.copy()\nfixed.loc[fixed[\"units\"] > 120, \"units\"] /= 100\nfixed.loc[fixed[\"units\"] < 0, \"units\"] = 0",
+          "caught": "shown"
+        },
+        {
+          "id": "rows-dropped",
+          "why": "The rows are gone, so nobody can see any more that a day is missing",
+          "source": "fixed = raw.copy()\nfixed.loc[fixed[\"units\"] > 120, \"units\"] /= 100\nfixed = fixed[fixed[\"units\"] >= 0]",
+          "caught": "shown"
+        },
+        {
+          "id": "everything-divided",
+          "why": "All the readings are divided by 100, also the good ones",
+          "source": "fixed = raw.copy()\nfixed[\"units\"] = fixed[\"units\"] / 100\nfixed.loc[fixed[\"units\"] < 0, \"units\"] = np.nan",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Change only some rows of one column: that is the work of `loc`.",
+        "`table.loc[condition, \"column\"]` stands for the cells of that column where the condition is true. You can give them a new value.",
+        "Do it in two lines on the copy: one divides the cells above 120, one puts `np.nan` into the cells below 0."
+      ],
+      "explain": "Where you know what went wrong, you can repair: 742 becomes 7.42, a usual day for a flat. Where you do not know, an empty value is honest. pandas leaves NaN out of a mean, while a 0 would pull the mean down.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "working",
+      "kind": "variable",
+      "part": "sense",
+      "title": "Meters that are stuck",
+      "ask": "A stuck meter sends the same value day after day. If a flat has exactly the same units on 8 or more days, treat its meter as stuck on that value. Copy `fixed` to `working` and make all of those units empty (NaN). Keep all rows.",
+      "name": "working",
+      "starter": "",
+      "solution": "working = fixed.copy()\ntimes = working.groupby([\"flat\", \"units\"])[\"units\"].transform(\"size\")\nworking.loc[times >= 8, \"units\"] = np.nan",
+      "wrong": [
+        {
+          "id": "any-flat",
+          "why": "Counts a value over the whole building: many flats may well use 5.61 units on some day",
+          "source": "working = fixed.copy()\ntimes = working.groupby(\"units\")[\"units\"].transform(\"size\")\nworking.loc[times >= 8, \"units\"] = np.nan",
+          "caught": "shown"
+        },
+        {
+          "id": "seen-once-before",
+          "why": "Empties every value that a flat had before, though two equal days are nothing strange",
+          "source": "working = fixed.copy()\nworking.loc[working.duplicated([\"flat\", \"units\"]), \"units\"] = np.nan",
+          "caught": "shown"
+        },
+        {
+          "id": "flats-by-hand",
+          "why": "The three flats and their values are written by hand: in another building other meters are stuck",
+          "source": "working = fixed.copy()\nfor flat in [\"A-101\", \"A-401\", \"A-503\"]:\n    mine = working[\"flat\"] == flat\n    working.loc[mine & (working[\"units\"] == working.loc[mine, \"units\"].mode()[0]), \"units\"] = np.nan",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "For each row, ask: on how many days does this flat have this same value?",
+        "Group by two columns, flat and units. `transform` gives the answer of the group back to each of its rows.",
+        "`groupby([...])[\"units\"].transform(\"size\")` is as long as the table. Compare it with 8, and use it in `loc`."
+      ],
+      "explain": "44 readings from three flats go: one meter was stuck for 19 days. Each of these values looks quite usual by itself, so no rule about size can find it. You see the fault only when you compare a flat with its own other days.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "one-for-all",
+      "kind": "choice",
+      "part": "strange",
+      "title": "One limit for all?",
+      "ask": "Run the first cell of this part. It sets one limit for the whole building and counts the readings above it. Most of them come from one kind of flat. What does that tell you?",
+      "options": [
+        "The meters in 3 BHK flats are of bad quality",
+        "One limit for all marks mostly large flats, not faults",
+        "The limit is too high, and should be lowered",
+        "3 BHK flats have more rows than the others"
+      ],
+      "correct": 1,
+      "nudge": "A large flat uses more on every day. What does the building's limit know about that?",
+      "hints": [
+        "Which size of flat is on top, and how much does such a flat use on a usual day?",
+        "`working.groupby(\"home\")[\"units\"].median()` shows the usual day of each size.",
+        "A value can be large for the building and quite usual for its own flat."
+      ],
+      "explain": "309 of the 330 readings above the limit are from 3 BHK flats, most of them in April and May. Those are families with a cooler or an AC, not faults. If you emptied them, you would throw away the honest summer. So each flat needs limits of its own."
+    },
+    {
+      "id": "limits",
+      "kind": "variable",
+      "part": "strange",
+      "title": "Limits for each flat",
+      "ask": "For each flat in `working`, take the quantiles 0.25 (q1) and 0.75 (q3) of units. Make a table `limits` with the columns flat, low and high. low is q1 minus 1.5 times (q3 - q1), and high is q3 plus 1.5 times (q3 - q1).",
+      "name": "limits",
+      "starter": "",
+      "solution": "parts = working.groupby(\"flat\")[\"units\"].quantile([0.25, 0.75]).unstack()\nwidth = parts[0.75] - parts[0.25]\nlimits = pd.DataFrame({\"low\": parts[0.25] - 1.5 * width, \"high\": parts[0.75] + 1.5 * width}).reset_index()",
+      "wrong": [
+        {
+          "id": "one-for-all",
+          "why": "The limits of the whole building, written beside each flat",
+          "source": "q1, q3 = working[\"units\"].quantile([0.25, 0.75])\nlimits = pd.DataFrame({\"flat\": working[\"flat\"].unique()})\nlimits[\"low\"] = q1 - 1.5 * (q3 - q1)\nlimits[\"high\"] = q3 + 1.5 * (q3 - q1)",
+          "caught": "shown"
+        },
+        {
+          "id": "mean-and-spread",
+          "why": "The mean and the standard deviation in place of the quantiles: strange values pull both of them",
+          "source": "g = working.groupby(\"flat\")[\"units\"]\nlimits = pd.DataFrame({\"low\": g.mean() - 1.5 * g.std(), \"high\": g.mean() + 1.5 * g.std()}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "before-the-repair",
+          "why": "Taken from raw, where the impossible and the stuck readings still move the quantiles",
+          "source": "parts = raw.groupby(\"flat\")[\"units\"].quantile([0.25, 0.75]).unstack()\nwidth = parts[0.75] - parts[0.25]\nlimits = pd.DataFrame({\"low\": parts[0.25] - 1.5 * width, \"high\": parts[0.75] + 1.5 * width}).reset_index()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Start with a group for each flat, and ask it for a quantile.",
+        "`groupby(\"flat\")[\"units\"].quantile(0.25)` gives q1 of every flat. Do the same for q3.",
+        "Both have the flat as their label, so you can add and subtract them. Put the results in `pd.DataFrame({\"low\": ..., \"high\": ...})` and end with `reset_index()`."
+      ],
+      "explain": "Between q1 and q3 lies the middle half of a flat's days. A few wild values hardly move it, while they would pull a mean a long way. The upper limits now run from 5.8 units for the smallest user to 40.7 for the largest: one number could never fit both.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "odd",
+      "kind": "variable",
+      "part": "strange",
+      "title": "Outside their own limits",
+      "ask": "Take the rows of `working` whose units are below low or above high of the same flat. Empty readings are not outside. Name the table `odd`, with only the four columns of `working`.",
+      "name": "odd",
+      "starter": "",
+      "solution": "edges = limits.set_index(\"flat\")\nlow = working[\"flat\"].map(edges[\"low\"])\nhigh = working[\"flat\"].map(edges[\"high\"])\nodd = working[(working[\"units\"] < low) | (working[\"units\"] > high)]",
+      "wrong": [
+        {
+          "id": "empty-ones-too",
+          "why": "An empty value is not between two limits either, so 'not between' brings all the empty rows as well",
+          "source": "edges = limits.set_index(\"flat\")\nlow = working[\"flat\"].map(edges[\"low\"])\nhigh = working[\"flat\"].map(edges[\"high\"])\nodd = working[~working[\"units\"].between(low, high)]",
+          "caught": "shown"
+        },
+        {
+          "id": "limits-of-all",
+          "why": "The mean of all the limits is again one rule for every flat",
+          "source": "odd = working[(working[\"units\"] < limits[\"low\"].mean()) | (working[\"units\"] > limits[\"high\"].mean())]",
+          "caught": "shown"
+        },
+        {
+          "id": "only-below",
+          "why": "Only one side: the readings above the upper limit are missing",
+          "source": "edges = limits.set_index(\"flat\")\nlow = working[\"flat\"].map(edges[\"low\"])\nhigh = working[\"flat\"].map(edges[\"high\"])\nodd = working[working[\"units\"] < low]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Each row of `working` needs the limits of its own flat beside it.",
+        "You can `merge` the two tables on flat, or `map` a flat to its limit: `working[\"flat\"].map(limits.set_index(\"flat\")[\"high\"])`.",
+        "With both limits ready, it is the same kind of condition as for `impossible`: below one or above the other. Keep only flat, home, day and units."
+      ],
+      "explain": "186 rows are outside. `map` looks up each flat's limit and gives one value for each row, so the comparison is always with the right flat. Outside does not mean wrong yet. It means: look here.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "hot-days",
+      "kind": "choice",
+      "part": "strange",
+      "title": "Five tall bars",
+      "ask": "Run the chart cell. On five days in a row in May, nearly every flat is outside its limits. What is the most likely reason?",
+      "options": [
+        "36 meters broke on the same five days",
+        "The readings of those days are in the table twice",
+        "The decimal point was lost on those days",
+        "Very hot days: nearly everyone really used more"
+      ],
+      "correct": 3,
+      "nudge": "Look at the rows of `odd` for one of these days. Are the units 10 or 100 times too large, or about one and a half times the usual?",
+      "hints": [
+        "A fault in one meter does not know what the neighbour's meter does.",
+        "Compare the units of one flat on 14 May with those of a week before.",
+        "What could happen in the middle of May to every home at once?"
+      ],
+      "explain": "Faults come alone: on every other day at most 2 flats are outside. When nearly all flats rise together, and by a believable amount, the cause is outside the meters. These readings are the most useful ones in the table, because the building needs the most power on such days."
+    },
+    {
+      "id": "clean",
+      "kind": "variable",
+      "part": "strange",
+      "title": "Keep the hot days",
+      "ask": "Use this rule: a day on which 10 or more flats are in `odd` is a hot day, and its readings are honest. For the other rows of `odd` there is no such reason, so we do not trust them. Copy `working` to `clean`, make their units empty (NaN), and keep all rows.",
+      "name": "clean",
+      "starter": "",
+      "solution": "flats = odd.groupby(\"day\")[\"flat\"].transform(\"size\")\nslips = odd[flats < 10]\nclean = working.copy()\nclean.loc[slips.index, \"units\"] = np.nan",
+      "wrong": [
+        {
+          "id": "all-of-odd",
+          "why": "Every row of odd is emptied, and the honest hot days are lost",
+          "source": "clean = working.copy()\nclean.loc[odd.index, \"units\"] = np.nan",
+          "caught": "shown"
+        },
+        {
+          "id": "the-other-way",
+          "why": "The hot days are emptied and the faults stay",
+          "source": "flats = odd.groupby(\"day\")[\"flat\"].transform(\"size\")\nclean = working.copy()\nclean.loc[odd[flats >= 10].index, \"units\"] = np.nan",
+          "caught": "shown"
+        },
+        {
+          "id": "days-by-hand",
+          "why": "The five days are written by hand: in another summer the hot days are others",
+          "source": "slips = odd[~odd[\"day\"].isin([\"2025-05-12\", \"2025-05-13\", \"2025-05-14\", \"2025-05-15\", \"2025-05-16\"])]\nclean = working.copy()\nclean.loc[slips.index, \"units\"] = np.nan",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "First find out, for each row of `odd`, how many flats are in it on that day.",
+        "It is the same trick as for the stuck meters: `groupby` and `transform(\"size\")`, this time by day.",
+        "Keep the rows of `odd` with fewer than 10. If `odd` still has the row labels of `working`, `clean.loc[those_rows.index, \"units\"]` finds the same cells."
+      ],
+      "explain": "24 readings are emptied. 21 of them are about 10 times too large, such as 36.3 units in a flat that uses 4: the point is one place off. The other 3 are small readings in March that may well be true. No rule is perfect, so say which rule you used.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "changed",
+      "kind": "number",
+      "part": "report",
+      "title": "How many did you touch?",
+      "ask": "Compare units in `clean` with units in `raw`, row by row. In how many rows is it not the same any more? Count the repaired ones and the empty ones.",
+      "answer": 132,
+      "solution": "(clean[\"units\"] != raw[\"units\"]).sum()",
+      "nudge": "Not only the empty ones. The readings that you divided by 100 have changed too.",
+      "hints": [
+        "Both tables have the same rows in the same order, so the two columns can be compared directly.",
+        "`!=` gives True where two values are not equal, and an empty value is never equal to a number.",
+        "Put the comparison in round brackets and add up the True answers with `sum()`."
+      ],
+      "explain": "132 of 4,374 readings: 38 repaired and 94 emptied. That is about 3 in 100, and you can name a reason for each one. If a cleaning touches a third of the table, stop and ask whether the rule is wrong and not the data."
+    },
+    {
+      "id": "totals",
+      "kind": "variable",
+      "part": "report",
+      "title": "Before and after",
+      "ask": "For each home, add up units in `raw` and in `clean`. Make a table `totals` with the columns home, before and after, one row for each home.",
+      "name": "totals",
+      "starter": "",
+      "solution": "before = raw.groupby(\"home\")[\"units\"].sum()\nafter = clean.groupby(\"home\")[\"units\"].sum()\ntotals = pd.DataFrame({\"before\": before, \"after\": after}).reset_index()",
+      "wrong": [
+        {
+          "id": "averages",
+          "why": "The average of a day, not the total",
+          "source": "totals = pd.DataFrame({\"before\": raw.groupby(\"home\")[\"units\"].mean(), \"after\": clean.groupby(\"home\")[\"units\"].mean()}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "half-cleaned-before",
+          "why": "before is taken from working, where most of the faults are already gone",
+          "source": "totals = pd.DataFrame({\"before\": working.groupby(\"home\")[\"units\"].sum(), \"after\": clean.groupby(\"home\")[\"units\"].sum()}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "homes-by-hand",
+          "why": "The three sizes are written by hand: a building with a Studio loses it",
+          "source": "homes = [\"1 BHK\", \"2 BHK\", \"3 BHK\"]\ntotals = pd.DataFrame({\"home\": homes, \"before\": [raw.loc[raw[\"home\"] == h, \"units\"].sum() for h in homes], \"after\": [clean.loc[clean[\"home\"] == h, \"units\"].sum() for h in homes]})",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Make the same total two times, once from each table.",
+        "Each total is a `groupby(\"home\")` with a `sum()`. The size of the home is the label of both.",
+        "Two Series with the same labels fit side by side in `pd.DataFrame({\"before\": ..., \"after\": ...})`. Then `reset_index()` makes home a column."
+      ],
+      "explain": "All flats together fall from 85,342 units to 47,272. So 3 readings in 100 made more than 40 percent of the first total, and the 38 lost decimal points did most of it. Before you trust a sum, always look at its largest values.",
+      "order": "any",
+      "tolerance": 0.051
+    },
+    {
+      "id": "bill",
+      "kind": "choice",
+      "part": "report",
+      "title": "A bill for the stuck days",
+      "ask": "The meter of flat A-401 was stuck for 19 days, and those days are now empty. `sum()` adds nothing for them. What is a fair way to bill these days?",
+      "options": [
+        "The usual units of this flat on the days near them, marked as an estimate",
+        "Nothing, because there is no reading",
+        "19 times the value on which the meter was stuck",
+        "The average day of all 36 flats, the same for everyone"
+      ],
+      "correct": 0,
+      "nudge": "Whose use do you want to guess, and in which weeks of the summer?",
+      "hints": [
+        "The family did use power on those days. Which number comes closest to it?",
+        "You saw that one limit for all flats is not fair. The same is true for one average for all.",
+        "Use changes from March to June, so days close to the gap say more than days far away."
+      ],
+      "explain": "The days near the gap have the same family, the same fans and the same weather. Say on the bill that it is an estimate, so that it can be corrected later. Empty never means zero: it means that somebody has to decide, and write down how."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli ke meter",
+      "skill": "Values jo sach nahi ho sakti",
+      "summary": "36 flats ki chaar mahine ki bijli readings. Kuch sach ho hi nahi sakti, kuch bas ajeeb dikhti hain. Pehli saaf karein, doosri jaanchein, badlaav dikhayein.",
+      "learn": [
+        "Samajh ke niyam se namumkin values dhoondhna",
+        "Quantile se har group ki apni limit banana, sabke liye ek nahi",
+        "Sachchi badi value aur galti me farak karna, aur batana ki kya badla"
+      ],
+      "data": [
+        {
+          "file": "readings.csv",
+          "note": "Isi lab ke liye banaya gaya. Building, uske flats aur unke meter asli nahi.",
+          "columns": [
+            {
+              "name": "flat",
+              "what": "Block, floor aur flat, jaise A-203"
+            },
+            {
+              "name": "home",
+              "what": "Flat ka size: 1 BHK, 2 BHK ya 3 BHK"
+            },
+            {
+              "name": "day",
+              "what": "Reading ka din: saal, mahina, din"
+            },
+            {
+              "name": "units",
+              "what": "Us din kitni units bijli lagi, jaisa meter ne bheja"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "sense",
+          "title": "Kya sach nahi ho sakta",
+          "line": "Un niyamon se shuru karein jo duniya se aate hain, numbers se nahi: flat ka meter kya kabhi nahi dikha sakta? Har kadam nayi table banata hai, isliye raw waisi hi rehti hai."
+        },
+        {
+          "id": "strange",
+          "title": "Is flat ke liye kya ajeeb hai",
+          "line": "Jo bacha wo mumkin hai, par kuch aam se bahut door hai. Ek aam niyam values ka beech ka aadha hissa leta hai, aur dono taraf uski chaudai ka dedh guna tak chalne deta hai."
+        },
+        {
+          "id": "report",
+          "title": "Batayein ki kya badla",
+          "line": "Safai se jawab badal jaata hai. Jo aapka total padhe, use pata hona chahiye ki aapne kitni values chhui, aur total kitna hila."
+        }
+      ],
+      "activities": [
+        {
+          "id": "impossible",
+          "title": "Readings jo ho hi nahi sakti",
+          "ask": "Koi flat 0 se kam units nahi le sakta, aur flat ka wire ek din me 120 se zyada units nahi de sakta. `raw` ki wo rows lein jo inme se koi niyam todti hain, saare columns ke saath. Table ka naam `impossible` dein.",
+          "hints": [
+            "Upar `describe()` padhein. Uske kaun se do numbers sach nahi ho sakte?",
+            "Do shartein chahiye, aur row tab chahiye jab ek ya doosri sach ho.",
+            "Har shart ko round brackets me rakhein, beech me `|`. `&` dono ko ek saath maangta."
+          ],
+          "explain": "4,374 me se 64 readings niyam todti hain: 26 zero se neeche hain aur 38 120 se upar. Ye limit table se nahi, is baat se aayi ki wire kitna de sakta hai. Isiliye aisa niyam sabse pehli aur sabse surakshit jaanch hai."
+        },
+        {
+          "id": "fixed",
+          "title": "Ek ko theek karein, ek ko khaali",
+          "ask": "120 se upar ki har reading ka dashamlav chhoot gaya: 742 asal me 7.42 hai. 0 se neeche wali ki asli value kisi ko nahi pata. `raw` ki copy `fixed` me banayein. Usme 120 se upar ke units ko 100 se bhaag dein, aur 0 se neeche ke units khaali (NaN) kar dein. Saari rows rakhein.",
+          "hints": [
+            "Ek column ki sirf kuch rows badalni hain: ye `loc` ka kaam hai.",
+            "`table.loc[condition, \"column\"]` us column ke wo cells hain jahan shart sach hai. Unhe nayi value de sakte hain.",
+            "Copy par do lines me karein: ek 120 se upar ke cells ko bhaag de, ek 0 se neeche ke cells me `np.nan` rakhe."
+          ],
+          "explain": "Jahan pata ho ki kya galat hua, wahan theek kar sakte hain: 742 ab 7.42 hai, flat ka ek aam din. Jahan pata na ho, wahan khaali value hi imaandaar hai. pandas mean me NaN ko chhod deta hai, jabki 0 mean ko neeche kheench leta."
+        },
+        {
+          "id": "working",
+          "title": "Atke hue meter",
+          "ask": "Atka hua meter har din wahi value bhejta hai. Agar kisi flat ke units 8 ya zyada dino me bilkul ek jaise hain, to maanein ki uska meter us value par atka hai. `fixed` ki copy `working` me banayein aur aise saare units khaali (NaN) kar dein. Saari rows rakhein.",
+          "hints": [
+            "Har row ke liye poochhein: is flat ki yahi value kitne dino me hai?",
+            "Do columns se group karein, flat aur units. `transform` group ka jawab uski har row ko wapas deta hai.",
+            "`groupby([...])[\"units\"].transform(\"size\")` table jitna hi lamba hai. Use 8 se milayein, aur `loc` me istemal karein."
+          ],
+          "explain": "Teen flats ki 44 readings hatti hain: ek meter 19 din atka raha. Inme se har value apne aap me bilkul aam lagti hai, isliye size ka koi niyam inhe nahi pakad sakta. Galti tabhi dikhti hai jab flat ko uske apne doosre dino se milayein."
+        },
+        {
+          "id": "one-for-all",
+          "title": "Sabke liye ek limit?",
+          "ask": "Is hisse ka pehla cell chalayein. Wo poori building ke liye ek limit banata hai aur usse upar ki readings ginta hai. Unme se zyadatar ek hi tarah ke flat se hain. Isse kya pata chalta hai?",
+          "options": [
+            "3 BHK flats ke meter kharab quality ke hain",
+            "Sabke liye ek limit zyadatar bade flats pakadti hai, galtiyan nahi",
+            "Limit zyada upar hai, use neeche karna chahiye",
+            "3 BHK flats ki rows baaki se zyada hain"
+          ],
+          "nudge": "Bada flat har din zyada units leta hai. Building ki limit ko iska kya pata hai?",
+          "hints": [
+            "Kaun sa size sabse upar hai, aur aisa flat aam din me kitna leta hai?",
+            "`working.groupby(\"home\")[\"units\"].median()` har size ka aam din dikhata hai.",
+            "Koi value building ke liye badi aur apne flat ke liye bilkul aam ho sakti hai."
+          ],
+          "explain": "Limit se upar ki 330 readings me se 309 3 BHK flats ki hain, zyadatar April aur May ki. Ye cooler ya AC chalane wale ghar hain, galtiyan nahi. Inhe khaali karte to sachchi garmi hi phenk dete. Isliye har flat ko apni limit chahiye."
+        },
+        {
+          "id": "limits",
+          "title": "Har flat ki apni limit",
+          "ask": "`working` ke har flat ke liye units ke quantile 0.25 (q1) aur 0.75 (q3) lein. `limits` table banayein, columns flat, low aur high. low matlab q1 me se (q3 - q1) ka 1.5 guna ghatayein, aur high matlab q3 me (q3 - q1) ka 1.5 guna jodein.",
+          "hints": [
+            "Har flat ka ek group banakar shuru karein, aur usse quantile maangein.",
+            "`groupby(\"flat\")[\"units\"].quantile(0.25)` har flat ka q1 deta hai. q3 ke liye bhi yahi karein.",
+            "Dono ka label flat hai, isliye unhe jod aur ghata sakte hain. Nateeje `pd.DataFrame({\"low\": ..., \"high\": ...})` me rakhein aur aakhir me `reset_index()` likhein."
+          ],
+          "explain": "q1 aur q3 ke beech flat ke dino ka beech wala aadha hissa hai. Kuch bahut ajeeb values ise mushkil se hilati hain, jabki mean ko wo door tak kheench letin. Upar ki limit ab sabse kam lene wale ke liye 5.8 units hai aur sabse zyada wale ke liye 40.7: ek number dono par kabhi nahi baithta."
+        },
+        {
+          "id": "odd",
+          "title": "Apni limit se bahar",
+          "ask": "`working` ki wo rows lein jinke units usi flat ke low se neeche ya high se upar hain. Khaali readings bahar nahi gini jaatin. Table ka naam `odd` dein, sirf `working` ke chaar columns ke saath.",
+          "hints": [
+            "`working` ki har row ke bagal me uske apne flat ki limit chahiye.",
+            "Dono tables ko flat par `merge` karein, ya flat se uski limit `map` karein: `working[\"flat\"].map(limits.set_index(\"flat\")[\"high\"])`.",
+            "Dono limit mil jaayein to shart `impossible` jaisi hi hai: ek se neeche ya doosri se upar. Sirf flat, home, day aur units rakhein."
+          ],
+          "explain": "186 rows bahar hain. `map` har flat ki limit dhoondh kar har row ko ek value deta hai, isliye tulna hamesha sahi flat se hoti hai. Bahar ka matlab abhi galat nahi hai. Iska matlab hai: yahan dekhein."
+        },
+        {
+          "id": "hot-days",
+          "title": "Paanch oonchi pattiyan",
+          "ask": "Chart wala cell chalayein. May me lagataar paanch din kareeb har flat apni limit se bahar hai. Sabse mumkin wajah kya hai?",
+          "options": [
+            "36 meter unhi paanch dino me kharab hue",
+            "Un dino ki readings table me do baar hain",
+            "Un dino dashamlav chhoot gaya tha",
+            "Bahut garam din: kareeb sabne sach me zyada istemal kiya"
+          ],
+          "nudge": "Inme se ek din ki `odd` wali rows dekhein. Units 10 ya 100 guna zyada hain, ya aam se kareeb dedh guna?",
+          "hints": [
+            "Ek meter ki kharabi ko padosi ke meter ka pata nahi hota.",
+            "Ek flat ke 14 May ke units ek hafte pehle wale units se milayein.",
+            "May ke beech me har ghar ke saath ek saath kya ho sakta hai?"
+          ],
+          "explain": "Kharabi akeli aati hai: baaki har din zyada se zyada 2 flats bahar hain. Jab kareeb saare flats ek saath badhein, aur utna hi jitna mumkin lage, to wajah meter ke bahar hai. Ye readings table me sabse kaam ki hain, kyunki aise dino me building ko sabse zyada bijli chahiye."
+        },
+        {
+          "id": "clean",
+          "title": "Garam din rakhein",
+          "ask": "Ye niyam lein: jis din 10 ya zyada flats `odd` me hain, wo garam din hai, aur uski readings sachchi hain. `odd` ki baaki rows ke liye aisi koi wajah nahi hai, isliye hum un par bharosa nahi karte. `working` ki copy `clean` me banayein, unke units khaali (NaN) kar dein, aur saari rows rakhein.",
+          "hints": [
+            "Pehle `odd` ki har row ke liye jaanein ki us din usme kitne flats hain.",
+            "Atke hue meter wali hi tarkeeb hai: `groupby` aur `transform(\"size\")`, is baar day se.",
+            "`odd` ki wo rows rakhein jinme 10 se kam hain. Agar `odd` me `working` ke hi row label hain, to `clean.loc[those_rows.index, \"units\"]` wahi cells dhoondh leta hai."
+          ],
+          "explain": "24 readings khaali hoti hain. Unme se 21 kareeb 10 guna badi hain, jaise 4 units lene wale flat me 36.3: dashamlav ek jagah khisak gaya. Baaki 3 March ki chhoti readings hain jo sach bhi ho sakti hain. Koi niyam poora sahi nahi hota, isliye batayein ki aapne kaun sa niyam lagaya."
+        },
+        {
+          "id": "changed",
+          "title": "Kitni values chhui?",
+          "ask": "`clean` ke units ko `raw` ke units se row by row milayein. Kitni rows me wo ab ek jaise nahi hain? Theek ki hui aur khaali ki hui, dono ginein.",
+          "nudge": "Sirf khaali wali nahi. Jin readings ko aapne 100 se bhaag diya, wo bhi badli hain.",
+          "hints": [
+            "Dono tables me wahi rows usi kram me hain, isliye dono columns seedhe milaye ja sakte hain.",
+            "`!=` wahan True deta hai jahan do values barabar na hon, aur khaali value kabhi kisi number ke barabar nahi hoti.",
+            "Comparison ko round brackets me rakhein aur `sum()` se True wale jawab jodein."
+          ],
+          "explain": "4,374 me se 132 readings: 38 theek ki gayi aur 94 khaali. Ye 100 me kareeb 3 hain, aur har ek ki wajah aap bata sakte hain. Agar safai table ke ek tihai hisse ko chhue, to rukein aur poochhein ki kahin niyam hi to galat nahi."
+        },
+        {
+          "id": "totals",
+          "title": "Pehle aur baad me",
+          "ask": "Har home ke liye `raw` aur `clean` me units jodein. `totals` table banayein, columns home, before aur after, har home ki ek row.",
+          "hints": [
+            "Wahi total do baar banayein, har table se ek baar.",
+            "Har total ek `groupby(\"home\")` aur `sum()` hai. Dono ka label home ka size hai.",
+            "Ek jaise label wali do Series `pd.DataFrame({\"before\": ..., \"after\": ...})` me bagal me baith jaati hain. Phir `reset_index()` home ko column banata hai."
+          ],
+          "explain": "Saare flats ka total 85,342 units se 47,272 par aa jaata hai. Yaani 100 me se 3 readings pehle total ka 40 percent se zyada thi, aur usme sabse bada haath 38 chhoote hue dashamlav ka tha. Kisi jod par bharosa karne se pehle uski sabse badi values hamesha dekhein."
+        },
+        {
+          "id": "bill",
+          "title": "Atke hue dino ka bill",
+          "ask": "Flat A-401 ka meter 19 din atka raha, aur wo din ab khaali hain. `sum()` unke liye kuch nahi jodta. In dino ka bill banane ka sahi tareeka kya hai?",
+          "options": [
+            "Isi flat ke aas paas ke dino ke aam units, aur likha ho ki ye andaza hai",
+            "Kuch nahi, kyunki koi reading nahi hai",
+            "Jis value par meter atka, uska 19 guna",
+            "Saare 36 flats ka average din, sabke liye ek jaisa"
+          ],
+          "nudge": "Aap kiske istemal ka andaza laga rahe hain, aur garmi ke kaun se hafton me?",
+          "hints": [
+            "Ghar walon ne un dino bijli to istemal ki thi. Uske sabse paas kaun sa number aata hai?",
+            "Aapne dekha ki saare flats ke liye ek limit sahi nahi. Sabke liye ek average ke saath bhi yahi baat hai.",
+            "March se June tak istemal badalta hai, isliye khaali dino ke paas wale din door wale dino se zyada batate hain."
+          ],
+          "explain": "Aas paas ke dino me wahi ghar, wahi pankhe aur wahi mausam hai. Bill par likhein ki ye andaza hai, taaki baad me sudhara ja sake. Khaali ka matlab kabhi zero nahi hota: matlab hai ki kisi ko tay karna hai, aur likhna hai ki kaise kiya."
+        }
+      ]
+    }
+  }
+}
