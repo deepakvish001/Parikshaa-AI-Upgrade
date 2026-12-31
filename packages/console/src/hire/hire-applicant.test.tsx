@@ -89,6 +89,28 @@ describe("what is done next", () => {
     expect(await screen.findByRole("button", { name: "Send the test" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Move to AI/ })).not.toBeInTheDocument();
   });
+  it("arranges an interview with people before anything else, and moves on without it only when asked by name", async () => {
+    const at = (status: "pending" | "abandoned" | "done") => application({ roundId: "r4", results: [{ roundId: "r4", status, score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }] });
+    const { calls, unmount } = open("", at("pending"), { "GET /interviews": [], "POST /hire/jobs/job-be/applications/move": { done: ["dev"], refused: [] } });
+    const arrange = await screen.findByRole("link", { name: "Arrange the live interview" });
+    expect(screen.queryByRole("button", { name: /^Move to/ })).not.toBeInTheDocument();
+    await user.click(arrange);
+    expect(window.location.search).toContain("tab=live");
+    expect(await screen.findByRole("button", { name: "Book a time" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Arrange the live interview" })).not.toBeInTheDocument();
+    expect(calls.some((c) => c.key.endsWith("/move"))).toBe(false);
+    await user.click(screen.getByRole("button", { name: "More for Dev Sharma" }));
+    await user.click(screen.getByRole("menuitem", { name: /^Move to .+ without it$/ }));
+    await waitFor(() => expect(calls.find((c) => c.key.endsWith("/move"))?.body).toEqual({ ids: ["dev"], to: "next", from: "r4" }));
+    unmount();
+    // They did not come: it is arranged again. Once held, moving on is the button again.
+    const again = open("", at("abandoned"));
+    expect(await screen.findByRole("link", { name: "Arrange the live interview" })).toBeInTheDocument();
+    again.unmount();
+    open("", at("done"));
+    expect(await screen.findByRole("button", { name: /^Move to/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Arrange the live interview" })).not.toBeInTheDocument();
+  });
   it("says it is the candidate's turn", async () => {
     open("", application({ roundId: "r2", results: [{ roundId: "r2", status: "invited", score: null, detail: {}, invitedAt: null, completedAt: null, attemptId: null, decidedBy: null, decidedAt: null }] }));
     expect(await screen.findByText("Waiting for Dev: online test")).toBeInTheDocument();
