@@ -1,5 +1,6 @@
 import type { LabCell, LabCellError, LabKit, LabVariable } from "./lab.js";
 import { LAB_MARK } from "./lab-driver.js";
+import { LAB_METRICS, labScore, passesBar, scoreText, truthOf } from "./lab-score.js";
 import type { WebWords } from "./web-checks.js";
 
 /**
@@ -32,8 +33,8 @@ export interface LabRunSaid {
   readonly made: LabValue | null;
 }
 
-/** A run's input for the driver. `want`: the variable, or null for the last cell's last value. */
-export const labInput = (files: Readonly<Record<string, string>>, cells: readonly LabCell[], want: string | null): string => JSON.stringify({ files, cells: cells.map((c) => c.source), want });
+/** A run's input for the driver. `want`: the variable, or null for the last cell's last value. A file may be packed (gzip, base64), where it is large. */
+export const labInput = (files: Readonly<Record<string, string | { readonly gz: string }>>, cells: readonly LabCell[], want: string | null): string => JSON.stringify({ files, cells: cells.map((c) => c.source), want });
 export const labFiles = (kit: Pick<LabKit, "data">, which: "content" | "other"): Readonly<Record<string, string>> => Object.fromEntries(kit.data.map((d) => [d.file, d[which]]));
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -241,6 +242,8 @@ export interface LabHeld {
   readonly tables: { readonly shown: boolean; readonly other: boolean | null };
   readonly say: WebWords | null;
   readonly error: LabCellError | null;
+  /** Of guesses that are scored: the score on each table, as far as it came. */
+  readonly score: { readonly shown: number; readonly other: number | null } | null;
 }
 
 const STOPPED: Readonly<Record<string, WebWords>> = {
@@ -260,12 +263,13 @@ const OTHER = both(
  */
 export function holdLab(kit: Pick<LabKit, "activities">, activity: LabVariable, cells: readonly LabCell[], runs: { readonly shown: LabRan | undefined; readonly other: LabRan | undefined }, ours: { readonly shown: LabValue; readonly other: LabValue }): LabHeld {
   const read = (ran: LabRan | undefined) => (ran === undefined ? null : readLabRun(ran.stdout));
-  const no = (say: WebWords | null, error: LabCellError | null = null): LabHeld => ({ right: false, tables: { shown: false, other: null }, say, error });
+  const no = (say: WebWords | null, error: LabCellError | null = null): LabHeld => ({ right: false, tables: { shown: false, other: null }, say, error, score: null });
   const first = read(runs.shown);
   if (first === null) return no(STOPPED[runs.shown?.status ?? ""] ?? STOPPED_ELSE);
   const errorAt = (e: LabRunSaid["errors"][number]): LabCellError => ({ cell: cells[e.cell]?.id ?? activity.id, line: e.line, name: e.name, text: e.text });
   const own = first.errors.find((e) => cells[e.cell]?.id === activity.id);
-  const difference = first.made === null ? null : labDifference(activity, first.made, ours.shown);
+  const scored = activity.score === undefined ? null : first.made === null ? null : labScore(activity.score, activity.name, first.made, truthOf(activity.score.content));
+  const difference = first.made === null ? null : activity.score === undefined ? labDifference(activity, first.made, ours.shown) : typeof scored === "number" ? null : scored;
   if (first.made === null || difference !== null) {
     const stopped = own ?? (first.there ? undefined : first.errors[0]);
     if (stopped !== undefined) {
@@ -279,6 +283,23 @@ export function holdLab(kit: Pick<LabKit, "activities">, activity: LabVariable, 
     return no(difference ?? STOPPED_ELSE);
   }
   const second = read(runs.other);
+  if (activity.score !== undefined) return holdScore(activity.name, activity.score, scored as number, second, runs.other?.status ?? "");
   const other = second?.made != null && labDifference(activity, second.made, ours.other) === null;
-  return other ? { right: true, tables: { shown: true, other: true }, say: null, error: null } : { right: false, tables: { shown: true, other: false }, say: second === null ? (STOPPED[runs.other?.status ?? ""] ?? OTHER) : OTHER, error: null };
+  return other ? { right: true, tables: { shown: true, other: true }, say: null, error: null, score: null } : { right: false, tables: { shown: true, other: false }, say: second === null ? (STOPPED[runs.other?.status ?? ""] ?? OTHER) : OTHER, error: null, score: null };
+}
+
+/** Guesses held to the bar on both tables. Both scores are told: the second is the one that counts, and nothing can be read back from it. */
+function holdScore(name: string, scoring: NonNullable<LabVariable["score"]>, shown: number, second: LabRunSaid | null, ended: string): LabHeld {
+  const { metric, bar } = scoring;
+  const { lower, name: called } = LAB_METRICS[metric];
+  const scale = both(`${scoreText(metric, bar)} or ${lower ? "less" : "more"}`, `${scoreText(metric, bar)} ya usse ${lower ? "kam" : "zyada"}`);
+  const got = second?.made == null ? null : labScore(scoring, name, second.made, truthOf(scoring.other));
+  const other = typeof got === "number" ? got : null;
+  const score = { shown, other };
+  if (!passesBar(metric, bar, shown))
+    return { right: false, tables: { shown: false, other: null }, error: null, score, say: both(`Your ${called.en} is ${scoreText(metric, shown)}. It should be ${scale.en}.`, `Aapka ${called.hg} ${scoreText(metric, shown)} hai. ${scale.hg} hona chahiye.`) };
+  if (other === null) return { right: false, tables: { shown: true, other: false }, error: null, score, say: second === null ? (STOPPED[ended] ?? OTHER) : OTHER };
+  if (!passesBar(metric, bar, other))
+    return { right: false, tables: { shown: true, other: false }, error: null, score, say: both(`${scoreText(metric, shown)} on your table is enough, but on a second one like it your model gets ${scoreText(metric, other)}. It should be ${scale.en} on both.`, `Aapki table par ${scoreText(metric, shown)} kaafi hai, par waisi hi doosri table par aapke model ka ${scoreText(metric, other)} aaya. Dono par ${scale.hg} hona chahiye.`) };
+  return { right: true, tables: { shown: true, other: true }, say: null, error: null, score };
 }

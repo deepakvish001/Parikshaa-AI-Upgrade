@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { draws, openKernel, type Kernel, type KernelState } from "./kernel.ts";
+import { draws, learns, openKernel, type Kernel, type KernelState } from "./kernel.ts";
 import KIT from "./python-kit.json";
 import { NOTEBOOKS } from "./notebooks.ts";
 import type { Output } from "./outputs.ts";
@@ -75,7 +75,7 @@ describe("a notebook's Python, from the page", () => {
   it("fetches matplotlib for the first cell that draws, once", async () => {
     await ready();
     const first = kernel.run("df.plot()", () => undefined);
-    expect(last()).toEqual({ at: "charts", n: 1 });
+    expect(last()).toEqual({ at: "fetching", what: "charts", n: 1 });
     await vi.waitFor(() => expect(sent.at(-1)).toMatchObject({ kind: "add", packages: ["matplotlib"] }));
     say({ kind: "added" });
     await vi.waitFor(() => expect(sent.at(-1)).toMatchObject({ kind: "run", n: 1 }));
@@ -85,6 +85,20 @@ describe("a notebook's Python, from the page", () => {
     expect(last()).toEqual({ at: "running", n: 2 });
     expect(["import matplotlib.pyplot as plt", "x.hist()", "plt.show()"].every(draws)).toBe(true);
     expect(["df.head()", "plot = 1", "explode(x)"].some(draws)).toBe(false);
+  });
+
+  it("fetches scikit-learn for the first cell that uses it, and both where a cell also draws", async () => {
+    await ready();
+    void kernel.run("from sklearn.linear_model import Ridge\nplt.show()", () => undefined);
+    expect(last()).toEqual({ at: "fetching", what: "charts", n: 1 });
+    await vi.waitFor(() => expect(sent.at(-1)).toMatchObject({ kind: "add", packages: ["matplotlib"] }));
+    say({ kind: "added" });
+    await vi.waitFor(() => expect(sent.at(-1)).toMatchObject({ kind: "add", packages: ["scikit-learn"] }));
+    expect(last()).toEqual({ at: "fetching", what: "learn", n: 1 });
+    say({ kind: "added" });
+    await vi.waitFor(() => expect(sent.at(-1)).toMatchObject({ kind: "run", n: 1 }));
+    expect(["import scipy", "from sklearn import tree"].every(learns)).toBe(true);
+    expect(["learn = 1", "mysklearn"].some(learns)).toBe(false);
   });
 
   it("Stop ends the cell, forgets the variables and starts again, counting from one", async () => {
@@ -123,7 +137,7 @@ describe("a notebook's Python, from the page", () => {
 describe("the kit", () => {
   it("names each file once, with its hash, all from one version of Pyodide", () => {
     expect(new Set(KIT.files.map((f) => f.name)).size).toBe(KIT.files.length);
-    expect(KIT.files.every((f) => /^[0-9a-f]{64}$/.test(f.sha256) && /^[\w.-]+$/.test(f.name) && ["python", "pandas", "charts"].includes(f.set))).toBe(true);
+    expect(KIT.files.every((f) => /^[0-9a-f]{64}$/.test(f.sha256) && /^[\w.-]+$/.test(f.name) && ["python", "pandas", "charts", "learn"].includes(f.set))).toBe(true);
     expect(KIT.from).toBe(`https://cdn.jsdelivr.net/pyodide/v${KIT.version}/full/`);
   });
 

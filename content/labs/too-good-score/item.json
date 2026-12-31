@@ -1,0 +1,907 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-too-good-score",
+  "version": 1,
+  "title": "A score too good",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "data-leakage",
+      "train-test-split",
+      "auc",
+      "target-encoding",
+      "time-split"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "ml",
+  "track": "ml-honest",
+  "skill": "Find five leaks",
+  "minutes": 50,
+  "summary": "A friend's notebook claims it knows almost surely who will leave a coaching course next month. Find its five leaks, and see how good it really is.",
+  "learn": [
+    "Say of any column whether it may be used on the day of the guess",
+    "Split so that the test is new to the model: no row twice, no student on both sides, no future",
+    "Tell an honest score from one that is too good"
+  ],
+  "data": [
+    {
+      "file": "students.csv",
+      "rows": 4200,
+      "columns": [
+        {
+          "name": "student",
+          "what": "The student's number"
+        },
+        {
+          "name": "batch",
+          "what": "The batch, a small class, such as B07"
+        },
+        {
+          "name": "month",
+          "what": "The month of this row, 1 is the first"
+        },
+        {
+          "name": "attendance",
+          "what": "Percent of the month's classes the student came to"
+        },
+        {
+          "name": "test",
+          "what": "Marks in the month's test, out of 100"
+        },
+        {
+          "name": "late_days",
+          "what": "Days the month's fee came late, 0 if it was in time"
+        },
+        {
+          "name": "doubts",
+          "what": "Doubts asked in the month"
+        },
+        {
+          "name": "distance",
+          "what": "Kilometres from home to the institute"
+        },
+        {
+          "name": "tenth",
+          "what": "Percent in the class 10 board exam"
+        },
+        {
+          "name": "refund",
+          "what": "Fee given back to the student, in rupees, 0 if none"
+        },
+        {
+          "name": "left",
+          "what": "1 if the student did not come the next month, else 0"
+        }
+      ],
+      "note": "Made for this lab. The institute and its students are invented. A student who left may come back some months later.",
+      "content": {
+        "$file": "students.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    },
+    {
+      "file": "new.csv",
+      "rows": 640,
+      "columns": [
+        {
+          "name": "student",
+          "what": "The student's number"
+        },
+        {
+          "name": "batch",
+          "what": "The batch"
+        },
+        {
+          "name": "month",
+          "what": "The month after the last one in students.csv"
+        },
+        {
+          "name": "attendance",
+          "what": "Percent of the month's classes the student came to"
+        },
+        {
+          "name": "test",
+          "what": "Marks in the month's test, out of 100"
+        },
+        {
+          "name": "late_days",
+          "what": "Days the month's fee came late, 0 if it was in time"
+        },
+        {
+          "name": "doubts",
+          "what": "Doubts asked in the month"
+        },
+        {
+          "name": "distance",
+          "what": "Kilometres from home to the institute"
+        },
+        {
+          "name": "tenth",
+          "what": "Percent in the class 10 board exam"
+        },
+        {
+          "name": "refund",
+          "what": "Fee given back so far, in rupees, 0 if none"
+        }
+      ],
+      "note": "Made for this lab. The same institute one month later. Who left is not known yet.",
+      "content": {
+        "$file": "new.csv"
+      },
+      "other": {
+        "$file": "other-new.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "claim",
+      "title": "The friend's notebook",
+      "line": "Kabir's model learns from some rows, the train, and is scored on the others, the test. A leak is a way for the test's answers to reach the model before the score.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nrows = pd.read_csv(\"students.csv\")\nnew = pd.read_csv(\"new.csv\")\nrows.head()",
+          "first": true
+        },
+        {
+          "id": "kabir-columns",
+          "source": "# Kabir: what the model may look at\nCOLUMNS = [\"month\", \"attendance\", \"test\", \"late_days\", \"doubts\", \"distance\", \"tenth\", \"batch_left\", \"refund\"]\n\n# Kabir: how often do students of this batch leave?\nrows[\"batch_left\"] = rows.groupby(\"batch\")[\"left\"].transform(\"mean\")"
+        },
+        {
+          "id": "kabir-score",
+          "source": "from sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.model_selection import train_test_split\n\ndef auc_of(train, test, columns):\n    \"Teach a forest (many decision trees, averaged) on train, and score its guesses for test.\"\n    columns = sorted(columns)\n    forest = RandomForestClassifier(40, min_samples_leaf=3, bootstrap=False, random_state=0)\n    forest.fit(train[columns], train[\"left\"])\n    chance = forest.predict_proba(test[columns])[:, 1]\n    return roc_auc_score(test[\"left\"], chance)\n\n# Kabir: a quarter of the rows, picked at random, is the test\ntrain, test = train_test_split(rows, test_size=0.25, random_state=1)\nclaimed = auc_of(train, test, COLUMNS)\nclaimed"
+        },
+        {
+          "activity": "alone"
+        },
+        {
+          "activity": "no-refund"
+        }
+      ]
+    },
+    {
+      "id": "met",
+      "title": "Met before",
+      "line": "A test asks how the model does with rows that are new to it. Are Kabir's test rows new?",
+      "cells": [
+        {
+          "activity": "clean"
+        },
+        {
+          "activity": "no-twins"
+        },
+        {
+          "activity": "by-student"
+        }
+      ]
+    },
+    {
+      "id": "average",
+      "title": "Answers inside an average",
+      "line": "The column batch_left was made from the answers of all rows. The rows of the test were among them.",
+      "cells": [
+        {
+          "activity": "fair-batch"
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "title": "Guess forwards",
+      "line": "The institute will use the model at the end of a month, for the next one. The test should be the same kind of guess.",
+      "cells": [
+        {
+          "activity": "by-month"
+        },
+        {
+          "id": "stairs",
+          "source": "steps = pd.Series({\"Kabir\": claimed, \"no refund\": no_refund, \"no twins\": no_twins, \"by student\": by_student, \"fair batch\": fair_batch, \"by month\": by_month})\nsteps.plot(kind=\"bar\", ylim=(0.5, 1), rot=30, ylabel=\"AUC\", title=\"The score after each repair\")"
+        }
+      ]
+    },
+    {
+      "id": "honest",
+      "title": "Your own guess",
+      "line": "Now it is your turn. Nobody at the institute knows yet who of these students will leave.",
+      "cells": [
+        {
+          "activity": "guess"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "alone",
+      "kind": "variable",
+      "part": "claim",
+      "title": "One column at a time",
+      "ask": "AUC: take one student who left and one who stayed. How often does the guess put the one who left higher? 0.5 is a coin toss, 1 is perfect. Below 0.5 means that those who left have the lower values: leave it so. For each of the nine `COLUMNS`, find the AUC when the column itself is the guess for `left`, on all of `rows`. Put them in a Series `alone`, with the columns' names as labels, not rounded.",
+      "name": "alone",
+      "starter": "",
+      "solution": "alone = pd.Series({c: roc_auc_score(rows[\"left\"], rows[c]) for c in COLUMNS})",
+      "wrong": [
+        {
+          "id": "the-other-way",
+          "why": "roc_auc_score wants the true answers first and the guess second. This way round it stops with an error",
+          "source": "alone = pd.Series({c: roc_auc_score(rows[c], rows[\"left\"]) for c in COLUMNS})",
+          "caught": "shown"
+        },
+        {
+          "id": "correlations",
+          "why": "A correlation also says that two columns go together, but it is not an AUC",
+          "source": "alone = rows[COLUMNS].corrwith(rows[\"left\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "turned-up",
+          "why": "The values below 0.5 are turned round. An AUC below 0.5 is no mistake: a high value there goes with staying",
+          "source": "found = {c: roc_auc_score(rows[\"left\"], rows[c]) for c in COLUMNS}\nalone = pd.Series({c: max(v, 1 - v) for c, v in found.items()})",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "For one column it is one line: `roc_auc_score(..., ...)`. No model is needed, the column's own values are the guess.",
+        "The first thing it takes is the truth, `rows[\"left\"]`. The second is the guess, such as `rows[\"test\"]`.",
+        "Go over `COLUMNS` in a loop or in a dict comprehension `{c: ... for c in COLUMNS}`, and hand the dict to `pd.Series`."
+      ],
+      "explain": "`refund` alone reaches 0.95. No other column is above 0.67. `attendance` has 0.39, below 0.5, because high attendance goes with staying. When one column alone knows nearly everything, do not be glad yet. First ask how it came to know.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "when",
+      "kind": "choice",
+      "part": "claim",
+      "title": "May refund be used?",
+      "ask": "You ask the office about `refund`. They say: \"When a student stops coming, we close the account and give back the rest of the fee. Now and then somebody gets money back for a cancelled test.\" Which is the right reason to keep or drop the column?",
+      "options": [
+        "Keep it: a column with a high AUC is what every model needs",
+        "Drop it: most of its values are 0, and such a column teaches nothing",
+        "Drop it: on the day of the guess the refund is not written yet",
+        "Keep it: it is not always right, because some who stay get a refund too"
+      ],
+      "correct": 2,
+      "nudge": "Think of the last day of this month. You want to know who will not come next month. What stands in `refund` on that day?",
+      "hints": [
+        "Put three things in order of time: the guess, the leaving, the refund.",
+        "Look at `refund` in the table `new`, which is from such a day.",
+        "A column may be used if its value is known on the day of the guess. Which option says that?"
+      ],
+      "explain": "The refund comes after the leaving, so it is the answer in another form. In `new` it is 0 for everybody. Neither a high AUC nor many zeros decide it. Ask of each column: would I have this value on the day I guess?"
+    },
+    {
+      "id": "no-refund",
+      "kind": "variable",
+      "part": "claim",
+      "title": "Leak 1: refund",
+      "ask": "Take `refund` out of the columns and leave all else as Kabir has it. What is the AUC of the other eight columns, with his `train`, his `test` and his `auc_of`? That function teaches a forest: many decision trees whose answers are averaged. Put the number in `no_refund`, not rounded.",
+      "name": "no_refund",
+      "starter": "",
+      "solution": "fair = [c for c in COLUMNS if c != \"refund\"]\nno_refund = auc_of(train, test, fair)",
+      "wrong": [
+        {
+          "id": "scored-on-train",
+          "why": "Scored on the rows it learned from. It remembers them, so this says nothing about new ones",
+          "source": "fair = [c for c in COLUMNS if c != \"refund\"]\nno_refund = auc_of(train, train, fair)",
+          "caught": "shown"
+        },
+        {
+          "id": "zero-in-the-test",
+          "why": "The model still learned to look at refund first, and then finds only zeros in the test",
+          "source": "no_refund = auc_of(train, test.assign(refund=0), COLUMNS)",
+          "caught": "shown"
+        },
+        {
+          "id": "two-taken-out",
+          "why": "batch_left is gone too. One repair at a time, or you cannot say what each one did",
+          "source": "no_refund = auc_of(train, test, [c for c in COLUMNS if c not in (\"refund\", \"batch_left\")])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`auc_of` takes a train table, a test table and a list of columns. Only the list changes.",
+        "Make a new list with every name of `COLUMNS` but one. You will need it again, so give it a name such as `fair`.",
+        "A list comprehension with an `if` does it: `[c for c in COLUMNS if ...]`."
+      ],
+      "explain": "The score falls from 0.985 to 0.851. That is still very good for a guess about people, and good enough that most would stop here. Four leaks are still in it.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "clean",
+      "kind": "variable",
+      "part": "met",
+      "title": "Rows that stand twice",
+      "ask": "Some months were pasted into the sheet twice, so some rows stand there twice, alike in every column. Make a table `clean`: `rows` with each of them only once. Keep the first of the two, and leave the rows in the order they have.",
+      "name": "clean",
+      "starter": "",
+      "solution": "clean = rows.drop_duplicates()",
+      "wrong": [
+        {
+          "id": "both-gone",
+          "why": "keep=False throws away both twins, and with them all that was known of these months",
+          "source": "clean = rows.drop_duplicates(keep=False)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-row-a-student",
+          "why": "Only the first month of each student is left. The same student in another month is another row",
+          "source": "clean = rows.drop_duplicates(subset=\"student\")",
+          "caught": "shown"
+        },
+        {
+          "id": "alike-without-the-number",
+          "why": "Rows of the same batch and month are not twins: they are classmates",
+          "source": "clean = rows.drop_duplicates(subset=[\"batch\", \"month\", \"left\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "months-by-hand",
+          "why": "Months 3 and 5 are written by hand. In another sheet, other months were pasted twice",
+          "source": "twin = rows.duplicated() & rows[\"month\"].isin([3, 5])\nclean = rows[~twin]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Count them first: `rows.duplicated().sum()`.",
+        "pandas has a method of tables that drops duplicates, and by itself it looks at all columns.",
+        "With no settings at all it keeps the first one and does not change the order."
+      ],
+      "explain": "4,200 rows become 3,490: the sheets of months 3 and 5 were in twice. When rows are picked at random, one twin may land in the train and the other in the test. Then the model has seen the very row it is asked about, answer and all."
+    },
+    {
+      "id": "no-twins",
+      "kind": "variable",
+      "part": "met",
+      "title": "Leak 2: twins",
+      "ask": "Split `clean` as Kabir split `rows`: `train_test_split` with `test_size=0.25` and `random_state=1`. Find the AUC of the same eight columns, without `refund`. Leave `batch_left` as it is for now. Put it in `no_twins`, not rounded.",
+      "name": "no_twins",
+      "starter": "",
+      "solution": "train_c, test_c = train_test_split(clean, test_size=0.25, random_state=1)\nno_twins = auc_of(train_c, test_c, fair)",
+      "wrong": [
+        {
+          "id": "split-first",
+          "why": "Cleaned after the split: each part is without twins, but one twin still sits in the train and the other in the test",
+          "source": "no_twins = auc_of(train.drop_duplicates(), test.drop_duplicates(), [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "refund-is-back",
+          "why": "COLUMNS still has the refund in it",
+          "source": "train_c, test_c = train_test_split(clean, test_size=0.25, random_state=1)\nno_twins = auc_of(train_c, test_c, COLUMNS)",
+          "caught": "shown"
+        },
+        {
+          "id": "old-split",
+          "why": "This is the split of the table with the twins",
+          "source": "no_twins = auc_of(train, test, [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Two steps: split, then score. Both are in Kabir's cell.",
+        "`train_test_split` gives back two tables. Give them new names, so that Kabir's stay as they are.",
+        "Then `auc_of(..., ..., ...)` with your two tables and your list of eight columns."
+      ],
+      "explain": "0.851 becomes 0.801. Of Kabir's 1,050 test rows, 284 had their twin in the train. Always drop duplicates before the split. If you do it after, a twin on each side is left, and the score stays at 0.853.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "known",
+      "kind": "choice",
+      "part": "met",
+      "title": "How it knows them again",
+      "ask": "There are no twins now. But most students come in several months, and 96 percent of the students in the test are in the train too, in other months. The column `student` is not given to the model. How can the forest still know a student again?",
+      "options": [
+        "It cannot: without the student's number every row is a stranger",
+        "By month: a student who came in month 4 also came in month 5",
+        "By distance and tenth: together they are like a fingerprint",
+        "By left: the forest looks at the answers of the test while it learns"
+      ],
+      "correct": 2,
+      "nudge": "Take the rows of one student, such as `clean[clean[\"student\"] == 1005]`. Which columns do not change?",
+      "hints": [
+        "The forest sees eight columns. Go through them one by one.",
+        "Attendance and marks change each month. Which columns belong to the student, and not to the month?",
+        "How many students live 9.6 km away and also had 53.9 percent in class 10?"
+      ],
+      "explain": "Very few students share both values. A tree can cut out a small corner with one student in it, and remember that this one tends to stay. It then looks clever in the test, but it has learned names and not reasons."
+    },
+    {
+      "id": "by-student",
+      "kind": "variable",
+      "part": "met",
+      "title": "Leak 3: the same student",
+      "ask": "Now split `clean` so that no student is on both sides. The test is every row of a student whose number can be divided by 4 with nothing left over. All other rows are the train. Find the AUC of the same eight columns and put it in `by_student`, not rounded.",
+      "name": "by_student",
+      "starter": "",
+      "solution": "test_s = clean[clean[\"student\"] % 4 == 0]\ntrain_s = clean[clean[\"student\"] % 4 != 0]\nby_student = auc_of(train_s, test_s, fair)",
+      "wrong": [
+        {
+          "id": "rows-not-students",
+          "why": "Every fourth row goes to the test, not every fourth student: the same student is on both sides again",
+          "source": "n = clean.index % 4\nby_student = auc_of(clean[n != 0], clean[n == 0], [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "sides-changed",
+          "why": "The quarter is the train and the three quarters are the test",
+          "source": "test_s = clean[clean[\"student\"] % 4 != 0]\ntrain_s = clean[clean[\"student\"] % 4 == 0]\nby_student = auc_of(train_s, test_s, [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "twins-are-back",
+          "why": "Split from rows, so the twins are in the table again",
+          "source": "by_student = auc_of(rows[rows[\"student\"] % 4 != 0], rows[rows[\"student\"] % 4 == 0], [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The split is a filter on `student`, not a random draw.",
+        "`%` gives what is left over after a division: `8 % 4` is 0, `9 % 4` is 1.",
+        "Two filters on `clean`, one with `== 0` and one with `!= 0`. Then `auc_of` as before."
+      ],
+      "explain": "0.801 becomes 0.785. The fall is small here, since a student has only about five rows. Where one person has hundreds of rows, as with heart beats or voices, it is often the largest leak of all. scikit-learn has `GroupShuffleSplit` for this split.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "fair-batch",
+      "kind": "variable",
+      "part": "average",
+      "title": "Leak 4: the batch's average",
+      "ask": "Keep the split by student. Make `batch_left` anew: for each batch the mean of `left` in the rows of the train only. Put these values into the train and into the test. A batch that is not in the train gets the mean of `left` of the whole train. Then find the AUC of the same eight columns, and put it in `fair_batch`, not rounded.",
+      "name": "fair_batch",
+      "starter": "",
+      "solution": "rates = train_s.groupby(\"batch\")[\"left\"].mean()\ntrain_b = train_s.assign(batch_left=train_s[\"batch\"].map(rates))\ntest_b = test_s.assign(batch_left=test_s[\"batch\"].map(rates).fillna(train_s[\"left\"].mean()))\nfair_batch = auc_of(train_b, test_b, fair)",
+      "wrong": [
+        {
+          "id": "from-all-rows",
+          "why": "The averages come from all of clean. The answers of the test are still in them",
+          "source": "test_s = clean[clean[\"student\"] % 4 == 0]\ntrain_s = clean[clean[\"student\"] % 4 != 0]\nrates = clean.groupby(\"batch\")[\"left\"].mean()\nfair_batch = auc_of(train_s.assign(batch_left=train_s[\"batch\"].map(rates)), test_s.assign(batch_left=test_s[\"batch\"].map(rates)), [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "each-side-its-own",
+          "why": "The test gets averages of its own answers. On the day of the guess these answers do not exist",
+          "source": "test_s = clean[clean[\"student\"] % 4 == 0]\ntrain_s = clean[clean[\"student\"] % 4 != 0]\nmine = lambda t: t.assign(batch_left=t.groupby(\"batch\")[\"left\"].transform(\"mean\"))\nfair_batch = auc_of(mine(train_s), mine(test_s), [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "unknown-is-zero",
+          "why": "A batch the train never saw gets 0, as if nobody there ever left. Your table has no such batch, another may have",
+          "source": "test_s = clean[clean[\"student\"] % 4 == 0]\ntrain_s = clean[clean[\"student\"] % 4 != 0]\nrates = train_s.groupby(\"batch\")[\"left\"].mean()\nfair_batch = auc_of(train_s.assign(batch_left=train_s[\"batch\"].map(rates)), test_s.assign(batch_left=test_s[\"batch\"].map(rates).fillna(0)), [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Group the train by `batch` and take the mean of `left`: one number for each batch.",
+        "`table[\"batch\"].map(rates)` puts each row's number in its place. Do it for both tables, with the same `rates`.",
+        "`fillna(...)` takes care of batches without a number. `assign(batch_left=...)` gives a copy of the table with the new column."
+      ],
+      "explain": "0.785 becomes 0.741. A batch has about 32 rows, so a student who left lifted the average of their own batch, and the model read that. This is true of anything that is worked out from data: averages, scaling, filled gaps. Work it out on the train, then use it on the test.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "by-month",
+      "kind": "variable",
+      "part": "time",
+      "title": "Leak 5: the future",
+      "ask": "Split `clean` by time. The test is the last two months in the table, the train is all months before them. Make `batch_left` as you did for the leak before, from this new train only, with the train's mean for a batch it does not know. Put the AUC of the eight columns in `by_month`, not rounded.",
+      "name": "by_month",
+      "starter": "",
+      "solution": "last = clean[\"month\"].max()\npast = clean[clean[\"month\"] <= last - 2]\nlate = clean[clean[\"month\"] > last - 2]\nrates = past.groupby(\"batch\")[\"left\"].mean()\npast = past.assign(batch_left=past[\"batch\"].map(rates))\nlate = late.assign(batch_left=late[\"batch\"].map(rates).fillna(past[\"left\"].mean()))\nby_month = auc_of(past, late, fair)",
+      "wrong": [
+        {
+          "id": "old-averages",
+          "why": "The split is right, but batch_left still holds Kabir's averages of all months, the last two too",
+          "source": "last = clean[\"month\"].max()\npast = clean[clean[\"month\"] <= last - 2]\nlate = clean[clean[\"month\"] > last - 2]\nby_month = auc_of(past, late, [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "only-one-month",
+          "why": "Only the last month is the test. Two were asked for",
+          "source": "last = clean[\"month\"].max()\npast = clean[clean[\"month\"] <= last - 1]\nlate = clean[clean[\"month\"] > last - 1]\nrates = past.groupby(\"batch\")[\"left\"].mean()\npast = past.assign(batch_left=past[\"batch\"].map(rates))\nlate = late.assign(batch_left=late[\"batch\"].map(rates).fillna(past[\"left\"].mean()))\nby_month = auc_of(past, late, [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "guess-backwards",
+          "why": "The first two months are the test: the model learns from the future and guesses the past",
+          "source": "last = clean[\"month\"].max()\npast = clean[clean[\"month\"] > 2]\nlate = clean[clean[\"month\"] <= 2]\nrates = past.groupby(\"batch\")[\"left\"].mean()\npast = past.assign(batch_left=past[\"batch\"].map(rates))\nlate = late.assign(batch_left=late[\"batch\"].map(rates).fillna(past[\"left\"].mean()))\nby_month = auc_of(past, late, [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "months-by-hand",
+          "why": "7 and 8 are written by hand. Next year's table has other last months",
+          "source": "last = clean[\"month\"].max()\npast = clean[clean[\"month\"] < 7]\nlate = clean[clean[\"month\"] >= 7]\nrates = past.groupby(\"batch\")[\"left\"].mean()\npast = past.assign(batch_left=past[\"batch\"].map(rates))\nlate = late.assign(batch_left=late[\"batch\"].map(rates).fillna(past[\"left\"].mean()))\nby_month = auc_of(past, late, [c for c in COLUMNS if c != \"refund\"])",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Find the last month first, with `max()`. Do not type it.",
+        "Two filters on `month`: up to two months before the last, and after that.",
+        "The rest is your code of the leak before, with other tables: `rates`, `map`, `fillna`, `auc_of`."
+      ],
+      "explain": "0.741 becomes 0.724. In some months a third of the students left, in others fewer than a tenth. With mixed months the model had already seen how bad each month was. Nobody knows that of the next month. Students may be on both sides here, and that is fair: next month you will know their past too.",
+      "tolerance": 0.0005
+    },
+    {
+      "id": "dearest",
+      "kind": "choice",
+      "part": "time",
+      "title": "The leak that cost most",
+      "ask": "Run the chart cell: it shows the score after each repair, in the order you made them. Which repair took the most off the score?",
+      "options": [
+        "The twins",
+        "The refund column",
+        "The batch's average",
+        "The months mixed at random",
+        "The same student on both sides"
+      ],
+      "correct": 1,
+      "nudge": "Look for the largest step down between two bars that stand side by side.",
+      "hints": [
+        "Each bar is a score you have worked out, and each step is one repair.",
+        "Take each number from the one before it: first `claimed - no_refund`, and so on.",
+        "Put the six numbers in a Series and use `diff()`. The largest fall is the lowest number."
+      ],
+      "solution": "gone = {\"refund\": claimed - no_refund, \"twins\": no_refund - no_twins, \"student\": no_twins - by_student, \"average\": by_student - fair_batch, \"months\": fair_batch - by_month}\nmax(gone, key=gone.get)",
+      "gives": "refund",
+      "explain": "The refund took off 0.134, the twins 0.050, the batch's average 0.044, and the student and the months about 0.016 each. All five together turn 0.985 into 0.724. No leak gave an error or a warning. The only sign was a score too good to be true."
+    },
+    {
+      "id": "guess",
+      "kind": "variable",
+      "part": "honest",
+      "title": "Who will leave next month?",
+      "ask": "For each row of `new`, in its order, give the chance that the student leaves, from 0 to 1. Put the guesses in `guess`. Use any model and any columns you like, and learn from `clean`. `new` has no `batch_left`: make it from `clean`, or leave it out. The guesses are scored by AUC against what really happened.",
+      "name": "guess",
+      "starter": "",
+      "solution": "from sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nuse = [\"attendance\", \"test\", \"late_days\", \"doubts\", \"distance\", \"tenth\"]\nmodel = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))\nmodel.fit(clean[use], clean[\"left\"])\nguess = model.predict_proba(new[use])[:, 1]",
+      "wrong": [
+        {
+          "id": "all-alike",
+          "why": "One guess for all. The mean is right, but nobody stands above anybody else, which is a coin toss",
+          "source": "guess = [clean[\"left\"].mean()] * len(new)",
+          "caught": "shown"
+        },
+        {
+          "id": "kabirs-model",
+          "why": "Kabir's model with all its leaks. It learned to look at refund, and in new every refund is 0",
+          "source": "ready = new.assign(batch_left=new[\"batch\"].map(rows.groupby(\"batch\")[\"left\"].mean()).fillna(rows[\"left\"].mean()))\nforest = RandomForestClassifier(40, min_samples_leaf=3, bootstrap=False, random_state=0)\nnames = sorted(COLUMNS)\nforest.fit(rows[names], rows[\"left\"])\nguess = forest.predict_proba(ready[names])[:, 1]",
+          "caught": "shown"
+        },
+        {
+          "id": "yes-or-no",
+          "why": "predict says only yes or no. Ask for the chance, or most students are tied with each other",
+          "source": "from sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nuse = [\"attendance\", \"test\", \"late_days\", \"doubts\", \"distance\", \"tenth\"]\nmodel = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))\nmodel.fit(clean[use], clean[\"left\"])\nguess = model.predict(new[use])",
+          "caught": "shown"
+        },
+        {
+          "id": "attendance-alone",
+          "why": "One column alone. It knows something, but the other reasons are left out",
+          "source": "guess = 100 - new[\"attendance\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "rule-by-hand",
+          "why": "Distance and late fees added up by hand. It fits this institute, and falls where students leave for other reasons",
+          "source": "guess = new[\"distance\"] + new[\"late_days\"]",
+          "caught": "other"
+        }
+      ],
+      "score": {
+        "metric": "auc",
+        "bar": 0.71,
+        "content": {
+          "$file": "answers.csv"
+        },
+        "other": {
+          "$file": "answers-other.csv"
+        }
+      },
+      "hints": [
+        "Which columns are known on the last day of the month? Leave out all others. `new` has no `batch_left`, so make it from `clean` if you want it.",
+        "`fit` on `clean`, then `predict_proba(new[...])`. Its second column, `[:, 1]`, is the chance of a 1.",
+        "The forest of `auc_of` with honest columns passes. A line often does better here: try `LogisticRegression` after a `StandardScaler`, both in a `make_pipeline`."
+      ],
+      "explain": "Our line has 0.817 here: six honest columns, each pulling a little. The forest with batch averages gets 0.753, and it is also behind the line when you test by month. Kabir's model gets 0.666, and if you ask it for yes or no, it says that nobody will leave. That is what a leak costs: it looks best until the day you need it."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Zaroorat se zyada achha score",
+      "skill": "Paanch leak dhoondhein",
+      "summary": "Dost ki notebook kehti hai ki use lagbhag pakka pata hai kaun agle mahine coaching chhodega. Uske paanch leak dhoondhein, aur asli score dekhein.",
+      "learn": [
+        "Kisi bhi column ke baare me batana ki anumaan ke din use le sakte hain ya nahi",
+        "Aise baantna ki test model ke liye naya ho: na do baar likhi row, na dono taraf wahi student, na bhavishya",
+        "Imaandaar score ko zaroorat se zyada achhe score se alag pehchaanna"
+      ],
+      "data": [
+        {
+          "file": "students.csv",
+          "note": "Isi lab ke liye banaya gaya. Institute aur students kaalpanik hain. Jisne chhoda wo kuch mahine baad wapas aa sakta hai.",
+          "columns": [
+            {
+              "name": "student",
+              "what": "Student ka number"
+            },
+            {
+              "name": "batch",
+              "what": "Batch, yaani chhoti class, jaise B07"
+            },
+            {
+              "name": "month",
+              "what": "Is row ka mahina, 1 pehla hai"
+            },
+            {
+              "name": "attendance",
+              "what": "Mahine ki kitne percent classes me student aaya"
+            },
+            {
+              "name": "test",
+              "what": "Mahine ke test ke marks, 100 me se"
+            },
+            {
+              "name": "late_days",
+              "what": "Mahine ki fees kitne din der se aayi, samay par ho to 0"
+            },
+            {
+              "name": "doubts",
+              "what": "Mahine me kitne doubts poochhe"
+            },
+            {
+              "name": "distance",
+              "what": "Ghar se institute kitne kilometre"
+            },
+            {
+              "name": "tenth",
+              "what": "Class 10 board exam ka percent"
+            },
+            {
+              "name": "refund",
+              "what": "Student ko lautaayi gayi fees, rupaye me, nahi to 0"
+            },
+            {
+              "name": "left",
+              "what": "Student agle mahine nahi aaya to 1, nahi to 0"
+            }
+          ]
+        },
+        {
+          "file": "new.csv",
+          "note": "Isi lab ke liye banaya gaya. Wahi institute, ek mahine baad. Kisne chhoda, ye abhi pata nahi.",
+          "columns": [
+            {
+              "name": "student",
+              "what": "Student ka number"
+            },
+            {
+              "name": "batch",
+              "what": "Batch"
+            },
+            {
+              "name": "month",
+              "what": "students.csv ke aakhri mahine ke baad ka mahina"
+            },
+            {
+              "name": "attendance",
+              "what": "Mahine ki kitne percent classes me student aaya"
+            },
+            {
+              "name": "test",
+              "what": "Mahine ke test ke marks, 100 me se"
+            },
+            {
+              "name": "late_days",
+              "what": "Mahine ki fees kitne din der se aayi, samay par ho to 0"
+            },
+            {
+              "name": "doubts",
+              "what": "Mahine me kitne doubts poochhe"
+            },
+            {
+              "name": "distance",
+              "what": "Ghar se institute kitne kilometre"
+            },
+            {
+              "name": "tenth",
+              "what": "Class 10 board exam ka percent"
+            },
+            {
+              "name": "refund",
+              "what": "Ab tak lautaayi gayi fees, rupaye me, nahi to 0"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "claim",
+          "title": "Dost ki notebook",
+          "line": "Kabir ka model kuch rows se seekhta hai, yaani train, aur baaki par score paata hai, yaani test. Leak matlab: score se pehle hi test ke jawab kisi raaste model tak pahunch gaye."
+        },
+        {
+          "id": "met",
+          "title": "Pehle se jaan pehchaan",
+          "line": "Test ye poochhta hai ki jo rows model ke liye nayi hain, unpar wo kaisa hai. Kya Kabir ki test rows nayi hain?"
+        },
+        {
+          "id": "average",
+          "title": "Average ke andar jawab",
+          "line": "Column batch_left saari rows ke jawab se bana tha. Unme test ki rows bhi thi."
+        },
+        {
+          "id": "time",
+          "title": "Aage ka anumaan",
+          "line": "Institute model ko mahine ke ant me chalayega, agle mahine ke liye. Test bhi usi tarah ka anumaan hona chahiye."
+        },
+        {
+          "id": "honest",
+          "title": "Aapka apna anumaan",
+          "line": "Ab aapki baari. Institute me abhi kisi ko nahi pata ki inme se kaun chhodega."
+        }
+      ],
+      "activities": [
+        {
+          "id": "alone",
+          "title": "Ek baar me ek column",
+          "ask": "AUC: ek student lein jisne chhoda aur ek jo ruka. Anumaan kitni baar chhodne wale ko upar rakhta hai? 0.5 sikka uchhaalna hai, 1 bilkul sahi. 0.5 se kam matlab chhodne walon ki values kam hain: use waisa hi rehne dein. Nau `COLUMNS` me se har ek ke liye AUC nikaalein, jab wo column hi `left` ka anumaan ho, poori `rows` par. Unhe `alone` naam ki Series me rakhein, labels columns ke naam hon, bina round kiye.",
+          "hints": [
+            "Ek column ke liye ye ek hi line hai: `roc_auc_score(..., ...)`. Model nahi chahiye, column ki apni values hi anumaan hain.",
+            "Wo pehle sach leta hai, `rows[\"left\"]`. Phir anumaan, jaise `rows[\"test\"]`.",
+            "`COLUMNS` par loop chalayein, ya dict comprehension `{c: ... for c in COLUMNS}` likhein, aur dict `pd.Series` ko dein."
+          ],
+          "explain": "`refund` akela 0.95 tak pahunchta hai. Koi aur column 0.67 se upar nahi. `attendance` 0.39 par hai, 0.5 se neeche, kyunki zyada attendance rukne walon ke saath chalti hai. Jab ek akela column lagbhag sab kuch jaanta ho to abhi khush na hon. Pehle poochhein ki use pata kaise chala."
+        },
+        {
+          "id": "when",
+          "title": "Kya refund le sakte hain?",
+          "ask": "Aap office se `refund` ke baare me poochhte hain. Wo kehte hain: \"Jab student aana band kar deta hai to hum account band karke bachi hui fees lauta dete hain. Kabhi kabhi kisi ko cancel hue test ke paise bhi milte hain.\" Column rakhne ya hataane ki sahi wajah kaun si hai?",
+          "options": [
+            "Rakhein: zyada AUC wala column hi to har model ko chahiye",
+            "Hataayein: uski zyada tar values 0 hain, aur aise column se kuch seekhne ko nahi milta",
+            "Hataayein: anumaan ke din refund abhi likha hi nahi gaya hota",
+            "Rakhein: wo hamesha sahi nahi hota, kyunki kuch rukne walon ko bhi refund milta hai"
+          ],
+          "nudge": "Is mahine ka aakhri din sochein. Aap jaanna chahte hain ki agle mahine kaun nahi aayega. Us din `refund` me kya likha hoga?",
+          "hints": [
+            "Teen cheezon ko samay ke kram me rakhein: anumaan, chhodna, refund.",
+            "`new` table me `refund` dekhein, wo aise hi ek din ki hai.",
+            "Column tab le sakte hain jab uski value anumaan ke din pata ho. Kaun sa option ye kehta hai?"
+          ],
+          "explain": "Refund chhodne ke baad aata hai, isliye wo jawab hi hai, bas doosre roop me. `new` me wo sabke liye 0 hai. Na zyada AUC se faisla hota hai, na bahut saare zero se. Har column se poochhein: jis din anumaan lagaunga, kya ye value mere paas hogi?"
+        },
+        {
+          "id": "no-refund",
+          "title": "Leak 1: refund",
+          "ask": "Columns me se `refund` hataayein, aur baaki sab waisa hi rakhein jaisa Kabir ka hai. Uske `train`, uske `test` aur uske `auc_of` ke saath baaki aath columns ka AUC kitna hai? Ye function ek forest ko sikhaata hai: bahut saare decision tree, jinke jawab ka average lete hain. Number `no_refund` me rakhein, bina round kiye.",
+          "hints": [
+            "`auc_of` ek train table, ek test table aur columns ki list leta hai. Sirf list badlegi.",
+            "Nayi list banayein jisme ek ko chhod kar `COLUMNS` ke saare naam hon. Wo phir kaam aayegi, isliye use naam dein, jaise `fair`.",
+            "`if` wali list comprehension se ho jaata hai: `[c for c in COLUMNS if ...]`."
+          ],
+          "explain": "Score 0.985 se 0.851 par aa jaata hai. Logon ke baare me anumaan ke liye ye ab bhi bahut achha hai, aur zyada tar log yahin ruk jaate. Isme abhi chaar leak baaki hain."
+        },
+        {
+          "id": "clean",
+          "title": "Do baar likhi rows",
+          "ask": "Kuch mahine sheet me do baar paste ho gaye, isliye kuch rows do baar hain, har column me ek jaisi. `clean` table banayein: `rows`, jisme har aisi row ek hi baar ho. Dono me se pehli rakhein, aur rows ka kram wahi rehne dein.",
+          "hints": [
+            "Pehle ginein: `rows.duplicated().sum()`.",
+            "pandas me table ka ek method hai jo duplicates hataata hai, aur wo apne aap saare columns dekhta hai.",
+            "Bina kisi setting ke wo pehli row rakhta hai aur kram nahi badalta."
+          ],
+          "explain": "4,200 rows se 3,490 bachti hain: mahine 3 aur 5 ki sheet do baar thi. Jab rows random chunte hain to ek judwaan train me aur doosri test me ja sakti hai. Tab model wahi row dekh chuka hota hai jiske baare me poochha ja raha hai, jawab ke saath."
+        },
+        {
+          "id": "no-twins",
+          "title": "Leak 2: judwaan rows",
+          "ask": "`clean` ko waise hi baantein jaise Kabir ne `rows` ko baanta: `train_test_split`, `test_size=0.25` aur `random_state=1` ke saath. Unhi aath columns ka AUC nikaalein, `refund` ke bina. `batch_left` ko abhi waisa hi rehne dein. Use `no_twins` me rakhein, bina round kiye.",
+          "hints": [
+            "Do kadam: baantein, phir score nikaalein. Dono Kabir ke cell me hain.",
+            "`train_test_split` do tables deta hai. Unhe naye naam dein, taaki Kabir ki tables waisi hi rahein.",
+            "Phir `auc_of(..., ..., ...)`, aapki do tables aur aath columns ki list ke saath."
+          ],
+          "explain": "0.851 se 0.801 ho jaata hai. Kabir ki 1,050 test rows me se 284 ki judwaan train me thi. Duplicates hamesha baantne se pehle hataayein. Baad me hataayenge to dono taraf ek ek judwaan bachi rahegi, aur score 0.853 par hi rahega."
+        },
+        {
+          "id": "known",
+          "title": "Wo unhe kaise pehchaanta hai",
+          "ask": "Ab judwaan rows nahi hain. Par zyada tar students kai mahinon me aate hain, aur test ke 96 percent students doosre mahinon me train me bhi hain. Column `student` model ko nahi diya gaya. Phir bhi forest student ko dobara kaise pehchaan sakta hai?",
+          "options": [
+            "Nahi pehchaan sakta: student ke number ke bina har row anjaan hai",
+            "month se: jo student mahine 4 me aaya wo mahine 5 me bhi aaya",
+            "distance aur tenth se: dono milkar ungli ke nishaan jaise hain",
+            "left se: forest seekhte samay test ke jawab dekh leta hai"
+          ],
+          "nudge": "Ek student ki rows dekhein, jaise `clean[clean[\"student\"] == 1005]`. Kaun se columns nahi badalte?",
+          "hints": [
+            "Forest aath columns dekhta hai. Unhe ek ek karke dekhein.",
+            "Attendance aur marks har mahine badalte hain. Kaun se columns student ke hain, mahine ke nahi?",
+            "Kitne students 9.6 km door rehte hain aur unke class 10 me 53.9 percent bhi the?"
+          ],
+          "explain": "Bahut kam students ki dono values ek jaisi hain. Tree ek chhota kona kaat sakta hai jisme ek hi student ho, aur yaad rakh sakta hai ki ye aksar rukta hai. Test me wo hoshiyaar dikhta hai, par usne naam seekhe hain, wajah nahi."
+        },
+        {
+          "id": "by-student",
+          "title": "Leak 3: wahi student",
+          "ask": "Ab `clean` ko aise baantein ki koi student dono taraf na ho. Test me har us student ki saari rows hon jiska number 4 se poora bat jaata hai, yaani kuch nahi bachta. Baaki saari rows train hain. Unhi aath columns ka AUC nikaalein aur `by_student` me rakhein, bina round kiye.",
+          "hints": [
+            "Ye baantna `student` par filter hai, random chunna nahi.",
+            "`%` batata hai ki bhaag dene ke baad kya bacha: `8 % 4` 0 hai, `9 % 4` 1 hai.",
+            "`clean` par do filter, ek `== 0` wala aur ek `!= 0` wala. Phir pehle jaisa `auc_of`."
+          ],
+          "explain": "0.801 se 0.785 ho jaata hai. Yahan giraavat chhoti hai, kyunki ek student ki kareeb paanch hi rows hain. Jahan ek insaan ki sainkdon rows hon, jaise dil ki dhadkan ya awaaz me, wahan aksar yahi sabse bada leak hota hai. scikit-learn me is tarah baantne ke liye `GroupShuffleSplit` hai."
+        },
+        {
+          "id": "fair-batch",
+          "title": "Leak 4: batch ka average",
+          "ask": "Student wala bantwaara rakhein. `batch_left` naye sire se banayein: har batch ke liye `left` ka mean, sirf train ki rows se. Ye values train me bhi daalein aur test me bhi. Jo batch train me nahi hai use poore train ke `left` ka mean milega. Phir unhi aath columns ka AUC nikaalein, aur `fair_batch` me rakhein, bina round kiye.",
+          "hints": [
+            "Train ko `batch` se group karein aur `left` ka mean lein: har batch ka ek number.",
+            "`table[\"batch\"].map(rates)` har row ka number uski jagah rakh deta hai. Dono tables ke liye karein, ek hi `rates` se.",
+            "`fillna(...)` un batches ko sambhaalta hai jinka number nahi hai. `assign(batch_left=...)` naye column ke saath table ki copy deta hai."
+          ],
+          "explain": "0.785 se 0.741 ho jaata hai. Ek batch me kareeb 32 rows hain, isliye jis student ne chhoda usne apne hi batch ka average utha diya, aur model ne wahi padh liya. Data se nikaali har cheez ke saath yahi hai: average, scaling, bhare hue khaali khaane. Use train par nikaalein, phir test par lagaayein."
+        },
+        {
+          "id": "by-month",
+          "title": "Leak 5: bhavishya",
+          "ask": "`clean` ko samay se baantein. Test table ke aakhri do mahine hain, aur train unse pehle ke saare mahine. `batch_left` waise hi banayein jaise pichhle leak me banaya tha, sirf is naye train se, aur jis batch ko wo nahi jaanta uske liye train ka mean. Aath columns ka AUC `by_month` me rakhein, bina round kiye.",
+          "hints": [
+            "Pehle aakhri mahina nikaalein, `max()` se. Use haath se na likhein.",
+            "`month` par do filter: aakhri se do mahine pehle tak, aur uske baad.",
+            "Baaki aapka pichhle leak wala code hai, doosri tables ke saath: `rates`, `map`, `fillna`, `auc_of`."
+          ],
+          "explain": "0.741 se 0.724 ho jaata hai. Kuch mahinon me ek tihaai students ne chhoda, kuch me dasve hisse se bhi kam ne. Mahine mile hue the to model dekh chuka tha ki kaun sa mahina kitna kharab tha. Agle mahine ke baare me ye koi nahi jaanta. Yahan students dono taraf ho sakte hain, aur ye theek hai: agle mahine bhi aapko unka pichhla haal pata hoga."
+        },
+        {
+          "id": "dearest",
+          "title": "Sabse mehnga leak",
+          "ask": "Chart wala cell chalayein: wo har sudhaar ke baad ka score dikhata hai, usi kram me jisme aapne sudhaar kiye. Kis sudhaar se score sabse zyada gira?",
+          "options": [
+            "Judwaan rows (twins)",
+            "refund column",
+            "Batch ka average",
+            "Random milaaye hue mahine",
+            "Dono taraf wahi student"
+          ],
+          "nudge": "Paas paas khade do bars ke beech ka sabse bada utaar dhoondhein.",
+          "hints": [
+            "Har bar ek score hai jo aap nikaal chuke hain, aur har utaar ek sudhaar hai.",
+            "Har number ko usse pehle wale me se ghataayein: pehle `claimed - no_refund`, aur aise hi aage.",
+            "Chhe number ek Series me rakhein aur `diff()` lagaayein. Sabse badi giraavat sabse chhota number hai."
+          ],
+          "explain": "Refund se 0.134 gaya, judwaan rows se 0.050, batch ke average se 0.044, aur student aur mahinon se kareeb 0.016 har ek. Paanchon milkar 0.985 ko 0.724 bana dete hain. Kisi leak ne error ya warning nahi di. Nishaani bas ek thi: score itna achha ki sach na lage."
+        },
+        {
+          "id": "guess",
+          "title": "Agle mahine kaun chhodega?",
+          "ask": "`new` ki har row ke liye, usi kram me, ye chance dein ki student chhod dega, 0 se 1 tak. Anumaan `guess` me rakhein. Jo model aur jo columns chaahein lein, aur `clean` se seekhein. `new` me `batch_left` nahi hai: use `clean` se banayein, ya chhod dein. Anumaan ka score AUC hai, us se milakar jo sach me hua.",
+          "hints": [
+            "Mahine ke aakhri din kaun se columns pata hote hain? Baaki sab chhod dein. `new` me `batch_left` nahi hai, chahiye to `clean` se banayein.",
+            "`clean` par `fit`, phir `predict_proba(new[...])`. Uska doosra column, `[:, 1]`, 1 hone ka chance hai.",
+            "`auc_of` wala forest imaandaar columns ke saath paas ho jaata hai. Yahan ek line aksar behtar karti hai: `StandardScaler` ke baad `LogisticRegression` aazmaayein, dono `make_pipeline` me."
+          ],
+          "explain": "Hamari line ka yahan 0.817 hai: chhe imaandaar columns, har ek thoda thoda kheenchta hai. Batch ke average wala forest 0.753 laata hai, aur mahine se test karein to bhi wo line se peeche hai. Kabir ka model 0.666 par hai, aur usse haan ya na poochhein to wo kehta hai ki koi nahi chhodega. Leak ki keemat yahi hai: wo us din tak sabse achha dikhta hai jis din uski zaroorat padti hai."
+        }
+      ]
+    }
+  }
+}

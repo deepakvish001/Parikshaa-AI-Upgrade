@@ -28,15 +28,15 @@ const PAGE: LabPage = {
     { id: "p2", title: "Say", line: "Then tell.", cells: [{ activity: "top" }] },
   ],
   list: [
-    { id: "big", part: "p1", kind: "variable", title: "The big ones", ask: "Keep them. Name it `big`.", name: "big", starter: "", options: [], hints: 3 },
-    { id: "top", part: "p2", kind: "number", title: "The top", ask: "How much?", name: null, starter: "", options: [], hints: 3 },
-    { id: "best", part: "p2", kind: "choice", title: "The best", ask: "Which?", name: null, starter: "", options: ["Pune", "Agra", "Kochi"], hints: 3 },
+    { id: "big", part: "p1", kind: "variable", title: "The big ones", ask: "Keep them. Name it `big`.", name: "big", starter: "", options: [], hints: 3, score: null },
+    { id: "top", part: "p2", kind: "number", title: "The top", ask: "How much?", name: null, starter: "", options: [], hints: 3, score: null },
+    { id: "best", part: "p2", kind: "choice", title: "The best", ask: "Which?", name: null, starter: "", options: ["Pune", "Agra", "Kochi"], hints: 3, score: null },
   ],
   work: null,
 };
-const step = (id: string, more: Partial<LabStep> = {}): LabStep => ({ id, tries: 1, right: false, helped: false, hints: [], explain: null, answer: null, ...more });
-const right = (id: string, more: Partial<LabStep> = {}): LabVerdict => ({ right: true, say: null, error: null, tables: null, finished: false, step: step(id, { right: true, explain: "Because `it` is.", answer: { source: "big = 1", number: null, choice: null }, ...more }) });
-const wrong = (id: string, more: Partial<LabVerdict> = {}): LabVerdict => ({ right: false, say: { en: "`big` has 0 rows.", hg: "`big` me 0 rows hain." }, error: null, tables: { shown: false, other: null }, finished: false, step: step(id), ...more });
+const step = (id: string, more: Partial<LabStep> = {}): LabStep => ({ id, tries: 1, right: false, helped: false, hints: [], explain: null, answer: null, best: null, ...more });
+const right = (id: string, more: Partial<LabStep> = {}): LabVerdict => ({ right: true, say: null, error: null, tables: null, score: null, finished: false, step: step(id, { right: true, explain: "Because `it` is.", answer: { source: "big = 1", number: null, choice: null }, ...more }) });
+const wrong = (id: string, more: Partial<LabVerdict> = {}): LabVerdict => ({ right: false, say: { en: "`big` has 0 rows.", hg: "`big` me 0 rows hain." }, error: null, tables: { shown: false, other: null }, score: null, finished: false, step: step(id), ...more });
 
 let api: FakeApi;
 let page: LabPage;
@@ -150,6 +150,44 @@ describe("the list", () => {
     expect(screen.getByRole("link", { name: "Download bills.csv (1.3 MB)" })).toHaveAttribute("href", expect.stringContaining("/practice/demo/labs/sums/files/bills.csv?v=1"));
     await userEvent.type(screen.getByRole("searchbox", { name: "Find a table" }), "x");
     expect(screen.getByText("No table has “RUPEESx” in it.")).toBeInTheDocument();
+  });
+});
+
+describe("an activity that is scored", () => {
+  const scored = { metric: "mae", bar: 25 } as const;
+  const verdict = (shown: number, other: number | null, more: Partial<LabVerdict> = {}): LabVerdict => wrong("big", { say: null, score: { shown, other }, ...more });
+  beforeEach(() => {
+    page = { ...PAGE, list: PAGE.list.map((a) => (a.id === "big" ? { ...a, score: scored } : a)) };
+    api.routes[`GET ${L}/board`] = () => ({ body: { metric: "mae", bar: 25, people: null, rows: [], middle: null, me: null } });
+  });
+
+  it("says what is enough, then the score on each table, and once it is enough lets me better it", async () => {
+    await open();
+    const box = item("The big ones");
+    expect(box).toHaveTextContent("Scored by mean absolute error. 25 or less is enough, on your table and on a second one.");
+    await write(2, "big = 1");
+    checks("big", () => ({ body: verdict(31.234, null, { say: { en: "Your mean absolute error is 31.24.", hg: "" } }) }));
+    await press(box, "Check");
+    await waitFor(() => expect(box).toHaveTextContent("Your table31.24, not enough"));
+    expect(box).toHaveTextContent("Your mean absolute error is 31.24.");
+    checks("big", () => ({ body: { ...verdict(12, 13.5), right: true, tables: { shown: true, other: true }, step: step("big", { right: true, tries: 2, best: 13.5, explain: "It fits." }) } }));
+    await press(box, "Check");
+    await waitFor(() => expect(box).toHaveTextContent("Second table13.5, enoughYour best13.5, enough"));
+    expect(await within(box).findByText("How others did shows here once 5 learners are past the bar.")).toBeInTheDocument();
+    expect(within(box).queryByText("Our model")).toBeNull();
+    // A worse one after it: it stays right, and the best stays.
+    api.routes[`GET ${L}/board`] = () => ({ body: { metric: "mae", bar: 25, people: 6, rows: [{ rank: 1, score: 9, you: false }, { rank: 2, score: 13.5, you: true }], middle: 14, me: { score: 13.5, rank: 2 } } });
+    checks("big", () => ({ body: { ...verdict(40, null, { say: { en: "Your mean absolute error is 40.", hg: "" } }), step: step("big", { right: true, tries: 2, best: 13.5, explain: "It fits." }) } }));
+    await press(box, "Check a better one");
+    await waitFor(() => expect(box).toHaveTextContent("Your mean absolute error is 40."));
+    const board = await within(box).findByRole("region", { name: "How everyone did" });
+    expect(board).toHaveTextContent("You are number 2 of 6. Half are at 14 or better.");
+    expect(within(board).getAllByRole("listitem").map((r) => r.textContent)).toEqual(["19", "213.5You"]);
+    // Our model is asked for by name, with what it costs.
+    expect(box).toHaveTextContent("Once you open our model, new scores are not kept.");
+    api.routes[`POST ${L}/activities/big/answer`] = () => ({ body: step("big", { right: true, tries: 2, best: 13.5, explain: "It fits.", answer: { source: "big = fit()", number: null, choice: null } }) });
+    await press(box, "Show our model");
+    expect(await within(box).findByText("big = fit()")).toBeInTheDocument();
   });
 });
 

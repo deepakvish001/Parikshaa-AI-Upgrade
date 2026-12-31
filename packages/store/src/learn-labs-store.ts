@@ -58,6 +58,16 @@ export interface LabStepRow {
   readonly hints: number;
   readonly answerAt: string | null;
   readonly rightAt: string | null;
+  /** Their best score, and what it was scored on; null where nothing is scored, or none was before our answer was opened. */
+  readonly score: number | null;
+  readonly scoreKey: string | null;
+  /** When our answer was opened at all, before theirs was right or after. */
+  readonly seenAt: string | null;
+}
+/** One place on a lab's board; whose it is stays with the service. */
+export interface LabScoreRow {
+  readonly learnerId: string;
+  readonly score: number;
 }
 /** A lab for staff: how it is used. */
 export interface LabUse {
@@ -90,13 +100,16 @@ interface WorkSql {
 const WORK = "lab_id, cells, saves, started_at, updated_at, finished_at";
 const toWork = (r: WorkSql): LabWorkRow => ({ labId: r.lab_id, cells: r.cells, saves: r.saves, startedAt: iso(r.started_at), updatedAt: iso(r.updated_at), finishedAt: isoOrNull(r.finished_at) });
 interface StepSql {
-  lab_id: string; activity_id: string; tries: number; hints: number; answer_at: string | Date | null; right_at: string | Date | null;
+  lab_id: string; activity_id: string; tries: number; hints: number; answer_at: string | Date | null; right_at: string | Date | null; score: number | null; score_key: string | null; seen_at: string | Date | null;
 }
-const STEP = "lab_id, activity_id, tries, hints, answer_at, right_at";
-const toStep = (r: StepSql): LabStepRow => ({ labId: r.lab_id, activityId: r.activity_id, tries: r.tries, hints: r.hints, answerAt: isoOrNull(r.answer_at), rightAt: isoOrNull(r.right_at) });
+const STEP = "lab_id, activity_id, tries, hints, answer_at, right_at, score, score_key, seen_at";
+const toStep = (r: StepSql): LabStepRow => ({ labId: r.lab_id, activityId: r.activity_id, tries: r.tries, hints: r.hints, answerAt: isoOrNull(r.answer_at), rightAt: isoOrNull(r.right_at), score: r.score, scoreKey: r.score_key, seenAt: isoOrNull(r.seen_at) });
 
-/** What happens to one activity: a check that was right or not, one more hint of so many, or our answer opened. */
-export type LabStepChange = { readonly check: boolean } | { readonly hint: number } | { readonly answer: true };
+/** What happens to one activity: a check that was right or not (with its score, where it has one), one more hint of so many, or our answer opened. */
+export type LabStepChange = { readonly check: boolean; readonly score?: { readonly value: number; readonly key: string; readonly lower: boolean } | undefined } | { readonly hint: number } | { readonly answer: true };
+
+/** Whether a check's score takes the place of the one kept: the first on these answers, or a better one, and none once our answer was opened. $12: less is better. */
+const BETTER = `(excluded.score IS NOT NULL AND s.seen_at IS NULL AND (s.score IS NULL OR s.score_key IS DISTINCT FROM excluded.score_key OR CASE WHEN $12 THEN excluded.score < s.score ELSE excluded.score > s.score END))`;
 
 export class LearnLabsStore {
   readonly #sql: SqlExecutor;
@@ -186,6 +199,13 @@ export class LearnLabsStore {
     return this.#own(orgId, learnerId, async (tx) => (await tx.query<StepSql>(`SELECT ${STEP} FROM learn_lab_steps WHERE org_id = $1 AND learner_id = $2 AND ($3::text IS NULL OR lab_id = $3)`, [orgId, learnerId, labId])).map(toStep));
   }
 
+  /** Every learner's best score in an activity they have right, on the answers `key` names. */
+  async scores(orgId: OrgId, labId: string, activityId: string, key: string): Promise<readonly LabScoreRow[]> {
+    return this.#staff(orgId, (tx) =>
+      tx.query<LabScoreRow & Record<string, unknown>>(`SELECT learner_id AS "learnerId", score FROM learn_lab_steps WHERE org_id = $1 AND lab_id = $2 AND activity_id = $3 AND score_key = $4 AND score IS NOT NULL AND right_at IS NOT NULL`, [orgId, labId, activityId, key]),
+    );
+  }
+
   /**
    * Keeps the learner's cells; the first save begins their work. `saves`: how many the page had seen when it wrote these
    * (0 before there were any); null when another page has saved since.
@@ -212,16 +232,18 @@ export class LearnLabsStore {
       // Two checks at once wait for each other here.
       await tx.query(`SELECT 1 FROM learn_lab_work WHERE org_id = $1 AND learner_id = $2 AND lab_id = $3 FOR UPDATE`, mine);
       const [tries, right, hint, answer] = ["check" in change ? 1 : 0, "check" in change && change.check, "hint" in change ? change.hint : 0, "answer" in change];
+      const score = "check" in change ? change.score : undefined;
       const [row] = await tx.query<StepSql>(
-        `INSERT INTO learn_lab_steps AS s (org_id, learner_id, lab_id, activity_id, tries, hints, answer_at, right_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN $9::timestamptz END, CASE WHEN $8 THEN $9::timestamptz END, $9)
+        `INSERT INTO learn_lab_steps AS s (org_id, learner_id, lab_id, activity_id, tries, hints, answer_at, right_at, updated_at, seen_at, score, score_key, score_at)
+         VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN $9::timestamptz END, CASE WHEN $8 THEN $9::timestamptz END, $9, CASE WHEN $7 THEN $9::timestamptz END, $10::float8, $11::text, CASE WHEN $10::float8 IS NOT NULL THEN $9::timestamptz END)
          ON CONFLICT (org_id, learner_id, lab_id, activity_id) DO UPDATE SET
            tries = s.tries + CASE WHEN s.right_at IS NULL THEN excluded.tries ELSE 0 END,
            hints = greatest(s.hints, excluded.hints),
            answer_at = CASE WHEN s.right_at IS NULL THEN coalesce(s.answer_at, excluded.answer_at) ELSE s.answer_at END,
-           right_at = coalesce(s.right_at, excluded.right_at), updated_at = excluded.updated_at
+           right_at = coalesce(s.right_at, excluded.right_at), updated_at = excluded.updated_at, seen_at = coalesce(s.seen_at, excluded.seen_at),
+           ${["score", "score_key", "score_at"].map((c) => `${c} = CASE WHEN ${BETTER} THEN excluded.${c} ELSE s.${c} END`).join(", ")}
          RETURNING ${STEP}`,
-        [...mine, activityId, tries, hint, answer, right, now],
+        [...mine, activityId, tries, hint, answer, right, now, score?.value ?? null, score?.key ?? null, score?.lower ?? false],
       );
       const [done] = await tx.query<{ finished_at: string | Date | null }>(
         `UPDATE learn_lab_work SET updated_at = $4, finished_at = coalesce(finished_at, CASE WHEN (SELECT count(*) FROM learn_lab_steps WHERE org_id = $1 AND learner_id = $2 AND lab_id = $3 AND right_at IS NOT NULL AND activity_id = ANY($5::text[])) = cardinality($5::text[]) THEN $4::timestamptz END)
@@ -248,7 +270,7 @@ export const LEARN_LABS_DATA: LearnerDataPart = {
       startedAt: iso(w.started_at),
       finishedAt: isoOrNull(w.finished_at),
       cells: w.cells,
-      activities: steps.filter((s) => s.lab_id === w.lab_id).map((s) => ({ activity: s.activity_id, tries: s.tries, hints: s.hints, answerOpenedAt: isoOrNull(s.answer_at), rightAt: isoOrNull(s.right_at) })),
+      activities: steps.filter((s) => s.lab_id === w.lab_id).map((s) => ({ activity: s.activity_id, tries: s.tries, hints: s.hints, answerOpenedAt: isoOrNull(s.seen_at ?? s.answer_at), rightAt: isoOrNull(s.right_at), bestScore: s.score })),
     }));
   },
 };

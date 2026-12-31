@@ -17,8 +17,8 @@ const says = (state: KernelState): string => {
       return `Getting Python: ${Math.round(state.part * 100)}%`;
     case "starting":
       return "Starting Python…";
-    case "charts":
-      return "Getting what draws charts…";
+    case "fetching":
+      return state.what === "charts" ? "Getting what draws charts…" : "Getting scikit-learn, 19 MB the first time…";
     case "running":
       return "Running…";
     case "ready":
@@ -35,7 +35,7 @@ export function PythonBar({ kernel, begin, runAll, readAgain }: { readonly kerne
   const { state, lost, restart } = kernel;
   const failed = state?.at === "failed" ? state.why : null;
   const up = state !== null && state.at !== "failed";
-  const running = state?.at === "running" || state?.at === "charts";
+  const running = state?.at === "running" || state?.at === "fetching";
   const canRun = canRunIn(state);
   return (
     <>

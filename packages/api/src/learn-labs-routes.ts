@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { LAB_LIMITS, TEXT_LANGUAGES } from "@parikshaa/core";
+import { LAB_LIMITS, LAB_METRICS, TEXT_LANGUAGES, type LabMetric } from "@parikshaa/core";
 import { textLang } from "./content-view.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import type { LearnLabs } from "./learn-labs.js";
@@ -25,6 +25,7 @@ const card = z.object({
   done: z.number().int().nullable().describe("My activities that are right; null before I began, and signed out."),
   lastAt: z.string().nullable().describe("When I last worked in it; null before I began, and signed out."),
 });
+const metric = z.enum(Object.keys(LAB_METRICS) as [LabMetric, ...LabMetric[]]);
 const step = z.object({
   id: z.string(),
   tries: z.number().int(),
@@ -32,7 +33,8 @@ const step = z.object({
   helped: z.boolean().describe("Its answer was opened before mine was right."),
   hints: z.array(z.string()).readonly(),
   explain: z.string().nullable(),
-  answer: z.object({ source: z.string().nullable(), number: z.number().nullable(), choice: z.number().int().nullable() }).nullable().describe("Null until mine is right, or I have opened it."),
+  answer: z.object({ source: z.string().nullable(), number: z.number().nullable(), choice: z.number().int().nullable() }).nullable().describe("Null until mine is right, or I have opened it. Of a scored activity only once I opened it."),
+  best: z.number().nullable().describe("My best score, on the second table, before I opened the answer."),
 });
 const table = z.object({ file: z.string(), rows: z.number().int(), bytes: z.number().int(), columns: z.array(z.object({ name: z.string(), what: z.string() })).readonly(), note: z.string() });
 const page = card.extend({
@@ -40,7 +42,7 @@ const page = card.extend({
   learn: z.array(z.string()).readonly(),
   data: z.array(table).readonly(),
   parts: z.array(z.object({ id: z.string(), title: z.string(), line: z.string(), cells: z.array(z.union([z.object({ activity: z.string() }), z.object({ id: z.string(), source: z.string(), first: z.boolean().optional() })])).readonly() })).readonly(),
-  list: z.array(z.object({ id: z.string(), part: z.string(), kind: z.enum(["variable", "number", "choice"]), title: z.string(), ask: z.string(), name: z.string().nullable(), starter: z.string(), options: z.array(z.string()).readonly(), hints: z.number().int() })).readonly(),
+  list: z.array(z.object({ id: z.string(), part: z.string(), kind: z.enum(["variable", "number", "choice"]), title: z.string(), ask: z.string(), name: z.string().nullable(), starter: z.string(), options: z.array(z.string()).readonly(), hints: z.number().int(), score: z.object({ metric, bar: z.number() }).nullable().describe("What its guesses are scored by, and the score that is enough.") })).readonly(),
   work: z.object({ cells: z.array(cell).readonly(), saves: z.number().int(), steps: z.array(step).readonly(), finishedAt: z.string().nullable() }).nullable(),
 });
 const verdict = z.object({
@@ -48,8 +50,17 @@ const verdict = z.object({
   say: words.nullable().describe("What is not right yet."),
   error: z.object({ cell: z.string(), line: z.number().int().nullable(), name: z.string(), text: z.string() }).nullable().describe("Where my cells stopped on the judge."),
   tables: z.object({ shown: z.boolean(), other: z.boolean().nullable() }).nullable().describe("For a variable: right on my table, and on a second one I am not shown."),
+  score: z.object({ shown: z.number(), other: z.number().nullable() }).nullable().describe("The guesses' score on each table."),
   step,
   finished: z.boolean(),
+});
+const board = z.object({
+  metric,
+  bar: z.number(),
+  people: z.number().int().nullable().describe("Learners past the bar; null until there are enough to tell of."),
+  rows: z.array(z.object({ rank: z.number().int(), score: z.number(), you: z.boolean() })).readonly().describe("The best scores, without names."),
+  middle: z.number().nullable().describe("Half of them did this well or better."),
+  me: z.object({ score: z.number(), rank: z.number().int().nullable() }).nullable(),
 });
 const staffRow = z.object({
   slug: z.string(), title: z.string(), subject: z.string(), level: z.string(), minutes: z.number(), activities: z.number(), version: z.number(), published: z.boolean(), learners: z.number(), finished: z.number(),
@@ -130,6 +141,15 @@ export function registerLearnLabsRoutes(routes: LaneRoutes, deps: LaneRouteDeps,
       const site = await siteOf(request, reply);
       if (site === null) return;
       return mine(reply).send(await lane.page(site, await guards.visitor(site, request), request.params.lab, request.query.textLang));
+    },
+  );
+  routes.get(
+    "/practice/:site/labs/:lab/board",
+    { schema: { ...schema("How everyone did", "Of a lab whose guesses are scored: the best scores past the bar, without names, and where mine stands. 404 where nothing is scored.", { 200: board }), params: labAt } },
+    async (request, reply) => {
+      const who = await actorOf(request, reply);
+      if (who === null) return;
+      return mine(reply).send(await lane.board(who.site, who.learner, request.params.lab));
     },
   );
   routes.get(

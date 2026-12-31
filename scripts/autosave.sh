@@ -84,7 +84,7 @@ for c in python3 python; do
 done
 if [ -n "$py" ]; then
   PYTHONUTF8=1 HOOK_INPUT="$input" BRANCH="$branch" HEAD_SHA="$head" CHANGED="$files" "$py" - >"$state" 2>/dev/null <<'PY' || true
-import json, os, glob, sys
+import json, os, glob, re, sys
 sys.stdout.reconfigure(encoding="utf-8")  # Windows: a redirected stdout is cp1252, and ✅ or Devanagari would crash print
 inp = {}
 try:
@@ -133,7 +133,12 @@ for line in lines:
         for c in content:
             if isinstance(c, dict) and c.get("type") == "text" and c.get("text", "").strip():
                 said.append(c["text"].strip())
-cut = lambda s, n: s if len(s) <= n else s[:n] + " …"
+# This branch is public, and the secret scan of every pull request reads it: no key or token goes along with a message,
+# nor the words around one, which the scan takes for a key.
+def bare(s):
+    s = re.sub(r"-----BEGIN[^-\n]*PRIVATE KEY-----.*?(-----END[^-\n]*-----|\Z)", "[a private key, left out]", s, flags=re.S)
+    return re.sub(r"\b(gh[pousr]_|github_pat_|sk-|AKIA|xox[abprs]-)[A-Za-z0-9_-]{12,}", "[a token, left out]", s)
+cut = lambda s, n: bare(s) if len(s) <= n else bare(s)[:n] + " …"
 out += ["", "## Owner's latest message", "", cut(users[-1], 3000) if users else "(none)", "",
         "## Claude's latest messages (newest last)", ""]
 for s in said[-4:]:

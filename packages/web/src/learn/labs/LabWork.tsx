@@ -147,6 +147,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
         put(activity, (was) => ({ ...was, verdict: got, trouble: null }));
         keep(got.step);
         // A day may be kept by it: what tells of the streak and the week is read again where it is next shown.
+        if ((got.score ?? null) !== null) void queryClient.invalidateQueries({ queryKey: learnKey(site, "labs", "board", lab.slug) });
         if (got.right) for (const part of ["streak", "home", "progress"]) void queryClient.invalidateQueries({ queryKey: learnKey(site, part) });
       } else {
         put(activity, (was) => ({ ...was, trouble: null }));
@@ -171,7 +172,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
   };
   const hint = (activity: string, of: number) => {
     const n = all[activity]?.hints.length ?? 0;
-    void ask(activity, "hint", () => (n < of ? api.hint(lab.slug, activity, n + 1) : api.answer(lab.slug, activity)));
+    void ask(activity, "hint", () => (n < of && all[activity]?.right !== true ? api.hint(lab.slug, activity, n + 1) : api.answer(lab.slug, activity)));
   };
 
   const book = useRef<HTMLDivElement>(null);
@@ -232,6 +233,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
               const source = all[a.id]?.answer?.source;
               return (
                 <Activity
+                  slug={lab.slug}
                   activity={a}
                   step={all[a.id]}
                   asked={asked[a.id] ?? NOT_ASKED}
