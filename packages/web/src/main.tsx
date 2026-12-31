@@ -1,7 +1,7 @@
 import { StrictMode, Suspense, useState, type ComponentProps } from "react";
 import { lazy } from "./lazy-chunk.ts";
 import { createRoot } from "react-dom/client";
-import { watchFaults } from "@parikshaa/brand/faults";
+import { watchFaults, watchPage } from "@parikshaa/brand/faults";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App.tsx";
 import { InviteGate } from "./components/InviteGate.tsx";
@@ -80,6 +80,11 @@ const draw = () =>
       </Broken>
     </StrictMode>,
   );
+
+// Sentry's SDK (brand/src/watch.ts) on a practice site's own pages alone: never beside an exam, a contest, an interview or a
+// company's test, whose faults the few lines above tell.
+if (practiceSite !== null && !isContestPath(practiceSite, window.location.pathname) && !handOffPending(practiceSite) && !isPracticeContestPage(practiceSite, window.location.pathname, window.location.search))
+  watchPage("web", () => import("@parikshaa/brand/watch"));
 
 // Learn's shell, its screen's code and what the page reads first are asked for together, and it is drawn when the
 // first two are here (learn/screen-chunks.tsx); not for the contest app or a practice contest's older pages, which

@@ -192,7 +192,7 @@ export interface AssembleOptions {
   readonly hireAutoScreen?: boolean;
   /** The address (slug) of Parikshaa's own Learn site, whose learners are one person with the candidates of Jobs (M1). Absent: joined to nothing. */
   readonly hireLearnSite?: string;
-  readonly server?: Pick<ServerOptions, "clients" | "log" | "trustProxy" | "rateLimits" | "loginThrottle" | "attemptTtlSeconds" | "signupLimit" | "openerPolicy" | "androidApp" | "sha" | "watch">;
+  readonly server?: Pick<ServerOptions, "clients" | "log" | "trustProxy" | "rateLimits" | "loginThrottle" | "attemptTtlSeconds" | "signupLimit" | "openerPolicy" | "androidApp" | "sha" | "watch" | "telemetry">;
 }
 
 export function assemble(o: AssembleOptions): {
