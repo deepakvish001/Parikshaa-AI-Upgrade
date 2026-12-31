@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./kept-assets.js";
 import { BASE, LOAD_BUDGET_MS, SEED, SITE, api, chromeHinglish, finding, metric, sample } from "./lib.js";
 import { readRepo, renderPages, renderShare, type RenderPage } from "./sample.js";
 
@@ -31,6 +32,10 @@ import { readRepo, renderPages, renderShare, type RenderPage } from "./sample.js
  * STAGING_SEED picks the pages (default: today, IST); STAGING_T2_PER_STAGE=1
  * takes one of each a stage for a quick run. A screenshot of the first screen
  * of every page goes into the report (never into the repository).
+ *
+ * The site's scripts and styles are asked of the host once a worker (kept-assets.ts). The first page of each kind a
+ * stage, at 390 px, is a new visitor's instead, with nothing kept: its time is `page.firstLoadMs`, the others'
+ * `page.loadMs`, a page opened by someone who has been here.
  */
 
 interface Variant {
@@ -62,6 +67,8 @@ const EXPECT_VISUALS = process.env["STAGING_EXPECT_VISUALS"] === "1";
 const repo = readRepo();
 const lessonOf = new Map(repo.lessons.map((l) => [l.slug, l]));
 const pages = renderPages(SITE, SEED, renderShare());
+/** The pages a new visitor opens: the first of each kind a stage. */
+const firstOfKind = new Set(pages.filter((p, i, all) => all.findIndex((q) => q.kind === p.kind && q.stage === p.stage) === i));
 const paperFor = new Set(pages.filter((p, i, all) => p.kind === "lesson" && all.findIndex((q) => q.kind === "lesson" && q.stage === p.stage) === i).map((p) => p.slug));
 
 async function seriousOrCritical(page: Page): Promise<string[]> {
@@ -153,7 +160,7 @@ async function look(page: Page): Promise<Seen> {
   );
 }
 
-function check(target: RenderPage, variant: Variant): void {
+function check(target: RenderPage, variant: Variant, firstVisit = false): void {
   test(`${target.stage} ${target.kind} ${target.slug} @ ${variant.name}`, async ({ page }, info) => {
     await page.setViewportSize({ width: variant.width, height: variant.height });
     await page.addInitScript(
@@ -231,7 +238,7 @@ function check(target: RenderPage, variant: Variant): void {
       else if (served !== dryRuns) playerFaults.push(`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s)`);
     }
     if (served > 0 && seen.players !== served) playerFaults.push(`the API serves ${served} visual(s), the page shows ${seen.players} player(s) (${PLAYER})`);
-    metric("page.loadMs", loadMs, info);
+    metric(firstVisit ? "page.firstLoadMs" : "page.loadMs", loadMs, info);
     metric("page.tables", seen.tables, info);
     metric("page.images", seen.images, info);
     metric("page.players", seen.players, info);
@@ -287,9 +294,15 @@ function check(target: RenderPage, variant: Variant): void {
   });
 }
 
+const isFirstVisit = (target: RenderPage, variant: Variant): boolean => variant.name === "390-dark" && firstOfKind.has(target);
+
 test.describe(`T2 pages (seed ${SEED})`, () => {
   for (const target of pages) {
-    for (const variant of SCREENS) check(target, variant);
+    for (const variant of SCREENS) if (!isFirstVisit(target, variant)) check(target, variant);
     if (paperFor.has(target.slug)) check(target, PAPER_HG);
   }
+  test.describe("a new visitor's phone", () => {
+    test.use({ firstVisit: true });
+    for (const target of pages) for (const variant of SCREENS) if (isFirstVisit(target, variant)) check(target, variant, true);
+  });
 });
