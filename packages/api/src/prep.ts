@@ -711,8 +711,9 @@ export class PrepService {
   }
 
   /** All of a project's points for the first time (learn-projects.ts): what a hard problem pays, once, inside the day's cap. */
-  async projectDone(site: Pick<PracticeSite, "orgId">, learner: Pick<Learner, "id">, projectId: string): Promise<Reward> {
-    return this.#pay(site, learner, "project", (await this.#rules(site)).coins.solveHard, `project:${projectId}`);
+  async projectDone(site: Pick<PracticeSite, "orgId">, learner: Pick<Learner, "id">, projectId: string, withAi = false): Promise<Reward> {
+    const { solveHard } = (await this.#rules(site)).coins;
+    return this.#pay(site, learner, "project", withAi ? Math.ceil(solveHard / 2) : solveHard, `project:${projectId}`);
   }
 
   /** Modules and tracks finished, each paid once, when its wait is over (MODULE_WAIT_MS, TRACK_DAYS). */

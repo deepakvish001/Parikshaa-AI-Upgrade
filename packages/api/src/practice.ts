@@ -89,6 +89,7 @@ import {
 } from "./content-view.js";
 import { courseHeadings, type CourseHeadings } from "./course-problems.js";
 import { familyHeadings } from "./problem-families.js";
+import { KeptStats, keyOf, WrittenLists, type ListAnswer, type Standing } from "./problem-list.js";
 import { publishedProblems, type PublishedProblems, type StampedCache } from "./published-content.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, WEB_JUDGE_DEFAULTS, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
@@ -175,7 +176,9 @@ export class PracticeError extends Error {
       | "chat_closed"
       | "chat_agree"
       | "in_battle"
-      | "too_many_friends",
+      | "too_many_friends"
+      /** The file is not as it was when Sahayak proposed its change (project-agent.ts): nothing is changed. 409. */
+      | "change_moved",
     message: string,
   ) {
     super(message);
@@ -254,6 +257,12 @@ export interface ProblemListItem {
   readonly no?: number;
   /** Its module's place in the course's `modules`. */
   readonly module?: number;
+}
+
+/** Each part of the problem set as JSON, through the route's schema: what it does not name does not go out. */
+export interface ListCheck {
+  problem(item: ProblemListItem): string;
+  course(headings: CourseHeadings): string;
 }
 
 /** How a learner asks to read a problem, a lesson or a list (plan P21): `textLang`, or unset for each row's own language. */
@@ -702,6 +711,11 @@ export class PracticeService {
   readonly #submits = new RateLimiter({ perSecond: 0.2, burst: 10 });
   /** The published problems as a list shows them, with their titles in every language: every learner's alike (published-content.ts). */
   readonly #published: StampedCache<PublishedProblems>;
+  /** The problem set as it goes out, and what it is made of (problem-list.ts). */
+  readonly #lists = new WrittenLists();
+  readonly #stats: KeptStats;
+  readonly #numbers = new WeakMap<PublishedProblems, number>();
+  #lastNumber = 0;
   /** The editorials' dry runs, read once their editorial is open (content-view.ts). */
   readonly #visuals: VisualDocs;
   /**
@@ -718,6 +732,8 @@ export class PracticeService {
     now?: () => number;
     tests?: TestSets;
     media?: LearnMedia | null;
+    /** How long the problem set's counts are kept, in ms: half a minute unless given. */
+    statsKeepMs?: number;
   }) {
     this.#store = options.store;
     this.#visuals = new VisualDocs(options.store.visuals);
@@ -733,6 +749,7 @@ export class PracticeService {
     this.#webQueue = runner === null ? null : new JudgeQueue(runner, { ...WEB_JUDGE_DEFAULTS, concurrency: options.judge?.webConcurrency ?? WEB_JUDGE_DEFAULTS.concurrency });
     this.#now = options.now ?? (() => Date.now());
     this.#published = publishedProblems(this.#store, this.#now);
+    this.#stats = new KeptStats((orgId) => this.#store.problemStats(orgId), options.statsKeepMs ?? 30_000, this.#now);
   }
 
   // --- the site, as a visitor finds it -------------------------------------------------
@@ -891,14 +908,17 @@ export class PracticeService {
    *
    * `family`: one page's problems alone (core problem-families.ts), those of ML Problems and Web Problems numbered in
    * their own order, with their stages' chapters as the headings. Without, every problem of the site.
+   *
+   * As it goes out (problem-list.ts): written once for all, `check` making each part's JSON by the route's schema, and
+   * the learner's standing put in for each.
    */
-  async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}, family?: ProblemFamily): Promise<{ readonly problems: readonly ProblemListItem[]; readonly course?: CourseHeadings }> {
+  async problems(site: PracticeSite, learner: Learner | null, check: ListCheck, reading: ReadingOptions = {}, family?: ProblemFamily): Promise<ListAnswer> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    // The published ones as briefs, kept while none has changed (published-content.ts); the counts, the learner's
-    // standing and the companies they may see are read each time.
+    // The published ones as briefs, kept while none has changed (published-content.ts), and the counts, kept a while;
+    // the learner's standing and the companies they may see are read each time.
     const [published, stats, progress, companies, config] = await Promise.all([
       this.#published.of(site.orgId),
-      this.#store.problemStats(site.orgId),
+      this.#stats.of(site.orgId),
       this.#store.progress(scope),
       this.#companies(site, learner),
       this.#learnConfig(site.orgId),
@@ -908,31 +928,40 @@ export class PracticeService {
     const order = own ?? course;
     const want = reading.textLang;
     const titles = want === undefined ? null : published.titles;
-    const statsOf = new Map(stats.map((s) => [s.problemId, s]));
-    const solved = new Set(progress.solved.map((s) => s.problemId));
-    const attempted = new Set(progress.attempted);
-    const problems = (family === undefined ? published.briefs : published.briefs.filter((p) => familyOf(p.slug) === family)).map((p): ProblemListItem => {
-      const s = statsOf.get(p.id);
-      const texts = titles?.get(p.id);
-      return {
-        slug: p.slug,
-        title: want === undefined ? p.title : titleIn(texts, p.title, want),
-        difficulty: p.difficulty,
-        tags: p.tags,
-        patterns: published.patterns.get(p.id) ?? [],
-        companies: companies.get(p.id)?.companies ?? [],
-        asked: companies.get(p.id)?.asked ?? 0,
-        kind: p.kind,
-        languages: p.languages,
-        acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
-        solvedBy: s?.solvedBy ?? 0,
-        status: solved.has(p.id) ? "solved" : attempted.has(p.id) ? "attempted" : null,
-        ...(want === undefined ? {} : { textLanguages: titleLanguages(texts) }),
-        ...order?.problems.get(p.id),
-      };
+    const standing = new Map<string, Standing>([...progress.attempted.map((id) => [id, "attempted"] as const), ...progress.solved.map(({ problemId }) => [problemId, "solved"] as const)]);
+    const key = keyOf([site.orgId, family ?? "", want ?? "", course !== null, this.#numberOf(published), stats.key, [...companies]]);
+    return this.#lists.of(key, standing, () => {
+      const headings = own !== null ? familyHeadings(family as OwnFamily, own, want) : course === null ? undefined : courseHeadings(course, want);
+      const problems = (family === undefined ? published.briefs : published.briefs.filter((p) => familyOf(p.slug) === family)).map((p): readonly [string, string] => {
+        const s = stats.byId.get(p.id);
+        const texts = titles?.get(p.id);
+        const item: ProblemListItem = {
+          slug: p.slug,
+          title: want === undefined ? p.title : titleIn(texts, p.title, want),
+          difficulty: p.difficulty,
+          tags: p.tags,
+          patterns: published.patterns.get(p.id) ?? [],
+          companies: companies.get(p.id)?.companies ?? [],
+          asked: companies.get(p.id)?.asked ?? 0,
+          kind: p.kind,
+          languages: p.languages,
+          acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
+          solvedBy: s?.solvedBy ?? 0,
+          status: null,
+          ...(want === undefined ? {} : { textLanguages: titleLanguages(texts) }),
+          ...order?.problems.get(p.id),
+        };
+        return [p.id, check.problem(item)];
+      });
+      return { problems, rest: headings === undefined ? "" : `,"course":${check.course(headings)}` };
     });
-    if (own !== null) return { problems, course: familyHeadings(family as OwnFamily, own, want) };
-    return course === null ? { problems } : { problems, course: courseHeadings(course, want) };
+  }
+
+  /** A number for the published problems as they are now: the next one once they are read again. */
+  #numberOf(published: PublishedProblems): number {
+    let number = this.#numbers.get(published);
+    if (number === undefined) this.#numbers.set(published, (number = ++this.#lastNumber));
+    return number;
   }
 
   /** The published course with its stages' titles, kept with the problem list; null on a site without it. */

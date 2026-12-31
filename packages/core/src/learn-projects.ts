@@ -1,3 +1,4 @@
+import type { ProjectAiUse } from "./project-agent.js";
 import type { ProjectLanguage } from "./project-kit.js";
 import type { ServerPackage, ServerRuns } from "./server-project.js";
 import type { TextLanguage } from "./text-language.js";
@@ -108,6 +109,8 @@ export interface ProjectSubmissionView {
   readonly by: "learner" | "clock";
   /** Sent after I had opened the answer. */
   readonly afterReference: boolean;
+  /** Sent after Sahayak had answered in this run. */
+  readonly withAi: boolean;
   /** Null while the judge has not done it. */
   readonly points: number | null;
   readonly parts: readonly ProjectGroupResult[];
@@ -176,6 +179,9 @@ export interface ProjectRunView {
   readonly explain: readonly ProjectExplain[];
   /** Whether our answer may be opened now, and whether I have. */
   readonly reference: "closed" | "open" | "seen";
+  /** Whether Sahayak is in this workspace: its talk is read apart (project-agent.ts). */
+  readonly sahayak: boolean;
+  readonly aiUse: ProjectAiUse;
 }
 
 export interface ProjectReference {

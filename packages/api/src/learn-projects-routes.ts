@@ -1,9 +1,10 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { PROJECT_CLOCK, PROJECT_LANGUAGES, TEXT_LANGUAGES } from "@parikshaa/core";
+import { PROJECT_AGENT, PROJECT_CLOCK, PROJECT_LANGUAGES, TEXT_LANGUAGES } from "@parikshaa/core";
 import { textLang } from "./content-view.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import type { LearnProjects } from "./learn-projects.js";
+import type { ProjectAgent } from "./project-agent.js";
 import * as S from "./schemas.js";
 import { LoginThrottle } from "./staff-auth.js";
 
@@ -57,6 +58,7 @@ const submission = z.object({
   late: z.boolean(),
   by: z.enum(["learner", "clock"]),
   afterReference: z.boolean(),
+  withAi: z.boolean().describe("Sent after Sahayak had answered in this run."),
   points: points.describe("Null while it waits for the judge: read the run again in a few seconds."),
   parts: z.array(z.object({ id: z.string(), worth: z.number(), points: z.number(), passed: z.number(), of: z.number() })).readonly(),
   checks: z.array(z.object({ id: z.string(), status: z.string(), said: z.string().nullable().describe("What the judge saw, as JSON; null for a hidden check.") })).readonly().describe("Of the newest judged one alone."),
@@ -95,6 +97,23 @@ const runView = z.object({
   runs: z.number().int(),
   explain: z.array(z.object({ q: z.string(), answer: z.string().nullable(), good: z.string().nullable(), mark: z.number().int().nullable() })).readonly().describe("Empty until the run's clock has stopped with something submitted, or 100 points."),
   reference: z.enum(["closed", "open", "seen"]),
+  sahayak: z.boolean().describe("Whether Sahayak is in this workspace: read `/talk`."),
+  aiUse: z.object({ asked: z.number().int(), accepted: z.number().int(), rejected: z.number().int() }).describe("My messages it answered, and its changes I said yes and no to."),
+});
+const edit = z.object({ find: z.string(), replace: z.string() });
+const talk = z.object({
+  mode: z.enum(["changes", "explains"]).describe("`explains`: it proposes no change and writes no code."),
+  shut: z.enum(["over", "explain", "test", "contest", "month", "spent"]).nullable().describe("Why it takes no message now; null when it does."),
+  turns: z.array(z.object({
+    n: z.number().int(),
+    at: z.string(),
+    ask: z.string(),
+    state: z.enum(["working", "answered", "failed"]).describe("`working`: read the talk again in a few seconds. `failed`: no answer came, and it was not counted."),
+    looked: z.array(z.object({ did: z.enum(["list", "read", "search", "run"]), what: z.string().optional(), passed: z.number().int().optional(), of: z.number().int().optional() })).readonly().describe("What it did before it answered."),
+    answer: z.string(),
+    change: z.object({ path: z.string(), edits: z.array(edit).readonly(), why: z.string(), said: z.enum(["accepted", "rejected"]).nullable(), reason: z.string().nullable() }).nullable().describe("A change it proposes: in no file until I accept it."),
+  })).readonly(),
+  left: z.number().int().describe("Messages I may still send in this run today."),
 });
 const staffRow = z.object({
   slug: z.string(), title: z.string(), kind: z.string(), difficulty: z.string(), minutes: z.number(), languages: z.array(z.string()).readonly(), version: z.number(), published: z.boolean(),
@@ -105,6 +124,8 @@ const projectAt = laneSite.extend({ project: z.string().min(1).max(80) });
 const runAt = laneSite.extend({ id: z.string().min(1).max(64) });
 const reading = z.object({ textLang: textLang.optional() });
 const given = z.object({ files, saves: z.number().int().min(0).describe("The run's `saves` as this page last read it: 409 `changed_elsewhere` when another page has saved since.") });
+/** A learner's own words. The database keeps no NUL, and nobody types one. */
+const own = (least: number, most: number) => z.string().trim().min(least).max(most).regex(/^[^\u0000]*$/);
 const refusals = { ...laneRefusals, 503: S.errorResponse } as const;
 
 /**
@@ -112,11 +133,13 @@ const refusals = { ...laneRefusals, 503: S.errorResponse } as const;
  * Every learner's route answers 404 `off` while the site has them off (`projects`). What is not the learner's own run is
  * not found.
  */
-export function registerLearnProjectsRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnProjects): void {
+export function registerLearnProjectsRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnProjects, agent: ProjectAgent): void {
   const guards = laneGuards(deps);
   const { base } = deps;
   /** Starting, adding time, ending, answering: 60 in ten minutes for one learner. */
   const acts = new LoginThrottle({ limit: 60, windowMs: 10 * 60_000, now: base.now });
+  /** Messages to Sahayak, each of which costs: 20 in ten minutes. */
+  const asks = new LoginThrottle({ limit: 20, windowMs: 10 * 60_000, now: base.now });
   /** Saves: a page sends one every few seconds while the learner types. */
   const saves = new LoginThrottle({ limit: 400, windowMs: 10 * 60_000, now: base.now });
   const mine = (reply: FastifyReply) => reply.header("cache-control", "private, no-store");
@@ -304,6 +327,49 @@ export function registerLearnProjectsRoutes(routes: LaneRoutes, deps: LaneRouteD
       const { question, answer, mark } = request.body;
       if ((answer === undefined) === (mark === undefined)) return reply.code(400).send({ error: "invalid", message: "An answer or a mark, one of them" });
       return mine(reply).send(await lane.say(who.site, who.learner, request.params.id, question, answer === undefined ? { mark: mark! } : { answer }, request.query.textLang));
+    },
+  );
+
+  // --- Sahayak -------------------------------------------------------------------------------------------------------------
+
+  routes.get(
+    "/practice/:site/project-runs/:id/talk",
+    { schema: { ...schema("My talk with Sahayak in this run", "404 where it is not in the workspace: the run's `sahayak` says so. While a turn is `working`, read it again every few seconds.", { 200: talk }), params: runAt } },
+    async (request, reply) => {
+      const who = await learnerOf(request, reply);
+      return who === null ? undefined : mine(reply).send(await agent.talk(who.site, who.learner, request.params.id));
+    },
+  );
+  routes.post(
+    "/practice/:site/project-runs/:id/ask",
+    {
+      schema: {
+        ...schema(
+          "Ask Sahayak",
+          `Taken and answered at once: its answer comes in the talk. It reads my files as last saved, never the hidden checks or our answer, and may propose one change. One at a time, and not while a change waits for my yes or no: 409 \`not_yet\`. ${PROJECT_AGENT.asks} messages in a run and ${PROJECT_AGENT.asksADay} in a day, then 409 \`limit_reached\`. 403 while it is shut.`,
+          { 202: talk },
+        ),
+        params: runAt,
+        body: z.object({ text: own(1, PROJECT_AGENT.askLength), saves: given.shape.saves }),
+      },
+    },
+    async (request, reply) => {
+      const who = await actorOf(request, reply, asks);
+      return who === null ? undefined : mine(reply).code(202).send(await agent.ask(who.site, who.learner, request.params.id, request.body));
+    },
+  );
+  routes.post(
+    "/practice/:site/project-runs/:id/changes/:n",
+    {
+      schema: {
+        ...schema("Accept or reject a change of Sahayak's", "With a line of my own on why. Accepted, it is put into my files as they are now, and they are answered: 409 `change_moved` when that part of the file is not as it was. The same word sent twice changes nothing.", { 200: z.object({ talk, files, saves: z.number().int() }) }),
+        params: runAt.extend({ n: z.coerce.number().int().min(1).max(10_000) }),
+        body: z.object({ yes: z.boolean(), reason: own(PROJECT_AGENT.reasonLeast, PROJECT_AGENT.reasonLength), saves: given.shape.saves }),
+      },
+    },
+    async (request, reply) => {
+      const who = await actorOf(request, reply);
+      return who === null ? undefined : mine(reply).send(await agent.decide(who.site, who.learner, request.params.id, request.params.n, request.body));
     },
   );
 

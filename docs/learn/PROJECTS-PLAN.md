@@ -211,7 +211,18 @@ Studio ka `Work` ek problem se bandha hai. Use poora modne ke bajay uske hisse (
 
 ## 7. AI agent (P5): Sahayak
 
-**Aaj ki haalat:** Sahayak ka AI jaan-boojh kar band hai (`TUTOR_COMING_SOON`, owner 3 Dec: "coming soon in paid plan") aur staging par AI key nahi. Isliye P1–P4 bina AI ke
+**Jaisa bana (P5a, 31 Dec; switch band):** `packages/api/src/project-agent.ts`, niyam `packages/core/src/project-agent.ts`, migration `0166` (`learn_project_asks`: ek message aur uska jawab ek row; `learn_project_submissions.with_ai`).
+
+- **Raaste:** `GET /project-runs/:id/talk`, `POST …/ask` (turant 202; jawab baat-cheet me aata hai, page padhta rehta hai), `POST …/changes/:n` (haan ya na, wajah ke saath). Haan par server badlaav ko learner ki **abhi** wali file me lagata hai; wo hissa badal chuka ho to kuch nahi lagta (`change_moved`).
+- **Badlaav** = ek file, "ye likha hai, iski jagah ye" (`find` file me theek ek baar). Locked file, nayi file (jahan mana ho) aur na baithne wala badlaav learner tak pahunchta hi nahi: model ko wajah milti hai aur wo dobara sochta hai.
+- **Model ko kya dikhta hai:** README, dikhne wale checks ke naam aur unka nateeja, learner ki files. Chhupe checks (submit ke baad bhi), hamara hal, editorial, "Explain it" ke sawaal, learner ka naam: kabhi nahi. Test har bheji hui request padhkar ye dekhta hai.
+- **Hadein:** ek message par 8 kadam aur 3 baar checks; run me 40 message, din me 80 (jawab na aaye to ginti nahi); paisa ek message par $0.10, run par $0.50, din par $1; upar se org ka mahine ka budget.
+- **Kab band:** run khatam; hamara hal khul chuka (100 points, ya samay ke baad kuch submit ho); apna test ya battle chalu; site par contest chalu; budget khatam.
+- **AI ke saath:** jawab aane ke baad ka submission `with_ai`: board me nahi (doosri list P5e me), pehle 100 par **aadhe coins**.
+- **Screen (P5b):** `web/src/learn/projects/ProjectSahayak.tsx`. Run ka `sahayak` true ho tabhi dayan taraf ka hissa "Sahayak" banta hai (Ask, Hints), warna pehle jaisa Hints. Badlaav ka diff learner ki abhi wali file se banta hai; wo hissa badal chuka ho to Accept band aur wajah likhi. Har message se pehle file save hoti hai, taaki Sahayak wahi padhe jo screen par hai.
+- **Do taale:** server par `PROJECT_AGENT=on` (model badalna ho to `PROJECT_AGENT_MODEL`), aur site ka switch `projectAgent`. `SAHAYAK=on` se iska lena dena nahi. Kholne se pehle org ka mahine ka AI budget rakhna: khaali ho to sirf upar wali hadein rokti hain.
+
+**Pehle ki haalat:** Sahayak ka AI jaan-boojh kar band hai (`TUTOR_COMING_SOON`, owner 3 Dec: "coming soon in paid plan") aur staging par AI key nahi. Isliye P1–P4 bina AI ke
 poora product hai: panel me author ke likhe hints (3 seedhi) milte hain. P5 owner ki haan aur key ke baad.
 
 **Kaise chalega:** loop hamare API me, apne haath ka (har badlaav par insaan ki haan chahiye). Model ke paas sirf ye auzaar:
@@ -295,7 +306,11 @@ Kism aur level: Build 12, Fix 9, Design 4, AI 5 (pilot samet). Easy 7, Medium 17
 | **P2 Product** ✅ 29 Dec (switch band) | Migration, API, web ke 5 page, switch `projects`, console ka page | e2e: start → run → submit → extend → samay khatam → result; `npm run check`, budget, axe, tasveerein hari | P1 |
 | **P3 Pilot** 🟡 staging par live 29 Dec; aazmana baaki | 6 project × 2 bhasha, English + Hinglish; staging par | Owner aur 5 students khud karein; atakne ki jagah theek | P2, deploy |
 | **P4 Content** ✅ staging par live 30 Dec: 30 me se 30, 0 fail; board ka switch band | Baaki 24 (parallel lanes, writers ka brief), leaderboard, profile, coins, votes | 30 staging par, 0 fail | Owner ko pilot pasand aaye |
-| **P5 Sahayak agent** | §7; "AI ke saath timed round" (AE5 ka baaki) isi se poora | Eval paas, kharcha naapa, had chalti hui | AI key, budget, paid plan ka faisla |
+| **P5a Sahayak: neev** ✅ 31 Dec (switch band) | Server ki baat-cheet, badlaav ka intezaar, hadein, kharche ki ginti; nakli model ke saath | Test: chhupa kuch model tak nahi, had par rukta hai | - |
+| **P5b Sahayak: screen** ✅ 31 Dec (switch band) | Ask/Hints panel, diff, Accept/Reject wajah ke saath, kitna bacha, nateeje par "With AI" | Browser test, light, dark, phone | P5a |
+| **P5c Eval** | 30 case: hal leak nahi, locked file nahi, galat diff ki dar; model ka chunaav | Paas, asli kharcha likha | AI key (kareeb $10–30) |
+| **P5d Staging** | `demo` par kholna | Owner ne khud chalaya | P5c, mahine ka budget, owner ki haan |
+| **P5e Timed round** | "AI ke saath" timed round (AE5 ka baaki), board ki doosri list, profile par nishaan | Dono list alag | P5d |
 | **P6 Bhashaein aur jod** | Java, Go, C++; study plan me project; Classes me assign; Hire me take-home | Har bhasha ka gate hara | P4 |
 | **P7 Asli terminal** | Zinda sandbox, sirf DevOps/Git/Docker projects | 20 log ek saath, idle par band, kharcha naapa | Alag machine |
 
