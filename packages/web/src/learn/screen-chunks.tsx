@@ -119,6 +119,9 @@ const WITH_SCREEN_MS = 300;
  */
 export async function openLearn(site: string, at: Pick<Location, "pathname" | "search" | "hash"> = window.location): Promise<void> {
   startEarly(site, at);
+  // The typeface, 29 KB: a browser asks for one when it first draws words in it, and then draws them again, wider or
+  // narrower, once it is here. Asked for now it is here with the page.
+  void document.fonts?.load('1em "Instrument Sans"').catch(() => undefined);
   const app = CHUNKS.app.load();
   // A lane's screen is off on most sites, so it is fetched only where it was on at the last visit.
   const fetchScreen = () => {

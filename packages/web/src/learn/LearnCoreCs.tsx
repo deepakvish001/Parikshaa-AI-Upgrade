@@ -49,7 +49,7 @@ export function CoreCs({ sub }: LanePageProps) {
   const { signedIn } = useLearnData();
   const { textLang } = useTextLang();
   const online = useOnline();
-  const problems = useProblemSet("dsa");
+  const problems = useProblemSet("dsa", true, "questions");
   const sections = useMemo(() => aptitudeOf(problems.data?.problems ?? []), [problems.data]);
   const view = useCoreCs();
   // Forced on for a look (`?learn_full=1`) while the API has it off, or a server before it: the default hub.

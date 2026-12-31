@@ -213,9 +213,10 @@ export function earlyReads(site: string, pathname: string, search: string, signe
     case "lld":
     case "hld":
       return [`/problems?family=${head}&${lang}`, ...shell, ...(signedIn ? ["/lists"] : [])];
+    // The start of the list alone: the rest, a hundred times that, is read once the page is drawn (LearnProblems.tsx).
     case "practice":
     case "sql":
-      return [`/problems?family=dsa&${lang}`, ...(head === "sql" ? [] : [`/tracks?${lang}`]), ...shell, ...(signedIn ? ["/lists"] : [])];
+      return [`/problems?family=dsa&part=${head === "sql" ? "sql" : "start"}&${lang}`, ...(head === "sql" ? [] : [`/tracks?${lang}`]), ...shell, ...(signedIn ? ["/lists"] : [])];
     case "problems":
       return slug === null ? shell : [`/problems/${slug}?${lang}&embeds=1`, ...shell];
     case "lessons":

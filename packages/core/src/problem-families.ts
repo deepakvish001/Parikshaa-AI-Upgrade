@@ -16,6 +16,16 @@
 
 export const PROBLEM_FAMILIES = ["dsa", "ml", "web", "fde", "lld", "hld"] as const;
 export type ProblemFamily = (typeof PROBLEM_FAMILIES)[number];
+
+/**
+ * A piece of a page's list, asked for alone: a phone on a slow line is not sent eight thousand problems to show fifty.
+ * `start` is the head of `code` with its totals, enough to draw the page; `code` the problems to write (on a site with
+ * none, every one); `sql` the SQL ones among them; `questions` the rest: a choice to make, a number to work out.
+ */
+export const PROBLEM_PARTS = ["start", "code", "sql", "questions"] as const;
+export type ProblemPart = (typeof PROBLEM_PARTS)[number];
+/** How many problems `start` holds: the most a page of the list shows. */
+export const START_PROBLEMS = 50;
 /** The families that are not the default: what a list made for DSA leaves out. */
 export type OwnFamily = Exclude<ProblemFamily, "dsa">;
 

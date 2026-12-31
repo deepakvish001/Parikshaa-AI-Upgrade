@@ -17,13 +17,13 @@ const FIRST = 9;
  * The one an address asked for is there whatever its place. One that was on stays while the page is open: switched off, it
  * is still there for the keyboard's focus, and to switch on again.
  */
-export const TopicTiles = memo(function TopicTiles({ topics, on, choose }: { readonly topics: readonly (readonly [name: string, problems: number])[]; readonly on: string | null; readonly choose: (topic: string | null) => void }) {
+export const TopicTiles = memo(function TopicTiles({ topics, all = topics.length, on, choose }: { readonly topics: readonly (readonly [name: string, problems: number])[]; /** How many there are, when `topics` is the first of them. */ readonly all?: number | undefined; readonly on: string | null; readonly choose: (topic: string | null) => void }) {
   const [whole, setWhole] = useState(false);
   const [been, setBeen] = useState<readonly string[]>([]);
   if (on !== null && !been.includes(on)) setBeen([...been, on]);
   if (topics.length === 0) return null;
   const first = topics.filter(([name], i) => i < FIRST || been.includes(name));
-  const hidden = topics.length - first.length;
+  const hidden = all - first.length;
   const pill = (name: string, n?: number) => {
     const Icon = topicIcon(name);
     return (
