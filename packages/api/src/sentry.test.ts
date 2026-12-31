@@ -136,6 +136,10 @@ describe("sending", () => {
     expect(all).not.toMatch(/asha|49\.36/i);
     expect(all).not.toContain(hostname());
     expect(all).toContain('"value":"POST /x/:id"');
+    // Else Sentry takes a page's fault to be from whoever sent it: this server's address, one "user" for every learner.
+    const events = all.split("\n").map((part) => JSON.parse(part) as Record<string, unknown>).filter((part) => "exception" in part);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ sdk: { name: "sentry.javascript.node", settings: { infer_ip: "never" } } });
     expect(all).toContain('"mail is slow"');
     expect(all).toContain('"name":"POST (no route)"');
   });
