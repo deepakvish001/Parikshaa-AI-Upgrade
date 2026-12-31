@@ -92,3 +92,74 @@ export const labFixture = (more: Partial<LabItem> = {}): LabItem =>
     },
     ...more,
   }) as unknown as LabItem;
+
+// --- a lab whose guesses are scored ------------------------------------------------------------------------------------------
+
+/** Rents that follow the area, a little off: `rate` rupees a square foot. The same each time. */
+const shops = (rate: number, n: number, from: number) => Array.from({ length: n }, (_, i) => [((i * 37 + from) % 90) + 10, ((i * 53 + from) % 41) - 20] as const).map(([area, off]) => [area, area * rate + 500 + off] as const);
+const known = (rate: number, n: number) => `area,rent\n${shops(rate, n, 3).map((r) => r.join(",")).join("\n")}\n`;
+const asked = (rate: number, n: number) => `area\n${shops(rate, n, 11).map(([a]) => a).join("\n")}\n`;
+const rents = (rate: number, n: number) => `${shops(rate, n, 11).map(([, r]) => r).join("\n")}\n`;
+const FIT = "mx = sum(a for a, _ in rows) / len(rows)\nmy = sum(r for _, r in rows) / len(rows)\nslope = sum((a - mx) * (r - my) for a, r in rows) / sum((a - mx) ** 2 for a, _ in rows)\nguess = [my + slope * (a - mx) for a in new]";
+
+/** In plain Python too: a line fitted to rents, held to its mean absolute error on shops whose rents are not told. */
+export const modelFixture = (more: Partial<LabItem> = {}): LabItem =>
+  labFixture({
+    slug: "lab-shop-rents",
+    title: "Shop rents",
+    level: "L1",
+    subject: "ml",
+    track: "ml-first",
+    skill: "Fit a line",
+    summary: "Rents of eighty shops. Guess the rents of sixty more.",
+    data: [
+      { file: "shops.csv", rows: 80, columns: [{ name: "area", what: "Square feet" }, { name: "rent", what: "Rupees a month" }], note: "Made for this lab, by us.", content: known(40, 80), other: known(55, 70) },
+      { file: "new.csv", rows: 60, columns: [{ name: "area", what: "Square feet" }], note: "Made for this lab, by us.", content: asked(40, 60), other: asked(55, 64) },
+    ],
+    parts: [
+      {
+        id: "find",
+        title: "Guess the rents",
+        line: "Read both files, then guess.",
+        cells: [{ id: "read", source: 'rows = [tuple(map(float, l.split(","))) for l in open("shops.csv").read().split()[1:]]\nnew = [float(l) for l in open("new.csv").read().split()[1:]]', first: true }, { activity: "mean" }, { activity: "guess" }],
+      },
+    ],
+    activities: [
+      { id: "mean", kind: "variable", part: "find", title: "The mean rent", ask: "Put the mean rent of the shops in `mean_rent`.", name: "mean_rent", starter: "mean_rent = 0", solution: "mean_rent = sum(r for _, r in rows) / len(rows)", wrong: [{ id: "of-the-area", why: "The area's mean", source: "mean_rent = sum(a for a, _ in rows) / len(rows)", caught: "shown" }, { id: "for-eighty", why: "Divides by eighty, whatever the table", source: "mean_rent = sum(r for _, r in rows) / 80", caught: "other" }], ...said },
+      {
+        id: "guess",
+        kind: "variable",
+        part: "find",
+        title: "Guess sixty rents",
+        ask: "Guess the rent of each shop in `new`, in their order. Name the list `guess`.",
+        name: "guess",
+        starter: "guess = [mean_rent for a in new]",
+        solution: FIT,
+        wrong: [
+          { id: "the-mean", why: "One guess for all", source: "guess = [mean_rent for a in new]", caught: "shown" },
+          { id: "rate-by-hand", why: "The rate is written by hand", source: "guess = [40 * a + 500 for a in new]", caught: "other" },
+        ],
+        score: { metric: "mae", bar: 25, content: rents(40, 60), other: rents(55, 64) },
+        ...said,
+      },
+      { id: "size", kind: "number", part: "find", title: "How many shops", ask: "How many shops have a rent?", answer: 80, solution: "len(rows)", nudge: "Count the rows of the first file.", ...said },
+      { id: "why", kind: "choice", part: "find", title: "Why new shops", ask: "Why is the model scored on shops it has not seen?", options: ["It could have learnt the old ones by heart", "They are cheaper"], correct: 0, nudge: "Think of a model that keeps every row.", ...said },
+    ] as LabItem["activities"],
+    translations: {
+      "hi-Latn": {
+        title: "Dukaan ka kiraya",
+        skill: "Line fit karna",
+        summary: "Assi dukaanon ka kiraya. Saath aur ka anumaan lagayein.",
+        learn: ["File ko list me padhna", "Zaroori rows rakhna"],
+        data: ["shops.csv", "new.csv"].map((file) => ({ file, note: "Humne isi lab ke liye banaya.", columns: [{ name: "area", what: "Square feet" }, ...(file === "new.csv" ? [] : [{ name: "rent", what: "Mahine ke rupaye" }])] })),
+        parts: [{ id: "find", title: "Kiraye ka anumaan", line: "Dono file padhein, phir anumaan lagayein." }],
+        activities: [
+          { id: "mean", title: "Average kiraya", ask: "Dukaanon ka average kiraya `mean_rent` me rakhein.", ...hinglish },
+          { id: "guess", title: "Saath anumaan", ask: "`new` ki har dukaan ka kiraya, usi kram me. List ka naam `guess` dein.", ...hinglish },
+          { id: "size", title: "Kitni dukaan", ask: "Kitni dukaanon ka kiraya pata hai?", nudge: "Pehli file ki rows ginein.", ...hinglish },
+          { id: "why", title: "Nayi dukaan kyun", ask: "Model ko un dukaanon par kyun naapte hain jo usne nahi dekhi?", options: ["Purani usne rat li hongi", "Wo sasti hain"], nudge: "Sochiye ek model jo har row yaad rakhta hai.", ...hinglish },
+        ],
+      },
+    } as NonNullable<LabItem["translations"]>,
+    ...more,
+  });

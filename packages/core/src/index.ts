@@ -84,6 +84,7 @@ export * from "./project-kit.js";
 export * from "./project-agent.js";
 export * from "./lab.js";
 export * from "./lab-check.js";
+export * from "./lab-score.js";
 export * from "./lab-driver.js";
 export * from "./next-project.js";
 export * from "./next-checks.js";

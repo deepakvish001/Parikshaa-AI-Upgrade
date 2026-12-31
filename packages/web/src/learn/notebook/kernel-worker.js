@@ -29,6 +29,12 @@
   const script = (name) => URL.createObjectURL(new Blob([take(name)], { type: "text/javascript" }));
   const quiet = { messageCallback() {}, errorCallback(text) { throw new Error(text); } };
 
+  // The first import of these takes seconds: here, while the page says what is coming, and not in the learner's cell.
+  const warm = (packages) => {
+    if (packages.includes("pandas")) python.runPython("import pandas");
+    if (packages.includes("scikit-learn")) python.runPython("import sklearn.linear_model");
+  };
+
   async function start({ files, packages, kernel, data }) {
     const at = performance.now();
     hold(files);
@@ -44,8 +50,7 @@
     python.runPython("import sys; sys.path.insert(0, '/home'); import notebook_kernel");
     const module = python.pyimport("notebook_kernel");
     module.begin((what) => tell({ kind: "say", n: running, what: JSON.parse(what) }));
-    // The first import of pandas takes seconds: here, while the page says so, and not in the learner's first cell.
-    if (packages.includes("pandas")) python.runPython("import pandas");
+    warm(packages);
     tell({ kind: "up", ms: Math.round(performance.now() - at) });
     self.notebook = module;
   }
@@ -61,6 +66,7 @@
   async function add({ files, packages }) {
     hold(files);
     await python.loadPackage(packages, quiet);
+    warm(packages);
     tell({ kind: "added" });
   }
 

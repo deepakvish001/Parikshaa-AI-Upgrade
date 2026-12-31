@@ -36,7 +36,7 @@ async function browser(work) {
   copyFileSync(join(kit, "pyodide.js"), join(work, "pyodide.cjs"));
   const { loadPyodide } = createRequire(import.meta.url)(join(work, "pyodide.cjs"));
   const python = await loadPyodide({ indexURL: `${work}/`, packageBaseUrl: `${work}/` });
-  await python.loadPackage(["pandas"], { messageCallback() {} });
+  await python.loadPackage(["pandas", "scikit-learn"], { messageCallback() {} });
   // The driver as the judge has it, but for its last word: it hands over what it would write, and does not end Python.
   const parts = [["    real = os.dup(1)\n    away = os.open(os.devnull, os.O_WRONLY)\n    os.dup2(away, 1)\n", "    real = 1\n"], ["os.write(real, data)", "say(data)"], ["    os._exit(0)\n", ""]];
   const source = parts.reduce((s, [from, to]) => {

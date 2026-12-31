@@ -13,7 +13,9 @@ export const NOTEBOOK_PAGE = "/notebook-frame.html";
 /** Our own page in the frame not there after this long: no network. */
 const OPEN_MS = 15_000;
 
-type KitSet = "python" | "pandas" | "charts";
+type KitSet = "python" | "pandas" | Extra;
+/** What is fetched only once a cell needs it. */
+export type Extra = "charts" | "learn";
 interface KitFile {
   readonly name: string;
   readonly set: string;
@@ -27,6 +29,13 @@ export const FIRST_BYTES = filesOf("python", "pandas").reduce((n, f) => n + f.by
 /** A cell that draws: matplotlib is a third of the kit, so it is fetched when the first one runs. */
 export const draws = (source: string): boolean => /\bmatplotlib\b|\bplt\b|\.(?:plot|hist|boxplot)\b/.test(source);
 
+/** A cell that trains a model: scikit-learn, and SciPy under it, are as large as all the rest. */
+export const learns = (source: string): boolean => /\b(?:sklearn|scipy)\b/.test(source);
+const EXTRAS: readonly { readonly set: Extra; readonly packages: readonly string[]; readonly wants: (source: string) => boolean }[] = [
+  { set: "charts", packages: ["matplotlib"], wants: draws },
+  { set: "learn", packages: ["scikit-learn"], wants: learns },
+];
+
 export interface DataFile {
   readonly name: string;
   /** Its address on this site. */
@@ -37,8 +46,8 @@ export type KernelState =
   | { readonly at: "loading"; readonly part: number }
   | { readonly at: "starting" }
   | { readonly at: "ready" }
-  /** Fetching matplotlib, for the cell about to run. */
-  | { readonly at: "charts"; readonly n: number }
+  /** Fetching matplotlib or scikit-learn, for the cell about to run. */
+  | { readonly at: "fetching"; readonly what: Extra; readonly n: number }
   | { readonly at: "running"; readonly n: number }
   /** `missing`: this build has no Python for the browser. */
   | { readonly at: "failed"; readonly why: "network" | "missing" | "browser" };
@@ -115,7 +124,7 @@ export function openKernel(options: { readonly into: HTMLElement; readonly data:
 
   let state: KernelState = { at: "loading", part: 0 };
   let n = 0;
-  let charts: "none" | "coming" | "there" = "none";
+  const extras: Record<Extra, "none" | "coming" | "there"> = { charts: "none", learn: "none" };
   let running: { readonly n: number; readonly hear: (output: Output) => void; readonly done: (ran: Ran) => void; readonly from: number } | null = null;
   let added: { readonly done: () => void; readonly fail: (error: Error) => void } | null = null;
   const closed = () => ending.signal.aborted;
@@ -164,8 +173,8 @@ export function openKernel(options: { readonly into: HTMLElement; readonly data:
     const from = running?.from ?? Date.now();
     added?.fail(new Error("restarted"));
     added = null;
-    // The frame gives a new start every file it was given, matplotlib too.
-    if (charts === "coming") charts = "none";
+    // The frame gives a new start every file it was given, these too.
+    for (const { set } of EXTRAS) if (extras[set] === "coming") extras[set] = "none";
     n = 0;
     become({ at: "starting" });
     send({ kind: "stop" });
@@ -205,19 +214,19 @@ export function openKernel(options: { readonly into: HTMLElement; readonly data:
     }
   })();
 
-  /** matplotlib, before the first cell that draws; false when it did not come (the cell runs without it, and says so). */
-  async function bringCharts(): Promise<void> {
-    charts = "coming";
+  /** What a cell needs, before the first one that does; where it does not come, the cell runs without it, and says so. */
+  async function bring({ set, packages }: (typeof EXTRAS)[number]): Promise<void> {
+    extras[set] = "coming";
     try {
-      const files = await fetchKit(filesOf("charts"), () => undefined, ending.signal);
-      if (charts !== "coming" || closed()) return;
+      const files = await fetchKit(filesOf(set), () => undefined, ending.signal);
+      if (extras[set] !== "coming" || closed()) return;
       await new Promise<void>((done, failed) => {
         added = { done, fail: failed };
-        send({ kind: "add", files, packages: ["matplotlib"] }, buffers(files));
+        send({ kind: "add", files, packages }, buffers(files));
       });
-      charts = "there";
+      extras[set] = "there";
     } catch {
-      if (charts === "coming") charts = "none";
+      if (extras[set] === "coming") extras[set] = "none";
     }
   }
 
@@ -227,11 +236,12 @@ export function openKernel(options: { readonly into: HTMLElement; readonly data:
       const mine = ++n;
       const from = Date.now();
       const over = new Promise<Ran>((done) => (running = { n: mine, hear, done, from }));
-      if (charts === "none" && draws(source)) {
-        become({ at: "charts", n: mine });
-        await bringCharts();
+      for (const extra of EXTRAS) {
+        // Stopped, or closed, while the one before was coming.
+        if (running?.n !== mine || extras[extra.set] !== "none" || !extra.wants(source)) continue;
+        become({ at: "fetching", what: extra.set, n: mine });
+        await bring(extra);
       }
-      // Stopped, or closed, while matplotlib was coming.
       if (running?.n === mine) {
         become({ at: "running", n: mine });
         send({ kind: "run", n: mine, source });

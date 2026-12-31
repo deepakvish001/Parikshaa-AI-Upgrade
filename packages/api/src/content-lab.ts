@@ -1,4 +1,5 @@
-import { holdLab, labAnswerCells, LAB_DRIVER, labFiles, labInput, labFirstCells, cellsUpTo, readLabRun, type LabActivity, type LabCell, type LabDataView, type LabKit, type LabRan, type LabValue } from "@parikshaa/core";
+import { gzipSync } from "node:zlib";
+import { holdLab, labAnswerCells, LAB_DRIVER, LAB_LIMITS, labFiles, labInput, labFirstCells, cellsUpTo, readLabRun, type LabActivity, type LabCell, type LabDataView, type LabKit, type LabRan, type LabValue } from "@parikshaa/core";
 import type { RunRequest, RunResult } from "@parikshaa/runner";
 import type { GateMode } from "@parikshaa/store";
 import type { LabItem } from "./content/types.js";
@@ -11,9 +12,15 @@ export type LabBuilt = Readonly<Record<string, { readonly shown: LabValue; reado
 
 export const LAB_RUN = { language: "python", source: LAB_DRIVER, limits: { timeMs: 10_000, memoryMb: 768 }, fullOutput: true } as const;
 
+/** Tables too large to be sent to the judge as they are go packed: the driver opens them. */
+const packed = (files: Readonly<Record<string, string>>): Parameters<typeof labInput>[0] =>
+  Object.values(files).reduce((n, text) => n + text.length, 0) <= LAB_LIMITS.inputBytes - 2 * LAB_LIMITS.sources
+    ? files
+    : Object.fromEntries(Object.entries(files).map(([name, text]) => [name, { gz: gzipSync(text, { level: 9 }).toString("base64") }]));
+
 /** The cells on the learner's table and on the second one; what is wanted is a variable, or the last cell's last value. */
 export const labTests = (kit: Pick<LabKit, "data">, cells: readonly LabCell[], want: string | null): RunRequest["tests"] =>
-  (["shown", "other"] as const).map((id) => ({ id, input: labInput(labFiles(kit, id === "shown" ? "content" : "other"), cells, want), expected: "" }));
+  (["shown", "other"] as const).map((id) => ({ id, input: labInput(packed(labFiles(kit, id === "shown" ? "content" : "other")), cells, want), expected: "" }));
 
 export const labRuns = (result: RunResult): { readonly shown: LabRan | undefined; readonly other: LabRan | undefined } =>
   result.compiled ? { shown: result.tests.find((t) => t.id === "shown"), other: result.tests.find((t) => t.id === "other") } : { shown: { status: "runtime_error", stdout: "" }, other: undefined };
@@ -47,6 +54,9 @@ export async function labGate(item: LabItem, runner: GateRunner, problems: { gat
   const say = (gate: string, message: string) => void problems.push({ gate, message });
   const run = async (cells: readonly LabCell[], want: string | null) => labRuns(await runner.all({ ...LAB_RUN, tests: labTests(item, cells, want) }));
   const built: Record<string, { shown: LabValue; other: LabValue }> = {};
+  const room = LAB_LIMITS.inputBytes - LAB_LIMITS.sources;
+  for (const t of labTests(item, [], null)) if (Buffer.byteLength(t.input) > room) say("data", `the ${t.id === "shown" ? "learner's" : "second"} tables make ${Buffer.byteLength(t.input)} bytes even packed, more than a check can send the judge (${room})`);
+  if (problems.length > 0) return null;
   for (const a of item.activities) {
     if (a.solution === undefined) continue;
     const ran = await run(labAnswerCells(item, a.id, a.solution), a.kind === "variable" ? a.name : null);
@@ -71,7 +81,9 @@ export async function labGate(item: LabItem, runner: GateRunner, problems: { gat
     if (a.kind !== "variable") continue;
     const held = async (cells: readonly LabCell[]) => holdLab(item, a, cells, await run(cells, a.name), built[a.id]!);
     if ((await held(cellsUpTo(labFirstCells(item), a.id))).right) say("starter", `activities ${a.id}: the notebook as it comes already passes`);
-    if (!(await held(labAnswerCells(item, a.id, a.solution))).right) say("solution", `activities ${a.id}: our answer does not pass its own check a second time: it is not the same each run`);
+    const ours = await held(labAnswerCells(item, a.id, a.solution));
+    if (!ours.right && a.score !== undefined) say("solution", `activities ${a.id}: our answer does not pass the bar of ${a.score.bar} (${ours.score === null ? (ours.say?.en ?? "no score") : `${ours.score.shown} on the learner's table, ${ours.score.other ?? "none"} on the second`})`);
+    else if (!ours.right) say("solution", `activities ${a.id}: our answer does not pass its own check a second time: it is not the same each run`);
     for (const w of a.wrong) {
       const h = await held(labAnswerCells(item, a.id, w.source));
       if (h.right) say("wrong", `activities ${a.id}: the wrong answer ${w.id} (${w.why}) passes`);

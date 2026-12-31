@@ -107,12 +107,26 @@ describe("a check's two runs", () => {
   const held = (shown: object | undefined, other?: object) => holdLab(KIT, KIT.activities[1] as LabVariable, cells, { shown: shown as never, other: other as never }, ours);
 
   it("is right only on both tables, and what is told of the second gives nothing away", () => {
-    expect(held(run(one), run({ ...one, v: 2 }))).toEqual({ right: true, tables: { shown: true, other: true }, say: null, error: null });
+    expect(held(run(one), run({ ...one, v: 2 }))).toEqual({ right: true, tables: { shown: true, other: true }, say: null, error: null, score: null });
     const byHand = held(run(one), run({ ...one, v: 1 }));
     expect(byHand).toMatchObject({ right: false, tables: { shown: true, other: false }, error: null });
     expect(byHand.say?.en).toContain("Right on your table, but not on a second one");
     const fails = held(run(one), run(null, { there: false, errors: [{ cell: 1, line: 1, name: "ValueError", text: "a secret row" }] }));
     expect(JSON.stringify(fails)).not.toContain("secret");
+  });
+  it("holds guesses to the bar on both tables, and tells both scores", () => {
+    const lines = (from: number) => `${Array.from({ length: 60 }, (_, i) => i + from).join("\n")}\n`;
+    const scored = { ...KIT.activities.find((a): a is LabVariable => a.kind === "variable" && a.name === "y")!, score: { metric: "mae", bar: 2, content: lines(0), other: lines(5) } } as LabVariable;
+    const guesses = (from: number) => ({ t: "list", type: "list", n: 60, values: num(...Array.from({ length: 60 }, (_, i) => i + from)) });
+    const cells = labAnswerCells(KIT, scored.id, "y = 1");
+    const none = value(one);
+    const on = (a: unknown, b: unknown) => holdLab(KIT, scored, cells, { shown: run(a), other: run(b) }, { shown: none, other: none });
+    expect(on(guesses(1), guesses(5))).toEqual({ right: true, tables: { shown: true, other: true }, say: null, error: null, score: { shown: 1, other: 0 } });
+    expect(on(guesses(3), guesses(5))).toMatchObject({ right: false, tables: { shown: false, other: null }, score: { shown: 3, other: 0 }, say: { en: "Your mean absolute error is 3. It should be 2 or less." } });
+    expect(on(guesses(1), guesses(1))).toMatchObject({ right: false, tables: { shown: true, other: false }, score: { shown: 1, other: 4 } });
+    expect(on(guesses(1), guesses(1)).say?.en).toBe("1 on your table is enough, but on a second one like it your model gets 4. It should be 2 or less on both.");
+    expect(on(guesses(1), { t: "list", type: "list", n: 1, values: num(1) })).toMatchObject({ right: false, score: { shown: 1, other: null }, say: { en: expect.stringContaining("not on a second one") } });
+    expect(on({ t: "list", type: "list", n: 1, values: num(1) }, guesses(5))).toMatchObject({ right: false, score: null, say: { en: "`y` has 1 guesses. There are 60 rows to guess for." } });
   });
   it("names the activity whose variable is not there yet, else the cell that stopped", () => {
     const stopped = (name: string, text: string, cell = 2) => held(run(null, { there: false, errors: [{ cell, line: 3, name, text }] }));
@@ -158,7 +172,7 @@ describe("a lab's own rules", () => {
     ["a wrong count of rows", { data: [{ ...KIT.data[0]!, rows: 5 }] }, "1 rows, not 5"],
     ["another heading in the second table", { data: [{ ...KIT.data[0]!, other: "b\n2\n" }] }, "the other's first line is not a"],
     ["the same table twice", { data: [{ ...KIT.data[0]!, other: "a\n1\n" }] }, "the second table is the first"],
-    ["a table too large to send", { data: [{ ...KIT.data[0]!, content: `a\n${"1".repeat(900_000)}\n` }] }, "more than a check can send"],
+    ["a table too large to send", { data: [{ ...KIT.data[0]!, content: `a\n${"1".repeat(3_100_000)}\n` }] }, "more than a notebook and a check are to carry"],
     ["a right option that does not say it", { activities: KIT.activities.map((a) => (a.kind === "choice" ? { ...a, correct: 1 } : a)) }, "the right option does not say 464"],
   ])("say no to %s", (_, change, problem) => expect(labKitProblems({ ...KIT, ...change }).join("\n")).toContain(problem));
 });

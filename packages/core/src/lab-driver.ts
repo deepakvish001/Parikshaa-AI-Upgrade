@@ -10,7 +10,7 @@ export const LAB_MARK = "<<lab-3f9c>>";
 /** What the variable may take when written out; more, and only its size is said. A run may print 1 MiB. */
 const MOST_CHARS = 900_000;
 
-export const LAB_DRIVER = `import ast, builtins, io, json, os, sys, tempfile, types
+export const LAB_DRIVER = `import ast, base64, builtins, gzip, io, json, os, sys, tempfile, types
 
 MARK, MOST_CHARS, MOST_ROWS = ${JSON.stringify(LAB_MARK)}, ${MOST_CHARS}, 200_000
 
@@ -148,6 +148,8 @@ def main():
     folder = tempfile.mkdtemp()
     os.chdir(folder)
     for name, text in asked["files"].items():
+        if isinstance(text, dict):
+            text = gzip.decompress(base64.b64decode(text["gz"])).decode()
         with open(name, "w", encoding="utf-8", newline="") as f:
             f.write(text)
     sys.stdin, sys.stdout, sys.stderr = io.StringIO(""), Sink(), Sink()

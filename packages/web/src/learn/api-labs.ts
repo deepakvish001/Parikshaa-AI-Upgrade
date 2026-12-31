@@ -1,7 +1,7 @@
-import type { LabAtHand, LabCell, LabList, LabPage, LabStep, LabTables, LabVerdict } from "@parikshaa/core/browser";
+import type { LabAtHand, LabBoard, LabCell, LabList, LabPage, LabStep, LabTables, LabVerdict } from "@parikshaa/core/browser";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { PracticeClient, ReadingOptions } from "../practice/client.ts";
-import { useReading } from "./data.tsx";
+import { useLearnQuery, useReading } from "./data.tsx";
 
 /** Labs (docs/learn/DATA-LABS.md): their calls, and the hooks that read them. The shapes are the API's (@parikshaa/core lab.ts). */
 const read = ({ textLang }: ReadingOptions): string => (textLang === undefined ? "" : `?textLang=${encodeURIComponent(textLang)}`);
@@ -19,6 +19,7 @@ export class LabsApi {
 
   list = (): Promise<LabList> => this.client.request(`/labs${read(this.reading)}`);
   atHand = (): Promise<LabAtHand> => this.client.request(`/lab-at-hand${read(this.reading)}`);
+  board = (slug: string): Promise<LabBoard> => this.client.request(at(slug, "/board"));
   tables = (): Promise<LabTables> => this.client.request(`/lab-tables${read(this.reading)}`);
   lab = (slug: string): Promise<LabPage> => this.client.request(`${at(slug)}${read(this.reading)}`);
   /** Where the notebook reads a table from: another version has another address. */
@@ -32,6 +33,7 @@ export class LabsApi {
 
 export const useLabs = (): UseQueryResult<LabList> => useReading(["labs"], (client, reading) => new LabsApi(client, reading).list(), { session: false });
 export const useLabAtHand = (): UseQueryResult<LabAtHand> => useReading(["labs", "at-hand"], (client, reading) => new LabsApi(client, reading).atHand(), {});
+export const useLabBoard = (slug: string): UseQueryResult<LabBoard> => useLearnQuery(["labs", "board", slug], (client) => new LabsApi(client).board(slug));
 export const useLabTables = (): UseQueryResult<LabTables> => useReading(["labs", "tables"], (client, reading) => new LabsApi(client, reading).tables(), { session: false });
 export const useLab = (slug: string): UseQueryResult<LabPage> => useReading(["labs", "one", slug], (client, reading) => new LabsApi(client, reading).lab(slug), { session: false });
 /** How large a table is, in words: "2,035 rows, 6 columns". */

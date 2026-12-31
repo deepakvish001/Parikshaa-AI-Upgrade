@@ -10,7 +10,7 @@ import { ownerUrl } from "../src/database.js";
 import { readItem } from "./web-studio-seed.js";
 
 /** The labs of content/labs, each with what our answers make of its tables, as publishing keeps it. */
-export type LabName = "mandi-prices" | "tiffin-orders" | "city-cycles" | "night-photo";
+export type LabName = "mandi-prices" | "tiffin-orders" | "city-cycles" | "night-photo" | "flat-rents";
 type Item = Parameters<typeof labGate>[0] & Record<string, any>;
 const LABS = fileURLToPath(new URL("../../../content/labs/", import.meta.url));
 const read = (name: string): Item => readItem(join(LABS, name, "item.json")) as Item;

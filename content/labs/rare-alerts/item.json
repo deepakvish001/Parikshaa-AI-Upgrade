@@ -1,0 +1,861 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-rare-alerts",
+  "version": 1,
+  "title": "Rare alerts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "precision-recall",
+      "imbalanced-classes",
+      "threshold",
+      "average-precision",
+      "cost"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "ml",
+  "track": "ml-honest",
+  "skill": "Precision, recall and cost",
+  "minutes": 50,
+  "summary": "About 30,000 wallet payments, and very few are fraud. See why accuracy is no help, choose a cut-off by its cost, and rank new payments by risk.",
+  "learn": [
+    "Count the four ways an alarm can be right or wrong",
+    "Choose a cut-off by precision, recall and rupees",
+    "Rank rare cases so that a small team checks the right ones"
+  ],
+  "data": [
+    {
+      "file": "payments.csv",
+      "rows": 29985,
+      "columns": [
+        {
+          "name": "day",
+          "what": "The day, 1 is the first"
+        },
+        {
+          "name": "hour",
+          "what": "The hour of the day, 0 to 23"
+        },
+        {
+          "name": "amount",
+          "what": "The sum in rupees"
+        },
+        {
+          "name": "new_payee",
+          "what": "1 if this person never paid this payee before"
+        },
+        {
+          "name": "gap_min",
+          "what": "Minutes since the same person's last payment"
+        },
+        {
+          "name": "last_day",
+          "what": "How many payments the person made in the 24 hours before"
+        },
+        {
+          "name": "account_days",
+          "what": "How many days old the account is"
+        },
+        {
+          "name": "new_phone",
+          "what": "1 if the app was set up on another phone in the last days"
+        },
+        {
+          "name": "fraud",
+          "what": "1 if the bank later found it was fraud, else 0"
+        }
+      ],
+      "note": "Made for this lab. The wallet app, its payments and its fraud are invented.",
+      "content": {
+        "$file": "payments.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    },
+    {
+      "file": "new.csv",
+      "rows": 8015,
+      "columns": [
+        {
+          "name": "day",
+          "what": "The day, 1 is the first"
+        },
+        {
+          "name": "hour",
+          "what": "The hour of the day, 0 to 23"
+        },
+        {
+          "name": "amount",
+          "what": "The sum in rupees"
+        },
+        {
+          "name": "new_payee",
+          "what": "1 if this person never paid this payee before"
+        },
+        {
+          "name": "gap_min",
+          "what": "Minutes since the same person's last payment"
+        },
+        {
+          "name": "last_day",
+          "what": "How many payments the person made in the 24 hours before"
+        },
+        {
+          "name": "account_days",
+          "what": "How many days old the account is"
+        },
+        {
+          "name": "new_phone",
+          "what": "1 if the app was set up on another phone in the last days"
+        }
+      ],
+      "note": "Made for this lab. Payments of the eight days after payments.csv. Which of them are fraud is not known yet.",
+      "content": {
+        "$file": "new.csv"
+      },
+      "other": {
+        "$file": "other-new.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "rare",
+      "title": "One in how many?",
+      "line": "We learn from the earlier days, the train, and test on the last ten days, which the model never saw.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\npayments = pd.read_csv(\"payments.csv\")\nnew = pd.read_csv(\"new.csv\")\npayments.head()",
+          "first": true
+        },
+        {
+          "id": "split",
+          "source": "# the last ten days are the test, all days before them the train\nlast = payments[\"day\"].max()\ntrain = payments[payments[\"day\"] <= last - 10]\ntest = payments[payments[\"day\"] > last - 10]\nlen(train), len(test)",
+          "first": true
+        },
+        {
+          "activity": "never"
+        }
+      ]
+    },
+    {
+      "id": "alarm",
+      "title": "A chance, then an alarm",
+      "line": "The model gives each payment a chance of fraud. We choose a cut-off: a chance at or above it rings an alarm.",
+      "cells": [
+        {
+          "id": "signs",
+          "source": "def signs(table):\n    \"The columns as the model gets them. The log keeps a few huge values from covering the rest.\"\n    return pd.DataFrame({\n        \"amount\": np.log1p(table[\"amount\"]),\n        \"new_payee\": table[\"new_payee\"],\n        \"gap\": np.log1p(table[\"gap_min\"]),\n        \"last_day\": table[\"last_day\"],\n        \"account\": np.log1p(table[\"account_days\"]),\n        \"new_phone\": table[\"new_phone\"],\n        \"night\": ((table[\"hour\"] >= 22) | (table[\"hour\"] < 5)).astype(int),\n    })\n\nsigns(train).head(3)"
+        },
+        {
+          "id": "model",
+          "source": "from sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n# it gives each sign a weight, adds them up, and turns the sum into a chance\nmodel = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))"
+        },
+        {
+          "activity": "chance"
+        },
+        {
+          "activity": "counts"
+        },
+        {
+          "activity": "two-shares"
+        }
+      ]
+    },
+    {
+      "id": "cut",
+      "title": "Where to cut",
+      "line": "A low cut-off rings often, a high one seldom. Both have a price, and the two prices are not the same.",
+      "cells": [
+        {
+          "activity": "table"
+        },
+        {
+          "id": "curves",
+          "source": "table.plot(x=\"cut\", y=[\"precision\", \"recall\"], marker=\"o\", ylim=(0, 1), title=\"Precision and recall at each cut-off\")"
+        },
+        {
+          "id": "prices",
+          "source": "MISSED = 3000       # rupees a missed fraud costs us\nFALSE_ALARM = 50    # rupees for a call to an honest customer\ncuts = [n / 100 for n in range(1, 31)]     # 0.01, 0.02, ... 0.30"
+        },
+        {
+          "activity": "best-cut"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "title": "Forty checks a day",
+      "line": "People have only so many hours. Then what counts is the order: which payments stand at the top of the list?",
+      "cells": [
+        {
+          "activity": "forty"
+        },
+        {
+          "activity": "guess"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "per-fraud",
+      "kind": "number",
+      "part": "rare",
+      "title": "How rare is it?",
+      "ask": "Look at all of `payments`. One payment in how many is a fraud? If it were 5 in 100, the answer would be 20.",
+      "answer": 141.4,
+      "tolerance": 1,
+      "solution": "len(payments) / payments[\"fraud\"].sum()",
+      "nudge": "Two numbers are enough: how many payments there are, and how many of them have a 1 in `fraud`. Which one is divided by the other?",
+      "hints": [
+        "The sum of a column of 0 and 1 counts the rows with a 1.",
+        "`len(payments)` is the number of rows.",
+        "Divide the rows by the frauds. You should get a number well above 20."
+      ],
+      "explain": "There are 212 frauds in 29,985 payments, one in about 141. That is rare: somebody who looks at payments one by one sees about 140 honest ones for each fraud. Everything that is hard in this lab comes from this number."
+    },
+    {
+      "id": "never",
+      "kind": "variable",
+      "part": "rare",
+      "title": "Always say no",
+      "ask": "Take the laziest rule there is: it says \"no fraud\" to every payment. Accuracy is the share of answers that are right. What is the accuracy of this rule on `test`? Put it in `never`, as a share between 0 and 1, not rounded.",
+      "name": "never",
+      "starter": "",
+      "solution": "never = (test[\"fraud\"] == 0).mean()",
+      "wrong": [
+        {
+          "id": "share-of-fraud",
+          "why": "This is the share of payments where the rule is wrong",
+          "source": "never = test[\"fraud\"].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "all-the-days",
+          "why": "All days are in it. The question is about the last ten days, the test",
+          "source": "never = (payments[\"fraud\"] == 0).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "typed-count",
+          "why": "The number of frauds is typed by hand. In other days there are not 65",
+          "source": "never = 1 - 65 / len(test)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The rule is right wherever there was no fraud.",
+        "Compare the column with 0: that gives True where the rule is right.",
+        "The mean of a column of True and False is the share of True."
+      ],
+      "explain": "The rule is right for 99.35 percent of the payments. It needs no model and no data, and it never catches anybody. Where one answer is rare, always start with the accuracy of the other answer. A model has to be useful beside that.",
+      "tolerance": 0.0001
+    },
+    {
+      "id": "no-help",
+      "kind": "choice",
+      "part": "rare",
+      "title": "A proud report",
+      "ask": "A colleague has this rule in the app and writes: \"Our fraud check is right almost every time.\" The sentence is true. Why is it no help to the owner?",
+      "options": [
+        "The accuracy has to be measured on the train and not on the test",
+        "With so many payments the accuracy will soon fall by itself",
+        "It says how rare fraud is, not how much of it was caught",
+        "It should be more than 99.9 percent before one may write that"
+      ],
+      "correct": 2,
+      "nudge": "What does the owner want from a fraud check? Does the rule do any of that?",
+      "hints": [
+        "Ask of the rule: how many of the frauds did it find?",
+        "Suppose there were half as many frauds. What would happen to the accuracy of the same rule?",
+        "Accuracy counts every payment alike. Which payments make up nearly all of it?"
+      ],
+      "explain": "The rule finds none of the 65 frauds in the test. Its accuracy would even rise if fraud became rarer, without anybody doing any work. For rare things ask two other questions: how much of it did we find, and how often was an alarm right?"
+    },
+    {
+      "id": "chance",
+      "kind": "variable",
+      "part": "alarm",
+      "title": "A chance for each payment",
+      "ask": "Teach `model` on `signs(train)`, with `train[\"fraud\"]` as the answers. Then find its chance of fraud for each row of `test`, in the order of the rows. `predict_proba` gives two columns: keep the one for fraud. Name this 1-D array `chance`, and do not round.",
+      "name": "chance",
+      "starter": "",
+      "solution": "model.fit(signs(train), train[\"fraud\"])\nchance = model.predict_proba(signs(test))[:, 1]",
+      "wrong": [
+        {
+          "id": "chance-of-honest",
+          "why": "The first column is the chance of 0, an honest payment",
+          "source": "model.fit(signs(train), train[\"fraud\"])\nchance = model.predict_proba(signs(test))[:, 0]",
+          "caught": "shown"
+        },
+        {
+          "id": "yes-or-no",
+          "why": "predict gives 0 or 1, cut at 0.5. The chance behind it is lost",
+          "source": "model.fit(signs(train), train[\"fraud\"])\nchance = model.predict(signs(test))",
+          "caught": "shown"
+        },
+        {
+          "id": "taught-on-the-test-too",
+          "why": "The model learned from all days, the test's too. It has seen the answers",
+          "source": "model.fit(signs(payments), payments[\"fraud\"])\nchance = model.predict_proba(signs(test))[:, 1]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Two lines: first `fit`, then `predict_proba`.",
+        "The table goes through `signs` both times, once for the train and once for the test.",
+        "`predict_proba` gives two columns: the chance of 0 and the chance of 1. You need the second, `[:, 1]`."
+      ],
+      "explain": "A mean chance of 0.007 is what we expect where one payment in 141 is a fraud. Most rows are far below that, and a few are above 0.5. On its own the model rings no alarm. Where to ring is our decision, and it comes next.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "counts",
+      "kind": "variable",
+      "part": "alarm",
+      "title": "Four kinds of payments",
+      "ask": "Ring an alarm where `chance` is 0.1 or more. Count the payments of `test` in a dict `counts` with four keys: `caught` (alarm, and it is fraud), `missed` (fraud, but no alarm), `false_alarm` (alarm, but it is honest) and `let_through` (honest, and no alarm).",
+      "name": "counts",
+      "starter": "",
+      "solution": "is_fraud = test[\"fraud\"] == 1\nalarm = chance >= 0.1\ncounts = {\"caught\": int((alarm & is_fraud).sum()), \"missed\": int((~alarm & is_fraud).sum()), \"false_alarm\": int((alarm & ~is_fraud).sum()), \"let_through\": int((~alarm & ~is_fraud).sum())}",
+      "wrong": [
+        {
+          "id": "cut-at-half",
+          "why": "predict cuts at 0.5 and not at 0.1, so far fewer alarms ring",
+          "source": "is_fraud = test[\"fraud\"] == 1\nalarm = model.predict(signs(test)) == 1\ncounts = {\"caught\": int((alarm & is_fraud).sum()), \"missed\": int((~alarm & is_fraud).sum()), \"false_alarm\": int((alarm & ~is_fraud).sum()), \"let_through\": int((~alarm & ~is_fraud).sum())}",
+          "caught": "shown"
+        },
+        {
+          "id": "missed-and-false",
+          "why": "missed and false_alarm have changed places. A missed fraud had no alarm",
+          "source": "is_fraud = test[\"fraud\"] == 1\nalarm = chance >= 0.1\ncounts = {\"caught\": int((alarm & is_fraud).sum()), \"false_alarm\": int((~alarm & is_fraud).sum()), \"missed\": int((alarm & ~is_fraud).sum()), \"let_through\": int((~alarm & ~is_fraud).sum())}",
+          "caught": "shown"
+        },
+        {
+          "id": "all-the-alarms",
+          "why": "All alarms are counted as caught, also those for honest payments",
+          "source": "is_fraud = test[\"fraud\"] == 1\nalarm = chance >= 0.1\ncounts = {\"caught\": int(alarm.sum()), \"missed\": int((~alarm & is_fraud).sum()), \"false_alarm\": int((alarm & ~is_fraud).sum()), \"let_through\": int((~alarm & ~is_fraud).sum())}",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Make two columns of True and False: is there an alarm, and is it fraud?",
+        "`&` is and, `~` turns True into False. `(alarm & is_fraud).sum()` counts one of the four.",
+        "The four numbers together must make `len(test)`. If they do not, one of the conditions is off."
+      ],
+      "explain": "42 frauds are caught, 23 missed, 77 honest payments get an alarm, and 9,830 are let through. Together these four are called the confusion matrix. The last number is huge and hides the other three, which is why accuracy looked so good.",
+      "labels": true,
+      "order": "any"
+    },
+    {
+      "id": "two-shares",
+      "kind": "variable",
+      "part": "alarm",
+      "title": "Precision and recall",
+      "ask": "Precision: of all alarms, what share was fraud? Recall: of all frauds, what share got an alarm? Work out both from your `counts` and put them in a list `shares`, precision first, not rounded.",
+      "name": "shares",
+      "starter": "",
+      "solution": "precision = counts[\"caught\"] / (counts[\"caught\"] + counts[\"false_alarm\"])\nrecall = counts[\"caught\"] / (counts[\"caught\"] + counts[\"missed\"])\nshares = [precision, recall]",
+      "wrong": [
+        {
+          "id": "recall-first",
+          "why": "The two have changed places",
+          "source": "shares = [counts[\"caught\"] / (counts[\"caught\"] + counts[\"missed\"]), counts[\"caught\"] / (counts[\"caught\"] + counts[\"false_alarm\"])]",
+          "caught": "shown"
+        },
+        {
+          "id": "of-all-payments",
+          "why": "Divided by all payments. Precision is a share of the alarms, recall a share of the frauds",
+          "source": "shares = [counts[\"caught\"] / len(test), counts[\"caught\"] / len(test)]",
+          "caught": "shown"
+        },
+        {
+          "id": "against-each-other",
+          "why": "Caught against false alarms is not a share: the caught ones must be in the lower number too",
+          "source": "shares = [counts[\"caught\"] / counts[\"false_alarm\"], counts[\"caught\"] / counts[\"missed\"]]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Both have the same number on top: the frauds that got an alarm.",
+        "How many alarms rang in all? That is the caught ones and the false ones.",
+        "How many frauds were there in all? That is the caught ones and the missed ones."
+      ],
+      "explain": "Precision is 0.35: of three alarms, one is a fraud. Recall is 0.65: about two frauds in three are found. Precision is what the team feels, who makes the calls. Recall is what the thief feels. Always give both, since either one alone can be made to look good.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "table",
+      "kind": "variable",
+      "part": "cut",
+      "title": "Five cut-offs",
+      "ask": "Do the same for five cut-offs: 0.5, 0.2, 0.1, 0.05 and 0.02. Make a DataFrame `table` with one row for each, in this order, and the columns `cut`, `alarms` (how many alarms ring), `precision` and `recall`. Do not round.",
+      "name": "table",
+      "starter": "",
+      "solution": "is_fraud = test[\"fraud\"] == 1\ntable = []\nfor cut in [0.5, 0.2, 0.1, 0.05, 0.02]:\n    alarm = chance >= cut\n    caught = (alarm & is_fraud).sum()\n    table.append({\"cut\": cut, \"alarms\": alarm.sum(), \"precision\": caught / alarm.sum(), \"recall\": caught / is_fraud.sum()})\ntable = pd.DataFrame(table)",
+      "wrong": [
+        {
+          "id": "shares-swapped",
+          "why": "precision and recall have changed places",
+          "source": "is_fraud = test[\"fraud\"] == 1\ntable = []\nfor cut in [0.5, 0.2, 0.1, 0.05, 0.02]:\n    alarm = chance >= cut\n    caught = (alarm & is_fraud).sum()\n    table.append({\"cut\": cut, \"alarms\": alarm.sum(), \"precision\": caught / is_fraud.sum(), \"recall\": caught / alarm.sum()})\ntable = pd.DataFrame(table)",
+          "caught": "shown"
+        },
+        {
+          "id": "accuracy-again",
+          "why": "This is the accuracy, not the precision. It stays above 0.95 and tells nothing",
+          "source": "is_fraud = test[\"fraud\"] == 1\ntable = []\nfor cut in [0.5, 0.2, 0.1, 0.05, 0.02]:\n    alarm = chance >= cut\n    caught = (alarm & is_fraud).sum()\n    table.append({\"cut\": cut, \"alarms\": alarm.sum(), \"precision\": (alarm == is_fraud).mean(), \"recall\": caught / is_fraud.sum()})\ntable = pd.DataFrame(table)",
+          "caught": "shown"
+        },
+        {
+          "id": "below-the-cut",
+          "why": "The alarm rings below the cut-off, for the payments that look honest",
+          "source": "is_fraud = test[\"fraud\"] == 1\ntable = []\nfor cut in [0.5, 0.2, 0.1, 0.05, 0.02]:\n    alarm = chance < cut\n    caught = (alarm & is_fraud).sum()\n    table.append({\"cut\": cut, \"alarms\": alarm.sum(), \"precision\": caught / alarm.sum(), \"recall\": caught / is_fraud.sum()})\ntable = pd.DataFrame(table)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Make it work for one cut-off first. Then put a loop around it.",
+        "In the loop, fill a small dict for each cut-off and add it to a list. `pd.DataFrame(list_of_dicts)` makes the table.",
+        "`alarm = chance >= cut` and `caught = (alarm & is_fraud).sum()`. Divide `caught` by the alarms, and by the frauds."
+      ],
+      "explain": "From 0.5 down to 0.02 the alarms grow from 20 to 513. Recall climbs from 0.18 to 0.82, and precision falls from 0.60 to 0.10. You cannot have both at once with the same model. Moving the cut-off only chooses which mistake you make more of.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "best-cut",
+      "kind": "variable",
+      "part": "cut",
+      "title": "The cut-off that costs least",
+      "ask": "A missed fraud costs `MISSED` rupees, a false alarm costs `FALSE_ALARM`, all else costs nothing. For each cut-off in `cuts`, work out what the mistakes in `test` cost together. Put the cut-off with the lowest cost in `best_cut`. If two cost the same, take the lower one.",
+      "name": "best_cut",
+      "starter": "",
+      "solution": "is_fraud = test[\"fraud\"] == 1\nbills = []\nfor cut in cuts:\n    alarm = chance >= cut\n    bills.append(MISSED * (~alarm & is_fraud).sum() + FALSE_ALARM * (alarm & ~is_fraud).sum())\nbest_cut = cuts[int(np.argmin(bills))]",
+      "wrong": [
+        {
+          "id": "most-accurate",
+          "why": "The cut-off with the best accuracy: it counts a missed fraud and a false alarm as equal",
+          "source": "is_fraud = test[\"fraud\"] == 1\nbills = []\nfor cut in cuts:\n    alarm = chance >= cut\n    bills.append(-(alarm == is_fraud).mean())\nbest_cut = cuts[int(np.argmin(bills))]",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-missed",
+          "why": "Only the missed frauds are counted, so the lowest cut-off always wins",
+          "source": "is_fraud = test[\"fraud\"] == 1\nbills = []\nfor cut in cuts:\n    alarm = chance >= cut\n    bills.append(MISSED * (~alarm & is_fraud).sum())\nbest_cut = cuts[int(np.argmin(bills))]",
+          "caught": "shown"
+        },
+        {
+          "id": "prices-swapped",
+          "why": "The two prices have changed places",
+          "source": "is_fraud = test[\"fraud\"] == 1\nbills = []\nfor cut in cuts:\n    alarm = chance >= cut\n    bills.append(FALSE_ALARM * (~alarm & is_fraud).sum() + MISSED * (alarm & ~is_fraud).sum())\nbest_cut = cuts[int(np.argmin(bills))]",
+          "caught": "shown"
+        },
+        {
+          "id": "read-off-and-typed",
+          "why": "Found once and typed in. With other payments the best cut-off is another",
+          "source": "best_cut = 0.03",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The cost at one cut-off is two counts, each times its price.",
+        "Count the missed and the false alarms as in `counts`. Do it in a loop over `cuts` and keep the costs in a list.",
+        "`np.argmin(costs)` says at which place the lowest cost stands. The same place in `cuts` is your answer, and of equal ones it takes the first."
+      ],
+      "explain": "The best cut-off is 0.03. Mistakes then cost 55,250 rupees, against 195,000 with no check at all. It is far below 0.5, because one missed fraud costs as much as 60 false alarms. The right cut-off comes from the prices, not from the model.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "dearer",
+      "kind": "choice",
+      "part": "cut",
+      "title": "Calls become dear",
+      "ask": "Honest customers start to leave after a false alarm, and the owner now counts 500 rupees for each one, not 50. The model stays the same. Where does the best cut-off move?",
+      "options": [
+        "It becomes higher: an alarm must now be surer before it is worth its price",
+        "It becomes lower: we must find more frauds to pay for the calls",
+        "It stays: the model has not changed, so its best cut-off has not either",
+        "It goes to 0.5, since a cut-off should be in the middle"
+      ],
+      "correct": 0,
+      "nudge": "Which of the two mistakes has become worse? Which way do you move the cut-off to make fewer of it?",
+      "hints": [
+        "The missed frauds still cost the same. Only the false alarms cost more.",
+        "With fewer alarms there are fewer false ones. Does a high or a low cut-off ring less often?",
+        "Run your loop again with `FALSE_ALARM = 500` and compare."
+      ],
+      "solution": "def cheapest(false_alarm):\n    costs = [MISSED * ((chance < cut) & (test[\"fraud\"] == 1)).sum() + false_alarm * ((chance >= cut) & (test[\"fraud\"] == 0)).sum() for cut in cuts]\n    return cuts[int(np.argmin(costs))]\n\n\"higher\" if cheapest(500) > cheapest(50) else \"lower\"",
+      "gives": "higher",
+      "explain": "It moves from 0.03 to 0.12. Fewer alarms ring, more fraud slips through, and that is right at these prices. The model gives chances, and people set the prices. When a price changes you do not need a new model, only a new cut-off."
+    },
+    {
+      "id": "forty",
+      "kind": "variable",
+      "part": "team",
+      "title": "What forty checks find",
+      "ask": "The team can check 40 payments a day. On each day of `test` it takes the 40 with the highest `chance`. Make a table `forty` with one row for each of these days. Its columns are `day`, `fraud` (how many frauds the day had), `found` (how many of them are among the 40) and `lowest` (the lowest chance among the 40). Do not round.",
+      "name": "forty",
+      "starter": "",
+      "solution": "ranked = test.assign(chance=chance).sort_values(\"chance\", ascending=False)\nchecked = ranked.groupby(\"day\").head(40)\nby_day = checked.groupby(\"day\")\nforty = pd.DataFrame({\"fraud\": test.groupby(\"day\")[\"fraud\"].sum(), \"found\": by_day[\"fraud\"].sum(), \"lowest\": by_day[\"chance\"].min()}).reset_index()",
+      "wrong": [
+        {
+          "id": "best-of-all-days",
+          "why": "The 400 highest of all days together. Some days then have 48 checks and others 29, and the team cannot do that",
+          "source": "ranked = test.assign(chance=chance).sort_values(\"chance\", ascending=False)\nchecked = ranked.head(40 * test[\"day\"].nunique())\nby_day = checked.groupby(\"day\")\nforty = pd.DataFrame({\"fraud\": test.groupby(\"day\")[\"fraud\"].sum(), \"found\": by_day[\"fraud\"].sum(), \"lowest\": by_day[\"chance\"].min()}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "largest-sums",
+          "why": "The 40 largest sums of the day. A large sum alone is seldom fraud",
+          "source": "checked = test.assign(chance=chance).sort_values(\"amount\", ascending=False).groupby(\"day\").head(40)\nby_day = checked.groupby(\"day\")\nforty = pd.DataFrame({\"fraud\": test.groupby(\"day\")[\"fraud\"].sum(), \"found\": by_day[\"fraud\"].sum(), \"lowest\": by_day[\"chance\"].min()}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "first-forty",
+          "why": "Not sorted: these are the first 40 payments after midnight",
+          "source": "checked = test.assign(chance=chance).groupby(\"day\").head(40)\nby_day = checked.groupby(\"day\")\nforty = pd.DataFrame({\"fraud\": test.groupby(\"day\")[\"fraud\"].sum(), \"found\": by_day[\"fraud\"].sum(), \"lowest\": by_day[\"chance\"].min()}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "days-by-hand",
+          "why": "Days 21 to 30 are typed by hand. Another table ends on another day",
+          "source": "ranked = test.assign(chance=chance).sort_values(\"chance\", ascending=False)\nrows = []\nfor day in range(21, 31):\n    today = ranked[ranked[\"day\"] == day]\n    rows.append({\"day\": day, \"fraud\": today[\"fraud\"].sum(), \"found\": today.head(40)[\"fraud\"].sum(), \"lowest\": today.head(40)[\"chance\"].min()})\nforty = pd.DataFrame(rows)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Put the chance beside its payment first: `test.assign(chance=chance)`.",
+        "Sort by chance, highest first. Then `groupby(\"day\").head(40)` keeps the first 40 rows of each day.",
+        "Sum `fraud` for each day twice: once over all payments of the day, once over the checked ones. The lowest chance is a `min` over the checked ones."
+      ],
+      "explain": "In ten days the team makes 400 checks and finds 52 of the 65 frauds. It looks at 4 payments in 100 and finds 80 percent of the fraud. Even so, only 13 of 100 checks find one. This share is called precision at 40: tell the team before it starts. The lowest chance they reach is between 0.020 and 0.032 each day, near the cut-off that cost least.",
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "guess",
+      "kind": "variable",
+      "part": "team",
+      "title": "The next eight days",
+      "ask": "For each row of `new`, in its order, give a chance of fraud and put them in `guess`. The model from before adds up its signs one by one, and here that is not enough. Take one that can see signs come together, such as a forest. About 100 trees fit into the time. You may learn from all of `payments`. The score is average precision: go down the list from the highest chance, note the precision at each fraud, and take the mean. A list in random order gets less than 0.01.",
+      "name": "guess",
+      "starter": "",
+      "solution": "from sklearn.ensemble import HistGradientBoostingClassifier\n\nuse = [\"hour\", \"amount\", \"new_payee\", \"gap_min\", \"last_day\", \"account_days\", \"new_phone\"]\ntrees = HistGradientBoostingClassifier(max_iter=80, learning_rate=0.05, max_leaf_nodes=8, early_stopping=False, random_state=0)\ntrees.fit(payments[use], payments[\"fraud\"])\nguess = trees.predict_proba(new[use])[:, 1]",
+      "wrong": [
+        {
+          "id": "all-alike",
+          "why": "The same chance for all: no payment stands above another, so the list has no order",
+          "source": "guess = np.full(len(new), payments[\"fraud\"].mean())",
+          "caught": "shown"
+        },
+        {
+          "id": "model-from-before",
+          "why": "The model of the lab adds up the signs one by one. Fraud is where several signs meet, and a sum sees that poorly",
+          "source": "guess = model.predict_proba(signs(new))[:, 1]",
+          "caught": "shown"
+        },
+        {
+          "id": "amount-alone",
+          "why": "The largest sums first. Most large payments are honest",
+          "source": "guess = new[\"amount\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "yes-or-no",
+          "why": "predict says yes to a few and no to the rest. Within the two heaps there is no order",
+          "source": "from sklearn.ensemble import HistGradientBoostingClassifier\n\nuse = [\"hour\", \"amount\", \"new_payee\", \"gap_min\", \"last_day\", \"account_days\", \"new_phone\"]\ntrees = HistGradientBoostingClassifier(max_iter=80, learning_rate=0.05, max_leaf_nodes=8, early_stopping=False, random_state=0)\ntrees.fit(payments[use], payments[\"fraud\"])\nguess = trees.predict(new[use])",
+          "caught": "shown"
+        },
+        {
+          "id": "rules-by-hand",
+          "why": "Rules with limits read off this table. They work here, and fail where people pay in other ways",
+          "source": "phone = (new[\"new_phone\"] == 1) & (new[\"new_payee\"] == 1) & (new[\"amount\"] > 1000)\nquick = (new[\"last_day\"] >= 6) & (new[\"gap_min\"] <= 15)\nnight = (new[\"hour\"] >= 22) | (new[\"hour\"] <= 4)\nyoung = (new[\"account_days\"] <= 15) & (new[\"amount\"] > 1000)\nguess = 4 * phone + 3 * (quick & night) + 3 * young + quick + new[\"amount\"] / 1_000_000",
+          "caught": "other"
+        }
+      ],
+      "score": {
+        "metric": "ap",
+        "bar": 0.52,
+        "content": {
+          "$file": "answers.csv"
+        },
+        "other": {
+          "$file": "answers-other.csv"
+        }
+      },
+      "hints": [
+        "Look at a few frauds side by side: `payments[payments[\"fraud\"] == 1].head(20)`. One sign alone is common. Which ones come together?",
+        "Trees can ask one question after another: a new phone, and then a new payee, and then a large sum. Try `HistGradientBoostingClassifier` or a random forest from `sklearn.ensemble`.",
+        "Frauds are few, so keep the trees small and the steps short: few leaves (`max_leaf_nodes`), a low `learning_rate`, a fixed `random_state`. Measure on `test` with `average_precision_score` before you send."
+      ],
+      "explain": "Our small trees get 0.696, the model from before 0.420. Among its first 50 payments ours has 40 frauds, the other 24. A new phone alone is fraud 7 times in 100, a sum above 1,500 rupees 4 times, a new payee 2 times. All three together: 71 times in 100. A sum of weights sees each sign alone, trees see them meet."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kabhi kabhi ka alarm",
+      "skill": "Precision, recall aur keemat",
+      "summary": "Kareeb 30,000 wallet payments, bahut kam fraud. Dekhein accuracy kaam kyun nahi aati, keemat se cut-off chunein, naye payments ko risk se kram me rakhein.",
+      "learn": [
+        "Alarm chaar tarah se sahi ya galat ho sakta hai, unhe ginna",
+        "Precision, recall aur rupaye dekhkar cut-off chunna",
+        "Kam hone wale cases ko aise kram me rakhna ki chhoti team sahi walon ko jaanche"
+      ],
+      "data": [
+        {
+          "file": "payments.csv",
+          "note": "Isi lab ke liye banaya gaya. Wallet app, uske payments aur fraud, sab kaalpanik hain.",
+          "columns": [
+            {
+              "name": "day",
+              "what": "Din, 1 pehla hai"
+            },
+            {
+              "name": "hour",
+              "what": "Din ka ghanta, 0 se 23"
+            },
+            {
+              "name": "amount",
+              "what": "Kitne rupaye"
+            },
+            {
+              "name": "new_payee",
+              "what": "1 agar is insaan ne is payee ko pehle kabhi paisa nahi bheja"
+            },
+            {
+              "name": "gap_min",
+              "what": "Usi insaan ke pichhle payment ko kitne minute hue"
+            },
+            {
+              "name": "last_day",
+              "what": "Pichhle 24 ghanton me usne kitne payment kiye"
+            },
+            {
+              "name": "account_days",
+              "what": "Account kitne din purana hai"
+            },
+            {
+              "name": "new_phone",
+              "what": "1 agar app haal hi me doosre phone par lagaya gaya"
+            },
+            {
+              "name": "fraud",
+              "what": "1 agar baad me bank ko pata chala ki ye fraud tha, nahi to 0"
+            }
+          ]
+        },
+        {
+          "file": "new.csv",
+          "note": "Isi lab ke liye banaya gaya. payments.csv ke baad ke aath din ke payments. Inme fraud kaun se hain, ye abhi pata nahi.",
+          "columns": [
+            {
+              "name": "day",
+              "what": "Din, 1 pehla hai"
+            },
+            {
+              "name": "hour",
+              "what": "Din ka ghanta, 0 se 23"
+            },
+            {
+              "name": "amount",
+              "what": "Kitne rupaye"
+            },
+            {
+              "name": "new_payee",
+              "what": "1 agar is insaan ne is payee ko pehle kabhi paisa nahi bheja"
+            },
+            {
+              "name": "gap_min",
+              "what": "Usi insaan ke pichhle payment ko kitne minute hue"
+            },
+            {
+              "name": "last_day",
+              "what": "Pichhle 24 ghanton me usne kitne payment kiye"
+            },
+            {
+              "name": "account_days",
+              "what": "Account kitne din purana hai"
+            },
+            {
+              "name": "new_phone",
+              "what": "1 agar app haal hi me doosre phone par lagaya gaya"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "rare",
+          "title": "Kitno me se ek?",
+          "line": "Hum pehle ke dinon se seekhte hain, yaani train, aur aakhri dus dinon par jaanchte hain, yaani test, jo model ne nahi dekhe."
+        },
+        {
+          "id": "alarm",
+          "title": "Pehle chance, phir alarm",
+          "line": "Model har payment ko fraud ka chance deta hai. Hum ek cut-off chunte hain: chance us par ya usse upar ho to alarm bajta hai."
+        },
+        {
+          "id": "cut",
+          "title": "Kahan kaatein",
+          "line": "Neecha cut-off baar baar bajta hai, ooncha kabhi kabhi. Dono ki keemat hai, aur dono keemat ek jaisi nahi."
+        },
+        {
+          "id": "team",
+          "title": "Din me chaalees jaanch",
+          "line": "Logon ke paas ghante gine hue hain. Tab kram maayne rakhta hai: list me sabse upar kaun se payment hain?"
+        }
+      ],
+      "activities": [
+        {
+          "id": "per-fraud",
+          "title": "Kitna kam hota hai?",
+          "ask": "Poori `payments` dekhein. Kitne payments me se ek fraud hai? Agar 100 me 5 hote, to jawab 20 hota.",
+          "nudge": "Do number kaafi hain: kul kitne payment hain, aur unme se kitnon ke `fraud` me 1 hai. Kisko kisse bhaag dena hai?",
+          "hints": [
+            "0 aur 1 wale column ka sum un rows ki ginti hai jinme 1 hai.",
+            "`len(payments)` rows ki ginti hai.",
+            "Rows ko frauds se bhaag dein. Number 20 se kaafi upar aana chahiye."
+          ],
+          "explain": "29,985 payments me 212 fraud hain, yaani kareeb 141 me ek. Ye bahut kam hai: jo ek ek karke payment dekhe use har fraud ke saath kareeb 140 imaandaar payment dikhte hain. Is lab me jo bhi mushkil hai wo isi number se aata hai."
+        },
+        {
+          "id": "never",
+          "title": "Hamesha na bolo",
+          "ask": "Sabse aalsi rule lein: wo har payment ko \"fraud nahi\" kehta hai. Accuracy matlab kitne hisse ke jawab sahi hain. `test` par is rule ki accuracy kitni hai? Use `never` me rakhein, 0 aur 1 ke beech, bina round kiye.",
+          "hints": [
+            "Jahan fraud nahi tha wahan rule sahi hai.",
+            "Column ko 0 se compare karein: jahan rule sahi hai wahan True milega.",
+            "True aur False wale column ka mean True ka hissa hota hai."
+          ],
+          "explain": "Rule 99.35 percent payments par sahi hai. Use na model chahiye na data, aur wo kabhi kisi ko nahi pakadta. Jahan ek jawab bahut kam aata ho, wahan hamesha doosre jawab ki accuracy se shuru karein. Model ko uske saamne kaam ka hona padta hai."
+        },
+        {
+          "id": "no-help",
+          "title": "Garv se bhari report",
+          "ask": "Ek colleague ne yahi rule app me lagaya hai aur likhta hai: \"Hamari fraud check lagbhag har baar sahi hoti hai.\" Vaakya sach hai. Phir bhi wo owner ke kaam ka kyun nahi?",
+          "options": [
+            "Accuracy test par nahi, train par naapni chahiye",
+            "Itne saare payments me accuracy jaldi hi apne aap gir jaayegi",
+            "Wo batata hai ki fraud kitna kam hai, ye nahi ki kitna pakda gaya",
+            "Aisa likhne ke liye use 99.9 percent se zyada hona chahiye"
+          ],
+          "nudge": "Owner ko fraud check se kya chahiye? Kya rule usme se kuch bhi karta hai?",
+          "hints": [
+            "Rule se poochhein: kitne fraud pakde?",
+            "Maan lein ki fraud aadhe hote. Tab isi rule ki accuracy ka kya hota?",
+            "Accuracy har payment ko barabar ginti hai. Usme lagbhag saare payment kaun se hain?"
+          ],
+          "explain": "Rule test ke 65 frauds me se ek bhi nahi pakadta. Fraud aur kam ho jaaye to uski accuracy badh jaayegi, bina kisi ke kaam kiye. Jo cheez kam hoti hai uske liye do aur sawaal poochhein: kitna pakda, aur alarm kitni baar sahi tha?"
+        },
+        {
+          "id": "chance",
+          "title": "Har payment ka chance",
+          "ask": "`model` ko `signs(train)` par sikhaayein, jawab `train[\"fraud\"]` hain. Phir `test` ki har row ke liye uska fraud ka chance nikaalein, rows ke kram me. `predict_proba` do columns deta hai: sirf fraud wala rakhein. Is 1-D array ka naam `chance` rakhein, bina round kiye.",
+          "hints": [
+            "Do line: pehle `fit`, phir `predict_proba`.",
+            "Table dono baar `signs` se guzarti hai, ek baar train ki aur ek baar test ki.",
+            "`predict_proba` do columns deta hai: 0 ka chance aur 1 ka chance. Aapko doosra chahiye, `[:, 1]`."
+          ],
+          "explain": "Average chance 0.007 hai, aur jahan 141 me se ek payment fraud ho wahan yahi ummeed hai. Zyada tar rows usse bahut neeche hain, aur kuch 0.5 se upar. Model khud koi alarm nahi bajata. Kahan bajana hai ye hamara faisla hai, aur wo aage aata hai."
+        },
+        {
+          "id": "counts",
+          "title": "Chaar tarah ke payment",
+          "ask": "Jahan `chance` 0.1 ya zyada ho wahan alarm bajaayein. `test` ke payments ginein aur `counts` naam ke dict me rakhein, chaar keys ke saath: `caught` (alarm, aur fraud hai), `missed` (fraud hai, par alarm nahi), `false_alarm` (alarm, par payment imaandaar hai) aur `let_through` (imaandaar, aur alarm nahi).",
+          "hints": [
+            "True aur False ke do columns banayein: alarm hai ya nahi, aur fraud hai ya nahi.",
+            "`&` matlab aur, `~` True ko False banata hai. `(alarm & is_fraud).sum()` chaar me se ek ginti hai.",
+            "Chaaron milkar `len(test)` hone chahiye. Na hon to koi ek shart galat hai."
+          ],
+          "explain": "42 fraud pakde gaye, 23 chhoot gaye, 77 imaandaar payments par alarm baja, aur 9,830 aaram se nikal gaye. In chaaron ko saath me confusion matrix kehte hain. Aakhri number bahut bada hai aur baaki teen ko chhupa deta hai, isiliye accuracy itni achhi lagi thi."
+        },
+        {
+          "id": "two-shares",
+          "title": "Precision aur recall",
+          "ask": "Precision: saare alarms me se kitna hissa fraud tha? Recall: saare frauds me se kitne hisse par alarm baja? Dono apne `counts` se nikaalein aur `shares` naam ki list me rakhein, pehle precision, bina round kiye.",
+          "hints": [
+            "Dono me upar wahi number hai: wo fraud jinpar alarm baja.",
+            "Kul kitne alarm baje? Pakde hue aur jhoothe, dono milakar.",
+            "Kul kitne fraud the? Pakde hue aur chhoote hue, dono milakar."
+          ],
+          "explain": "Precision 0.35 hai: teen alarm me se ek fraud hai. Recall 0.65 hai: teen me se kareeb do fraud mil jaate hain. Precision team ko mehsoos hoti hai, jo call karti hai. Recall chor ko mehsoos hota hai. Hamesha dono batayein, kyunki akela koi bhi ek achha dikhaya ja sakta hai."
+        },
+        {
+          "id": "table",
+          "title": "Paanch cut-off",
+          "ask": "Yahi paanch cut-off ke liye karein: 0.5, 0.2, 0.1, 0.05 aur 0.02. `table` naam ka DataFrame banayein, har ek ki ek row, isi kram me, aur columns `cut`, `alarms` (kitne alarm baje), `precision` aur `recall`. Round na karein.",
+          "hints": [
+            "Pehle ek cut-off ke liye chalaayein. Phir uske chaaron taraf loop lagaayein.",
+            "Loop me har cut-off ke liye ek chhota dict bharein aur use list me jodein. `pd.DataFrame(list_of_dicts)` table bana deta hai.",
+            "`alarm = chance >= cut` aur `caught = (alarm & is_fraud).sum()`. `caught` ko alarms se bhaag dein, aur frauds se."
+          ],
+          "explain": "0.5 se 0.02 tak aate aate alarm 20 se 513 ho jaate hain. Recall 0.18 se 0.82 tak chadhta hai, aur precision 0.60 se 0.10 tak girti hai. Ek hi model se dono ek saath nahi milte. Cut-off hilaane se aap sirf ye chunte hain ki kaun si galti zyada karni hai."
+        },
+        {
+          "id": "best-cut",
+          "title": "Sabse sasta cut-off",
+          "ask": "Chhoote hue fraud ki keemat `MISSED` rupaye hai, jhoothe alarm ki `FALSE_ALARM`, aur baaki kisi cheez ki kuch nahi. `cuts` ke har cut-off ke liye nikaalein ki `test` me galtiyon ki kul keemat kitni hai. Jiski keemat sabse kam ho wo cut-off `best_cut` me rakhein. Do barabar hon to chhota wala lein.",
+          "hints": [
+            "Ek cut-off ki keemat do ginti hai, har ek apni keemat se guna.",
+            "Chhoote hue aur jhoothe alarm waise hi ginein jaise `counts` me. Ye `cuts` par loop me karein aur keemat ek list me rakhein.",
+            "`np.argmin(costs)` batata hai ki sabse kam keemat kis jagah par hai. `cuts` me wahi jagah aapka jawab hai, aur barabar walon me wo pehla leta hai."
+          ],
+          "explain": "Sabse achha cut-off 0.03 hai. Tab galtiyon ki keemat 55,250 rupaye hai, jabki bina kisi check ke 195,000 hoti. Ye 0.5 se bahut neeche hai, kyunki ek chhoota fraud 60 jhoothe alarm jitna mehnga hai. Sahi cut-off keemat se aata hai, model se nahi."
+        },
+        {
+          "id": "dearer",
+          "title": "Call mehngi ho gayi",
+          "ask": "Jhoothe alarm ke baad imaandaar customers jaane lagte hain, aur owner ab har ek ke 500 rupaye ginta hai, 50 nahi. Model wahi hai. Sabse achha cut-off kis taraf jaayega?",
+          "options": [
+            "Upar jaayega (higher): ab alarm ko apni keemat ke layak hone ke liye zyada pakka hona hoga",
+            "Neeche jaayega (lower): calls ka kharcha nikaalne ke liye zyada fraud pakadne honge",
+            "Wahin rahega: model nahi badla, isliye uska sabse achha cut-off bhi nahi badla",
+            "0.5 par jaayega, kyunki cut-off beech me hona chahiye"
+          ],
+          "nudge": "Do me se kaun si galti ab zyada buri hai? Use kam karne ke liye cut-off kis taraf le jaayenge?",
+          "hints": [
+            "Chhoote hue fraud ki keemat wahi hai. Sirf jhoothe alarm mehnge hue hain.",
+            "Kam alarm matlab kam jhoothe alarm. Ooncha cut-off kam bajta hai ya neecha?",
+            "`FALSE_ALARM = 500` ke saath apna loop phir chalaayein aur dono ko dekhein."
+          ],
+          "explain": "Wo 0.03 se 0.12 par jaata hai. Kam alarm bajte hain, zyada fraud nikal jaata hai, aur in keematon par yahi sahi hai. Model chance deta hai, keemat log tay karte hain. Keemat badle to naya model nahi chahiye, sirf naya cut-off."
+        },
+        {
+          "id": "forty",
+          "title": "Chaalees jaanch me kya milta hai",
+          "ask": "Team din me 40 payment jaanch sakti hai. `test` ke har din wo sabse zyada `chance` wale 40 leti hai. `forty` table banayein, in dinon me se har ek ki ek row. Columns hain `day`, `fraud` (us din kitne fraud the), `found` (unme se kitne un 40 me hain) aur `lowest` (un 40 me sabse kam chance). Round na karein.",
+          "hints": [
+            "Pehle chance ko uske payment ke paas rakhein: `test.assign(chance=chance)`.",
+            "Chance se sort karein, sabse zyada pehle. Phir `groupby(\"day\").head(40)` har din ki pehli 40 rows rakhta hai.",
+            "Har din ke liye `fraud` ka sum do baar lein: ek baar din ke saare payments par, ek baar jaanche hue par. Sabse kam chance, jaanche hue payments ka `min` hai."
+          ],
+          "explain": "Dus din me team 400 jaanch karti hai aur 65 me se 52 fraud dhoondh leti hai. Wo 100 me se 4 payment dekhti hai aur 80 percent fraud pakad leti hai. Phir bhi 100 me se sirf 13 jaanch me fraud milta hai. Is hisse ko precision at 40 kehte hain: team ko ye pehle hi bata dein. Har din sabse kam chance 0.020 aur 0.032 ke beech hai, yaani sabse saste cut-off ke paas."
+        },
+        {
+          "id": "guess",
+          "title": "Agle aath din",
+          "ask": "`new` ki har row ke liye, usi kram me, fraud ka chance dein aur unhe `guess` me rakhein. Pehle wala model har nishaani ko alag alag jodta hai, aur yahan wo kaafi nahi. Aisa model lein jo saath aane wali nishaaniyan dekh sake, jaise forest. Kareeb 100 tree samay me ho jaate hain. Aap poori `payments` se seekh sakte hain. Score average precision hai: sabse zyada chance se list me neeche jaayein, har fraud par precision note karein, aur uska mean lein. Random kram wali list ko 0.01 se bhi kam milta hai.",
+          "hints": [
+            "Kuch fraud saath saath dekhein: `payments[payments[\"fraud\"] == 1].head(20)`. Akeli ek nishaani aam hai. Kaun si nishaaniyan saath aati hain?",
+            "Tree ek ke baad ek sawaal poochh sakte hain: naya phone, phir naya payee, phir badi rakam. `sklearn.ensemble` se `HistGradientBoostingClassifier` ya random forest aazmaayein.",
+            "Fraud kam hain, isliye tree chhote aur kadam chhote rakhein: kam leaves (`max_leaf_nodes`), chhota `learning_rate`, tay `random_state`. Bhejne se pehle `test` par `average_precision_score` se naapein."
+          ],
+          "explain": "Hamare chhote trees ko 0.696 milta hai, pehle wale model ko 0.420. Hamare pehle 50 payments me 40 fraud hain, uske me 24. Akela naya phone 100 me 7 baar fraud hai, 1,500 rupaye se badi rakam 4 baar, naya payee 2 baar. Teeno saath: 100 me 71 baar. Weights ka jod har nishaani ko akele dekhta hai, trees unhe saath me dekhte hain."
+        }
+      ]
+    }
+  }
+}

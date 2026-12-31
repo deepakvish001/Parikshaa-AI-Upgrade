@@ -1,0 +1,752 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-shopper-groups",
+  "version": 1,
+  "title": "Kinds of shoppers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "k-means",
+      "clustering",
+      "feature-scaling",
+      "silhouette",
+      "unsupervised-learning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "ml",
+  "track": "ml-groups",
+  "skill": "k-means, step by step",
+  "minutes": 45,
+  "summary": "1,800 customers of a grocery app, and nobody has told us what kinds there are. Build k-means by hand, find the groups, and decide how far to trust them.",
+  "learn": [
+    "Put columns on one scale, so that a distance is fair",
+    "Write k-means yourself: nearest centre, new centre, again",
+    "Choose the number of groups, and say how sure you are"
+  ],
+  "data": [
+    {
+      "file": "shoppers.csv",
+      "rows": 1800,
+      "columns": [
+        {
+          "name": "shopper",
+          "what": "The shopper's number"
+        },
+        {
+          "name": "orders",
+          "what": "Orders in the last 90 days"
+        },
+        {
+          "name": "bill",
+          "what": "Average bill, in rupees"
+        },
+        {
+          "name": "weekend",
+          "what": "Share of the orders made on a weekend, 0 to 1"
+        },
+        {
+          "name": "items",
+          "what": "Average number of items in a basket"
+        },
+        {
+          "name": "last",
+          "what": "Days since the last order"
+        },
+        {
+          "name": "offer",
+          "what": "Share of the items bought on offer, 0 to 1"
+        }
+      ],
+      "note": "Made for this lab. The app and its customers are not real.",
+      "content": {
+        "$file": "shoppers.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "scale",
+      "title": "One scale for all",
+      "line": "Alike means near: a small distance between six numbers. Rows 8 and 19 have both been away for 89 days. Yet the plain distance puts row 8 nearer to row 9, who came two days ago: their bills are alike.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\nshoppers = pd.read_csv(\"shoppers.csv\")\nshoppers.head()",
+          "first": true
+        },
+        {
+          "id": "three",
+          "source": "columns = [\"orders\", \"bill\", \"weekend\", \"items\", \"last\", \"offer\"]\nthree = shoppers.loc[[8, 9, 19], columns]\nthree",
+          "first": true
+        },
+        {
+          "id": "far",
+          "source": "((three - three.loc[8]) ** 2).sum(axis=1) ** 0.5     # how far each of the three is from row 8",
+          "first": true
+        },
+        {
+          "activity": "scaled"
+        }
+      ]
+    },
+    {
+      "id": "hand",
+      "title": "One round by hand",
+      "line": "k-means makes k groups. It starts from k centres, here three shoppers of ours, and repeats two steps: each shopper goes to the nearest centre, then each centre moves to the middle of its shoppers.",
+      "cells": [
+        {
+          "id": "starts",
+          "source": "points = scaled.to_numpy()            # one row for each shopper, six numbers in it\nstarts = points[[13, 14, 15]]         # three shoppers, taken as the first centres\nstarts.round(2)"
+        },
+        {
+          "activity": "near"
+        },
+        {
+          "activity": "centres"
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "title": "Until nothing changes",
+      "line": "After the centres move, some shoppers are nearer to another one. So the two steps are done again, until a round changes nobody.",
+      "cells": [
+        {
+          "activity": "final"
+        },
+        {
+          "activity": "tight"
+        },
+        {
+          "id": "chart",
+          "source": "shoppers.assign(group=final).plot(kind=\"scatter\", x=\"orders\", y=\"offer\", c=\"group\", colormap=\"viridis\", s=8, alpha=0.6, title=\"Three groups, seen from two of the six columns\")"
+        }
+      ]
+    },
+    {
+      "id": "many",
+      "title": "How many groups?",
+      "line": "Three was only our first try. scikit-learn has the same loop ready, as KMeans. It starts from several places and keeps the tightest result.",
+      "cells": [
+        {
+          "activity": "curve"
+        },
+        {
+          "id": "curve-chart",
+          "source": "curve.plot(marker=\"o\", xlabel=\"number of groups k\", title=\"How loose the groups are\")"
+        },
+        {
+          "activity": "bend"
+        },
+        {
+          "activity": "sil"
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "title": "Who are they?",
+      "line": "A group number tells the owner nothing. Go back to orders and rupees, give the groups names, and then ask how real they are.",
+      "cells": [
+        {
+          "activity": "profile"
+        },
+        {
+          "id": "mixed",
+          "source": "rng = np.random.default_rng(5)\nmixed = scaled.apply(lambda c: rng.permutation(c))      # every column shuffled by itself\nfor name, table in [(\"our shoppers\", scaled), (\"shuffled\", mixed)]:\n    label = KMeans(n_clusters=len(profile), n_init=10, random_state=0).fit_predict(table)\n    print(name, \"| sizes\", np.bincount(label), \"| silhouette\", round(silhouette_score(table, label), 2))"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "scaled",
+      "kind": "variable",
+      "part": "scale",
+      "title": "The same scale",
+      "ask": "Make a DataFrame `scaled` with the six columns of the list `columns`, in that order, and one row for each shopper. From each value take away the mean of its column, then divide by the standard deviation of its column. Do not round.",
+      "name": "scaled",
+      "starter": "",
+      "solution": "table = shoppers[columns]\nscaled = (table - table.mean()) / table.std()",
+      "wrong": [
+        {
+          "id": "only-the-mean",
+          "why": "Every column is now around 0, but the bill is still hundreds wide and the shares less than 1",
+          "source": "scaled = shoppers[columns] - shoppers[columns].mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "one-mean-for-all",
+          "why": "One mean and one deviation for the whole table: the bill is still far larger than all other columns",
+          "source": "table = shoppers[columns]\nscaled = (table - table.to_numpy().mean()) / table.to_numpy().std()",
+          "caught": "shown"
+        },
+        {
+          "id": "shopper-number-too",
+          "why": "The shopper's number is scaled and kept as well, as if a number on a card were a habit",
+          "source": "table = shoppers\nscaled = (table - table.mean()) / table.std()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Afterwards each column should have a mean of 0 and a standard deviation of 1.",
+        "`table.mean()` gives one number for each column, and pandas takes each from its own column.",
+        "It is one line: the table minus its mean, in brackets, divided by its `std()`. If you use StandardScaler, make a DataFrame again of what it gives."
+      ],
+      "explain": "Now 1 means one usual step away from the average, in every column. Before, row 8 was 104 from row 9 and 250 from row 19. Now it is 4.92 from 9 and 1.63 from 19: the two who stayed away are near each other. Do this before any method that works with distances.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "near",
+      "kind": "variable",
+      "part": "hand",
+      "title": "Which centre is nearest?",
+      "ask": "Find the distance from each shopper in `points` to each of the three rows of `starts`: square the six differences, add them, take the root. Then make a 1-D NumPy array `near` with the number of the nearest one for each shopper: 0, 1 or 2, the row in `starts`.",
+      "name": "near",
+      "starter": "",
+      "solution": "far = np.column_stack([np.sqrt(((points - s) ** 2).sum(axis=1)) for s in starts])\nnear = far.argmin(axis=1)",
+      "wrong": [
+        {
+          "id": "farthest",
+          "why": "argmax finds the centre that is farthest away",
+          "source": "far = np.column_stack([np.sqrt(((points - s) ** 2).sum(axis=1)) for s in starts])\nnear = far.argmax(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "not-scaled",
+          "why": "The distances are taken in the table as it came, so the bill decides alone",
+          "source": "raw = shoppers[columns].to_numpy()\nfar = np.column_stack([np.sqrt(((raw - s) ** 2).sum(axis=1)) for s in raw[[13, 14, 15]]])\nnear = far.argmin(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-square",
+          "why": "Without the square, a difference of -2 and one of 2 cancel out, as if there were no distance",
+          "source": "far = np.column_stack([(points - s).sum(axis=1) for s in starts])\nnear = far.argmin(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-two-three",
+          "why": "The groups are counted from 1. The rows of an array are counted from 0",
+          "source": "far = np.column_stack([np.sqrt(((points - s) ** 2).sum(axis=1)) for s in starts])\nnear = far.argmin(axis=1) + 1",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Begin with one centre: `points - starts[0]` gives six differences for each shopper.",
+        "Square them, `.sum(axis=1)`, then `np.sqrt`. Do it for each of the three and put the results side by side with `np.column_stack`.",
+        "You have three distances in each row. `argmin(axis=1)` gives the place of the smallest one."
+      ],
+      "explain": "289, 810 and 701 shoppers go to the three. The root does not change who is nearest, so many programs leave it out. In the table as it came, 841 shoppers would have gone to another centre: the scale decides who is alike."
+    },
+    {
+      "id": "centres",
+      "kind": "variable",
+      "part": "hand",
+      "title": "Move the centres",
+      "ask": "Now move each centre: it becomes the average of the shoppers that `near` gave to it, column by column, taken from `points`. Name the 2-D NumPy array `centres`: row 0 for group 0, then 1, then 2, and the six columns as in `points`. Do not round.",
+      "name": "centres",
+      "starter": "",
+      "solution": "centres = np.array([points[near == j].mean(axis=0) for j in range(3)])",
+      "wrong": [
+        {
+          "id": "the-median",
+          "why": "The median is another middle. k-means takes the mean, which is where its name comes from",
+          "source": "centres = np.array([np.median(points[near == j], axis=0) for j in range(3)])",
+          "caught": "shown"
+        },
+        {
+          "id": "half-way",
+          "why": "The centre goes only half of the way from its old place. It should stand in the middle of its shoppers",
+          "source": "centres = (starts + np.array([points[near == j].mean(axis=0) for j in range(3)])) / 2",
+          "caught": "shown"
+        },
+        {
+          "id": "divided-by-all",
+          "why": "The sum of a group is divided by all shoppers, not by those of the group",
+          "source": "centres = np.array([points[near == j].sum(axis=0) / len(points) for j in range(3)])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "For one group: keep the rows of `points` where `near` is 0. Then you need six averages.",
+        "`points[near == 0]` keeps the rows. `.mean(axis=0)` goes down the columns.",
+        "Do that for 0, 1 and 2 in a list, and make an array of the list with `np.array`."
+      ],
+      "explain": "A centre is now nobody in the table: it is an average shopper. Group 2 has 0.89 in `orders` and -0.72 in `offer`: they order more than most and wait less for offers. A mean is the point with the smallest sum of squared distances to its group, so this step can only make the groups tighter.",
+      "tolerance": 0.001
+    },
+    {
+      "id": "final",
+      "kind": "variable",
+      "part": "loop",
+      "title": "Again and again",
+      "ask": "Fill in the loop of `k_means`: the nearest centre for each shopper, stop when no shopper has changed, else move the centres. Keep the last line, which starts from `starts` and makes `final`: the group of each shopper, 0, 1 or 2, when nothing changes any more.",
+      "name": "final",
+      "starter": "def k_means(points, centres):\n    near = None\n    for turn in range(1000):      # far more than it needs: leave the loop with break\n        # 1. new: the nearest centre of each shopper\n        # 2. if new is the same as near for all of them: break\n        # 3. near = new, and move each centre to the average of its shoppers\n        ...\n    return near, centres\n\nfinal, middles = k_means(points, starts)",
+      "solution": "def k_means(points, centres):\n    near = None\n    for turn in range(1000):\n        far = np.column_stack([((points - c) ** 2).sum(axis=1) for c in centres])\n        new = far.argmin(axis=1)\n        if near is not None and (new == near).all():\n            break\n        near = new\n        centres = np.array([points[near == j].mean(axis=0) for j in range(len(centres))])\n    return near, centres\n\nfinal, middles = k_means(points, starts)",
+      "wrong": [
+        {
+          "id": "one-round-only",
+          "why": "It stops after the first round, before the centres have found their places",
+          "source": "def k_means(points, centres):\n    near = None\n    for turn in range(1):\n        far = np.column_stack([((points - c) ** 2).sum(axis=1) for c in centres])\n        new = far.argmin(axis=1)\n        if near is not None and (new == near).all():\n            break\n        near = new\n        centres = np.array([points[near == j].mean(axis=0) for j in range(len(centres))])\n    return near, centres\n\nfinal, middles = k_means(points, starts)",
+          "caught": "shown"
+        },
+        {
+          "id": "ten-are-enough",
+          "why": "Ten rounds are enough for this table. Another one may need twenty: stop when nobody changes, not after a number",
+          "source": "def k_means(points, centres):\n    near = None\n    for turn in range(10):\n        far = np.column_stack([((points - c) ** 2).sum(axis=1) for c in centres])\n        new = far.argmin(axis=1)\n        if near is not None and (new == near).all():\n            break\n        near = new\n        centres = np.array([points[near == j].mean(axis=0) for j in range(len(centres))])\n    return near, centres\n\nfinal, middles = k_means(points, starts)",
+          "caught": "other"
+        },
+        {
+          "id": "centres-not-groups",
+          "why": "The function gives back two things. This is the second one, the centres, and not the group of each shopper",
+          "source": "def k_means(points, centres):\n    near = None\n    for turn in range(1000):\n        far = np.column_stack([((points - c) ** 2).sum(axis=1) for c in centres])\n        new = far.argmin(axis=1)\n        if near is not None and (new == near).all():\n            break\n        near = new\n        centres = np.array([points[near == j].mean(axis=0) for j in range(len(centres))])\n    return near, centres\n\nmiddles, final = k_means(points, starts)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You have written both steps already. Inside the function, use `centres` in place of `starts`.",
+        "`(new == near).all()` is True when nobody changed. In the first round `near` is still None, so ask that first: `near is not None and ...`.",
+        "The order in the loop: find `new`, compare it and maybe `break`, set `near = new`, then make the new `centres` from `near`."
+      ],
+      "explain": "Seven rounds, and the seventh changes nobody: 824, 392 and 584 shoppers. k-means always comes to an end like this. But from other first shoppers it can end in other groups, and some of those are worse. That is why the ready-made one tries several starts."
+    },
+    {
+      "id": "tight",
+      "kind": "number",
+      "part": "loop",
+      "title": "How tight are they?",
+      "ask": "Good groups are tight. Measure it: for each shopper take the squared distance, in `points`, to the average of their own group in `final`, and add up all 1,800. What is the sum? A whole number is enough.",
+      "answer": 4463,
+      "tolerance": 5,
+      "solution": "((points - middles[final]) ** 2).sum()",
+      "nudge": "Take squared distances, without the root, and each shopper only to the centre of their own group.",
+      "hints": [
+        "The function gave back the centres too, in `middles`.",
+        "`middles[final]` puts the right centre beside every shopper: one row for each of them.",
+        "Then the differences, squared, and one `.sum()` over everything."
+      ],
+      "explain": "The sum is about 4,463. In the first round, with three shoppers as centres, it was about 11,212. This is the number that k-means makes smaller with every round. It is called the within-group sum of squares, and scikit-learn calls it `inertia_`."
+    },
+    {
+      "id": "curve",
+      "kind": "variable",
+      "part": "many",
+      "title": "From two to seven",
+      "ask": "Fit `KMeans` with `n_init=10` and `random_state=0` on `scaled`, for 2, 3, 4, 5, 6 and 7 groups. The `inertia_` of a fit is the sum you found in the last activity. Put it for each into a Series `curve`, with the number of groups as its labels. Do not round.",
+      "name": "curve",
+      "starter": "from sklearn.cluster import KMeans\n\n",
+      "solution": "from sklearn.cluster import KMeans\n\ncurve = pd.Series({k: KMeans(n_clusters=k, n_init=10, random_state=0).fit(scaled).inertia_ for k in range(2, 8)})",
+      "wrong": [
+        {
+          "id": "stops-at-six",
+          "why": "range(2, 7) ends at 6: the last number of a range is not in it",
+          "source": "from sklearn.cluster import KMeans\n\ncurve = pd.Series({k: KMeans(n_clusters=k, n_init=10, random_state=0).fit(scaled).inertia_ for k in range(2, 7)})",
+          "caught": "shown"
+        },
+        {
+          "id": "in-rupees",
+          "why": "Fitted on the columns as they came: these are squared rupees, and the bill makes the groups alone",
+          "source": "from sklearn.cluster import KMeans\n\ncurve = pd.Series({k: KMeans(n_clusters=k, n_init=10, random_state=0).fit(shoppers[columns]).inertia_ for k in range(2, 8)})",
+          "caught": "shown"
+        },
+        {
+          "id": "number-of-rounds",
+          "why": "n_iter_ is the number of rounds it took, not how tight the groups are",
+          "source": "from sklearn.cluster import KMeans\n\ncurve = pd.Series({k: KMeans(n_clusters=k, n_init=10, random_state=0).fit(scaled).n_iter_ for k in range(2, 8)})",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "For one number of groups: `KMeans(n_clusters=3, n_init=10, random_state=0).fit(scaled)`. What does its `inertia_` say?",
+        "A loop over `range(2, 8)` that fills a dict: the number of groups is the key.",
+        "`pd.Series(...)` of that dict has the keys as its labels."
+      ],
+      "explain": "At 3 it is 4,463, the same as your own loop: it is the same method. It goes from 6,750 at 2 groups to 2,187 at 7. More groups are always tighter, and with one group for each shopper it would be 0. So the smallest number cannot tell you how many to take.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 5
+    },
+    {
+      "id": "bend",
+      "kind": "choice",
+      "part": "many",
+      "title": "Where does it bend?",
+      "ask": "Run the chart of `curve`. Up to some number of groups each new one helps a lot, and after it each new one helps only a little. The curve bends there, like an elbow. Where?",
+      "options": [
+        "At 3 groups",
+        "At 4 groups",
+        "At 5 groups",
+        "At 6 groups"
+      ],
+      "correct": 1,
+      "gives": 4,
+      "solution": "# how much the fall slows down at each number of groups\ndrop = -curve.diff()\n(drop - drop.shift(-1)).idxmax()",
+      "nudge": "Compare the step that leads to a number with the step after it. Where is the first one large and the next one small?",
+      "hints": [
+        "Look at the falls between neighbours: `curve.diff()`.",
+        "Find the last large fall. All those after it are nearly alike.",
+        "The elbow is the point at which that last large fall ends."
+      ],
+      "explain": "The fourth group takes 1,521 off the sum, the fifth only 277, the sixth 264. So the fourth group found something real, and the later ones only cut existing groups into pieces. The curve is not always this clear, so it is good to have a second opinion."
+    },
+    {
+      "id": "sil",
+      "kind": "variable",
+      "part": "many",
+      "title": "A second opinion",
+      "ask": "The silhouette asks each shopper: is your own group nearer than the next one? 1 is a clear yes, 0 means on the border. Fit `KMeans` on `scaled` for 3, 4, 5 and 6 groups, with `n_init=10` and `random_state=0`. Take the `silhouette_score` of each, also on `scaled`. Put the four numbers into a Series `sil`, with the number of groups as its labels. Do not round.",
+      "name": "sil",
+      "starter": "from sklearn.metrics import silhouette_score\n\n",
+      "solution": "from sklearn.metrics import silhouette_score\n\nsil = pd.Series({k: silhouette_score(scaled, KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(scaled)) for k in [3, 4, 5, 6]})",
+      "wrong": [
+        {
+          "id": "measured-in-rupees",
+          "why": "The groups were made in scaled, but the score is taken on the raw columns, where only the bill counts",
+          "source": "from sklearn.metrics import silhouette_score\n\nsil = pd.Series({k: silhouette_score(shoppers[columns], KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(scaled)) for k in [3, 4, 5, 6]})",
+          "caught": "shown"
+        },
+        {
+          "id": "the-inertia-again",
+          "why": "This is how tight the groups are. It says nothing of the next group",
+          "source": "sil = curve.loc[[3, 4, 5, 6]]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-largest-only",
+          "why": "One number, the best of the four. All four were asked for",
+          "source": "from sklearn.metrics import silhouette_score\n\nsil = pd.Series({k: silhouette_score(scaled, KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(scaled)) for k in [3, 4, 5, 6]})\nsil = sil.max()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "It is the same loop as before, over 3, 4, 5 and 6. This time you need the group of each shopper, not `inertia_`.",
+        "`fit_predict(scaled)` fits and gives the groups at once.",
+        "`silhouette_score` wants two things: the table in which distances are measured, and the groups."
+      ],
+      "explain": "Four groups win with 0.46, against 0.40 for three and 0.41 for five. Both tests now say four. The sum of squares looks better with every new group. The silhouette does not: a group cut into two pieces has its own other half next door, and the score falls.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.001
+    },
+    {
+      "id": "profile",
+      "kind": "variable",
+      "part": "who",
+      "title": "Back to rupees",
+      "ask": "Fit `KMeans` on `scaled` once more with `n_init=10` and `random_state=0`, with the number of groups that has the highest value in `sil`. Then describe the groups from `shoppers`, in the real units, in a table `profile` with one row for each group. The group's own number may be the row label, but not a column. The columns are `shoppers`, how many are in the group, and then the averages of `orders`, `bill`, `weekend`, `items`, `last` and `offer`. Put the largest group first, and do not round.",
+      "name": "profile",
+      "starter": "",
+      "solution": "group = KMeans(n_clusters=sil.idxmax(), n_init=10, random_state=0).fit_predict(scaled)\nprofile = shoppers.groupby(group).agg(shoppers=(\"orders\", \"size\"), orders=(\"orders\", \"mean\"), bill=(\"bill\", \"mean\"), weekend=(\"weekend\", \"mean\"), items=(\"items\", \"mean\"), last=(\"last\", \"mean\"), offer=(\"offer\", \"mean\"))\nprofile = profile.sort_values(\"shoppers\", ascending=False).reset_index(drop=True)",
+      "wrong": [
+        {
+          "id": "four-by-hand",
+          "why": "The number 4 is written by hand. In another city the silhouette may choose another one",
+          "source": "group = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(scaled)\nprofile = shoppers.groupby(group).agg(shoppers=(\"orders\", \"size\"), orders=(\"orders\", \"mean\"), bill=(\"bill\", \"mean\"), weekend=(\"weekend\", \"mean\"), items=(\"items\", \"mean\"), last=(\"last\", \"mean\"), offer=(\"offer\", \"mean\"))\nprofile = profile.sort_values(\"shoppers\", ascending=False).reset_index(drop=True)",
+          "caught": "other"
+        },
+        {
+          "id": "still-scaled",
+          "why": "The averages are of the scaled columns, so nobody can read them as orders and rupees",
+          "source": "group = KMeans(n_clusters=sil.idxmax(), n_init=10, random_state=0).fit_predict(scaled)\nprofile = scaled.groupby(group).agg(shoppers=(\"orders\", \"size\"), orders=(\"orders\", \"mean\"), bill=(\"bill\", \"mean\"), weekend=(\"weekend\", \"mean\"), items=(\"items\", \"mean\"), last=(\"last\", \"mean\"), offer=(\"offer\", \"mean\"))\nprofile = profile.sort_values(\"shoppers\", ascending=False).reset_index(drop=True)",
+          "caught": "shown"
+        },
+        {
+          "id": "fitted-on-raw",
+          "why": "The groups are made from the columns as they came: they are only cheap, middle and dear bills",
+          "source": "group = KMeans(n_clusters=sil.idxmax(), n_init=10, random_state=0).fit_predict(shoppers[columns])\nprofile = shoppers.groupby(group).agg(shoppers=(\"orders\", \"size\"), orders=(\"orders\", \"mean\"), bill=(\"bill\", \"mean\"), weekend=(\"weekend\", \"mean\"), items=(\"items\", \"mean\"), last=(\"last\", \"mean\"), offer=(\"offer\", \"mean\"))\nprofile = profile.sort_values(\"shoppers\", ascending=False).reset_index(drop=True)",
+          "caught": "shown"
+        },
+        {
+          "id": "three-from-before",
+          "why": "These are the three groups of the first try, not the ones that sil chose",
+          "source": "group = final\nprofile = shoppers.groupby(group).agg(shoppers=(\"orders\", \"size\"), orders=(\"orders\", \"mean\"), bill=(\"bill\", \"mean\"), weekend=(\"weekend\", \"mean\"), items=(\"items\", \"mean\"), last=(\"last\", \"mean\"), offer=(\"offer\", \"mean\"))\nprofile = profile.sort_values(\"shoppers\", ascending=False).reset_index(drop=True)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`sil.idxmax()` gives the label of the highest value, which is a number of groups.",
+        "`fit_predict` gives one group number for each shopper. `shoppers.groupby(...)` takes such an array as well as a column's name.",
+        "Count the rows of each group and take the mean of the six columns. Sort by the count, largest first, and check the order of the columns."
+      ],
+      "explain": "Now the groups can be read. 585 shoppers order 17 times in 90 days. 508 buy 70 percent of their items on offer. 393 come mostly on weekends, with 26 items and a bill of 1,686 rupees. The last 314 have ordered 2.6 times, and not for 52 days. We found the groups on the scaled columns, and we describe them in the real ones.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "name",
+      "kind": "choice",
+      "part": "who",
+      "title": "Give one a name",
+      "ask": "Look at the last row of `profile`, the smallest group. The owner wants a name for it that says what to do. Which one fits the numbers?",
+      "options": [
+        "New and curious: they came for the first time and will be back soon",
+        "Bargain hunters: they come when there is an offer",
+        "Going away: few orders, and a long time since the last one",
+        "Weekend stockers: one large basket on Saturday or Sunday"
+      ],
+      "correct": 2,
+      "nudge": "Compare each number of this row with the rows above it. Which ones stand out, and which are ordinary?",
+      "hints": [
+        "Read the row column by column. In which columns is it the highest or the lowest of all?",
+        "Its bill and its share of offers are not special. Look at `orders` and `last`.",
+        "The table holds the last 90 days. What does it mean if somebody has ordered about twice, and not lately?"
+      ],
+      "explain": "2.6 orders against 7 to 17 in the other groups, and 52 days since the last one against 5 to 13. New shoppers would have few orders too, but a recent one. A name should come from the numbers and point to a step: here, ask them what went wrong, before they are gone."
+    },
+    {
+      "id": "sure",
+      "kind": "choice",
+      "part": "who",
+      "title": "How sure are you?",
+      "ask": "In the last cell we shuffled each column by itself. The shuffled table has the same values, but no kinds of shoppers in it any more. KMeans still gives as many groups there as we ask for. What may you tell the owner about our own groups?",
+      "options": [
+        "There are exactly this many kinds of shoppers, since the silhouette was highest for this number of groups",
+        "The groups mean nothing, since KMeans also finds as many groups in the shuffled table",
+        "The silhouette is well above 0, so each shopper is in the right group and none lies on a border",
+        "They are clearer than chance would make them, but some shoppers lie between two groups"
+      ],
+      "correct": 3,
+      "nudge": "Compare the two silhouettes. Then ask what they do not tell you.",
+      "hints": [
+        "KMeans cannot say \"there are no groups here\". It gives back as many as you ask for.",
+        "So its answer alone proves nothing. What is different between our table and the shuffled one?",
+        "Look for the sentence that says what was seen, and also where it ends."
+      ],
+      "explain": "Our table has a silhouette of 0.46, the shuffled one 0.20, although nothing is there to be found. So a number above 0 is no proof, but ours is far better than chance. 0.46 is also far from 1: the groups touch. Other columns could give other groups. Treat them as a useful map of the shoppers, not as a law."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shoppers ki kismein",
+      "skill": "k-means, kadam kadam par",
+      "summary": "Ek grocery app ke 1,800 customers, aur kisi ne nahi bataya ki wo kitni tarah ke hain. k-means haath se banayein, groups dhoondhein, aur tay karein ki un par kitna bharosa karein.",
+      "learn": [
+        "Columns ko ek scale par laana, taaki distance sahi ho",
+        "k-means khud likhna: sabse paas ka centre, naya centre, phir se",
+        "Groups ki ginti chunna, aur batana ki aap kitne pakke hain"
+      ],
+      "data": [
+        {
+          "file": "shoppers.csv",
+          "note": "Isi lab ke liye banaya gaya. App aur uske customers asli nahi hain.",
+          "columns": [
+            {
+              "name": "shopper",
+              "what": "Shopper ka number"
+            },
+            {
+              "name": "orders",
+              "what": "Pichhle 90 din ke orders"
+            },
+            {
+              "name": "bill",
+              "what": "Average bill, rupaye me"
+            },
+            {
+              "name": "weekend",
+              "what": "Weekend par hue orders ka hissa, 0 se 1"
+            },
+            {
+              "name": "items",
+              "what": "Basket me average kitne items"
+            },
+            {
+              "name": "last",
+              "what": "Aakhri order ko kitne din hue"
+            },
+            {
+              "name": "offer",
+              "what": "Offer par kharide items ka hissa, 0 se 1"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "scale",
+          "title": "Sabka ek scale",
+          "line": "Ek jaisa matlab paas: chhah numbers me kam distance. Row 8 aur 19 dono 89 din se nahi aaye. Phir bhi distance row 8 ko row 9 ke paas batata hai, jo do din pehle aaya: unke bill ek jaise hain."
+        },
+        {
+          "id": "hand",
+          "title": "Ek round haath se",
+          "line": "k-means k groups banata hai. Wo k centres se shuru karta hai, yahan hamare teen shoppers, aur do kadam dohrata hai: har shopper sabse paas ke centre par, phir har centre apne shoppers ke beech me."
+        },
+        {
+          "id": "loop",
+          "title": "Jab tak kuch na badle",
+          "line": "Centres ke hilne ke baad kuch shoppers kisi doosre centre ke zyada paas ho jaate hain. Isliye dono kadam phir se hote hain, jab tak kisi round me koi na badle."
+        },
+        {
+          "id": "many",
+          "title": "Kitne groups?",
+          "line": "Teen to bas pehli koshish thi. scikit-learn me yahi loop bana banaya hai, KMeans naam se. Wo kai jagahon se shuru karta hai aur wo groups rakhta hai jinme log sabse paas paas hain."
+        },
+        {
+          "id": "who",
+          "title": "Ye log kaun hain?",
+          "line": "Group ka number maalik ko kuch nahi batata. Orders aur rupaye par wapas jaayein, groups ko naam dein, aur phir poochhein ki wo kitne asli hain."
+        }
+      ],
+      "activities": [
+        {
+          "id": "scaled",
+          "title": "Ek hi scale",
+          "ask": "`scaled` naam ka DataFrame banayein, jisme list `columns` ke chhah columns hon, usi kram me, aur har shopper ki ek row. Har value me se uske column ka mean ghataayein, phir uske column ke standard deviation se bhaag dein. Round na karein.",
+          "hints": [
+            "Iske baad har column ka mean 0 aur standard deviation 1 hona chahiye.",
+            "`table.mean()` har column ka ek number deta hai, aur pandas har ek ko uske apne column se ghataata hai.",
+            "Ek hi line hai: table minus uska mean, bracket me, phir uske `std()` se bhaag. StandardScaler lein to jo wo de, use wapas DataFrame banayein."
+          ],
+          "explain": "Ab har column me 1 ka matlab hai average se ek aam kadam door. Pehle row 8 ka shopper row 9 se 104 door tha aur row 19 se 250. Ab wo 9 se 4.92 aur 19 se 1.63 door hai: jo do nahi aaye, wo ab ek doosre ke paas hain. Distance par chalne wale har tareeke se pehle ye karein."
+        },
+        {
+          "id": "near",
+          "title": "Kaun sa centre sabse paas hai?",
+          "ask": "`points` ke har shopper ka `starts` ki teeno rows se distance nikaalein: chhah fark ka square lein, jodein, root lein. Phir 1-D NumPy array `near` banayein, jisme har shopper ke liye sabse paas wale ka number ho: 0, 1 ya 2, yaani `starts` ki row.",
+          "hints": [
+            "Ek centre se shuru karein: `points - starts[0]` har shopper ke chhah fark deta hai.",
+            "Unka square lein, `.sum(axis=1)`, phir `np.sqrt`. Teeno ke liye karein aur results ko `np.column_stack` se saath saath rakhein.",
+            "Har row me teen distances hain. `argmin(axis=1)` sabse chhote ki jagah deta hai."
+          ],
+          "explain": "Teeno ke paas 289, 810 aur 701 shoppers jaate hain. Root se ye nahi badalta ki sabse paas kaun hai, isliye kai programs use chhod dete hain. Bina scale wali table me 841 shoppers kisi doosre centre ke paas jaate: kaun ek jaisa hai, ye scale tay karta hai."
+        },
+        {
+          "id": "centres",
+          "title": "Centres ko hilayein",
+          "ask": "Ab har centre ko hilayein: wo un shoppers ka average ban jaata hai jo `near` ne use diye, har column ka alag, `points` se. 2-D NumPy array ka naam `centres` rakhein: row 0 group 0 ke liye, phir 1, phir 2, aur chhah columns jaise `points` me hain. Round na karein.",
+          "hints": [
+            "Ek group ke liye: `points` ki wo rows rakhein jahan `near` 0 hai. Phir chhah average chahiye.",
+            "`points[near == 0]` rows rakhta hai. `.mean(axis=0)` columns me neeche ki taraf chalta hai.",
+            "Yahi 0, 1 aur 2 ke liye ek list me karein, aur list ko `np.array` se array banayein."
+          ],
+          "explain": "Ab centre table ka koi asli shopper nahi hai: wo ek average shopper hai. Group 2 ke `orders` 0.89 hain aur `offer` -0.72: wo zyada tar logon se zyada order karte hain aur offer ka intezaar kam. Mean wo point hai jiska apne group se squared distance ka jod sabse kam hota hai, isliye ye kadam groups ko sirf kas sakta hai."
+        },
+        {
+          "id": "final",
+          "title": "Baar baar",
+          "ask": "`k_means` ka loop poora karein: har shopper ka sabse paas wala centre, koi na badla ho to ruk jaayein, warna centres ko hilayein. Aakhri line rehne dein, jo `starts` se shuru karti hai aur `final` banati hai: har shopper ka group, 0, 1 ya 2, jab kuch aur na badle.",
+          "hints": [
+            "Dono kadam aap likh chuke hain. Function ke andar `starts` ki jagah `centres` lein.",
+            "`(new == near).all()` tab True hota hai jab koi na badla ho. Pehle round me `near` abhi None hai, isliye pehle wahi poochhein: `near is not None and ...`.",
+            "Loop ka kram: `new` nikaalein, tulna karein aur zaroorat ho to `break`, `near = new` karein, phir `near` se naye `centres` banayein."
+          ],
+          "explain": "Saat round, aur saatve me koi nahi badla: 824, 392 aur 584 shoppers. k-means hamesha aise hi rukta hai. Par doosre pehle shoppers se wo doosre groups par ruk sakta hai, aur unme se kuch kharab hote hain. Isiliye bana banaya wala kai shuruaat aazmaata hai."
+        },
+        {
+          "id": "tight",
+          "title": "Log kitne paas paas hain?",
+          "ask": "Achhe group me log ek doosre ke paas hote hain. Ise naapein: har shopper ke liye, `points` me, `final` wale uske apne group ke average tak ka squared distance lein, aur poore 1,800 jod dein. Jod kitna hai? Poora number kaafi hai.",
+          "nudge": "Squared distance lein, bina root ke, aur har shopper ka sirf uske apne group ke centre tak.",
+          "hints": [
+            "Function ne centres bhi wapas diye the, `middles` me.",
+            "`middles[final]` har shopper ke paas uska sahi centre rakh deta hai: har ek ke liye ek row.",
+            "Phir fark, unka square, aur sab par ek `.sum()`."
+          ],
+          "explain": "Jod kareeb 4,463 hai. Pehle round me, jab teen shoppers hi centres the, wo kareeb 11,212 tha. Yahi number k-means har round me chhota karta hai. Ise within-group sum of squares kehte hain, aur scikit-learn me iska naam `inertia_` hai."
+        },
+        {
+          "id": "curve",
+          "title": "Do se saat tak",
+          "ask": "`KMeans` ko `n_init=10` aur `random_state=0` ke saath `scaled` par fit karein, 2, 3, 4, 5, 6 aur 7 groups ke liye. Fit ka `inertia_` wahi jod hai jo aapne pichhli activity me nikaala. Har ek fit ka ye jod `curve` naam ki Series me rakhein, jisme groups ki ginti labels ho. Round na karein.",
+          "hints": [
+            "Ek ginti ke liye: `KMeans(n_clusters=3, n_init=10, random_state=0).fit(scaled)`. Uska `inertia_` kya kehta hai?",
+            "`range(2, 8)` par loop jo ek dict bhare: groups ki ginti key hai.",
+            "Us dict ka `pd.Series(...)` keys ko labels bana deta hai."
+          ],
+          "explain": "3 par wo 4,463 hai, wahi jo aapke apne loop ka tha: tareeka ek hi hai. 2 groups par 6,750 se wo 7 par 2,187 tak jaata hai. Groups badhein to log apne centre ke hamesha aur paas hote hain, aur har shopper ka apna group ho to wo 0 hoga. Isliye sabse chhota number ye nahi bata sakta ki kitne lene hain."
+        },
+        {
+          "id": "bend",
+          "title": "Curve kahan mudta hai?",
+          "ask": "`curve` ka chart chalayein. Kisi ginti tak har naya group bahut madad karta hai, aur uske baad har naya bas thodi si. Wahan curve kohni ki tarah mudta hai. Kahan?",
+          "options": [
+            "3 groups par",
+            "4 groups par",
+            "5 groups par",
+            "6 groups par"
+          ],
+          "nudge": "Kisi ginti tak ke kadam ki, uske baad wale kadam se tulna karein. Kahan pehla bada hai aur agla chhota?",
+          "hints": [
+            "Padosiyon ke beech ki giraawat dekhein: `curve.diff()`.",
+            "Aakhri badi giraawat dhoondhein. Uske baad wali sab lagbhag ek jaisi hain.",
+            "Kohni wo point hai jahan wo aakhri badi giraawat khatam hoti hai."
+          ],
+          "explain": "Chautha group jod se 1,521 kam karta hai, paanchva sirf 277, chhatha 264. Yaani chauthe group ne kuch asli paaya, aur baad wale bas bane hue groups ke tukde karte hain. Curve hamesha itna saaf nahi hota, isliye doosri raay lena achha hai."
+        },
+        {
+          "id": "sil",
+          "title": "Doosri raay",
+          "ask": "Silhouette har shopper se poochhta hai: kya aapka apna group agle group se paas hai? 1 matlab saaf haan, 0 matlab border par. 3, 4, 5 aur 6 groups ke liye `KMeans` ko `scaled` par fit karein, `n_init=10` aur `random_state=0` ke saath. Har ek ka `silhouette_score` lein, wo bhi `scaled` par. Chaaron number `sil` naam ki Series me rakhein, jisme groups ki ginti labels ho. Round na karein.",
+          "hints": [
+            "Wahi loop hai jo pehle tha, 3, 4, 5 aur 6 par. Is baar har shopper ka group chahiye, `inertia_` nahi.",
+            "`fit_predict(scaled)` ek saath fit karta hai aur groups deta hai.",
+            "`silhouette_score` do cheezein leta hai: wo table jisme distance naapna hai, aur groups."
+          ],
+          "explain": "Chaar groups 0.46 se jeette hain, teen ka 0.40 aur paanch ka 0.41 hai. Ab dono jaanch chaar kehti hain. Sum of squares har naye group se behtar dikhta hai. Silhouette nahi: do tukdon me kate group ka doosra hissa uske bagal me hi hota hai, aur score gir jaata hai."
+        },
+        {
+          "id": "profile",
+          "title": "Wapas rupaye me",
+          "ask": "`KMeans` ko `scaled` par ek baar aur `n_init=10` aur `random_state=0` ke saath fit karein, utne groups ke saath jinki value `sil` me sabse zyada hai. Phir `shoppers` se groups ko asli units me batayein, table `profile` me, har group ki ek row. Group ka apna number row ka label ho sakta hai, par column nahi. Columns hain `shoppers`, yaani group me kitne hain, aur phir `orders`, `bill`, `weekend`, `items`, `last` aur `offer` ke average. Sabse bada group pehle rakhein, aur round na karein.",
+          "hints": [
+            "`sil.idxmax()` sabse badi value ka label deta hai, jo groups ki ginti hai.",
+            "`fit_predict` har shopper ka ek group number deta hai. `shoppers.groupby(...)` column ke naam ki tarah aisa array bhi leta hai.",
+            "Har group ki rows ginein aur chhah columns ka mean lein. Ginti se sort karein, sabse bada pehle, aur columns ka kram dekh lein."
+          ],
+          "explain": "Ab groups padhe ja sakte hain. 585 shoppers 90 din me 17 baar order karte hain. 508 apne 70 percent items offer par lete hain. 393 zyada tar weekend par aate hain, 26 items aur 1,686 rupaye ke bill ke saath. Aakhri 314 ne 2.6 baar order kiya hai, aur 52 din se nahi. Groups humne scale kiye columns par dhoondhe, aur batate asli columns me hain."
+        },
+        {
+          "id": "name",
+          "title": "Ek ko naam dein",
+          "ask": "`profile` ki aakhri row dekhein, sabse chhota group. Maalik ko uske liye aisa naam chahiye jo bataye ki karna kya hai. Kaun sa naam numbers se milta hai?",
+          "options": [
+            "Naye aur utsuk: pehli baar aaye aur jaldi wapas aayenge",
+            "Offer ke shikaari: jab offer ho tab aate hain",
+            "Jaate hue: kam orders, aur aakhri order ko lamba samay ho gaya",
+            "Weekend ka raashan: Shanivaar ya Ravivaar ko ek bada basket"
+          ],
+          "nudge": "Is row ke har number ki upar wali rows se tulna karein. Kaun se alag dikhte hain, aur kaun se aam hain?",
+          "hints": [
+            "Row ko ek ek column karke padhein. Kin columns me wo sabse zyada ya sabse kam hai?",
+            "Iska bill aur offers ka hissa khaas nahi hai. `orders` aur `last` dekhein.",
+            "Table me pichhle 90 din hain. Kisi ne kareeb do baar order kiya ho, aur haal me nahi, to iska kya matlab hai?"
+          ],
+          "explain": "2.6 orders, jabki doosre groups me 7 se 17 hain, aur aakhri order ko 52 din, jabki doosron me 5 se 13. Naye shoppers ke bhi kam orders hote, par haal ka ek order hota. Naam numbers se aana chahiye aur kisi kadam ki taraf ishaara karna chahiye: yahan, unse poochhein ki kya galat hua, unke jaane se pehle."
+        },
+        {
+          "id": "sure",
+          "title": "Kitna pakka hai?",
+          "ask": "Aakhri cell me humne har column ko alag alag shuffle kiya. Shuffle ki hui table me values wahi hain, par ab usme shoppers ki koi kismein nahi hain. KMeans wahan bhi utne groups de deta hai jitne hum maangein. Hamare apne groups ke baare me maalik ko kya bata sakte hain?",
+          "options": [
+            "Shoppers theek itni hi tarah ke hain, kyunki silhouette groups ki isi ginti par sabse zyada tha",
+            "Groups ka koi matlab nahi, kyunki KMeans ko shuffle ki hui table me bhi utne hi groups mil jaate hain",
+            "Silhouette 0 se kaafi upar hai, isliye har shopper sahi group me hai aur koi border par nahi",
+            "Ye groups kismat se bane groups se zyada saaf hain, par kuch shoppers do groups ke beech hain"
+          ],
+          "nudge": "Dono silhouette ki tulna karein. Phir sochein ki wo kya nahi batate.",
+          "hints": [
+            "KMeans ye nahi keh sakta ki \"yahan koi group nahi hai\". Jitne maangein, wo utne de deta hai.",
+            "Isliye sirf uska jawab kuch saabit nahi karta. Hamari table aur shuffle wali me kya alag hai?",
+            "Wo vaakya dhoondhein jo bataye ki kya dikha, aur ye bhi ki baat kahan tak sach hai."
+          ],
+          "explain": "Hamari table ka silhouette 0.46 hai, shuffle wali ka 0.20, jabki wahan dhoondhne ko kuch hai hi nahi. Yaani 0 se upar ka number koi saboot nahi, par hamara kismat se kaafi achha hai. 0.46 bhi 1 se door hai: groups ek doosre ko chhoote hain. Doosre columns se doosre groups ban sakte hain. Inhe shoppers ka kaam ka naksha maanein, koi pakka niyam nahi."
+        }
+      ]
+    }
+  }
+}

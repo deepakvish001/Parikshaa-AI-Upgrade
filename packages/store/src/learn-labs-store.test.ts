@@ -123,7 +123,7 @@ it("is in the learner's download, and goes with the account", async () => {
   expect(await read("l-1")).toBeNull();
   await step("big", { check: true });
   await step("big", { check: true }, 1, "l-2");
-  expect(await read("l-1")).toEqual([{ lab: "City sales", startedAt: at(1).toISOString(), finishedAt: null, cells: CELLS, activities: [{ activity: "big", tries: 1, hints: 0, answerOpenedAt: null, rightAt: at(1).toISOString() }] }]);
+  expect(await read("l-1")).toEqual([{ lab: "City sales", startedAt: at(1).toISOString(), finishedAt: null, cells: CELLS, activities: [{ activity: "big", tries: 1, hints: 0, bestScore: null, answerOpenedAt: null, rightAt: at(1).toISOString() }] }]);
   await learnScoped(sql, practiceStaff(A), (tx) => LEARN_LABS_DATA.erase(tx, A, "l-1"));
   expect([await read("l-1"), (await store.steps(A, "l-1")).length, (await store.steps(A, "l-2")).length]).toEqual([null, 0, 1]);
 });

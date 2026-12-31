@@ -1,0 +1,784 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-flat-rents",
+  "version": 1,
+  "title": "Flat rents",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "machine-learning",
+      "linear-regression",
+      "train-test-split",
+      "baseline"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "ml",
+  "track": "ml-first",
+  "skill": "Train, test, beat the average",
+  "minutes": 40,
+  "summary": "1,600 flats with their rent, and 400 without. Train your first model, check it on flats it has not seen, and guess the missing rents.",
+  "learn": [
+    "Train a model on some rows and test it on others",
+    "Say whether a model is better than a plain average",
+    "Give a model a text column as columns of 0 and 1"
+  ],
+  "data": [
+    {
+      "file": "flats.csv",
+      "rows": 1600,
+      "columns": [
+        {
+          "name": "flat",
+          "what": "The flat's number"
+        },
+        {
+          "name": "area",
+          "what": "The part of the city"
+        },
+        {
+          "name": "size",
+          "what": "Square feet inside the flat"
+        },
+        {
+          "name": "bedrooms",
+          "what": "How many bedrooms"
+        },
+        {
+          "name": "floor",
+          "what": "Which floor. 0 is the ground floor"
+        },
+        {
+          "name": "age",
+          "what": "Years since the building was made"
+        },
+        {
+          "name": "metro_km",
+          "what": "Kilometres to the nearest metro station"
+        },
+        {
+          "name": "furnished",
+          "what": "1 with furniture, 0 without"
+        },
+        {
+          "name": "rent",
+          "what": "Rent for one month, in rupees"
+        }
+      ],
+      "note": "Made for this lab. The flats and their rents are not real.",
+      "content": {
+        "$file": "flats.csv"
+      },
+      "other": {
+        "$file": "other-flats.csv"
+      }
+    },
+    {
+      "file": "new.csv",
+      "rows": 400,
+      "columns": [
+        {
+          "name": "flat",
+          "what": "The flat's number"
+        },
+        {
+          "name": "area",
+          "what": "The part of the city"
+        },
+        {
+          "name": "size",
+          "what": "Square feet inside the flat"
+        },
+        {
+          "name": "bedrooms",
+          "what": "How many bedrooms"
+        },
+        {
+          "name": "floor",
+          "what": "Which floor. 0 is the ground floor"
+        },
+        {
+          "name": "age",
+          "what": "Years since the building was made"
+        },
+        {
+          "name": "metro_km",
+          "what": "Kilometres to the nearest metro station"
+        },
+        {
+          "name": "furnished",
+          "what": "1 with furniture, 0 without"
+        }
+      ],
+      "note": "Flats of the same made-up list, without the rent.",
+      "content": {
+        "$file": "new.csv"
+      },
+      "other": {
+        "$file": "other-new.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "look",
+      "title": "What do we want to guess?",
+      "line": "Flats for rent in Pune. The rent is our target: the column that a model must learn to guess. The columns it may look at are called features.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nflats.head()",
+          "first": true
+        },
+        {
+          "id": "rents",
+          "source": "flats[\"rent\"].describe().round()",
+          "first": true
+        },
+        {
+          "id": "size-chart",
+          "source": "flats.plot(kind=\"scatter\", x=\"size\", y=\"rent\", s=6, alpha=0.4, title=\"One dot for each flat\")"
+        },
+        {
+          "activity": "features"
+        }
+      ]
+    },
+    {
+      "id": "hide",
+      "title": "Hide some flats",
+      "line": "A model must be good on flats it has never seen. So we hide a quarter of the rows. It learns from the train rows, and we check it on the hidden ones, the test rows.",
+      "cells": [
+        {
+          "id": "split",
+          "source": "from sklearn.model_selection import train_test_split\n\n# the usual short names: X for the features, y for the target\nX, y = features, flats[\"rent\"]\n\n# X_train and y_train are to learn from, X_test and y_test to check on.\n# 0.25 hides a quarter of the rows. random_state=1 draws the same rows each time, for everyone\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=1)\nlen(X_train), len(X_test)"
+        },
+        {
+          "activity": "baseline"
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "title": "Train the model",
+      "line": "Linear regression gives each feature one number, multiplies, and adds everything to a fixed start. Training means finding the numbers that fit the train rows best.",
+      "cells": [
+        {
+          "id": "empty-model",
+          "source": "from sklearn.linear_model import LinearRegression\n\nmodel = LinearRegression()      # it has learned nothing yet"
+        },
+        {
+          "activity": "first-guess"
+        },
+        {
+          "activity": "errors"
+        },
+        {
+          "id": "guess-chart",
+          "source": "pd.DataFrame({\"true rent\": y_test, \"guess\": guess}).plot(kind=\"scatter\", x=\"true rent\", y=\"guess\", s=8, alpha=0.5, title=\"Test flats: the true rent and our guess\")"
+        },
+        {
+          "id": "tree",
+          "source": "# another kind of model: it asks yes or no questions about a flat, as many as it likes\nfrom sklearn.tree import DecisionTreeRegressor\n\ntree = DecisionTreeRegressor(random_state=1).fit(X_train, y_train)\npd.DataFrame({\"train error\": [abs(m.predict(X_train) - y_train).mean() for m in (model, tree)],\n              \"test error\": [abs(m.predict(X_test) - y_test).mean() for m in (model, tree)]},\n             index=[\"your linear model\", \"tree\"]).round()"
+        },
+        {
+          "id": "numbers",
+          "source": "# the number that the model gave to each feature\npd.Series(model.coef_, index=X_train.columns).round()"
+        }
+      ]
+    },
+    {
+      "id": "area",
+      "title": "Tell it the area",
+      "line": "The model has not seen the area yet, because it can only work with numbers. Give it the area too, and then guess rents that nobody has told you.",
+      "cells": [
+        {
+          "activity": "area-columns"
+        },
+        {
+          "id": "read-new",
+          "source": "new = pd.read_csv(\"new.csv\")      # no rent here\nnew.head()"
+        },
+        {
+          "activity": "new-rents"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "same-size",
+      "kind": "number",
+      "part": "look",
+      "title": "Same size, same rent?",
+      "ask": "Keep the flats with a `size` from 900 to 1,000 square feet, both ends included. How many rupees lie between their lowest and their highest rent?",
+      "answer": 22000,
+      "tolerance": 0.5,
+      "solution": "same = flats[flats[\"size\"].between(900, 1000)]\nsame[\"rent\"].max() - same[\"rent\"].min()",
+      "nudge": "Keep only the rows with a size from 900 to 1,000 first. Then take the highest rent of those rows minus the lowest.",
+      "hints": [
+        "First make a smaller table with only these flats.",
+        "`between(900, 1000)` on a column gives True for both ends too.",
+        "On the rent of the smaller table, use `max()` and `min()`, and subtract."
+      ],
+      "explain": "The 91 flats go from 9,800 to 31,800 rupees, though they are nearly the same size. So size helps, but it is not enough. A good guess must look at more columns, and even then it will not be exact."
+    },
+    {
+      "id": "features",
+      "kind": "variable",
+      "part": "look",
+      "title": "What may the model see?",
+      "ask": "Make the table `features`: those columns of `flats` that hold numbers, in the order of the table. Leave out `flat`, which is only a name for the flat, and `rent`, which is the answer. Keep all the rows in their order.",
+      "name": "features",
+      "starter": "",
+      "solution": "features = flats[[\"size\", \"bedrooms\", \"floor\", \"age\", \"metro_km\", \"furnished\"]]",
+      "wrong": [
+        {
+          "id": "the-answer-inside",
+          "why": "The rent is among the features: the model is shown the answer, and it will not have it for a new flat",
+          "source": "features = flats[[\"size\", \"bedrooms\", \"floor\", \"age\", \"metro_km\", \"furnished\", \"rent\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "the-number-too",
+          "why": "The flat's number is only a name. It says nothing about the rent, but a model would try to learn from it",
+          "source": "features = flats.drop(columns=[\"area\", \"rent\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-size",
+          "why": "Only one feature: the model cannot know about furniture, age or the metro",
+          "source": "features = flats[[\"size\"]]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Go through the columns one by one. Is it a number? Does it say something about the flat? Will you know it for a new flat?",
+        "Six columns are left. Several columns are taken with a list inside the square brackets.",
+        "Either list the columns you keep in `flats[[...]]`, or name the three you do not want in `drop(columns=[...])`."
+      ],
+      "explain": "Six columns stay. The rent must not be one of them. If the answer slips into the features, the model looks perfect here and is useless on a new flat. This is called a leak."
+    },
+    {
+      "id": "baseline",
+      "kind": "variable",
+      "part": "hide",
+      "title": "The laziest guess",
+      "ask": "Guess the same rent for every test flat: the mean of `y_train`. How far is this guess from the true rents in `y_test`, on average? Take each distance without its sign, then the mean of the distances. Name this one number `baseline_error`. Do not round.",
+      "name": "baseline_error",
+      "starter": "",
+      "solution": "baseline_error = (y_test - y_train.mean()).abs().mean()",
+      "wrong": [
+        {
+          "id": "signs-left-in",
+          "why": "With the signs left in, guesses that are too high and too low cancel each other",
+          "source": "baseline_error = (y_test - y_train.mean()).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "mean-of-all",
+          "why": "The mean of all flats also uses the hidden rents, which we act as if we did not know",
+          "source": "baseline_error = (y_test - y.mean()).abs().mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "on-train",
+          "why": "Measured on the train flats, not on the test flats",
+          "source": "baseline_error = (y_train - y_train.mean()).abs().mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "typed-mean",
+          "why": "The mean rent typed as a number: other flats have another mean",
+          "source": "baseline_error = (y_test - 18432.8333).abs().mean()",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The guess is one number, and it comes from the train rents only.",
+        "Subtract it from `y_test`: pandas does this for every flat at once. Some results are below zero.",
+        "`.abs()` takes the minus signs away. After that, `.mean()`."
+      ],
+      "explain": "The mean rent of the train flats is 18,433 rupees, and this guess is wrong by 5,719 rupees on average. That is our baseline: the error of a guess that needs no model. The average distance is called the mean absolute error, or MAE. A model is worth something only if its MAE is clearly smaller.",
+      "tolerance": 0.5
+    },
+    {
+      "id": "first-guess",
+      "kind": "variable",
+      "part": "train",
+      "title": "Your first model",
+      "ask": "`model` is ready, but it knows nothing. Train it on the train flats: `model.fit(features, rents)` takes the features first, then the rents. Then let it guess the rents of the test flats: `model.predict(features)` takes features only. Name the array of guesses `guess`, as `predict` gives it.",
+      "name": "guess",
+      "starter": "",
+      "solution": "model.fit(X_train, y_train)\nguess = model.predict(X_test)",
+      "wrong": [
+        {
+          "id": "learned-from-test",
+          "why": "It was trained on the test flats: it has seen the very answers it is tested on",
+          "source": "model.fit(X_test, y_test)\nguess = model.predict(X_test)",
+          "caught": "shown"
+        },
+        {
+          "id": "learned-from-all",
+          "why": "It was trained on all the flats, so the test flats are not hidden any more",
+          "source": "model.fit(X, y)\nguess = model.predict(X_test)",
+          "caught": "shown"
+        },
+        {
+          "id": "guessed-train",
+          "why": "These are guesses for the train flats",
+          "source": "model.fit(X_train, y_train)\nguess = model.predict(X_train)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "There are two steps, on two lines: first learn, then guess.",
+        "`fit` needs two things: the features and the right answers of the same flats. `predict` needs only features.",
+        "The words train and test in the names tell you which goes where: learn from train, guess for test."
+      ],
+      "explain": "`fit` looked at 1,200 flats and their rents, and found one number for each feature. `predict` used these numbers on 400 flats without seeing a rent. The first test flat has a rent of 19,000 and the guess is 16,333. Nearly every model in scikit-learn works with these same two words.",
+      "tolerance": 1
+    },
+    {
+      "id": "errors",
+      "kind": "variable",
+      "part": "train",
+      "title": "Is it any good?",
+      "ask": "The mean absolute error is the measure you used for `baseline_error`: the average distance, without signs. Find it for `model` twice: on the train flats, and then on the test flats. Put the two numbers in a list `errors`, in that order. Do not round.",
+      "name": "errors",
+      "starter": "",
+      "solution": "errors = [(y_train - model.predict(X_train)).abs().mean(), (y_test - guess).abs().mean()]",
+      "wrong": [
+        {
+          "id": "test-first",
+          "why": "The two numbers stand the other way round",
+          "source": "errors = [(y_test - guess).abs().mean(), (y_train - model.predict(X_train)).abs().mean()]",
+          "caught": "shown"
+        },
+        {
+          "id": "score-not-error",
+          "why": "`score` of a linear model gives R², a share of at most 1, not an error in rupees",
+          "source": "errors = [model.score(X_train, y_train), model.score(X_test, y_test)]",
+          "caught": "shown"
+        },
+        {
+          "id": "squared",
+          "why": "This is the root of the mean squared error. It counts big misses more, so it comes out larger",
+          "source": "errors = [((y_train - model.predict(X_train)) ** 2).mean() ** 0.5, ((y_test - guess) ** 2).mean() ** 0.5]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "It is the same measure as for the baseline, with the model's guesses in place of the mean.",
+        "You have the guesses for the test flats already. For the train flats, ask `model` again.",
+        "`(true - guessed).abs().mean()` is one error. Write it twice inside `[ , ]`, train first."
+      ],
+      "explain": "The error is 2,575 rupees on the train flats and 2,698 on the test flats. The baseline was wrong by 5,719, so the model cuts the error to less than half. The number to tell others is the test error, because new flats will be as unknown to the model as the test flats were.",
+      "tolerance": 0.5
+    },
+    {
+      "id": "by-heart",
+      "kind": "choice",
+      "part": "train",
+      "title": "A model with no mistakes",
+      "ask": "Run the cell with the tree. On the train flats its error is 0, and on the test flats it is 3,591 rupees. Remember that two equal flats can still differ in rent, by luck. What has happened?",
+      "options": [
+        "The tree is the better model, since it makes no mistakes",
+        "The test flats are of another kind, so no model can guess them",
+        "The tree learned the train flats by heart, down to the luck in each rent",
+        "The tree was trained for too short a time"
+      ],
+      "correct": 2,
+      "nudge": "Your linear model has a test error of 2,698 on the same flats. So can the test flats be the reason?",
+      "hints": [
+        "Compare the two models in the test column first.",
+        "Think of a student who knows last year's paper by heart, and then gets a new one.",
+        "What does the tree do when a flat it has already seen comes again? And when a new one comes?"
+      ],
+      "explain": "Two flats that look the same in the table can have different rents because one owner was in a hurry. The tree learned such luck too, and luck does not repeat. This is called overfitting, and its sign is a wide gap between a small train error and a larger test error. Your linear model has nearly no gap: 2,575 and 2,698."
+    },
+    {
+      "id": "one-km",
+      "kind": "choice",
+      "part": "train",
+      "title": "Read one number",
+      "ask": "Run the cell that shows the model's number for each feature. For `metro_km` it is about -1,207. What does this number say?",
+      "options": [
+        "Of two flats alike in the other five features, the model guesses about 1,207 rupees less for the one that is 1 km farther from the metro",
+        "If a new station opens 1 km closer to a flat, its rent will rise by 1,207 rupees",
+        "A flat 1 km from the metro has a rent of 1,207 rupees below the average",
+        "The metro matters least, because its number is the lowest"
+      ],
+      "correct": 0,
+      "solution": "round(-model.coef_[list(X_train.columns).index(\"metro_km\")])",
+      "gives": 1207,
+      "nudge": "The model multiplies this number by the kilometres and adds the rest. What changes in its guess when only the kilometres go up by 1?",
+      "hints": [
+        "The guess is a sum: each feature times its number, and one fixed number added.",
+        "Change one feature by 1 and leave the others alone. By how much does the sum change?",
+        "The number tells what the model guesses. Does it know why a rent is what it is?"
+      ],
+      "explain": "Each number is the change in the guess when its feature goes up by 1 and the other features stay the same. It is about guesses, not about causes: the model does not know what a new station would do. The size of the number also depends on the unit. In metres it would be about -1.2, and the model would be the same."
+    },
+    {
+      "id": "area-columns",
+      "kind": "variable",
+      "part": "area",
+      "title": "Text into 0 and 1",
+      "ask": "Make a table `with_area`: the six columns of `features`, and after them one column for each area in `flats`, in alphabetical order, with the area's name as its name. It holds the number 1 for a flat in that area and 0 for all others, not True and False. Keep the rows in their order.",
+      "name": "with_area",
+      "starter": "",
+      "solution": "with_area = features.join(pd.get_dummies(flats[\"area\"], dtype=int))",
+      "wrong": [
+        {
+          "id": "areas-counted",
+          "why": "Areas numbered from 0 to 5 in one column: the model would believe that Wakad is five times Hadapsar",
+          "source": "codes = {\"Baner\": 0, \"Hadapsar\": 1, \"Katraj\": 2, \"Kothrud\": 3, \"Viman Nagar\": 4, \"Wakad\": 5}\nwith_area = features.assign(area=flats[\"area\"].map(codes))",
+          "caught": "shown"
+        },
+        {
+          "id": "one-left-out",
+          "why": "The first area has no column",
+          "source": "with_area = features.join(pd.get_dummies(flats[\"area\"], dtype=int, drop_first=True))",
+          "caught": "shown"
+        },
+        {
+          "id": "areas-by-hand",
+          "why": "The six areas are written by hand: a city with one more area has flats that belong nowhere",
+          "source": "with_area = features.copy()\nfor name in [\"Baner\", \"Hadapsar\", \"Katraj\", \"Kothrud\", \"Viman Nagar\", \"Wakad\"]:\n    with_area[name] = (flats[\"area\"] == name).astype(int)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "For one area it would be a question to each row: is this flat in Baner, 1 or 0? You need this for every area.",
+        "`pd.get_dummies` makes such columns from a text column. Without `dtype=int` they hold True and False.",
+        "Give `flats[\"area\"]` to `get_dummies`, and put the result beside the six columns with `features.join(...)`."
+      ],
+      "explain": "Now each flat has a 1 in exactly one of the six new columns, and the model can give each area its own number. If you had numbered the areas from 0 to 5, the model would treat them as an amount, and there is no sense in which one area is more than another. This is called one-hot encoding."
+    },
+    {
+      "id": "area-error",
+      "kind": "number",
+      "part": "area",
+      "title": "Did the area help?",
+      "ask": "Split `with_area` and `y` as before, with `test_size=0.25` and `random_state=1`, so that the same flats are hidden. Train a new `LinearRegression` on the train rows. What is its mean absolute error on the test rows, in rupees?",
+      "answer": 1555.86,
+      "tolerance": 3,
+      "solution": "A_train, A_test, b_train, b_test = train_test_split(with_area, y, test_size=0.25, random_state=1)\narea_model = LinearRegression().fit(A_train, b_train)\n(b_test - area_model.predict(A_test)).abs().mean()",
+      "nudge": "Check three things: the split has the same two settings, the model was trained on the train rows only, and the error is measured on the test rows.",
+      "hints": [
+        "These are the steps you know: split, fit, predict, measure. Only the table is new.",
+        "Copy the line with `train_test_split` from the cell above, and put `with_area` in the place of `X`. New names on the left keep the old ones safe.",
+        "Then `LinearRegression().fit(...)` on the two train parts, `predict` on the test features, and the mean of the distances."
+      ],
+      "explain": "The error falls from 2,698 to 1,556 rupees, only because the model now knows the area. The number for `metro_km` also shrinks, from -1,207 to -515: before, a long way to the metro also stood for being in a cheap area. So a model's numbers depend on which other features it has."
+    },
+    {
+      "id": "new-rents",
+      "kind": "variable",
+      "part": "area",
+      "title": "Rents nobody has told you",
+      "ask": "Guess the rent of every flat in `new`, one number for each row, in the order of the rows. Name the guesses `new_rent`. Use any model and any columns you like, but a model wants the same columns that it was trained on: for the areas, `new` needs their columns too. To pass, your mean absolute error must be 1,900 rupees or less.",
+      "name": "new_rent",
+      "starter": "",
+      "solution": "new_area = new[X.columns].join(pd.get_dummies(new[\"area\"], dtype=int))\nnew_area = new_area.reindex(columns=with_area.columns, fill_value=0)\nfinal = LinearRegression().fit(with_area, y)\nnew_rent = final.predict(new_area)",
+      "score": {
+        "metric": "mae",
+        "bar": 1900,
+        "content": {
+          "$file": "answers.csv"
+        },
+        "other": {
+          "$file": "answers-other.csv"
+        }
+      },
+      "wrong": [
+        {
+          "id": "one-for-all",
+          "why": "One guess for all the flats: this is the baseline again",
+          "source": "new_rent = [y.mean()] * len(new)",
+          "caught": "shown"
+        },
+        {
+          "id": "without-the-area",
+          "why": "The first model, which knows nothing about the area",
+          "source": "new_rent = model.predict(new[X.columns])",
+          "caught": "shown"
+        },
+        {
+          "id": "areas-counted",
+          "why": "The areas numbered 0, 1, 2 and so on in one column, as if they were an amount",
+          "source": "names = sorted(flats[\"area\"].unique())\ncount = lambda t: t[X.columns].assign(area=t[\"area\"].map(names.index))\nnew_rent = LinearRegression().fit(count(flats), y).predict(count(new))",
+          "caught": "shown"
+        },
+        {
+          "id": "rule-by-hand",
+          "why": "A price for a square foot of each area, typed by hand from this table: where rents are different, the rule is wrong",
+          "source": "foot = {\"Baner\": 22, \"Hadapsar\": 15, \"Katraj\": 12, \"Kothrud\": 19, \"Viman Nagar\": 21, \"Wakad\": 17}\nnew_rent = (new[\"area\"].map(foot).fillna(18) * new[\"size\"] - 100 * new[\"age\"]\n            - 500 * new[\"metro_km\"] + 4000 * new[\"furnished\"] + 5500)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Your best model so far knows the area. The flats in `new` need the same columns as the flats it learned from.",
+        "Make the columns of 0 and 1 for `new` too, beside its six number columns. `reindex(columns=with_area.columns, fill_value=0)` makes sure that they are the same columns in the same order.",
+        "The test is over, so the model may now learn from all the flats: `fit` it on `with_area` and `y`. Then `predict` for the table you made from `new`."
+      ],
+      "explain": "Our answer is the linear model with the areas, trained on all 1,600 flats. It is wrong by about 1,681 rupees on average, close to what your own test rows had promised. No model gets to 0 here, because part of every rent is luck. For a better score, let each area have its own price for a square foot, or try `GradientBoostingRegressor`.",
+      "tolerance": 1
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Flats ka rent",
+      "skill": "Train, test, average ko harayein",
+      "summary": "1,600 flats rent ke saath, aur 400 bina rent ke. Pehla model train karein, use anjaan flats par jaanchein, aur jo rents nahi pata unhe guess karein.",
+      "learn": [
+        "Kuch rows par model train karna aur baaki par test karna",
+        "Batana ki model seedhe average se behtar hai ya nahi",
+        "Text wale column ko 0 aur 1 ke columns banakar model ko dena"
+      ],
+      "data": [
+        {
+          "file": "flats.csv",
+          "note": "Isi lab ke liye banaya gaya. Flats aur unke rent asli nahi hain.",
+          "columns": [
+            {
+              "name": "flat",
+              "what": "Flat ka number"
+            },
+            {
+              "name": "area",
+              "what": "Sheher ka hissa"
+            },
+            {
+              "name": "size",
+              "what": "Flat ke andar kitne square feet"
+            },
+            {
+              "name": "bedrooms",
+              "what": "Kitne bedroom"
+            },
+            {
+              "name": "floor",
+              "what": "Kaun si manzil. 0 matlab ground floor"
+            },
+            {
+              "name": "age",
+              "what": "Building bane kitne saal hue"
+            },
+            {
+              "name": "metro_km",
+              "what": "Sabse paas ka metro station kitne kilometre door"
+            },
+            {
+              "name": "furnished",
+              "what": "Furniture ke saath 1, bina furniture 0"
+            },
+            {
+              "name": "rent",
+              "what": "Ek mahine ka rent, rupaye me"
+            }
+          ]
+        },
+        {
+          "file": "new.csv",
+          "note": "Usi banayi hui list ke flats, bina rent ke.",
+          "columns": [
+            {
+              "name": "flat",
+              "what": "Flat ka number"
+            },
+            {
+              "name": "area",
+              "what": "Sheher ka hissa"
+            },
+            {
+              "name": "size",
+              "what": "Flat ke andar kitne square feet"
+            },
+            {
+              "name": "bedrooms",
+              "what": "Kitne bedroom"
+            },
+            {
+              "name": "floor",
+              "what": "Kaun si manzil. 0 matlab ground floor"
+            },
+            {
+              "name": "age",
+              "what": "Building bane kitne saal hue"
+            },
+            {
+              "name": "metro_km",
+              "what": "Sabse paas ka metro station kitne kilometre door"
+            },
+            {
+              "name": "furnished",
+              "what": "Furniture ke saath 1, bina furniture 0"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "look",
+          "title": "Hum kya guess karna chahte hain?",
+          "line": "Pune me kiraye ke flats. Rent hamara target hai: wo column jise model ko guess karna seekhna hai. Jin columns ko wo dekh sakta hai, unhe features kehte hain."
+        },
+        {
+          "id": "hide",
+          "title": "Kuch flats chhupa dein",
+          "line": "Model un flats par achha hona chahiye jo usne kabhi nahi dekhe. Isliye hum ek chauthai rows chhupa dete hain. Wo train rows se seekhta hai, aur hum use chhupi hui rows, yaani test rows, par jaanchte hain."
+        },
+        {
+          "id": "train",
+          "title": "Model ko train karein",
+          "line": "Linear regression har feature ko ek number deta hai, multiply karta hai, aur sab ek fixed shuruaati amount me jod deta hai. Training ka matlab hai wo numbers dhoondhna jo train rows par sabse achhe baithein."
+        },
+        {
+          "id": "area",
+          "title": "Area bhi batayein",
+          "line": "Model ne area abhi nahi dekha, kyunki wo sirf numbers ke saath kaam karta hai. Use area bhi dein, aur phir wo rents guess karein jo aapko kisi ne nahi bataye."
+        }
+      ],
+      "activities": [
+        {
+          "id": "same-size",
+          "title": "Ek size, ek rent?",
+          "ask": "Wo flats rakhein jinka `size` 900 se 1,000 square feet tak hai, dono sire bhi shaamil. Unke sabse kam aur sabse zyada rent ke beech kitne rupaye ka farak hai?",
+          "nudge": "Pehle sirf wo rows rakhein jinka size 900 se 1,000 tak hai. Phir unhi rows ke sabse zyada rent me se sabse kam rent ghatayein.",
+          "hints": [
+            "Pehle sirf in flats ki ek chhoti table banayein.",
+            "Column par `between(900, 1000)` dono siron ke liye bhi True deta hai.",
+            "Chhoti table ke rent par `max()` aur `min()` lein, aur ghata dein."
+          ],
+          "explain": "Ye 91 flats 9,800 se 31,800 rupaye tak jaate hain, jabki inka size lagbhag ek jaisa hai. Yaani size madad karta hai, par kaafi nahi hai. Achhe guess ko aur columns bhi dekhne honge, aur phir bhi wo bilkul exact nahi hoga."
+        },
+        {
+          "id": "features",
+          "title": "Model kya dekh sakta hai?",
+          "ask": "Table `features` banayein: `flats` ke wo columns jinme numbers hain, table ke hi kram me. `flat` ko chhod dein, wo sirf flat ka naam jaisa hai, aur `rent` ko bhi, wo to jawab hai. Saari rows apne kram me rakhein.",
+          "hints": [
+            "Ek ek column dekhein. Kya wo number hai? Kya wo flat ke baare me kuch batata hai? Kya naye flat ke liye wo aapko pata hoga?",
+            "Chhe columns bachte hain. Kai columns lene ke liye square brackets ke andar ek list dete hain.",
+            "Ya to `flats[[...]]` me wo columns likhein jo rakhne hain, ya `drop(columns=[...])` me wo teen jo nahi chahiye."
+          ],
+          "explain": "Chhe columns bachte hain. Rent unme nahi hona chahiye. Agar jawab features me aa jaaye to model yahan perfect dikhega aur naye flat par bekaar hoga. Ise leak kehte hain."
+        },
+        {
+          "id": "baseline",
+          "title": "Sabse aalsi guess",
+          "ask": "Har test flat ke liye ek hi rent guess karein: `y_train` ka mean. Ye guess `y_test` ke asli rents se average me kitna door hai? Har doori bina minus ke nishaan ke lein, phir un dooriyon ka mean. Is ek number ka naam `baseline_error` rakhein. Round na karein.",
+          "hints": [
+            "Guess ek hi number hai, aur wo sirf train ke rents se aata hai.",
+            "Use `y_test` me se ghatayein: pandas ye har flat ke liye ek saath kar deta hai. Kuch result zero se neeche honge.",
+            "`.abs()` minus ke nishaan hata deta hai. Uske baad `.mean()`."
+          ],
+          "explain": "Train flats ka mean rent 18,433 rupaye hai, aur ye guess average me 5,719 rupaye galat hai. Yahi hamara baseline hai: us guess ki galti jisme koi model nahi lagta. Is average doori ko mean absolute error, yaani MAE kehte hain. Model tabhi kaam ka hai jab uska MAE isse saaf kam ho."
+        },
+        {
+          "id": "first-guess",
+          "title": "Aapka pehla model",
+          "ask": "`model` taiyaar hai, par use kuch nahi pata. Use train flats par train karein: `model.fit(features, rents)` me pehle features, phir rents. Phir usse test flats ke rents guess karwayein: `model.predict(features)` me sirf features. Guesses ke array ka naam `guess` rakhein, jaisa `predict` deta hai.",
+          "hints": [
+            "Do kadam hain, do lines me: pehle seekhna, phir guess karna.",
+            "`fit` ko do cheezein chahiye: features, aur unhi flats ke sahi jawab. `predict` ko sirf features chahiye.",
+            "Naam me train aur test shabd hi batate hain ki kya kahan jaayega: train se seekhein, test ke liye guess karein."
+          ],
+          "explain": "`fit` ne 1,200 flats aur unke rents dekhe, aur har feature ke liye ek number dhoondha. `predict` ne wahi numbers 400 flats par lagaye, koi rent dekhe bina. Pehle test flat ka rent 19,000 hai aur guess 16,333. scikit-learn ka lagbhag har model inhi do shabdon se chalta hai."
+        },
+        {
+          "id": "errors",
+          "title": "Kya ye achha hai?",
+          "ask": "Mean absolute error wahi naap hai jo aapne `baseline_error` me li: average doori, bina minus ke nishaan ke. Use `model` ke liye do baar nikaalein: pehle train flats par, phir test flats par. Dono numbers `errors` naam ki list me isi kram me rakhein. Round na karein.",
+          "hints": [
+            "Naap wahi hai jo baseline ke liye tha, bas mean ki jagah model ke guesses hain.",
+            "Test flats ke guesses aapke paas pehle se hain. Train flats ke liye `model` se phir poochhein.",
+            "`(true - guessed).abs().mean()` ek error hai. Ise `[ , ]` me do baar likhein, train pehle."
+          ],
+          "explain": "Error train flats par 2,575 rupaye hai aur test flats par 2,698. Baseline 5,719 galat tha, yaani model ne galti aadhe se bhi kam kar di. Doosron ko test error batana chahiye, kyunki naye flats bhi model ke liye utne hi anjaan honge jitne test flats the."
+        },
+        {
+          "id": "by-heart",
+          "title": "Bina galti wala model",
+          "ask": "Tree wala cell chalayein. Train flats par uska error 0 hai, aur test flats par 3,591 rupaye. Yaad rakhein ki ek jaise do flats ka rent bhi kismat se alag ho sakta hai. Kya hua hai?",
+          "options": [
+            "Tree behtar model hai, kyunki wo koi galti nahi karta",
+            "Test flats alag tarah ke hain, isliye koi model unhe guess nahi kar sakta",
+            "Tree ne train flats ratt liye, har rent me chhupi kismat tak",
+            "Tree ko bahut kam samay train kiya gaya"
+          ],
+          "nudge": "Aapke linear model ka test error inhi flats par 2,698 hai. To kya wajah test flats ho sakte hain?",
+          "hints": [
+            "Pehle dono models ko test wale column me milayein.",
+            "Aise student ko sochein jisne pichhle saal ka paper ratt liya, aur phir naya paper mil gaya.",
+            "Jab dekha hua flat phir aaye to tree kya karta hai? Aur jab naya flat aaye?"
+          ],
+          "explain": "Table me ek jaise dikhne wale do flats ka rent alag ho sakta hai, sirf isliye ki ek owner jaldi me tha. Tree ne aisi kismat bhi seekh li, aur kismat dohraayi nahi jaati. Ise overfitting kehte hain, aur iski pehchaan hai chhote train error aur bade test error ke beech ka chauda gap. Aapke linear model me gap na ke barabar hai: 2,575 aur 2,698."
+        },
+        {
+          "id": "one-km",
+          "title": "Ek number padhein",
+          "ask": "Wo cell chalayein jo har feature ke liye model ka number dikhata hai. `metro_km` ka number kareeb -1,207 hai. Ye number kya kehta hai?",
+          "options": [
+            "Baaki paanch features me ek jaise do flats me se, jo metro se 1 km zyada door hai uske liye model kareeb 1,207 rupaye kam guess karta hai",
+            "Agar naya station flat se 1 km paas khul jaaye to uska rent 1,207 rupaye badh jaayega",
+            "Metro se 1 km door wale flat ka rent average se 1,207 rupaye kam hai",
+            "Metro ka asar sabse kam hai, kyunki uska number sabse neeche hai"
+          ],
+          "nudge": "Model is number ko kilometre se multiply karta hai aur baaki sab jodta hai. Sirf kilometre 1 badhe to guess me kya badlega?",
+          "hints": [
+            "Guess ek jod hai: har feature guna uska number, aur ek fixed number.",
+            "Ek feature ko 1 se badlein aur baaki ko waise hi rehne dein. Jod kitna badlega?",
+            "Number ye batata hai ki model kya guess karta hai. Kya use pata hai ki rent aisa kyun hai?"
+          ],
+          "explain": "Har number batata hai ki feature 1 badhe aur baaki features wahi rahein to guess kitna badlega. Ye guess ki baat hai, wajah ki nahi: model ko nahi pata ki naya station kya karega. Number ka size unit par bhi depend karta hai. Metre me wo kareeb -1.2 hota, aur model wahi rehta."
+        },
+        {
+          "id": "area-columns",
+          "title": "Text se 0 aur 1",
+          "ask": "Table `with_area` banayein: `features` ke chhe columns, aur unke baad `flats` ke har area ka ek column, alphabet ke kram me, jiska naam area ka hi naam ho. Us area ke flat ke liye number 1 aur baaki sab ke liye 0 ho, True aur False nahi. Rows apne kram me rakhein.",
+          "hints": [
+            "Ek area ke liye ye har row se ek sawaal hai: kya ye flat Baner me hai, 1 ya 0? Yahi har area ke liye chahiye.",
+            "`pd.get_dummies` text wale column se aise columns bana deta hai. `dtype=int` ke bina unme True aur False hote hain.",
+            "`get_dummies` ko `flats[\"area\"]` dein, aur result ko `features.join(...)` se chhe columns ke bagal me rakhein."
+          ],
+          "explain": "Ab har flat ke liye chhe naye columns me se theek ek me 1 hai, aur model har area ko apna number de sakta hai. Agar aap areas ko 0 se 5 tak number dete to model unhe matra samajhta, jabki ek area doosre se zyada ho, iska koi matlab nahi. Ise one-hot encoding kehte hain."
+        },
+        {
+          "id": "area-error",
+          "title": "Kya area se fayda hua?",
+          "ask": "`with_area` aur `y` ko pehle ki tarah split karein, `test_size=0.25` aur `random_state=1` ke saath, taaki wahi flats chhupein. Train rows par ek naya `LinearRegression` train karein. Test rows par uska mean absolute error kitne rupaye hai?",
+          "nudge": "Teen baatein jaanchein: split me wahi do settings hain, model sirf train rows par train hua, aur error test rows par naapa gaya.",
+          "hints": [
+            "Ye wahi kadam hain jo aap jaante hain: split, fit, predict, naapna. Sirf table nayi hai.",
+            "Upar wale cell se `train_test_split` ki line copy karein, aur `X` ki jagah `with_area` likhein. Baayin taraf naye naam rakhenge to purane bache rahenge.",
+            "Phir dono train hisson par `LinearRegression().fit(...)`, test features par `predict`, aur dooriyon ka mean."
+          ],
+          "explain": "Error 2,698 se girkar 1,556 rupaye ho gaya, sirf isliye ki model ko ab area pata hai. `metro_km` ka number bhi chhota hua, -1,207 se -515: pehle metro se door hona saste area me hone ka bhi ishaara tha. Yaani model ke numbers is par depend karte hain ki uske paas aur kaun se features hain."
+        },
+        {
+          "id": "new-rents",
+          "title": "Wo rents jo kisi ne nahi bataye",
+          "ask": "`new` ke har flat ka rent guess karein, har row ke liye ek number, rows ke kram me. Guesses ka naam `new_rent` rakhein. Koi bhi model aur koi bhi columns le sakte hain, par model ko wahi columns chahiye jin par wo train hua: area ke liye `new` me bhi uske columns banane honge. Pass hone ke liye aapka mean absolute error 1,900 rupaye ya kam hona chahiye.",
+          "hints": [
+            "Aapka ab tak ka sabse achha model area jaanta hai. `new` ke flats ko wahi columns chahiye jinse model ne seekha tha.",
+            "`new` ke liye bhi 0 aur 1 wale columns banayein, uske chhe number columns ke bagal me. `reindex(columns=with_area.columns, fill_value=0)` pakka karta hai ki columns wahi hon aur usi kram me hon.",
+            "Test ho chuka, isliye ab model saare flats se seekh sakta hai: use `with_area` aur `y` par `fit` karein. Phir `new` se bani table ke liye `predict`."
+          ],
+          "explain": "Hamara jawab areas wala linear model hai, saare 1,600 flats par train kiya hua. Wo average me kareeb 1,681 rupaye galat hai, lagbhag utna hi jitna aapki test rows ne bataya tha. Koi model yahan 0 tak nahi pahunchta, kyunki har rent me thodi kismat bhi hai. Behtar score ke liye har area ko square foot ka apna daam lene dein, ya `GradientBoostingRegressor` aazmayein."
+        }
+      ]
+    }
+  }
+}

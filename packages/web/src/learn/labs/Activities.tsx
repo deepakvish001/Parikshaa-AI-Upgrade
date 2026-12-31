@@ -1,10 +1,11 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Check, CircleAlert, CircleCheck, CircleX, Hash, Lightbulb, ListChecks, Variable } from "lucide-react";
+import { ArrowRight, Check, CircleAlert, CircleCheck, CircleX, Hash, Lightbulb, ListChecks, Target, Variable } from "lucide-react";
 import type { LabActivityView, LabPage, LabStep, LabVerdict, TextLanguage } from "@parikshaa/core/browser";
 import { langOf } from "../text-lang.ts";
 import { hereAsNext } from "../data.tsx";
 import { ScreenLink, useLearn } from "../context.tsx";
 import { coded } from "../studio/Results.tsx";
+import { Board, ScoreAsk, ScoreSaid } from "./Score.tsx";
 
 /**
  * A lab's activities, part by part (the approved mock's left side): one is open at a time, with what it asks, its answer
@@ -20,7 +21,8 @@ export interface Asked {
 export const NOT_ASKED: Asked = { verdict: null, trouble: null, missed: [] };
 export type Pending = "check" | "hint" | null;
 
-const KIND = { variable: [Variable, "Make a variable"], number: [Hash, "Give a number"], choice: [ListChecks, "Choose one"] } as const;
+const KIND = { variable: [Variable, "Make a variable"], number: [Hash, "Give a number"], choice: [ListChecks, "Choose one"], score: [Target, "Guess, and be scored"] } as const;
+const kindOf = (a: LabActivityView) => KIND[(a.score ?? null) === null ? a.kind : "score"];
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 /** A number as a learner types one: with commas, spaces or ₹. */
 export const typedNumber = (text: string): number | null => {
@@ -60,7 +62,7 @@ export function Activities({
           {mine.map((a) => {
             const on = open === a.id;
             const right = steps[a.id]?.right === true;
-            const [Icon, kind] = KIND[a.kind];
+            const [Icon, kind] = kindOf(a);
             return (
               <li key={a.id} className={`dl-act${on ? " dl-on" : ""}${right ? " dl-right" : ""}`}>
                 <h3>
@@ -89,6 +91,7 @@ export function Activities({
 }
 
 export function Activity({
+  slug,
   activity: a,
   step,
   asked,
@@ -102,6 +105,7 @@ export function Activity({
   onCell,
   next,
 }: {
+  readonly slug: string;
   readonly activity: LabActivityView;
   readonly step: LabStep | undefined;
   readonly asked: Asked;
@@ -125,6 +129,8 @@ export function Activity({
   const [text, setText] = useState("");
   const [odd, setOdd] = useState(false);
   const right = step?.right === true;
+  /** An answer that is right may still be bettered. */
+  const score = a.score ?? null;
   const answer = step?.answer ?? null;
   const { verdict, trouble, missed } = asked;
   const busy = pending !== null;
@@ -137,10 +143,10 @@ export function Activity({
     setOdd(n === null);
     if (n !== null) onCheck({ number: n });
   };
-  const more = right || !signedIn ? null : answer === null ? (
+  const more = (right && score === null) || !signedIn ? null : answer === null ? (
     <button type="button" className="ln-btn ln-btn-sm" onClick={onHint} disabled={busy}>
       <Lightbulb aria-hidden="true" />
-      {hints.length >= a.hints ? "Show the answer" : hints.length === 0 ? "Hint" : `Hint ${hints.length + 1} of ${a.hints}`}
+      {hints.length >= a.hints || right ? (score === null ? "Show the answer" : "Show our model") : hints.length === 0 ? "Hint" : `Hint ${hints.length + 1} of ${a.hints}`}
     </button>
   ) : null;
   const toCell =
@@ -154,6 +160,7 @@ export function Activity({
       <p lang={lang} data-content>
         {coded(a.ask)}
       </p>
+      {score === null ? null : <ScoreAsk of={score} />}
       {!signedIn ? (
         <p className="dl-msg">
           <CircleAlert aria-hidden="true" />
@@ -226,7 +233,7 @@ export function Activity({
                   {verdict.error.text === "" ? "" : `: ${verdict.error.text}`}
                 </p>
               )}
-              {verdict?.tables == null || !verdict.tables.shown ? null : (
+              {verdict?.tables == null || !verdict.tables.shown || score !== null ? null : (
                 <ul className="dl-tables">
                   <li>
                     <CircleCheck aria-hidden="true" className="dl-yes-i" />
@@ -240,7 +247,15 @@ export function Activity({
             </div>
           </div>
         ) : null}
+        {/* Once it was right the box above says so for good: what a later try came to is said here. */}
+        {!right || score === null ? null : trouble !== null ? <p className="dl-aim">{trouble}</p> : say === null ? null : (
+          <p className="dl-aim" lang={lang} data-content>
+            {coded(say)}
+          </p>
+        )}
+        {score === null ? null : <ScoreSaid of={score} verdict={verdict} step={step} />}
       </div>
+      {score === null || !right ? null : <Board slug={slug} />}
 
       {hints.length === 0 || right ? null : (
         <ol className="dl-hints" aria-label="Hints" lang={lang} data-content>
@@ -249,9 +264,9 @@ export function Activity({
           ))}
         </ol>
       )}
-      {answer === null || (right && !step!.helped) ? null : (
+      {answer === null || (right && !step!.helped && score === null) ? null : (
         <div className="dl-answer">
-          <h4>Our answer</h4>
+          <h4>{score === null ? "Our answer" : "Our model"}</h4>
           {answer.number !== null ? <p data-content>{answer.number.toLocaleString("en-IN")}</p> : answer.choice !== null ? <p data-content>{a.options[answer.choice]}</p> : null}
           {answer.source === null ? null : (
             <pre tabIndex={0} data-content>
@@ -283,9 +298,15 @@ export function Activity({
             {pending === "check" ? "Checking…" : "Check"}
           </button>
         ) : null}
+        {right && score !== null && signedIn ? (
+          <button type="button" className="ln-btn ln-btn-sm" disabled={busy} onClick={() => onCheck(null)}>
+            {pending === "check" ? "Checking…" : "Check a better one"}
+          </button>
+        ) : null}
         {more}
         {toCell}
       </div>
+      {score === null || !signedIn || answer !== null || (!right && hints.length < a.hints) ? null : <p className="nb-kept">Once you open our model, new scores are not kept.</p>}
     </>
   );
 }
