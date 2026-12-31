@@ -248,9 +248,15 @@ export interface LabCard {
   readonly skill: string | null;
   /** Of them, how many are right; null before I began, and signed out. */
   readonly done: number | null;
+  /** When I last worked in it; null before I began, and signed out. */
+  readonly lastAt: string | null;
 }
 export interface LabList {
   readonly labs: readonly LabCard[];
+}
+/** The lab I last worked in and have not finished. */
+export interface LabAtHand {
+  readonly lab: LabCard | null;
 }
 /** A lab's table, to be read about or taken away. */
 export interface LabTable extends LabDataView {

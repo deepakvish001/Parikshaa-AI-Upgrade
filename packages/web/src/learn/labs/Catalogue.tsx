@@ -27,9 +27,9 @@ const finished = (l: LabCard): boolean => l.done === l.activities;
 const labsIn = (n: number): string => (n === 1 ? "1 lab" : `${n} labs`);
 const far = (l: LabCard): string => (l.done === null || l.done === 0 ? `${l.activities} activities, about ${l.minutes} minutes` : finished(l) ? "Done" : `${l.done} of ${l.activities} activities done`);
 
-/** The lab to open next: one already begun, or else the easiest not done. */
+/** The lab to open next: of those begun the one last worked in, or else the easiest not done. */
 export const nextLab = (labs: readonly LabCard[]): LabCard | undefined =>
-  labs.find((l) => l.done !== null && l.done > 0 && !finished(l)) ?? [...labs].sort((a, b) => a.level.localeCompare(b.level)).find((l) => !finished(l));
+  [...labs].filter((l) => (l.lastAt ?? null) !== null && !finished(l)).sort((a, b) => b.lastAt!.localeCompare(a.lastAt!))[0] ?? [...labs].sort((a, b) => a.level.localeCompare(b.level)).find((l) => !finished(l));
 
 export function Catalogue({ labs }: { readonly labs: readonly LabCard[] }) {
   const [shown, setShown] = useState<LabTrack | null>(null);
@@ -99,7 +99,7 @@ export function Catalogue({ labs }: { readonly labs: readonly LabCard[] }) {
 
 function Next({ lab: l }: { readonly lab: LabCard }) {
   const lang = langOf(l.textLanguage);
-  const begun = l.done !== null && l.done > 0;
+  const begun = l.done !== null;
   const { tone, icon } = LOOK[l.subject];
   return (
     <section className={`vk-tint dl-next ${toneClass(tone)}`} aria-labelledby="dl-next">

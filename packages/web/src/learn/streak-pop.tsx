@@ -16,6 +16,7 @@ export function waysText(ways: StreakPanel["ways"]): string {
     ...(ways.lesson ? ["finish a lesson"] : []),
     ...(ways.revision ? ["solve one again after a week"] : []),
     ...(ways.quizRight > 0 ? [ways.quizRight === 1 ? "get a quiz question right" : `get ${ways.quizRight} quiz questions right`] : []),
+    ...((ways.labRight ?? 0) > 0 ? [ways.labRight === 1 ? "get a lab activity right" : `get ${ways.labRight} lab activities right`] : []),
   ];
   const last = list.pop()!;
   return `To keep a day, ${list.length === 0 ? last : `${list.join(", ")} or ${last}`}.`;

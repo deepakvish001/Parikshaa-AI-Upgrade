@@ -67,7 +67,8 @@ export class LearnBadges implements LaneService {
     const { orgId } = site;
     const today = this.streak.today();
     const shown = await this.streak.shown(orgId, learner.id);
-    const [rules, left, badges] = await Promise.all([this.streak.rules(orgId), this.streak.daysOffLeft(orgId, learner.id), this.streak.badges(orgId)]);
+    const [rules, left, badges, { screens }] = await Promise.all([this.streak.rules(orgId), this.streak.daysOffLeft(orgId, learner.id), this.streak.badges(orgId), this.base.settings(orgId)]);
+    const labs = screens.some((s) => s.id === "labs" && s.state === "on");
     // Monday first.
     const monday = dayAfter(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
     const { days, awards, reached, milestones } = await this.store.run(orgId, async (t) => ({
@@ -104,7 +105,7 @@ export class LearnBadges implements LaneService {
       fixed: fixed === undefined ? null : { day: fixed.day, note: fixed.note ?? "" },
       newBadges: awards.filter((a) => a.seenAt === null && a.revokedAt === null && by.has(a.badgeId)).map((a) => ({ id: a.badgeId, title: engageText(by.get(a.badgeId)!, textLang).title })),
       reached: latest === undefined || latestMilestone === undefined || latest.reachedOn !== today ? null : { id: latest.milestoneId, days: latestMilestone.days, coins: latest.coinsPaid, daysOff: latest.daysOffPaid },
-      ways: { revision: rules.revision, lesson: rules.lesson, quizRight: rules.quizRight },
+      ways: { revision: rules.revision, lesson: rules.lesson, quizRight: rules.quizRight, labRight: labs ? rules.labRight : 0 },
     };
   }
 
@@ -281,9 +282,11 @@ export class LearnBadges implements LaneService {
   }
 
   async saveRules(actor: Actor, input: unknown, version: number): Promise<{ readonly rules: EngageRules; readonly rulesVersion: number }> {
-    checked(engageRuleProblems(input));
-    const rules = readEngageRules(input);
     const before = await this.streak.rules(actor.orgId);
+    // A console from before the labs' rule says nothing of it: what is set stays.
+    const whole = { labRight: before.labRight, ...(input as object) };
+    checked(engageRuleProblems(whole));
+    const rules = readEngageRules(whole);
     const rulesVersion = await this.store.run(actor.orgId, (t) => t.saveRules(rules, actor.name, version));
     this.streak.forget(actor.orgId);
     await this.base.service.recordAudit(actor, "learn.streak_rules_saved", "streak", { before, after: rules });

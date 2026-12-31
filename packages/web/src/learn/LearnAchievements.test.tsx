@@ -57,7 +57,7 @@ describe("the streak in the top bar", () => {
       "Saturday: to come",
       "Sunday: to come",
     ]);
-    expect(within(panel).getByText("To keep a day, solve a new problem, finish a lesson, solve one again after a week or get 5 quiz questions right.")).toBeInTheDocument();
+    expect(within(panel).getByText("To keep a day, solve a new problem, finish a lesson, solve one again after a week, get 5 quiz questions right or get 3 lab activities right.")).toBeInTheDocument();
     expect(within(panel).getByText("2 a month, and 1 from milestones")).toBeInTheDocument();
     expect(within(panel).getByRole("progressbar", { name: "Next milestone: 21 days" })).toHaveAttribute("aria-valuetext", "12 of 21 days");
     expect(await serious(container)).toEqual([]);

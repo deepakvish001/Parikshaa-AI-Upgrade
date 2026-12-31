@@ -91,7 +91,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const potd = new LearnPotd(base);
   const aiWork = new LearnAiWork(base);
   const projects = new LearnProjects(base, badges.streak, async (orgId) => (await social.settings(orgId)).minMembers);
-  const labs = new LearnLabs(base);
+  const labs = new LearnLabs(base, badges.streak);
   const battles = new LearnBattles(base);
   const friends = new LearnFriends(base, battles, async (site, learner) => ((await stageTests.runningPaper(site, learner)) ?? (await aptitude.runningPaper(site, learner))) !== null);
   const proof = new LearnProof(base);

@@ -182,13 +182,22 @@ describe("Today, signed in", () => {
     expect(screen.queryByRole("region", { name: "See again before you forget" })).toBeNull();
   });
 
+  it("goes on with the lab I began, while the screen Labs is on", async () => {
+    api.routes["GET /practice/demo/lab-at-hand"] = () => ({ body: { lab: { slug: "city-sales", title: "City sales", summary: "", textLanguage: "en", subject: "pandas", level: "L1", minutes: 20, activities: 10, track: null, skill: null, done: 4, lastAt: "2026-10-26T10:00:00.000Z" } } });
+    renderLearn();
+    await day();
+    const lab = await screen.findByRole("region", { name: "A lab you began" });
+    expect(within(lab).getByText("4 of 10 activities done")).toBeInTheDocument();
+    expect(within(lab).getByRole("link", { name: "Continue: City sales" })).toHaveAttribute("href", "/practice/demo/labs/city-sales");
+  });
+
   it("has the week, the next contest and a small extra beside it", async () => {
-    api.routes["GET /practice/demo/progress"] = () => ({ body: { ...PROGRESS, days: [{ day: "2026-10-26", submitted: 3, accepted: 1 }] } });
+    api.routes["GET /practice/demo/progress"] = () => ({ body: { ...PROGRESS, days: [{ day: "2026-10-26", submitted: 3, accepted: 1, labs: 2 }, { day: "2026-10-27", submitted: 0, accepted: 0, labs: 1 }] } });
     renderLearn();
     await day();
     const week = within(beside()).getByRole("region", { name: "This week" });
-    await waitFor(() => expect(within(week).getAllByRole("listitem")[0]).toHaveTextContent("Monday 26: 3 submitted"));
-    expect(within(week).getAllByRole("listitem")[1]).toHaveTextContent("Tuesday 27: nothing yet");
+    await waitFor(() => expect(within(week).getAllByRole("listitem")[0]).toHaveTextContent("Monday 26: 3 submitted, 2 right in labs"));
+    expect(within(week).getAllByRole("listitem")[1]).toHaveTextContent("Tuesday 27: 1 right in labs");
     expect(within(week).getAllByRole("listitem")[1]).toHaveAttribute("aria-current", "date");
     // A day to come says neither.
     expect(within(week).getAllByRole("listitem")[2]).toHaveTextContent(/Wednesday 28$/);

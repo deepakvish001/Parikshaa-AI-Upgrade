@@ -6,6 +6,7 @@ import {
   layCells,
   type LabActivity,
   type LabActivityView,
+  type LabAtHand,
   type LabCard,
   type LabCell,
   type LabHeld,
@@ -23,7 +24,8 @@ import { LAB_RUN, labRuns, labTables, labTests, type LabBuilt } from "./content-
 import { localizeItem } from "./content-text.js";
 import type { LabItem } from "./content/types.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
-import { PracticeError } from "./practice.js";
+import type { StreakEngine } from "./learn-streak.js";
+import { istDay, PracticeError } from "./practice.js";
 
 /**
  * Labs (docs/learn/DATA-LABS.md DL2): a real table and activities on it, done in a notebook in the learner's browser.
@@ -35,8 +37,11 @@ import { PracticeError } from "./practice.js";
  * - **What is kept back:** the second table and our answers. An answer opens once the activity is right, or after its
  *   three hints; one opened first is marked as help.
  * - **A notebook has no clock.** It goes on with the newest version of the lab, and what was right stays right.
+ * - **Some activities made right without our answer keep the day's streak** (learn-streak.ts, the site's rule `labRight`).
  */
 const ID = "lab-";
+/** How long an unfinished lab is offered to go on with: one left for longer was given up. */
+const AT_HAND_MS = 14 * 86_400_000;
 const slugOf = (id: string): string => id.slice(ID.length);
 
 interface Version {
@@ -70,11 +75,13 @@ export class LearnLabs implements LaneService {
   readonly base: LaneBase;
   readonly store: LearnLabsStore;
   readonly #practice: PracticeStore;
+  readonly #streak: Pick<StreakEngine, "keep" | "checkBadges">;
   /** Versions read, which never change: the newest asked for are kept. One is a few megabytes. */
   readonly #versions = new Map<string, Promise<Version | null>>();
 
-  constructor(base: LaneBase) {
+  constructor(base: LaneBase, streak: Pick<StreakEngine, "keep" | "checkBadges">) {
     this.base = base;
+    this.#streak = streak;
     this.store = new LearnLabsStore(base.sql);
     this.#practice = new PracticeStore(base.sql);
   }
@@ -102,10 +109,18 @@ export class LearnLabs implements LaneService {
   async list(site: PracticeSite, learner: Learner | null, want?: TextLanguage): Promise<LabList> {
     const labs = await this.store.labs(site.orgId);
     const [work, steps] = learner === null ? [[], []] : await Promise.all([this.store.work(site.orgId, learner.id), this.store.steps(site.orgId, learner.id)]);
-    return { labs: labs.map((l) => this.#card(l, work.some((w) => w.labId === l.id) ? steps.filter((s) => s.labId === l.id) : null, want)) };
+    return { labs: labs.map((l) => this.#card(l, work.find((w) => w.labId === l.id), steps.filter((s) => s.labId === l.id), want)) };
   }
 
-  #card(l: LabRow, steps: readonly LabStepRow[] | null, want: TextLanguage | undefined): LabCard {
+  /** The lab the learner last worked in and has not finished, to go on with. */
+  async atHand(site: PracticeSite, learner: Learner, want?: TextLanguage): Promise<LabAtHand> {
+    const since = new Date(this.base.now() - AT_HAND_MS).toISOString();
+    const [lab] = (await this.list(site, learner, want)).labs.filter((l) => l.lastAt !== null && l.lastAt >= since && l.done !== l.activities).sort((a, b) => b.lastAt!.localeCompare(a.lastAt!));
+    return { lab: lab ?? null };
+  }
+
+  /** `work`: the learner's own in it, when they have begun; `steps`: theirs in this lab. */
+  #card(l: LabRow, work: LabWorkRow | undefined, steps: readonly LabStepRow[], want: TextLanguage | undefined): LabCard {
     const own = want === undefined ? undefined : l.texts[want];
     return {
       slug: slugOf(l.id),
@@ -118,7 +133,8 @@ export class LearnLabs implements LaneService {
       activities: l.activities.length,
       track: l.track,
       skill: own?.skill ?? l.skill,
-      done: steps === null ? null : steps.filter((s) => s.rightAt !== null && l.activities.includes(s.activityId)).length,
+      done: work === undefined ? null : steps.filter((s) => s.rightAt !== null && l.activities.includes(s.activityId)).length,
+      lastAt: work?.updatedAt ?? null,
     };
   }
 
@@ -127,7 +143,7 @@ export class LearnLabs implements LaneService {
     const [[work], steps] = learner === null ? [[], []] : await Promise.all([this.store.work(site.orgId, learner.id, row.id), this.store.steps(site.orgId, learner.id, row.id)]);
     const shown = localized(item, want);
     return {
-      ...this.#card(row, work === undefined ? null : steps, want),
+      ...this.#card(row, work, steps, want),
       version: row.version,
       learn: shown.learn,
       data: labTables(shown),
@@ -190,6 +206,8 @@ export class LearnLabs implements LaneService {
       held = { right, tables: null, say: right ? null : { en: nudge, hg: nudge }, error: null };
     }
     const { step, finishedAt } = await this.#step(site, learner, row, item, id, { check: held.right }, cells);
+    // One done with our answer keeps no day by itself, but may finish the lab, which does.
+    if (held.right) await this.#keepDay(site, learner, step.rightAt!);
     return { ...held, step: stepView(activity, own, step), finished: finishedAt !== null };
   }
 
@@ -206,6 +224,15 @@ export class LearnLabs implements LaneService {
 
   #step(site: PracticeSite, learner: Learner, row: LabRow, item: LabItem, id: string, change: LabStepChange, cells: readonly LabCell[]) {
     return this.store.step(site.orgId, learner.id, row.id, id, change, item.activities.map((a) => a.id), cells, this.#at());
+  }
+
+  /** The day an activity was made right on, for the streak. Its own failure leaves the check as it stands: the hourly sweep finds the day. */
+  async #keepDay({ orgId }: PracticeSite, learner: Learner, at: string): Promise<void> {
+    try {
+      if (await this.#streak.keep(orgId, learner.id, istDay(Date.parse(at)))) await this.#streak.checkBadges(orgId, learner.id, ["streak"]);
+    } catch (error) {
+      this.base.warn(`Learn labs: a day was not kept (${error instanceof Error ? error.name : typeof error})`);
+    }
   }
 
   /** Opens an activity's hint number `n`, and those before it. */

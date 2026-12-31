@@ -524,7 +524,8 @@ export interface ProgressView {
   readonly streak: number;
   readonly longestStreak: number;
   readonly activeDays: number;
-  readonly days: readonly { readonly day: string; readonly accepted: number; readonly submitted: number }[];
+  /** `labs`: activities of labs made right that day. */
+  readonly days: readonly { readonly day: string; readonly accepted: number; readonly submitted: number; readonly labs: number }[];
   /** Solved lately, newest first; `topic`: the first thing it is about, where its tags say. */
   readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string; readonly difficulty: ProblemBrief["difficulty"]; readonly topic: string | null }[];
   readonly rank: number | null;
@@ -1767,7 +1768,8 @@ export class PracticeService {
 
   async progress(site: PracticeSite, learner: Learner): Promise<ProgressView> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [{ briefs: problems, patterns }, progress] = await Promise.all([this.#published.of(site.orgId), this.#store.progress(scope)]);
+    const [{ briefs: problems, patterns }, progress, labs] = await Promise.all([this.#published.of(site.orgId), this.#store.progress(scope), this.#store.labDays(scope)]);
+    const days = [...progress.days.map((d) => ({ ...d, labs: labs.get(d.day) ?? 0 })), ...[...labs].filter(([day]) => !progress.days.some((d) => d.day === day)).map(([day, n]) => ({ day, accepted: 0, submitted: 0, labs: n }))].sort((a, b) => a.day.localeCompare(b.day));
     const bySlug = new Map(problems.map((p) => [p.id, p]));
     const count = (list: readonly ProblemBrief[]) => ({
       easy: list.filter((p) => p.difficulty === "easy").length,
@@ -1786,8 +1788,8 @@ export class PracticeService {
       bySubject,
       streak: current,
       longestStreak: longest,
-      activeDays: progress.days.filter((d) => d.submitted > 0).length,
-      days: progress.days,
+      activeDays: days.length,
+      days,
       recent: [...progress.solved]
         .reverse()
         .slice(0, 10)

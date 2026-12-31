@@ -19,7 +19,7 @@ export interface StreakPanel {
   readonly fixed: { readonly day: string; readonly note: string } | null;
   readonly newBadges: readonly { readonly id: string; readonly title: string }[];
   readonly reached: { readonly id: string; readonly days: number; readonly coins: number; readonly daysOff: number } | null;
-  readonly ways: { readonly revision: boolean; readonly lesson: boolean; readonly quizRight: number };
+  readonly ways: { readonly revision: boolean; readonly lesson: boolean; readonly quizRight: number; readonly labRight?: number };
 }
 export interface LearnerBadge {
   readonly id: string;
