@@ -259,15 +259,15 @@ export class LearnProjects implements LaneService {
     return { saves: held(await this.store.saveFiles(site.orgId, learner.id, id, { files, saves: given.saves }, this.#at())).saves };
   }
 
-  /** Run on the checks that are shown, or on the learner's own requests. It gives no points, and saves nothing. */
-  async tryOut(site: PracticeSite, learner: Learner, id: string, files: WebFiles, input?: string) {
+  /** Run on the checks that are shown, or on the learner's own requests. It gives no points, and saves nothing. `own`: the learner pressed it, not Sahayak for them. */
+  async tryOut(site: PracticeSite, learner: Learner, id: string, files: WebFiles, input?: string, own = true) {
     const { run, item } = await this.own(site, learner, id);
     if (run.closedAt !== null) throw over();
     const language = run.language as ProjectLanguage;
     const source = this.#source(item, language, files);
     const tests = input === undefined ? projectTests(item.groups).filter((t) => !t.hidden) : [{ id: "custom", input: ownAsk(input, item.runs) }];
     const result = await this.base.practice.judgeProject(learner, source, tests, "run");
-    if (input === undefined) await this.store.step(site.orgId, learner.id, id, this.#at(), "run");
+    if (input === undefined && own) await this.store.step(site.orgId, learner.id, id, this.#at(), "run");
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
       compiled: true as const,

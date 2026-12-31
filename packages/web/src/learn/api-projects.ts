@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
-import type { ProjectBoard, ProjectLanguage, ProjectList, ProjectPage, ProjectReference, ProjectRunning, ProjectRunView, ProjectVotes } from "@parikshaa/core/browser";
+import type { ProjectBoard, ProjectDecided, ProjectLanguage, ProjectList, ProjectPage, ProjectReference, ProjectRunning, ProjectRunView, ProjectTalk, ProjectVotes } from "@parikshaa/core/browser";
 import type { WebFiles } from "@parikshaa/core/web";
 import type { RunOutcome } from "../api.ts";
 import type { PracticeClient, ReadingOptions } from "../practice/client.ts";
@@ -55,6 +55,10 @@ export class ProjectsApi {
   end = (id: string) => this.#run(at(id, "/end"));
   answer = (id: string, question: number, answer: string) => this.#run(at(id, "/words"), { question, answer });
   mark = (id: string, question: number, mark: number) => this.#run(at(id, "/words"), { question, mark });
+  talk = (id: string) => this.client.request<ProjectTalk>(at(id, "/talk"));
+  /** Sahayak reads the files as last saved, `saves`. */
+  ask = (id: string, text: string, saves: number) => this.#send<ProjectTalk>("POST", at(id, "/ask"), { text, saves });
+  decide = (id: string, n: number, yes: boolean, reason: string, saves: number) => this.#send<ProjectDecided>("POST", at(id, `/changes/${n}`), { yes, reason, saves });
   vote = (slug: string, said: ProjectVotes["mine"]) => this.#send<ProjectVotes>("PUT", `/projects/${encodeURIComponent(slug)}/votes`, said);
   reference = (id: string) => this.client.request<ProjectReference>(`${at(id, "/reference")}${read(this.reading)}`);
 }

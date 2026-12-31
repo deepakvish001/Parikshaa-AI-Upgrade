@@ -2,7 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { OrgId } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
-import { LEARN_PROJECTS_DATA, LearnProjectsStore, PROJECT_SUBMISSIONS, type ProjectAskLimits, type ProjectDraft, type ProjectRun, type ProjectRunRefusal } from "./learn-projects-store.js";
+import { LEARN_PROJECTS_DATA, LearnProjectsStore, PROJECT_SUBMISSIONS, type ProjectAskLimits, type ProjectAskRefusal, type ProjectDraft, type ProjectRun } from "./learn-projects-store.js";
 import { migrate } from "./migrate.js";
 import { practiceLearner, practiceStaff } from "./practice-store.js";
 import { pgliteExecutor, type SqlExecutor } from "./sql.js";
@@ -37,9 +37,9 @@ beforeEach(async () => {
   for (const id of ["l-1", "l-2"]) await learnScoped(sql, practiceStaff(A), (tx) => LEARN_PROJECTS_DATA.erase(tx, A, id));
 });
 
-const done = <T extends object>(got: T): Exclude<T, { readonly refused: ProjectRunRefusal }> => {
+const done = <T extends object>(got: T): Exclude<T, { readonly refused: ProjectAskRefusal }> => {
   expect(got).not.toHaveProperty("refused");
-  return got as Exclude<T, { readonly refused: ProjectRunRefusal }>;
+  return got as Exclude<T, { readonly refused: ProjectAskRefusal }>;
 };
 const start = async (who = "l-1", when = at(0)): Promise<ProjectRun> => done(await store.start(A, who, START, when, DAY)).run;
 const one = async (id: string, now: Date) => (await store.runs(A, "l-1", now, { id }))[0]!;

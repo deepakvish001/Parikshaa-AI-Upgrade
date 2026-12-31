@@ -154,9 +154,9 @@ describe("a message", () => {
     expect(results(sent[2]!)[0]!.text).toContain("export class Seats {}");
     expect(results(sent[3]!)[0]!.text).toContain("seats.js:2: export class Seats {}");
     expect(results(sent[4]!)[0]!.text).toContain("failed: A held seat is not in the free list\n  SEEN held-not-free\n  what the program printed:\nlog of held-not-free");
-    // The cheapest model, its cost in the site's budget, and Run counted as the learner's own.
+    // The cheapest model, its cost in the site's budget; and what it ran is not counted as the learner's own Runs.
     expect([sent[0]!.model, await spent()]).toEqual([PROJECT_AGENT_MODEL, before + 5 * (1_000 * 0.1 + 100 * 0.5)]);
-    expect(await read(run)).toMatchObject({ runs: 1, aiUse: { asked: 1 } });
+    expect(await read(run)).toMatchObject({ runs: 0, aiUse: { asked: 1 } });
   });
 
   it("never tells the model of a hidden check, our answer, the questions, or who the learner is", async () => {

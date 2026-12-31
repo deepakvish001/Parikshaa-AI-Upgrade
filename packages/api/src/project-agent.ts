@@ -365,7 +365,7 @@ export class ProjectAgent {
     const { client } = this.#base.projectAgent!;
     const model = this.#model;
     const explains = item.ai !== "allowed";
-    const hands = new Hands(work, () => this.#projects.tryOut(site, learner, run.id, run.files));
+    const hands = new Hands(work, () => this.#projects.tryOut(site, learner, run.id, run.files, undefined, false));
     const tools = explains ? [...LOOKING] : [...LOOKING, PROPOSING];
     const system: Anthropic.TextBlockParam[] = [
       { type: "text", text: explains ? `${RULES}\n\n${EXPLAINS}` : RULES },

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Play, Send, Timer } from "lucide-react";
+import { BookOpen, Play, Send, Sparkles, Timer } from "lucide-react";
 import { Dialog } from "@parikshaa/brand/ui";
 import type { ProjectLanguage } from "@parikshaa/core/browser";
 import { ApiError } from "../../api.ts";
@@ -119,17 +119,19 @@ const TOUR: readonly { readonly icon: typeof Play; readonly tone: Tone; readonly
   { icon: Play, tone: "blue", title: "Run is quick", line: "It does the checks you can see, and shows each request with its answer." },
   { icon: Send, tone: "green", title: "Submit gives points", line: "It does the hidden checks too. Submit early: a half answer has points, and your best one stays." },
 ];
+const WITH_SAHAYAK: typeof TOUR = [...TOUR, { icon: Sparkles, tone: "violet", title: "Sahayak suggests, you decide", line: "Its changes wait for your yes or no, with a reason. The first idea is not always right." }];
 
-/** Three steps over the first run a learner opens on this device; never again after that. */
-export function Tour() {
+/** Three or four steps over the first run a learner opens on this device; never again after that. */
+export function Tour({ sahayak }: { readonly sahayak: boolean }) {
+  const steps = sahayak ? WITH_SAHAYAK : TOUR;
   const [step, setStep] = useState(() => (has(TOUR_KEY) ? null : 0));
   if (step === null) return null;
   const close = () => {
     keep(TOUR_KEY);
     setStep(null);
   };
-  const { icon: Icon, tone, title, line } = TOUR[step]!;
-  const last = step === TOUR.length - 1;
+  const { icon: Icon, tone, title, line } = steps[step]!;
+  const last = step === steps.length - 1;
   return (
     <Dialog label="How a project works" onClose={close} className="pr-dlg">
       <div className={`pr-dlg-b pr-tour ${toneClass(tone)}`} aria-live="polite">
@@ -137,7 +139,7 @@ export function Tour() {
           <Icon />
         </span>
         <p className="ln-faint">
-          {step + 1} of {plural(TOUR.length, "step")}
+          {step + 1} of {plural(steps.length, "step")}
         </p>
         <h2 className="ln-h3">{title}</h2>
         <p>{line}</p>
