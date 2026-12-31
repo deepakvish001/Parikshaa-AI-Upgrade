@@ -100,6 +100,19 @@ try_runner() {
   echo "The new code runner cannot run a program (above). None is running here to keep, so the setup goes on." >&2
 }
 
+# A new machine with a new database (scripts/production-first.sh): the tables first, as the database's owner, and the
+# API's own role let in with the password DATABASE_URL has. The owner's address is used here and written nowhere; both
+# go over the container's input, never on a command line. Every later deploy migrates from GitHub (deploy-api.yml).
+migrate_first() {
+  say "Making the database's tables"
+  local app="${DATABASE_URL#*://*:}"
+  "${compose[@]}" build api
+  # shellcheck disable=SC2016 # read inside the container
+  printf '%s\n%s\n' "$MIGRATE_DATABASE_URL" "${app%%@*}" | "${compose[@]}" run --rm --no-deps -T api sh -c \
+    'IFS= read -r DATABASE_URL; IFS= read -r PARIKSHAA_APP_PASSWORD; export DATABASE_URL PARIKSHAA_APP_PASSWORD; exec node packages/store/dist/migrate-cli.js' ||
+    die "The database's tables were not made (above), so nothing was started. Is the address the session pooler's, and its password right?"
+}
+
 if [[ "$CHECK_RUNNER" == true || "$TRY_RUNNER" == true ]]; then
   [[ -r "$ENV_FILE" ]] || die "$ENV_FILE is missing: set the machine up first."
   compose=(docker compose --project-directory "$REPO" --env-file "$ENV_FILE")
@@ -445,6 +458,7 @@ else
   # The database is Supabase's: only the API and the runner run here.
   compose+=(-f "$REPO/docker-compose.yml" -f "$REPO/deploy/vm/external-db.yml")
   try_runner
+  [[ -z "${MIGRATE_DATABASE_URL:-}" ]] || migrate_first
   "${compose[@]}" up -d --build "${services[@]}"
 fi
 
