@@ -52,6 +52,8 @@ liye alag user aur SSH key, aur "Parikshaa" organisation jiske owner aap. Aakhir
 1. Jis team me staging hai usi me naya project `parikshaa-production`. Git se **mat** jodein. (Kamaai wali site ke liye Vercel ka Pro plan chahiye, Hobby nahi.)
 2. Settings → Environment Variables: `PARIKSHAA_EDGE_SECRET`, script ki list se.
 3. Settings → Domains: `www.parikshaa.org`, aur `parikshaa.org` jo `www` par redirect kare. Vercel jo DNS record dikhaye, wo Hostinger ke DNS me.
+   **Sabse aakhir me:** 31 Dec 2026 tak ye dono pate Lovable ki ek site par jaate hain (A record `185.158.133.1`, `@` aur `www`). Nayi site poori jaanch lene ke
+   baad hi badlein; wapas jaana ho to yahi value. `api` aur `staging` ke records na chhedein.
 4. Firewall: `/api/*` par bot challenge nahi. Battle har 2 second me poochti hai, wahan challenge aaya to khel ruk jaata hai.
 5. Account → Tokens: ek naya token.
 

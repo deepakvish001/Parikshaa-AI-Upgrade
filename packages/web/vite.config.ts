@@ -20,6 +20,9 @@ function buildMeta(): Plugin {
 
 export default defineConfig(({ command }) => ({
   plugins: [react(), buildMeta()],
+  // Parts of Sentry's SDK (brand/src/watch.ts) no page of ours uses: its own logging, frames and shadow trees in a
+  // recording, and its worker (what we send is tidied first, then compressed).
+  define: { __SENTRY_DEBUG__: "false", __RRWEB_EXCLUDE_IFRAME__: "true", __RRWEB_EXCLUDE_SHADOW_DOM__: "true", __SENTRY_EXCLUDE_REPLAY_WORKER__: "true" },
   server: {
     // The API is a separate service; in development it is proxied so the client
     // makes same-origin requests and no CORS configuration is needed.

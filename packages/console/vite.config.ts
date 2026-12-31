@@ -4,6 +4,9 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
+  // Parts of Sentry's SDK (brand/src/watch.ts) no page of ours uses: its own logging, frames and shadow trees in a
+  // recording, and its worker (what we send is tidied first, then compressed).
+  define: { __SENTRY_DEBUG__: "false", __RRWEB_EXCLUDE_IFRAME__: "true", __RRWEB_EXCLUDE_SHADOW_DOM__: "true", __SENTRY_EXCLUDE_REPLAY_WORKER__: "true" },
   base: "/console/",
   server: {
     port: 5174,

@@ -133,26 +133,42 @@ Behind several API machines each looks for itself and mails for itself.
 
 ## Sentry
 
-With `SENTRY_DSN` set, every line the log writes at "error" is an event in
-Sentry too (`packages/api/src/sentry.ts`): a failed request, a background job
-that failed, a part that is down, the process ending. So is a fault of a page in
-someone's browser: the page tells `POST /api/client-errors`, which logs it. No
-page talks to Sentry itself, so an ad blocker does not hide faults and no
-learner's network address reaches Sentry. Unset, all of it is in the log alone.
+With `SENTRY_DSN` set, Sentry's own SDK runs in the server and in the pages, set up to send far less than it would by
+itself. Unset, neither is loaded and everything is in the log alone.
 
-**What goes:** the kind of error and its code, where in our code, the route's
-pattern or the screen's name, the browser's name and version, the commit, and
-the request's id, which finds the line in the log. **What never does:** an
-error's message (it can quote a row or an answer), an address with what is in
-it, a name, an email, an organisation. The one exception is a handful of
-sentences engines say of a mistake in code, such as "x is not a function".
+**What goes**
 
-Set it up: sentry.io → new project (platform: Node.js; choose the EU region when
-making the organisation) → Client Keys (DSN) → the DSN as the secret
-`SENTRY_DSN` of the GitHub environment (`staging`, later `production`). The next
-deploy takes it; the site's host is the event's environment. In Sentry, Alerts →
-a rule for a new issue mails whoever should know. A flood is held to 30 events
-at once, then one every two seconds.
+| From | What |
+|---|---|
+| Server, faults | Every log line at "error": a failed request, a background job that failed, a part that is down, the process ending. Kind, code, place in our code, the route's pattern, the commit, the request's id (`packages/api/src/sentry.ts`) |
+| Server, warnings | Log lines at "warn", in Sentry's Logs: their own words, the error's kind and code |
+| Server, times | One request in ten (`SENTRY_TRACES`, 0 to 1): how long it took, and each database statement, call to another server and model call in it |
+| Pages, faults | Kind, place in our files, the screen's name, the browser (`packages/brand/src/watch-tidy.ts`) |
+| Pages, times | The same one in ten: how long a screen took to appear, and its requests, each tied to the server's own part of it |
+| Learn's pages, recording | Only when a fault comes, and only with `SENTRY_REPLAY=on`: up to a minute before it and a few seconds after. Every letter is an asterisk, pictures are blocks, addresses are gone |
+
+**What never goes:** a name, email, network address, cookie, header, what anyone typed or sent, an answer, an address
+with what is in it, a statement's values, a model's words, and an error's message (it can quote a row or an answer). The
+one exception is a handful of sentences engines say of a mistake in code, such as "x is not a function". The SDK gathers most of
+these unless told not to: `NOTHING` in `sentry.ts` turns every kind off by name, and a kind a later version adds fails the
+typecheck until someone decides. `sentry.test.ts`, `sentry-tunnel.test.ts` and `watch.test.ts` hold it to this: read them before
+upgrading the SDK.
+
+**Where the pages' part runs:** a practice site's pages and the console, once the page is drawn. Never where someone sits an exam, a
+contest, an interview or a company's test: those pages tell a fault by the small `POST /api/client-errors` instead, which the
+server logs. Recording is also off on Learn's contests, interview, stage tests, battles, Pramaan, community, profiles and
+account, on phones with little memory, and where data saver is on.
+
+No page talks to Sentry. It sends to our own `POST /api/telemetry` (`sentry-tunnel.ts`), which adds the key and passes it on, so
+the pages' security policy stays as it is, an ad blocker hides nothing, and Sentry sees the server's address alone.
+
+**Set it up:** sentry.io → new project (platform: Node.js; EU region) → Client Keys (DSN) → the DSN as the secret `SENTRY_DSN` of the
+GitHub environment (`staging`, later `production`). The next deploy takes it; the site's host is the event's environment.
+`SENTRY_TRACES` and `SENTRY_REPLAY` are variables of the same environment. Recording is on for staging; for production it stays off
+until that variable is `on`, which is for after the privacy page names Sentry and says what it records. In Sentry, Alerts → a rule for a new issue
+mails whoever should know. A flood is held to 30 faults at once, then one every two seconds.
+
+Times need the server started with `--import ./packages/api/dist/instrument.js`, as the image does (`Dockerfile`). Without it faults still go.
 
 A page's places are those of the built file (`/assets/LearnProblems-….js:1:2345`):
 the file's name says which screen. Source maps, for the line in our source, are

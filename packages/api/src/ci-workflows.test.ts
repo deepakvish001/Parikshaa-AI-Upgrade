@@ -407,7 +407,7 @@ describe("deploy-api.yml: the machine is told its commit", () => {
   const MAIL = ["SMTP_URL", "EMAIL_FROM", "PARIKSHAA_OPERATORS", "ANTHROPIC_API_KEY"];
   /** Who hears of trouble, and where the hidden tests' second copy goes. */
   const OPS = ["OPS_ALERT_EMAIL", "SENTRY_DSN", "TESTS_COPY_S3_ENDPOINT", "TESTS_COPY_S3_REGION", "TESTS_COPY_S3_BUCKET", "TESTS_COPY_S3_ACCESS_KEY", "TESTS_COPY_S3_SECRET"];
-  const NONE = Object.fromEntries([...MAIL, ...OPS, "OPS_ALERTS", ...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
+  const NONE = Object.fromEntries([...MAIL, ...OPS, "OPS_ALERTS", "SENTRY_TRACES", "SENTRY_REPLAY", ...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
 
   /** The step run with an ssh that reads what it is sent, as the real one does (else the sender may be cut off: 141), and prints the last line it was given. */
   const told = (env: Record<string, string>): readonly [number | null, string] => {
@@ -454,6 +454,12 @@ describe("deploy-api.yml: the machine is told its commit", () => {
     const given = sent({ OPS_ALERT_EMAIL: "ops@example.in", TESTS_COPY_S3_SECRET: "s/e+c" });
     expect(given.input).toBe("t\nOPS_ALERT_EMAIL=ops@example.in\nTESTS_COPY_S3_SECRET=s/e+c\n");
     expect(given.line).not.toMatch(/ops@|s\/e/);
+  });
+
+  it("lets Learn's pages record on staging, and on production only by its own variable", () => {
+    expect(update?.env?.["SENTRY_TRACES"]).toBe("${{ vars.SENTRY_TRACES }}");
+    expect(update?.env?.["SENTRY_REPLAY"]).toBe("${{ vars.SENTRY_REPLAY || (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || '' }}");
+    expect(sent({ SENTRY_TRACES: "0.2", SENTRY_REPLAY: "on" }).input).toBe("t\nSENTRY_TRACES=0.2\nSENTRY_REPLAY=on\n");
   });
 
   it("hands email's settings, the operators and the model's key over the same way, and refuses a mail address it could not send by, without saying it", () => {
