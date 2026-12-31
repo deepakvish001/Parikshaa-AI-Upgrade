@@ -24,7 +24,8 @@ beforeAll(async () => {
   workRoot = await mkdtemp(join(tmpdir(), "parikshaa-private-"));
   const found = spawnSync("find", ["/", "(", "-path", "/proc", "-o", "-path", "/sys", "-o", "-path", "/home", ")", "-prune", "-o", "-type", "d", "-perm", "-0002", "-print"], { encoding: "utf8" }).stdout;
   places = [...new Set([...TEMPORARY, ...found.split("\n").filter((p) => p !== "" && !p.startsWith(tmpdir() + "/"))])];
-}, 60_000);
+  // A walk over the machine's whole disk: some 15 s on CI's, over a minute on one whose disk was slow (31 Dec 2026).
+}, 240_000);
 
 const python = (source: string, input = ""): RunRequest => ({ language: "python", source, tests: [{ id: "t", input, expected: "" }], limits: { timeMs: 8000, memoryMb: 512 } });
 const said = (r: RunResult): string => {

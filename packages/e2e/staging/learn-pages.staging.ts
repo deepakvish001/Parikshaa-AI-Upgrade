@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Page, type TestInfo } from "@playwright/test";
+import { test } from "./kept-assets.js";
 import { api, asked, BASE, fetchIn, finding, metric, onSite, sample, SITE } from "./lib.js";
 import { learner, post, signInPage } from "./learner.js";
 import { Challenged, isChallenge, unlessChallenged, visit } from "./visit.js";
