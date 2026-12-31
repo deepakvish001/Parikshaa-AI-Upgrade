@@ -1,0 +1,779 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-delivery-riders",
+  "version": 1,
+  "title": "Riders and orders",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "numpy",
+      "broadcasting",
+      "distances",
+      "axis",
+      "scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "numpy",
+  "track": "numpy-shapes",
+  "skill": "Broadcasting",
+  "minutes": 50,
+  "summary": "40 delivery riders and 180 orders on a town map. Measure every ride at once, then see if nearest first is fair.",
+  "learn": [
+    "Compare every row of one array with every row of another",
+    "Find the nearest one along the axis you mean",
+    "Put columns with different units on one scale"
+  ],
+  "data": [
+    {
+      "file": "riders.csv",
+      "rows": 40,
+      "columns": [
+        {
+          "name": "rider_id",
+          "what": "The rider's number"
+        },
+        {
+          "name": "x_km",
+          "what": "Where the rider waits: km from the west end"
+        },
+        {
+          "name": "y_km",
+          "what": "Where the rider waits: km from the south end"
+        },
+        {
+          "name": "hours",
+          "what": "Hours on the road today"
+        },
+        {
+          "name": "done",
+          "what": "Orders finished today"
+        },
+        {
+          "name": "rating",
+          "what": "Mean stars from customers, up to 5"
+        }
+      ],
+      "note": "Made for this lab. The town, the riders and the orders are not real.",
+      "content": {
+        "$file": "riders.csv"
+      },
+      "other": {
+        "$file": "other-riders.csv"
+      }
+    },
+    {
+      "file": "orders.csv",
+      "rows": 180,
+      "columns": [
+        {
+          "name": "order_id",
+          "what": "The order's number"
+        },
+        {
+          "name": "x_km",
+          "what": "The customer's house: km from the west end"
+        },
+        {
+          "name": "y_km",
+          "what": "The customer's house: km from the south end"
+        },
+        {
+          "name": "bill",
+          "what": "What the food costs, in rupees"
+        }
+      ],
+      "note": "Made for this lab, with the riders. These are the orders of one evening.",
+      "content": {
+        "$file": "orders.csv"
+      },
+      "other": {
+        "$file": "other-orders.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "every-ride",
+      "title": "Every rider to every order",
+      "line": "40 riders and 180 orders make 7,200 pairs. An axis of length 1 lets NumPy stretch one array over the other. This is called broadcasting.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\nriders = pd.read_csv(\"riders.csv\")\norders = pd.read_csv(\"orders.csv\")\nriders.head()",
+          "first": true
+        },
+        {
+          "id": "places",
+          "source": "# Two columns each: x and y, in km\nriders_at = riders[[\"x_km\", \"y_km\"]].to_numpy()\norders_at = orders[[\"x_km\", \"y_km\"]].to_numpy()\nriders_at.shape, orders_at.shape",
+          "first": true
+        },
+        {
+          "id": "map",
+          "source": "import matplotlib.pyplot as plt\n\nplt.figure(figsize=(9, 6))\nplt.scatter(orders_at[:, 0], orders_at[:, 1], s=12, label=\"orders\")\nplt.scatter(riders_at[:, 0], riders_at[:, 1], s=40, marker=\"^\", label=\"riders\")\nplt.title(\"The town, in km\")\nplt.legend()\nplt.show()"
+        },
+        {
+          "id": "stretch",
+          "source": "# None adds an axis of length 1: three rows of one number\na = np.array([10, 20, 30])\nb = np.array([1, 2, 3, 4])\nprint(a[:, None])\nprint(a[:, None] - b)",
+          "first": true
+        },
+        {
+          "activity": "gap-x"
+        },
+        {
+          "activity": "dist"
+        }
+      ]
+    },
+    {
+      "id": "nearest-first",
+      "title": "Send the nearest rider",
+      "line": "The owner's rule: each order goes to the rider who is nearest to it.",
+      "cells": [
+        {
+          "activity": "nearest"
+        },
+        {
+          "activity": "load"
+        },
+        {
+          "id": "bars",
+          "source": "import matplotlib.pyplot as plt\n\nplt.figure(figsize=(9, 3))\nplt.bar(np.arange(len(load)), load)\nplt.title(\"Orders for each rider, when the nearest one goes\")\nplt.xlabel(\"Position of the rider\")\nplt.tight_layout()\nplt.show()"
+        },
+        {
+          "activity": "detour"
+        }
+      ]
+    },
+    {
+      "id": "one-scale",
+      "title": "Put columns on one scale",
+      "line": "Hours, finished orders and stars have different units. To compare riders on all three, work on each column by itself.",
+      "cells": [
+        {
+          "id": "work",
+          "source": "# Columns: hours, done, rating\nwork = riders[[\"hours\", \"done\", \"rating\"]].to_numpy()\nwork[:5]",
+          "first": true
+        },
+        {
+          "activity": "centred"
+        },
+        {
+          "activity": "scaled"
+        },
+        {
+          "id": "heat",
+          "source": "import matplotlib.pyplot as plt\n\nplt.figure(figsize=(9, 2.5))\nplt.imshow(scaled.T, aspect=\"auto\")\nplt.yticks([0, 1, 2], [\"hours\", \"done\", \"rating\"])\nplt.title(\"Each rider on one scale: dark is the lowest, light the highest\")\nplt.show()"
+        }
+      ]
+    },
+    {
+      "id": "fairer",
+      "title": "A fairer evening",
+      "line": "Another rule: the orders are given one by one, and each order that a rider already has makes that rider count as 0.4 km farther away.",
+      "cells": [
+        {
+          "id": "one-by-one",
+          "source": "given = np.zeros(len(riders_at))\nride = []\nfor j in range(dist.shape[1]):\n    best = (dist[:, j] + 0.4 * given).argmin()\n    given[best] += 1\n    ride.append(dist[best, j])\n\nprint(\"nearest first: most orders\", load.max(), \"- mean ride\", dist.min(axis=0).mean().round(2))\nprint(\"one by one:    most orders\", int(given.max()), \"- mean ride\", np.mean(ride).round(2))"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "gap-x",
+      "kind": "variable",
+      "part": "every-ride",
+      "title": "Every pair, along x",
+      "ask": "For every pair, take the rider's x minus the order's x, with its sign: rider at 5.0, order at 7.5 gives -2.5. Do not round. Name the grid `gap_x`: a row for each rider and a column for each order.",
+      "name": "gap_x",
+      "starter": "",
+      "solution": "gap_x = riders_at[:, 0][:, None] - orders_at[:, 0]",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "no-new-axis",
+          "why": "40 numbers and 180 numbers do not fit together, so NumPy stops",
+          "source": "gap_x = riders_at[:, 0] - orders_at[:, 0]",
+          "caught": "shown"
+        },
+        {
+          "id": "orders-as-rows",
+          "why": "The new axis is on the orders, so they became the rows",
+          "source": "gap_x = riders_at[:, 0] - orders_at[:, 0][:, None]",
+          "caught": "shown"
+        },
+        {
+          "id": "order-minus-rider",
+          "why": "Taken away the wrong way round, so every sign is turned",
+          "source": "gap_x = orders_at[:, 0] - riders_at[:, 0][:, None]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "x is column 0 of both arrays. Begin by taking it out of each.",
+        "The cell above makes a grid out of 3 numbers and 4 numbers. Which of the two got the `None`, and did it become the rows or the columns?",
+        "Give the riders' x the shape (40, 1). The orders' x can stay as it is."
+      ],
+      "explain": "With `[:, None]` the riders' x is 40 rows of one number. NumPy stretches each over the 180 orders, and each order's x down the 40 riders. That is 7,200 subtractions, and no loop."
+    },
+    {
+      "id": "pair-shape",
+      "kind": "choice",
+      "part": "every-ride",
+      "title": "Now with x and y",
+      "ask": "`riders_at[:, None, :]` has the shape (40, 1, 2), and `orders_at[None, :, :]` has the shape (1, 180, 2). What is the shape of the first minus the second?",
+      "options": [
+        "(41, 181, 4)",
+        "(40, 1, 2)",
+        "(40, 180, 2)",
+        "An error, because the shapes differ"
+      ],
+      "correct": 2,
+      "nudge": "Write the two shapes under each other and go through them place by place. What does a 1 do?",
+      "hints": [
+        "Compare the shapes one place at a time.",
+        "Two lengths fit when they are the same, or when one of them is 1.",
+        "A 1 is stretched to the length of the other. A 2 beside a 2 stays a 2."
+      ],
+      "explain": "40 beside 1 gives 40, 1 beside 180 gives 180, and 2 beside 2 stays 2. So there is a grid of riders and orders, and in each place the two gaps, along x and along y. Lengths such as 40 and 180, with no 1, would be an error."
+    },
+    {
+      "id": "dist",
+      "kind": "variable",
+      "part": "every-ride",
+      "title": "The length of every ride",
+      "ask": "The streets of this town run only along x or along y, so a ride is the gap in x plus the gap in y, both without their minus sign: gaps of -2.5 and 1 make 3.5 km. Name the grid `dist`: a row for each rider, a column for each order, in km. Do not round.",
+      "name": "dist",
+      "starter": "",
+      "solution": "dist = np.abs(riders_at[:, None, :] - orders_at[None, :, :]).sum(axis=2)",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "as-the-crow-flies",
+          "why": "This is the straight line. No street goes that way, so the ride is too short",
+          "source": "dist = np.sqrt(((riders_at[:, None, :] - orders_at[None, :, :]) ** 2).sum(axis=2))",
+          "caught": "shown"
+        },
+        {
+          "id": "minus-stays",
+          "why": "A gap to the west takes away from a gap to the north, and some rides are below 0 km",
+          "source": "dist = (riders_at[:, None, :] - orders_at[None, :, :]).sum(axis=2)",
+          "caught": "shown"
+        },
+        {
+          "id": "orders-added-up",
+          "why": "axis=1 are the orders: all the orders of a rider are added together",
+          "source": "dist = np.abs(riders_at[:, None, :] - orders_at[None, :, :]).sum(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "orders-as-rows",
+          "why": "The right numbers, but the orders are the rows",
+          "source": "dist = np.abs(riders_at[:, None, :] - orders_at[None, :, :]).sum(axis=2).T",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The question before has shown the grid with both gaps in each place. Begin with that subtraction.",
+        "`np.abs` takes away the minus signs. Do it before you add.",
+        "Then add up the axis that holds x and y. It is the last one of the three."
+      ],
+      "explain": "Subtract, take away the signs, add x and y: three steps on the whole grid. `axis=2` holds the two gaps, so it goes away and 40 by 180 is left. In an open field you would use the straight line. In a town, ask how people really move."
+    },
+    {
+      "id": "nearest",
+      "kind": "variable",
+      "part": "nearest-first",
+      "title": "Who is nearest?",
+      "ask": "For each order, find which rider has the shortest ride. Give the rider's position in `riders`, counted from 0. Name the array `nearest`: one number for each order. No order has two riders who are equally near.",
+      "name": "nearest",
+      "starter": "",
+      "solution": "nearest = dist.argmin(axis=0)",
+      "wrong": [
+        {
+          "id": "nearest-order",
+          "why": "axis=1 finds the nearest order for each rider",
+          "source": "nearest = dist.argmin(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-km",
+          "why": "The length of the shortest ride, not who rides",
+          "source": "nearest = dist.min(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "farthest",
+          "why": "This is the rider farthest away",
+          "source": "nearest = dist.argmax(axis=0)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You want a place, not a distance. `min` gives the distance.",
+        "One answer for each order means the riders must go away.",
+        "The riders are the rows of `dist`. Give `argmin` their axis."
+      ],
+      "explain": "In each column of `dist`, `argmin(axis=0)` runs down the 40 riders and says where the smallest number stands. So 180 positions are left. `riders[\"rider_id\"].to_numpy()[nearest]` turns them into rider numbers."
+    },
+    {
+      "id": "alone",
+      "kind": "number",
+      "part": "nearest-first",
+      "title": "Nobody close by",
+      "ask": "How many orders have no rider within 2 km, so that even the shortest ride to them in `dist` is more than 2 km?",
+      "answer": 39,
+      "solution": "int((dist.min(axis=0) > 2).sum())",
+      "nudge": "Look at each order's own shortest ride. If that one is over 2 km, all the others are too.",
+      "hints": [
+        "If the nearest rider is farther than 2 km, then nobody is within 2 km.",
+        "Take the shortest ride of each order first: one number for each column.",
+        "Then a comparison, and count the True values."
+      ],
+      "explain": "39 of 180 orders, more than one in five, have nobody within 2 km. Run the map cell to see why: 24 of the 40 riders wait around the market in the middle, and the customers live all over the town."
+    },
+    {
+      "id": "load",
+      "kind": "variable",
+      "part": "nearest-first",
+      "title": "Orders for each rider",
+      "ask": "Count how many orders each rider gets under the owner's rule. A rider who gets none has a 0. Name the array `load`: one number for each rider, in the order of `riders`.",
+      "name": "load",
+      "starter": "",
+      "solution": "load = np.bincount(nearest, minlength=len(riders_at))",
+      "wrong": [
+        {
+          "id": "zeros-missing",
+          "why": "np.unique counts only the riders who are there. Those with no order are missing",
+          "source": "load = np.unique(nearest, return_counts=True)[1]",
+          "caught": "shown"
+        },
+        {
+          "id": "ends-too-early",
+          "why": "bincount stops at the last rider who has an order. If the riders after that have none, they are missing",
+          "source": "load = np.bincount(nearest)",
+          "caught": "other"
+        },
+        {
+          "id": "typed-40",
+          "why": "There are 40 riders on this evening only",
+          "source": "load = np.array([(nearest == i).sum() for i in range(40)])",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "`nearest` holds positions 0, 1, 2 and so on. How often does each one come?",
+        "`np.bincount` counts how often each whole number comes, from 0 up to the largest one.",
+        "What if the last rider gets nothing? Look at its `minlength`, and do not type the number of riders."
+      ],
+      "explain": "One rider gets 27 of the 180 orders, and ten riders get none. `minlength` makes sure that every rider has a place, also the last one with nothing. Without it the code works today and fails on some other evening."
+    },
+    {
+      "id": "detour",
+      "kind": "variable",
+      "part": "nearest-first",
+      "title": "How much farther?",
+      "ask": "Now look at it from the rider's side. For each rider, by how many km is each ride longer than that rider's shortest ride? Name the grid `extra`. It has the shape of `dist`, with a 0 in every row. Do not round.",
+      "name": "extra",
+      "starter": "",
+      "solution": "extra = dist - dist.min(axis=1, keepdims=True)",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "axis-lost",
+          "why": "The 40 shortest rides became a plain row of 40, and that does not fit beside 180 orders",
+          "source": "extra = dist - dist.min(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "wrong-shortest",
+          "why": "No error here, but the 180 numbers are the shortest ride of each order. The 0 is in every column, not in every row",
+          "source": "extra = dist - dist.min(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-for-all",
+          "why": "The shortest ride of the whole evening is taken away from all",
+          "source": "extra = dist - dist.min()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "First the shortest ride of each rider: along which axis?",
+        "That gives the shape (40,). To stand beside the rows of `dist` it must be (40, 1).",
+        "`min` can keep the axis with length 1, if you give it `keepdims=True`."
+      ],
+      "explain": "`keepdims=True` keeps the axis as a 1, so the shape is (40, 1) and each row loses its own shortest ride. With `axis=0` the shapes fit too, and no error comes, but the question is another one. Broadcasting checks shapes, never meaning."
+    },
+    {
+      "id": "centred",
+      "kind": "variable",
+      "part": "one-scale",
+      "title": "Above or below the mean",
+      "ask": "From each column of `work`, take away the mean of that column. A plus then says more than the usual rider, a minus says less. Name the 2-D array `centred`: a row for each rider and the same 3 columns. Do not round.",
+      "name": "centred",
+      "starter": "",
+      "solution": "centred = work - work.mean(axis=0)",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "one-mean",
+          "why": "One mean of hours, orders and stars mixed together is taken from all. It means nothing",
+          "source": "centred = work - work.mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "mean-of-a-rider",
+          "why": "The mean of each rider's hours, orders and stars. Three different units cannot be put in one mean",
+          "source": "centred = work - work.mean(axis=1, keepdims=True)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-means",
+          "why": "These are the three means. They are not taken away yet",
+          "source": "centred = work.mean(axis=0)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You need three means, one for each column.",
+        "Which axis are the riders? That one has to go away.",
+        "Three numbers beside a grid with three columns: NumPy uses them on every row."
+      ],
+      "explain": "The three means are 3.26 hours, 7.35 orders and 4.34 stars. The shape (3,) fits the last axis of (40, 3), so every rider loses the same three numbers. After that the mean of each column is 0, apart from a tiny rounding."
+    },
+    {
+      "id": "scaled",
+      "kind": "variable",
+      "part": "one-scale",
+      "title": "From 0 to 1",
+      "ask": "Put each column of `work` on a scale from 0 to 1: the lowest value of the column becomes 0, the highest becomes 1, and a value exactly half way between them becomes 0.5. Name the 2-D array `scaled`: a row for each rider and the same 3 columns. Do not round.",
+      "name": "scaled",
+      "starter": "",
+      "solution": "low = work.min(axis=0)\nhigh = work.max(axis=0)\nscaled = (work - low) / (high - low)",
+      "tolerance": 0.001,
+      "wrong": [
+        {
+          "id": "one-scale-for-all",
+          "why": "One lowest and one highest for the whole grid: the stars hardly differ any more, because 15 orders set the scale",
+          "source": "scaled = (work - work.min()) / (work.max() - work.min())",
+          "caught": "shown"
+        },
+        {
+          "id": "by-the-highest",
+          "why": "The highest is 1, but the lowest is not 0",
+          "source": "scaled = work / work.max(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "bracket-missing",
+          "why": "Without brackets only low is divided, and then taken from work",
+          "source": "low = work.min(axis=0)\nhigh = work.max(axis=0)\nscaled = work - low / (high - low)",
+          "caught": "shown"
+        },
+        {
+          "id": "limits-by-hand",
+          "why": "The lowest and highest values typed in from this evening. On another one they differ",
+          "source": "low = np.array([1.5, 2, 3.7])\nhigh = np.array([5, 15, 4.8])\nscaled = (work - low) / (high - low)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "For one column first: take away its lowest value. Then the lowest is 0. What is the highest now?",
+        "The highest is now highest minus lowest. Divide by that.",
+        "`work.min(axis=0)` and `work.max(axis=0)` have one number for each column. Mind the brackets."
+      ],
+      "explain": "Rating runs only from 3.7 to 4.8, and finished orders from 2 to 15. On their own scales both run from 0 to 1, so a difference in stars counts as much as one in orders. Many machine learning methods need this step first."
+    },
+    {
+      "id": "silent",
+      "kind": "choice",
+      "part": "one-scale",
+      "title": "A shape that says nothing",
+      "ask": "You want the orders for each hour, one number for each of the 40 riders. `work[:, [1]]` has the shape (40, 1), and `work[:, 0]` has the shape (40,). What does `work[:, [1]] / work[:, 0]` give?",
+      "options": [
+        "40 numbers, one for each rider",
+        "1,600 numbers, a grid of 40 by 40",
+        "An error, because the shapes differ",
+        "40 numbers, but in the wrong order"
+      ],
+      "correct": 1,
+      "solution": "int((work[:, [1]] / work[:, 0]).size)",
+      "gives": 1600,
+      "nudge": "Write (40,) under (40, 1), pushed to the right. Which length stands under which?",
+      "hints": [
+        "Shapes are compared from the right side.",
+        "So the 40 of the second stands under the 1 of the first.",
+        "You have seen this before: it is how `gap_x` was made."
+      ],
+      "explain": "The 1 is stretched to 40, so each rider's orders are divided by every rider's hours. No error comes, and a mean of this grid even looks believable. Take both columns in the same way, `work[:, 1] / work[:, 0]`, and check the shape."
+    },
+    {
+      "id": "tell-owner",
+      "kind": "choice",
+      "part": "fairer",
+      "title": "What to tell the owner",
+      "ask": "Run the last cell. It compares the owner's rule with the new one. What is true about the new rule?",
+      "options": [
+        "Every rider now gets the same number of orders",
+        "The rides are shorter, because more riders are working",
+        "The busiest rider has 13 orders, but the mean ride is now twice as long",
+        "The busiest rider has 13 orders and not 27, and the mean ride is about 0.4 km longer"
+      ],
+      "correct": 3,
+      "solution": "given = np.zeros(len(riders_at))\nfor j in range(dist.shape[1]):\n    given[(dist[:, j] + 0.4 * given).argmin()] += 1\nint(given.max())",
+      "gives": 13,
+      "nudge": "Compare both numbers of the two lines: the most orders, and the mean ride.",
+      "hints": [
+        "The cell prints two lines, one for each rule.",
+        "Can a ride ever get shorter than with the nearest rider?",
+        "Take one mean ride away from the other. Is that a little or a lot?"
+      ],
+      "explain": "The mean ride grows from 1.27 to about 1.65 km, and the most orders for one rider fall from 27 to 13. The ten riders who had none now get some too. The numbers do not decide: they show the owner what each rule costs."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Riders aur orders",
+      "skill": "Broadcasting",
+      "summary": "Town ke map par 40 delivery riders aur 180 orders. Har ride ek saath naapein, phir dekhein ki sabse paas wala niyam barabar hai ya nahi.",
+      "learn": [
+        "Ek array ki har row ko doosre ki har row se milana",
+        "Sahi axis par sabse paas wala dhoondhna",
+        "Alag units wale columns ko ek scale par laana"
+      ],
+      "data": [
+        {
+          "file": "riders.csv",
+          "note": "Isi lab ke liye banaya gaya. Town, riders aur orders asli nahi.",
+          "columns": [
+            {
+              "name": "rider_id",
+              "what": "Rider ka number"
+            },
+            {
+              "name": "x_km",
+              "what": "Rider kahan rukta hai: west wale sire se km"
+            },
+            {
+              "name": "y_km",
+              "what": "Rider kahan rukta hai: south wale sire se km"
+            },
+            {
+              "name": "hours",
+              "what": "Aaj kitne ghante sadak par"
+            },
+            {
+              "name": "done",
+              "what": "Aaj kitne orders poore kiye"
+            },
+            {
+              "name": "rating",
+              "what": "Customers ke stars ka mean, 5 tak"
+            }
+          ]
+        },
+        {
+          "file": "orders.csv",
+          "note": "Isi lab ke liye, riders ke saath banaya gaya. Ye ek shaam ke orders hain.",
+          "columns": [
+            {
+              "name": "order_id",
+              "what": "Order ka number"
+            },
+            {
+              "name": "x_km",
+              "what": "Customer ka ghar: west wale sire se km"
+            },
+            {
+              "name": "y_km",
+              "what": "Customer ka ghar: south wale sire se km"
+            },
+            {
+              "name": "bill",
+              "what": "Khaane ka daam, rupaye me"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "every-ride",
+          "title": "Har rider se har order",
+          "line": "40 riders aur 180 orders se 7,200 jodiyan banti hain. Lambai 1 wale axis se NumPy ek array ko doosre par phaila deta hai. Ise broadcasting kehte hain."
+        },
+        {
+          "id": "nearest-first",
+          "title": "Sabse paas wala rider bhejein",
+          "line": "Owner ka niyam: har order us rider ko jaata hai jo uske sabse paas hai."
+        },
+        {
+          "id": "one-scale",
+          "title": "Columns ko ek scale par laayein",
+          "line": "Hours, poore kiye orders aur stars ki units alag hain. Teeno par riders ko milane ke liye har column par alag kaam karein."
+        },
+        {
+          "id": "fairer",
+          "title": "Zyada barabar shaam",
+          "line": "Ek aur niyam: orders ek ek karke diye jaate hain, aur rider ke paas jitne order pehle se hain, har ek par wo 0.4 km aur door gina jaata hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "gap-x",
+          "title": "Har jodi, x me",
+          "ask": "Har jodi ke liye rider ka x minus order ka x lein, plus ya minus ke saath: rider 5.0 par, order 7.5 par, to -2.5. Round na karein. Grid ka naam `gap_x` dein: har rider ki ek row aur har order ka ek column.",
+          "hints": [
+            "Dono array me x column 0 hai. Pehle use dono se nikaalein.",
+            "Upar wala cell 3 numbers aur 4 numbers se grid banata hai. `None` dono me se kise mila, aur wo rows bana ya columns?",
+            "Riders ke x ko shape (40, 1) dein. Orders ka x waisa hi reh sakta hai."
+          ],
+          "explain": "`[:, None]` se riders ka x ek ek number ki 40 rows ban jaata hai. NumPy har ek ko 180 orders par phailata hai, aur har order ke x ko 40 riders par. Yaani 7,200 baar ghatana, aur koi loop nahi."
+        },
+        {
+          "id": "pair-shape",
+          "title": "Ab x aur y dono",
+          "ask": "`riders_at[:, None, :]` ka shape (40, 1, 2) hai, aur `orders_at[None, :, :]` ka shape (1, 180, 2). Pehle me se doosra ghatayein to shape kya hoga?",
+          "options": [
+            "(41, 181, 4)",
+            "(40, 1, 2)",
+            "(40, 180, 2)",
+            "Error, kyunki shapes alag hain"
+          ],
+          "nudge": "Dono shapes ek ke neeche ek likhein aur ek ek jagah milayein. 1 kya karta hai?",
+          "hints": [
+            "Shapes ko ek baar me ek jagah milayein.",
+            "Do lambaiyan tab fit hoti hain jab wo barabar hon, ya unme se ek 1 ho.",
+            "1 doosre ki lambai tak phail jaata hai. 2 ke saath 2 ho to 2 hi rehta hai."
+          ],
+          "explain": "40 ke saath 1 se 40, 1 ke saath 180 se 180, aur 2 ke saath 2 se 2. Yaani riders aur orders ka ek grid, aur har jagah do farak, x me aur y me. 40 aur 180 jaisi lambaiyan, jahan koi 1 na ho, error deti hain."
+        },
+        {
+          "id": "dist",
+          "title": "Har ride ki lambai",
+          "ask": "Is town ki sadkein sirf x ya y ki disha me chalti hain, isliye ride x ka farak plus y ka farak hai, dono bina minus ke: -2.5 aur 1 ka farak ho to 3.5 km. Grid ka naam `dist` dein: har rider ki ek row, har order ka ek column, km me. Round na karein.",
+          "hints": [
+            "Pichhle sawaal me wo grid tha jisme har jagah dono farak hain. Usi ghatane se shuru karein.",
+            "`np.abs` minus hataata hai. Ise jodne se pehle karein.",
+            "Phir us axis ko jodein jisme x aur y hain. Teeno me wo aakhri hai."
+          ],
+          "explain": "Ghatayein, minus hatayein, x aur y jodein: poore grid par teen kadam. `axis=2` me do farak hain, isliye wo gayab ho jaata hai aur 40 by 180 bachta hai. Khule maidaan me seedhi line lete. Town me poochhein ki log sach me kaise chalte hain."
+        },
+        {
+          "id": "nearest",
+          "title": "Sabse paas kaun hai?",
+          "ask": "Har order ke liye nikaalein ki kis rider ki ride sabse chhoti hai. `riders` me us rider ki position dein, 0 se gin kar. Array ka naam `nearest` dein: har order ka ek number. Kisi order ke do riders barabar paas nahi hain.",
+          "hints": [
+            "Aapko jagah chahiye, doori nahi. `min` doori deta hai.",
+            "Har order ka ek jawab chahiye, matlab riders ko gayab hona hai.",
+            "Riders `dist` ki rows hain. `argmin` ko unka axis dein."
+          ],
+          "explain": "`dist` ke har column me `argmin(axis=0)` 40 riders ke upar se neeche chalta hai aur batata hai ki sabse chhota number kahan hai. Isliye 180 positions bachti hain. `riders[\"rider_id\"].to_numpy()[nearest]` unhe rider ke number bana deta hai."
+        },
+        {
+          "id": "alone",
+          "title": "Paas me koi nahi",
+          "ask": "Kitne orders aise hain jinke 2 km ke andar koi rider nahi, yaani `dist` me unki sabse chhoti ride bhi 2 km se zyada hai?",
+          "nudge": "Har order ki apni sabse chhoti ride dekhein. Wahi 2 km se zyada ho to baaki sab bhi zyada hain.",
+          "hints": [
+            "Sabse paas wala rider hi 2 km se door ho, to 2 km ke andar koi nahi hai.",
+            "Pehle har order ki sabse chhoti ride lein: har column ka ek number.",
+            "Phir ek tulna, aur True values ginein."
+          ],
+          "explain": "180 me se 39 orders, yaani paanch me ek se zyada, ke 2 km ke andar koi nahi. Kyun, ye dekhne ke liye map wala cell chalayein: 40 me se 24 riders beech ke market ke aas paas rukte hain, aur customers poore town me rehte hain."
+        },
+        {
+          "id": "load",
+          "title": "Har rider ke orders",
+          "ask": "Ginein ki owner ke niyam se har rider ko kitne orders milte hain. Jise koi na mile uska 0 ho. Array ka naam `load` dein: har rider ka ek number, `riders` ke kram me.",
+          "hints": [
+            "`nearest` me positions hain: 0, 1, 2 aur aage. Har ek kitni baar aata hai?",
+            "`np.bincount` ginta hai ki har whole number kitni baar aaya, 0 se sabse bade tak.",
+            "Agar aakhri rider ko kuch na mile to? Uska `minlength` dekhein, aur riders ki ginti haath se na likhein."
+          ],
+          "explain": "Ek rider ko 180 me se 27 orders milte hain, aur das riders ko ek bhi nahi. `minlength` pakka karta hai ki har rider ki jagah ho, aakhri ki bhi jise kuch nahi mila. Uske bina code aaj chalega aur kisi aur shaam galat ho jaayega."
+        },
+        {
+          "id": "detour",
+          "title": "Kitna zyada door?",
+          "ask": "Ab rider ki taraf se dekhein. Har rider ke liye, har ride uski apni sabse chhoti ride se kitne km lambi hai? Grid ka naam `extra` dein. Uska shape `dist` jaisa hai, aur har row me ek 0 hai. Round na karein.",
+          "hints": [
+            "Pehle har rider ki sabse chhoti ride: kaun se axis par?",
+            "Usse shape (40,) milta hai. `dist` ki rows ke bagal me khada hone ke liye wo (40, 1) hona chahiye.",
+            "`min` us axis ko lambai 1 ke saath rakh sakta hai, agar aap use `keepdims=True` dein."
+          ],
+          "explain": "`keepdims=True` axis ko 1 banakar rakhta hai, isliye shape (40, 1) hai aur har row me se uski apni sabse chhoti ride ghatayi jaati hai. `axis=0` se bhi shapes fit ho jaate hain aur error nahi aata, par sawaal doosra ho jaata hai. Broadcasting shape dekhta hai, matlab nahi."
+        },
+        {
+          "id": "centred",
+          "title": "Mean se upar ya neeche",
+          "ask": "`work` ke har column me se usi column ka mean ghatayein. Tab plus matlab aam rider se zyada, aur minus matlab kam. 2-D array ka naam `centred` dein: har rider ki ek row aur wahi 3 columns. Round na karein.",
+          "hints": [
+            "Aapko teen mean chahiye, har column ka ek.",
+            "Riders kaun sa axis hain? Usi ko gayab hona hai.",
+            "Teen columns wale grid ke bagal me teen number: NumPy unhe har row par lagata hai."
+          ],
+          "explain": "Teen mean hain 3.26 hours, 7.35 orders aur 4.34 stars. Shape (3,) grid ke shape (40, 3) ke aakhri axis me fit hota hai, isliye har rider me se wahi teen number ghataye jaate hain. Uske baad har column ka mean 0 hai, bahut chhote rounding ko chhod kar."
+        },
+        {
+          "id": "scaled",
+          "title": "0 se 1 tak",
+          "ask": "`work` ke har column ko 0 se 1 ke scale par laayein: column ki sabse chhoti value 0 ban jaaye, sabse badi 1, aur jo theek beech me ho wo 0.5. 2-D array ka naam `scaled` dein: har rider ki ek row aur wahi 3 columns. Round na karein.",
+          "hints": [
+            "Pehle ek column sochiye: usme se sabse chhoti value ghatayein. Ab sabse chhoti 0 hai. Sabse badi ab kitni hai?",
+            "Sabse badi ab sabse badi minus sabse chhoti hai. Usi se bhaag dein.",
+            "`work.min(axis=0)` aur `work.max(axis=0)` me har column ka ek number hai. Brackets ka dhyaan rakhein."
+          ],
+          "explain": "Rating sirf 3.7 se 4.8 tak jaati hai, aur poore kiye orders 2 se 15 tak. Apne apne scale par dono 0 se 1 tak chalte hain, isliye stars ka farak bhi utna hi gina jaata hai jitna orders ka. Machine learning ke kai tareekon ko pehle yahi kadam chahiye."
+        },
+        {
+          "id": "silent",
+          "title": "Shape jo chup rehta hai",
+          "ask": "Aapko har ghante ke orders chahiye, 40 riders me se har ek ka ek number. `work[:, [1]]` ka shape (40, 1) hai, aur `work[:, 0]` ka shape (40,). `work[:, [1]] / work[:, 0]` kya dega?",
+          "options": [
+            "40 numbers, har rider ka ek",
+            "1,600 numbers, 40 by 40 ka grid",
+            "Error, kyunki shapes alag hain",
+            "40 numbers, par galat kram me"
+          ],
+          "nudge": "(40,) ko (40, 1) ke neeche daayein sata kar likhein. Kaun si lambai kiske neeche aati hai?",
+          "hints": [
+            "Shapes daayein taraf se milaye jaate hain.",
+            "Isliye doosre ka 40 pehle ke 1 ke neeche aata hai.",
+            "Ye aap dekh chuke hain: `gap_x` aise hi bana tha."
+          ],
+          "explain": "1 phail kar 40 ho jaata hai, isliye har rider ke orders har rider ke hours se bhaag hote hain. Koi error nahi aata, aur is grid ka mean sahi jaisa bhi lagta hai. Dono columns ek hi tarah lein, `work[:, 1] / work[:, 0]`, aur shape dekh lein."
+        },
+        {
+          "id": "tell-owner",
+          "title": "Owner ko kya kahenge?",
+          "ask": "Aakhri cell chalayein. Wo owner ke niyam ko naye niyam se milata hai. Naye niyam ke baare me kya sach hai?",
+          "options": [
+            "Ab har rider ko barabar orders milte hain",
+            "Rides chhoti ho gayi, kyunki zyada riders kaam kar rahe hain",
+            "Sabse vyast rider ke paas 13 orders hain, par mean ride ab do guni lambi hai",
+            "Sabse vyast rider ke paas 27 nahi, 13 orders hain, aur mean ride kareeb 0.4 km zyada lambi hai"
+          ],
+          "nudge": "Dono lines ke dono number milayein: sabse zyada orders, aur mean ride.",
+          "hints": [
+            "Cell do lines likhta hai, har niyam ki ek.",
+            "Kya ride kabhi sabse paas wale rider se bhi chhoti ho sakti hai?",
+            "Ek mean ride me se doosri ghatayein. Ye thoda hai ya bahut?"
+          ],
+          "explain": "Mean ride 1.27 se kareeb 1.65 km ho jaati hai, aur ek rider ke sabse zyada orders 27 se 13 par aa jaate hain. Jin das riders ke paas ek bhi nahi tha, unhe bhi ab kuch milte hain. Number faisla nahi karte: wo owner ko dikhate hain ki har niyam ki keemat kya hai."
+        }
+      ]
+    }
+  }
+}

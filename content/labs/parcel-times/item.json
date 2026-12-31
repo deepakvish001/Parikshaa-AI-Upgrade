@@ -1,0 +1,645 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-parcel-times",
+  "version": 1,
+  "title": "How long a parcel takes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mean-median",
+      "quantiles",
+      "spread",
+      "histogram",
+      "pandas"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "statistics",
+  "track": "stats-describe",
+  "skill": "The middle and the spread",
+  "minutes": 40,
+  "summary": "Delivery times of a small courier in six cities. Find what it can promise, and why two cities with one average are not alike.",
+  "learn": [
+    "Tell when the mean and the median say different things",
+    "Turn a quantile into a promise a customer can trust",
+    "Measure how far values lie from their middle"
+  ],
+  "data": [
+    {
+      "file": "parcels.csv",
+      "rows": 4600,
+      "columns": [
+        {
+          "name": "parcel_id",
+          "what": "The parcel's number"
+        },
+        {
+          "name": "booked_on",
+          "what": "Day it was picked up"
+        },
+        {
+          "name": "city",
+          "what": "Where it went"
+        },
+        {
+          "name": "weight_kg",
+          "what": "How heavy it is, in kilos"
+        },
+        {
+          "name": "promised",
+          "what": "Hours the courier promised"
+        },
+        {
+          "name": "hours",
+          "what": "Whole hours it really took, from pickup to door"
+        }
+      ],
+      "note": "Made for this lab. The cities are real, the courier and its parcels are not.",
+      "content": {
+        "$file": "parcels.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "look",
+      "title": "Where is the middle?",
+      "line": "Two months of parcels, one row for each. The owner wants one number that says how long a parcel takes.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nparcels = pd.read_csv(\"parcels.csv\")",
+          "first": true
+        },
+        {
+          "id": "head",
+          "source": "parcels.head(6)",
+          "first": true
+        },
+        {
+          "activity": "cities"
+        },
+        {
+          "id": "histogram",
+          "source": "parcels[\"hours\"].plot(kind=\"hist\", bins=60, title=\"Hours from pickup to door\")"
+        }
+      ]
+    },
+    {
+      "id": "promise",
+      "title": "What can you promise?",
+      "line": "A customer does not get the average parcel. They get one parcel, and want to know when to be at home.",
+      "cells": [
+        {
+          "activity": "promise"
+        },
+        {
+          "activity": "on-time"
+        }
+      ]
+    },
+    {
+      "id": "spread",
+      "title": "How far from the middle?",
+      "line": "The middle is half of the story. The other half is the spread: how far the values lie from each other.",
+      "cells": [
+        {
+          "activity": "spread"
+        },
+        {
+          "id": "boxes",
+          "source": "# The box holds the middle half of the parcels, and the line in it is the median.\n# Parcels above 130 hours are not shown.\nparcels.pivot(columns=\"city\", values=\"hours\").plot(kind=\"box\", ylim=(0, 130), figsize=(9, 4), title=\"Hours in each city\")"
+        },
+        {
+          "activity": "steady"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "average",
+      "kind": "number",
+      "part": "look",
+      "title": "The average parcel",
+      "ask": "The mean, or average, is all the hours added up and divided by the number of parcels. What is the mean of `hours`? One decimal is enough.",
+      "answer": 37.03,
+      "tolerance": 0.05,
+      "solution": "parcels[\"hours\"].mean()",
+      "nudge": "Take the column `hours` of the whole table, not `promised`, and not one city.",
+      "hints": [
+        "Take one column out of the table: `parcels[\"hours\"]`.",
+        "A column can work out its own mean.",
+        "Put `.mean()` after the column."
+      ],
+      "explain": "The mean is about 37.0 hours. It uses every parcel, also the ones that took days. Keep that in mind for the next question."
+    },
+    {
+      "id": "half",
+      "kind": "number",
+      "part": "look",
+      "title": "Is it half and half?",
+      "ask": "Many people think that half of the parcels are faster than the mean and half are slower. What percent of the parcels took no longer than the mean? The nearest whole number is enough.",
+      "answer": 59.39,
+      "tolerance": 0.5,
+      "solution": "(parcels[\"hours\"] <= parcels[\"hours\"].mean()).mean() * 100",
+      "nudge": "Count the parcels whose hours are at or below the mean, divide by all parcels, then multiply by 100.",
+      "hints": [
+        "Compare the column with its mean: `<=` gives True or False for each parcel.",
+        "True counts as 1 and False as 0. So the mean of the True and False values is the part that is True.",
+        "That part is between 0 and 1. Multiply it by 100 to get a percent."
+      ],
+      "explain": "About 59 percent, not 50. The mean is not the parcel in the middle: here most parcels are faster than \"average\". You will soon see what causes it."
+    },
+    {
+      "id": "cities",
+      "kind": "variable",
+      "part": "look",
+      "title": "Mean and median by city",
+      "ask": "The median is the value in the middle when all are put in order: at least half are at or below it. Make a table `cities` with one row for each city and the columns `city`, `mean` and `median`, both of `hours`, not rounded.",
+      "name": "cities",
+      "starter": "",
+      "solution": "cities = parcels.groupby(\"city\")[\"hours\"].agg([\"mean\", \"median\"]).reset_index()",
+      "wrong": [
+        {
+          "id": "city-is-a-label",
+          "why": "After groupby the city is the label of a row, not a column",
+          "source": "cities = parcels.groupby(\"city\")[\"hours\"].agg([\"mean\", \"median\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "one-mean-for-all",
+          "why": "The same mean of all parcels stands beside every city",
+          "source": "cities = parcels.groupby(\"city\")[\"hours\"].median().reset_index(name=\"median\")\ncities.insert(1, \"mean\", parcels[\"hours\"].mean())",
+          "caught": "shown"
+        },
+        {
+          "id": "the-wrong-hours",
+          "why": "These are the promised hours, not the hours a parcel took",
+          "source": "cities = parcels.groupby(\"city\")[\"promised\"].agg([\"mean\", \"median\"]).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "cities-by-hand",
+          "why": "Six cities written by hand: where the courier opens one more, its parcels are left out",
+          "source": "some = parcels[parcels[\"city\"].isin([\"Pune\", \"Nagpur\", \"Nashik\", \"Indore\", \"Surat\", \"Kolhapur\"])]\ncities = some.groupby(\"city\")[\"hours\"].agg([\"mean\", \"median\"]).reset_index()",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "You want one row for each city: group by it.",
+        "`.agg([\"...\", \"...\"])` works out more than one number for each group.",
+        "Afterwards the city is a label at the side. `reset_index()` makes it a column again."
+      ],
+      "explain": "In every city the mean is above the median. In Indore the mean is 40.0 hours, and yet half of its parcels came within 34. When the two are far apart, the values do not lie evenly around their middle. The chart below shows what they do.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "tail",
+      "kind": "choice",
+      "part": "look",
+      "title": "Why is the mean higher?",
+      "ask": "Run the chart cell. It draws a histogram: each bar counts the parcels that took about that many hours. Why is the mean above the median?",
+      "options": [
+        "More than half of the parcels came late",
+        "The mean leaves out the fastest parcels",
+        "Most parcels went to the slowest city",
+        "A few parcels took very long, and they pull the mean up much more than the median"
+      ],
+      "correct": 3,
+      "nudge": "Look at how far the bars go to the left of the hill, and how far to the right.",
+      "hints": [
+        "Where is the hill, and where do the small bars go on and on?",
+        "Suppose the slowest parcel had taken 1,000 hours. Which of the two numbers would change?",
+        "The median only asks which parcel stands in the middle. The mean adds up every hour."
+      ],
+      "explain": "The chart has a hill between 20 and 45 hours, and a long, thin tail to the right. The mean adds up every hour of that tail; the median only counts places in a line, so it hardly moves. Prices, incomes and waiting times often look like this."
+    },
+    {
+      "id": "promise",
+      "kind": "variable",
+      "part": "promise",
+      "title": "9 parcels of 10",
+      "ask": "A quantile is a value with about a given part of all values at or below it: the median is the 0.5 quantile. For each city, find the hours within which 9 of 10 parcels arrive, with pandas' own `quantile`. Name the Series `promise`, with the cities as its labels. Do not round.",
+      "name": "promise",
+      "starter": "",
+      "solution": "promise = parcels.groupby(\"city\")[\"hours\"].quantile(0.9)",
+      "wrong": [
+        {
+          "id": "the-fast-end",
+          "why": "0.1 is the other end: only 1 parcel of 10 is that fast",
+          "source": "promise = parcels.groupby(\"city\")[\"hours\"].quantile(0.1)",
+          "caught": "shown"
+        },
+        {
+          "id": "nine-tenths-of-the-longest",
+          "why": "Nine tenths of the longest time is not the time of nine tenths of the parcels",
+          "source": "promise = parcels.groupby(\"city\")[\"hours\"].max() * 0.9",
+          "caught": "shown"
+        },
+        {
+          "id": "ninety",
+          "why": "quantile wants a part between 0 and 1, so 90 is an error",
+          "source": "promise = parcels.groupby(\"city\")[\"hours\"].quantile(90)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-mean",
+          "why": "The mean again: far fewer than 9 of 10 parcels arrive within it",
+          "source": "promise = parcels.groupby(\"city\")[\"hours\"].mean()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "9 of 10 is a part of the whole. Write it as a number between 0 and 1.",
+        "Group by city and take `hours`, as before.",
+        "Each group has a `quantile(...)`. Give it that number."
+      ],
+      "explain": "Now the owner can say something useful: in Pune 9 of 10 parcels arrive within 43 hours, in Kolhapur within 55. The mean could not say that. Banks, clinics and websites measure waiting in the same way.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "on-time",
+      "kind": "variable",
+      "part": "promise",
+      "title": "Was the promise kept?",
+      "ask": "A parcel is on time when it took no more than its `promised` hours. For each city, find the percent of its parcels that were on time, from 0 to 100, not rounded. Name the Series `on_time`, with the cities as its labels.",
+      "name": "on_time",
+      "starter": "",
+      "solution": "good = parcels[\"hours\"] <= parcels[\"promised\"]\non_time = good.groupby(parcels[\"city\"]).mean() * 100",
+      "wrong": [
+        {
+          "id": "exactly-on-time",
+          "why": "A parcel that took exactly the promised hours is on time too",
+          "source": "good = parcels[\"hours\"] < parcels[\"promised\"]\non_time = good.groupby(parcels[\"city\"]).mean() * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "not-a-percent",
+          "why": "A part between 0 and 1, not a percent",
+          "source": "good = parcels[\"hours\"] <= parcels[\"promised\"]\non_time = good.groupby(parcels[\"city\"]).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "of-all-parcels",
+          "why": "Divided by all parcels, not by the parcels of that city",
+          "source": "good = parcels[\"hours\"] <= parcels[\"promised\"]\non_time = good.groupby(parcels[\"city\"]).sum() / len(parcels) * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "promises-by-hand",
+          "why": "The promises typed by hand: a new city has none, and all of its parcels look late",
+          "source": "told = {\"Pune\": 36, \"Nagpur\": 72, \"Nashik\": 48, \"Indore\": 48, \"Surat\": 48, \"Kolhapur\": 48}\ngood = parcels[\"hours\"] <= parcels[\"city\"].map(told)\non_time = good.groupby(parcels[\"city\"]).mean() * 100",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Compare the two columns first. Each parcel gets True or False.",
+        "The mean of True and False values is the part that is True, as before.",
+        "Group those values by `parcels[\"city\"]`, take the mean, and make it a percent."
+      ],
+      "explain": "Nagpur is the slowest city, but it was promised 72 hours, so 90.5 percent of its parcels are on time. Pune is the fastest, was promised 36, and gets only 81.9. Late is about the promise, not about being slow.",
+      "labels": true,
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "spread",
+      "kind": "variable",
+      "part": "spread",
+      "title": "Two ways to say wide",
+      "ask": "The range is the longest time minus the shortest. The IQR is the 0.75 quantile minus the 0.25 quantile: how wide the middle half is. Make a table `spread` with one row for each city and the columns `city`, `range` and `iqr`, both of `hours`. Do not round.",
+      "name": "spread",
+      "starter": "",
+      "solution": "by = parcels.groupby(\"city\")[\"hours\"]\nspread = pd.DataFrame({\"range\": by.max() - by.min(), \"iqr\": by.quantile(0.75) - by.quantile(0.25)}).reset_index()",
+      "wrong": [
+        {
+          "id": "only-the-longest",
+          "why": "The longest time alone: the shortest was not taken away",
+          "source": "by = parcels.groupby(\"city\")[\"hours\"]\nspread = pd.DataFrame({\"range\": by.max(), \"iqr\": by.quantile(0.75) - by.quantile(0.25)}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "too-wide",
+          "why": "From 0.1 to 0.9 is the middle 80 percent, not the middle half",
+          "source": "by = parcels.groupby(\"city\")[\"hours\"]\nspread = pd.DataFrame({\"range\": by.max() - by.min(), \"iqr\": by.quantile(0.9) - by.quantile(0.1)}).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "cities-by-hand",
+          "why": "The names of six cities typed as a column: with one more city they do not fit",
+          "source": "by = parcels.groupby(\"city\")[\"hours\"]\nspread = pd.DataFrame({\"city\": sorted([\"Pune\", \"Nagpur\", \"Nashik\", \"Indore\", \"Surat\", \"Kolhapur\"]), \"range\": (by.max() - by.min()).to_list(), \"iqr\": (by.quantile(0.75) - by.quantile(0.25)).to_list()})",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Keep the grouped hours in a name first: `by = parcels.groupby(\"city\")[\"hours\"]`.",
+        "Then `by.max()`, `by.min()` and `by.quantile(...)` each give one number for each city, and you can subtract them.",
+        "`pd.DataFrame({\"range\": ..., \"iqr\": ...})` puts two such results side by side. Then make city a column."
+      ],
+      "explain": "The two do not agree. By range Nashik (260 hours) looks far worse than Indore (128). By IQR it is the steadiest of all: its middle half lies within 7 hours, and Indore's within 25. The next question shows why.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "lost",
+      "kind": "choice",
+      "part": "spread",
+      "title": "One parcel that got lost",
+      "ask": "One parcel to Nashik went to the wrong city first and took 288 hours. Take only that parcel out of Nashik's hours. Which number changes the most?",
+      "options": [
+        "The mean",
+        "The range",
+        "The IQR",
+        "The median"
+      ],
+      "correct": 1,
+      "solution": "nashik = parcels[parcels[\"city\"] == \"Nashik\"][\"hours\"]\nless = nashik.drop(nashik.idxmax())\ndef four(h):\n    return pd.Series({\"mean\": h.mean(), \"range\": h.max() - h.min(), \"IQR\": h.quantile(0.75) - h.quantile(0.25), \"median\": h.median()})\n(four(nashik) - four(less)).abs().idxmax()",
+      "gives": "range",
+      "nudge": "Work out each of the four with the parcel and without it. How many parcels does each one look at?",
+      "hints": [
+        "Take Nashik's hours out first. `idxmax()` gives the label of the longest, and `drop` leaves it out.",
+        "Work out all four numbers before and after.",
+        "Think of it this way: which of the four looks at only two parcels out of 774?"
+      ],
+      "explain": "The range falls from 260 to 197 hours, the mean by only 0.3, and the median and the IQR do not move at all. The range is made of the two most extreme parcels, so one accident decides it. Use the IQR when you want to know about usual days."
+    },
+    {
+      "id": "steady",
+      "kind": "variable",
+      "part": "spread",
+      "title": "An average distance",
+      "ask": "The standard deviation is a kind of average distance from the mean, in which far-off values count extra. A small one means steady. Find it for the `hours` of each city, the smallest first. Name the Series `steady`, with the cities as its labels. Do not round.",
+      "name": "steady",
+      "starter": "",
+      "solution": "steady = parcels.groupby(\"city\")[\"hours\"].std().sort_values()",
+      "wrong": [
+        {
+          "id": "squared",
+          "why": "var is the variance: the standard deviation times itself, in hours times hours",
+          "source": "steady = parcels.groupby(\"city\")[\"hours\"].var().sort_values()",
+          "caught": "shown"
+        },
+        {
+          "id": "by-name",
+          "why": "The numbers are right, but they stand in the order of the names",
+          "source": "steady = parcels.groupby(\"city\")[\"hours\"].std()",
+          "caught": "shown"
+        },
+        {
+          "id": "largest-first",
+          "why": "The least steady city is on top",
+          "source": "steady = parcels.groupby(\"city\")[\"hours\"].std().sort_values(ascending=False)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-first-six",
+          "why": "head(6) is every city only while there are six of them",
+          "source": "steady = parcels.groupby(\"city\")[\"hours\"].std().sort_values().head(6)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Group as before. pandas has a short name for the standard deviation.",
+        "It is `std()`.",
+        "Then sort the values. `sort_values()` puts the smallest on top."
+      ],
+      "explain": "Nashik is the steadiest with 13.4 hours, and Indore the least with 21.7. Every parcel counts here, so the few lost ones swell it too: without the parcels of 100 hours and more, Nashik's would be 5.8.",
+      "labels": true,
+      "tolerance": 0.05
+    },
+    {
+      "id": "twins",
+      "kind": "choice",
+      "part": "spread",
+      "title": "Same average, other answer",
+      "ask": "The mean is 40 hours in Nashik and in Indore. A shop in each city asks: will my parcel be here in 48 hours? Use what you have found. What is the fair answer?",
+      "options": [
+        "Yes to both, since 40 is less than 48",
+        "Very likely in Nashik. In Indore, about one parcel in four takes longer",
+        "Very likely in Indore, since its longest time is shorter. Less so in Nashik",
+        "No to both, since a parcel took 288 hours once"
+      ],
+      "correct": 1,
+      "nudge": "You have already worked out how often each city keeps to 48 hours.",
+      "hints": [
+        "The mean is the same, so it cannot tell the two shops apart.",
+        "Look at `on_time` again. Both cities were promised 48 hours.",
+        "Then look at `promise`: what is the 9 of 10 time in each?"
+      ],
+      "explain": "In Nashik about 92 of 100 parcels arrive within 48 hours, in Indore about 74. The mean is the same, but the shops live in two different worlds. When you report an average, say the spread or a quantile with it."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel kitna samay leta hai",
+      "skill": "Beech aur phailaav",
+      "summary": "Chhah cities me ek chhote courier ke delivery ke samay. Dekhein wo kya vaada kar sakta hai, aur ek jaise average wali do cities alag kyun hain.",
+      "learn": [
+        "Pehchaanna ki mean aur median kab alag baat kehte hain",
+        "Quantile se aisa vaada banana jis par customer bharosa kare",
+        "Naapna ki values apne beech se kitni door hain"
+      ],
+      "data": [
+        {
+          "file": "parcels.csv",
+          "note": "Isi lab ke liye banaya gaya. Cities asli hain, courier aur uske parcel nahi.",
+          "columns": [
+            {
+              "name": "parcel_id",
+              "what": "Parcel ka number"
+            },
+            {
+              "name": "booked_on",
+              "what": "Kis din uthaya gaya"
+            },
+            {
+              "name": "city",
+              "what": "Kahan gaya"
+            },
+            {
+              "name": "weight_kg",
+              "what": "Kitna bhaari hai, kilo me"
+            },
+            {
+              "name": "promised",
+              "what": "Courier ne kitne ghante ka vaada kiya"
+            },
+            {
+              "name": "hours",
+              "what": "Asal me kitne poore ghante lage, uthane se ghar tak"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "look",
+          "title": "Beech kahan hai?",
+          "line": "Do mahine ke parcel, har ek ki ek row. Maalik ko ek number chahiye jo bataye ki parcel kitna samay leta hai."
+        },
+        {
+          "id": "promise",
+          "title": "Vaada kya karein?",
+          "line": "Customer ko average parcel nahi milta. Use ek parcel milta hai, aur wo jaanna chahta hai ki ghar par kab rahe."
+        },
+        {
+          "id": "spread",
+          "title": "Beech se kitni door?",
+          "line": "Beech wala number aadhi kahani hai. Baaki aadhi phailaav hai: values ek doosre se kitni door hain."
+        }
+      ],
+      "activities": [
+        {
+          "id": "average",
+          "title": "Average parcel",
+          "ask": "Mean, yaani average, matlab saare ghante jod kar parcel ki ginti se bhaag dena. `hours` ka mean kitna hai? Dashamlav ke baad ek ank kaafi hai.",
+          "nudge": "Poori table ka `hours` column lein, `promised` nahi, aur sirf ek city bhi nahi.",
+          "hints": [
+            "Table se ek column nikaalein: `parcels[\"hours\"]`.",
+            "Column apna mean khud nikaal sakta hai.",
+            "Column ke baad `.mean()` lagayein."
+          ],
+          "explain": "Mean kareeb 37.0 ghante hai. Isme har parcel shaamil hai, wo bhi jise kai din lage. Agle sawaal ke liye ye yaad rakhein."
+        },
+        {
+          "id": "half",
+          "title": "Kya aadhe idhar, aadhe udhar?",
+          "ask": "Kai log sochte hain ki aadhe parcel mean se tez hote hain aur aadhe dheere. Kitne percent parcel ne mean se zyada samay nahi liya? Sabse paas ka poora number kaafi hai.",
+          "nudge": "Jin parcel ke hours mean ke barabar ya kam hain unhe ginein, saare parcel se bhaag dein, phir 100 se guna karein.",
+          "hints": [
+            "Column ki tulna uske mean se karein: `<=` har parcel ke liye True ya False deta hai.",
+            "True 1 gina jaata hai aur False 0. Isliye True False ka mean wahi hissa hai jo True hai.",
+            "Wo hissa 0 aur 1 ke beech hota hai. Percent ke liye 100 se guna karein."
+          ],
+          "explain": "Kareeb 59 percent, 50 nahi. Mean beech wala parcel nahi hai: yahan zyada parcel \"average\" se tez hain. Aisa kyun hai, ye aap jaldi dekhenge."
+        },
+        {
+          "id": "cities",
+          "title": "Har city ka mean aur median",
+          "ask": "Sab values ko kram me rakhein to jo theek beech me aaye wo median hai: kam se kam aadhi values uske barabar ya kam hoti hain. `cities` table banayein, har city ki ek row, columns `city`, `mean` aur `median`, dono `hours` ke, bina round kiye.",
+          "hints": [
+            "Har city ki ek row chahiye: usi se group karein.",
+            "`.agg([\"...\", \"...\"])` har group ke liye ek se zyada number nikaalta hai.",
+            "Iske baad city side me label ban jaati hai. `reset_index()` use phir se column banata hai."
+          ],
+          "explain": "Har city me mean, median se upar hai. Indore me mean 40.0 ghante hai, phir bhi aadhe parcel 34 ghante ke andar aa gaye. Dono door door hon to samajhiye ki values beech ke dono taraf barabar nahi baithi hain. Neeche ka chart dikhata hai ki wo kaise baithi hain."
+        },
+        {
+          "id": "tail",
+          "title": "Mean zyada kyun hai?",
+          "ask": "Chart wala cell chalayein. Wo histogram banata hai: har bar batata hai ki kareeb utne ghante kitne parcel ko lage. Mean, median se upar kyun hai?",
+          "options": [
+            "Aadhe se zyada parcel late aaye",
+            "Mean sabse tez parcel ko chhod deta hai",
+            "Zyada parcel sabse dheeri city me gaye",
+            "Thode se parcel ko bahut samay laga, aur wo mean ko median se kahin zyada upar kheenchte hain"
+          ],
+          "nudge": "Dekhein ki pattiyan pahaadi ke baayein kitni door jaati hain, aur daayein kitni door.",
+          "hints": [
+            "Pahaadi kahan hai, aur chhoti pattiyan kis taraf door tak chalti jaati hain?",
+            "Maan lijiye sabse dheere parcel ko 1,000 ghante lage hote. Dono me se kaun sa number badalta?",
+            "Median sirf ye poochhta hai ki beech me kaun sa parcel khada hai. Mean har ghanta jodta hai."
+          ],
+          "explain": "Chart me 20 se 45 ghante ke beech ek pahaadi hai aur daayein taraf lambi patli poonchh. Mean us poonchh ka har ghanta jodta hai; median sirf line me jagah ginta hai, isliye wo mushkil se hilta hai. Daam, kamaai aur intezaar ka samay aksar aise hi dikhte hain."
+        },
+        {
+          "id": "promise",
+          "title": "10 me se 9 parcel",
+          "ask": "Quantile wo value hai jiske barabar ya neeche saari values ka kareeb ek tay hissa ho: median 0.5 quantile hai. Har city ke liye wo ghante nikaalein jinke andar 10 me se 9 parcel pahunch jaate hain, pandas ke apne `quantile` se. Series ka naam `promise` dein, jisme cities labels hon. Round na karein.",
+          "hints": [
+            "10 me se 9 poore ka ek hissa hai. Use 0 aur 1 ke beech ke number me likhein.",
+            "Pehle ki tarah city se group karein aur `hours` lein.",
+            "Har group ka apna `quantile(...)` hota hai. Use wahi number dein."
+          ],
+          "explain": "Ab maalik kaam ki baat keh sakta hai: Pune me 10 me se 9 parcel 43 ghante ke andar aate hain, aur Kolhapur me 55 ke andar. Mean ye nahi bata sakta tha. Bank, clinic aur websites bhi intezaar ko isi tarah naapte hain."
+        },
+        {
+          "id": "on-time",
+          "title": "Kya vaada poora hua?",
+          "ask": "Parcel time par hai agar use `promised` ghanton se zyada nahi lage. Har city ke liye nikaalein ki uske kitne percent parcel time par aaye, 0 se 100 me, bina round kiye. Series ka naam `on_time` dein, jisme cities labels hon.",
+          "hints": [
+            "Pehle dono columns ki tulna karein. Har parcel ko True ya False milega.",
+            "Pehle ki tarah, True False ka mean wahi hissa hai jo True hai.",
+            "Un values ko `parcels[\"city\"]` se group karein, mean lein, aur percent banayein."
+          ],
+          "explain": "Nagpur sabse dheeri city hai, par wahan vaada 72 ghante ka tha, isliye uske 90.5 percent parcel time par hain. Pune sabse tez hai, wahan vaada 36 ghante ka tha, aur sirf 81.9 percent time par hain. Late hona vaade se tay hota hai, dheere hone se nahi."
+        },
+        {
+          "id": "spread",
+          "title": "Chaudaai batane ke do tareeke",
+          "ask": "Range matlab sabse lamba samay minus sabse chhota. IQR matlab 0.75 quantile minus 0.25 quantile: beech ka aadha hissa kitna chauda hai. `spread` table banayein, har city ki ek row, columns `city`, `range` aur `iqr`, dono `hours` ke. Round na karein.",
+          "hints": [
+            "Pehle group kiye hue ghante ek naam me rakhein: `by = parcels.groupby(\"city\")[\"hours\"]`.",
+            "Phir `by.max()`, `by.min()` aur `by.quantile(...)` har city ke liye ek number dete hain, aur aap unhe ghata sakte hain.",
+            "`pd.DataFrame({\"range\": ..., \"iqr\": ...})` aise do results ko bagal me rakhta hai. Phir city ko column banayein."
+          ],
+          "explain": "Dono ki raay alag hai. Range se Nashik (260 ghante) Indore (128) se bahut bura lagta hai. IQR se wahi sabse sthir hai: uska beech ka aadha hissa 7 ghante me hai, aur Indore ka 25 me. Agla sawaal dikhata hai ki aisa kyun."
+        },
+        {
+          "id": "lost",
+          "title": "Ek parcel jo bhatak gaya",
+          "ask": "Nashik ka ek parcel pehle galat city chala gaya aur use 288 ghante lage. Sirf us parcel ko Nashik ke ghanton se hata dein. Kaun sa number sabse zyada badalta hai?",
+          "options": [
+            "Mean",
+            "Range",
+            "IQR",
+            "Median"
+          ],
+          "nudge": "Chaaron number us parcel ke saath aur uske bina nikaalein. Har ek kitne parcel ko dekhta hai?",
+          "hints": [
+            "Pehle Nashik ke ghante alag karein. `idxmax()` sabse lambe ka label deta hai, aur `drop` use hata deta hai.",
+            "Chaaron number pehle aur baad me nikaalein.",
+            "Aise sochein: chaaron me se kaun 774 me se sirf do parcel ko dekhta hai?"
+          ],
+          "explain": "Range 260 se 197 ghante ho jaati hai, mean sirf 0.3 girta hai, aur median aur IQR hilte hi nahi. Range do sabse alag parcel se banti hai, isliye ek haadsa use tay kar deta hai. Aam dinon ke baare me jaanna ho to IQR dekhein."
+        },
+        {
+          "id": "steady",
+          "title": "Doori ka average",
+          "ask": "Standard deviation mean se doori ka ek tarah ka average hai, jisme bahut door ki values zyada ginti jaati hain. Chhota matlab sthir. Har city ke `hours` ke liye ise nikaalein, sabse chhota pehle. Series ka naam `steady` dein, jisme cities labels hon. Round na karein.",
+          "hints": [
+            "Pehle ki tarah group karein. pandas me standard deviation ka ek chhota naam hai.",
+            "Wo `std()` hai.",
+            "Phir values ko sort karein. `sort_values()` sabse chhota upar rakhta hai."
+          ],
+          "explain": "Nashik 13.4 ghante ke saath sabse sthir hai, aur Indore 21.7 ke saath sabse kam. Isme har parcel gina jaata hai, isliye thode se bhatke hue parcel ise bhi bada karte hain: 100 ghante aur usse upar wale parcel ke bina Nashik ka 5.8 hota."
+        },
+        {
+          "id": "twins",
+          "title": "Average wahi, jawab alag",
+          "ask": "Nashik aur Indore dono me mean 40 ghante hai. Dono cities ki ek ek dukaan poochhti hai: kya mera parcel 48 ghante me aa jaayega? Jo aapne nikaala hai use dekhein. Sahi jawab kya hai?",
+          "options": [
+            "Dono ko haan, kyunki 40, 48 se kam hai",
+            "Nashik me bahut sambhav hai. Indore me kareeb chaar me se ek parcel zyada samay leta hai",
+            "Indore me bahut sambhav hai, kyunki uska sabse lamba samay chhota hai. Nashik me kam",
+            "Dono ko nahi, kyunki ek baar 288 ghante lage the"
+          ],
+          "nudge": "Aap pehle hi nikaal chuke hain ki har city 48 ghante ka vaada kitni baar nibhati hai.",
+          "hints": [
+            "Mean dono ka ek hai, isliye wo dono dukaanon me farak nahi bata sakta.",
+            "`on_time` phir se dekhein. Dono cities me vaada 48 ghante ka tha.",
+            "Phir `promise` dekhein: har city me 10 me se 9 wala samay kitna hai?"
+          ],
+          "explain": "Nashik me 100 me se kareeb 92 parcel 48 ghante me aa jaate hain, Indore me kareeb 74. Mean wahi hai, par dono dukaanon ka anubhav bilkul alag hai. Jab bhi average batayein, saath me phailaav ya ek quantile bhi batayein."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,798 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-movie-tickets",
+  "version": 1,
+  "title": "Movie tickets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sql",
+      "pandas",
+      "group-by",
+      "joins",
+      "missing-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "sql",
+  "track": "sql-pandas",
+  "skill": "The same answer two ways",
+  "minutes": 50,
+  "summary": "Eight weeks of bookings at five cinema halls. Answer each question in SQL and in pandas, and see where the two do not agree.",
+  "learn": [
+    "Write one question in SQL and in pandas",
+    "Know where an empty value changes the answer, and where it does not",
+    "Choose the better tool for a job, and say why"
+  ],
+  "data": [
+    {
+      "file": "bookings.csv",
+      "rows": 6628,
+      "columns": [
+        {
+          "name": "booking_id",
+          "what": "The booking's number"
+        },
+        {
+          "name": "show_id",
+          "what": "Which show it is for"
+        },
+        {
+          "name": "seats",
+          "what": "How many seats were booked"
+        },
+        {
+          "name": "paid",
+          "what": "Rupees paid for all the seats together"
+        },
+        {
+          "name": "channel",
+          "what": "app, counter or phone. Empty where nobody wrote it down"
+        },
+        {
+          "name": "rating",
+          "what": "1 to 5, from those who answered a message after the film. Mostly empty"
+        }
+      ],
+      "note": "Made for this lab. The halls and the films are not real, the towns are.",
+      "content": {
+        "$file": "bookings.csv"
+      },
+      "other": {
+        "$file": "other-bookings.csv"
+      }
+    },
+    {
+      "file": "shows.csv",
+      "rows": 560,
+      "columns": [
+        {
+          "name": "show_id",
+          "what": "The show's own number"
+        },
+        {
+          "name": "starts",
+          "what": "Day and time"
+        },
+        {
+          "name": "hall",
+          "what": "The town where the hall is"
+        },
+        {
+          "name": "film",
+          "what": "What was shown"
+        }
+      ],
+      "note": "Made for this lab, with the bookings.",
+      "content": {
+        "$file": "shows.csv"
+      },
+      "other": {
+        "$file": "other-shows.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "filter",
+      "title": "Pick rows, twice",
+      "line": "Meena keeps the books of a cinema company with one screen in each of five towns. The same tables are here twice: in the database con for SQL, and as bookings and shows for pandas.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import sqlite3\nimport pandas as pd\n\nbookings = pd.read_csv(\"bookings.csv\")\nshows = pd.read_csv(\"shows.csv\")\ncon = sqlite3.connect(\":memory:\")\nbookings.to_sql(\"bookings\", con, index=False)\nshows.to_sql(\"shows\", con, index=False)",
+          "first": true
+        },
+        {
+          "id": "see-bookings",
+          "source": "bookings.head(6)",
+          "first": true
+        },
+        {
+          "id": "see-shows",
+          "source": "shows.head(4)",
+          "first": true
+        },
+        {
+          "id": "agree",
+          "source": "def agree(a, b):\n    \"\"\"Do two tables hold the same rows? Their order does not matter, nor 5 or 5.0.\"\"\"\n    if sorted(a.columns) != sorted(b.columns):\n        return False\n    both = []\n    for t in (a, b):\n        t = t[sorted(t.columns)]\n        t = t.astype({c: float for c in t.select_dtypes(\"number\")})\n        both.append(t.sort_values(list(t.columns)).reset_index(drop=True))\n    return both[0].equals(both[1])",
+          "first": true
+        },
+        {
+          "activity": "groups-sql"
+        },
+        {
+          "activity": "groups-pd"
+        },
+        {
+          "id": "agree-1",
+          "source": "agree(groups_sql, groups_pd)"
+        },
+        {
+          "id": "not-app",
+          "source": "sql_rows = pd.read_sql(\"SELECT * FROM bookings WHERE channel <> 'app'\", con)\npandas_rows = bookings[bookings[\"channel\"] != \"app\"]\nlen(sql_rows), len(pandas_rows)"
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "title": "Group, twice",
+      "line": "How do people book? Count the seats of each channel, in both tools.",
+      "cells": [
+        {
+          "activity": "channels-sql"
+        },
+        {
+          "activity": "channels-pd"
+        },
+        {
+          "id": "agree-2",
+          "source": "agree(channels_sql, channels_pd)"
+        },
+        {
+          "id": "ratings",
+          "source": "in_sql = pd.read_sql(\"SELECT AVG(rating) AS a FROM bookings\", con)[\"a\"][0]\nin_pandas = bookings[\"rating\"].mean()\nwith_zeros = bookings[\"rating\"].fillna(0).mean()\npd.Series({\"SQL\": in_sql, \"pandas\": in_pandas, \"empty as 0\": with_zeros}).round(2)"
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "title": "Join, twice",
+      "line": "A booking knows its show. The hall and the film are in the other table.",
+      "cells": [
+        {
+          "activity": "money-sql"
+        },
+        {
+          "activity": "money-pd"
+        },
+        {
+          "id": "agree-3",
+          "source": "agree(money_sql, money_pd)"
+        },
+        {
+          "id": "chart",
+          "source": "money_pd.pivot(index=\"hall\", columns=\"film\", values=\"money\").plot(kind=\"bar\", figsize=(9, 4), title=\"Rupees from each film, hall by hall\")"
+        }
+      ]
+    },
+    {
+      "id": "best",
+      "title": "The best of each group",
+      "line": "One film will come back for a week in each hall. The company takes the one that earned most there.",
+      "cells": [
+        {
+          "activity": "top-pd"
+        },
+        {
+          "id": "put-back",
+          "source": "# your table goes into the database, so that SQL can ask it too\nmoney_sql.to_sql(\"film_money\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "activity": "top-sql"
+        },
+        {
+          "id": "agree-4",
+          "source": "agree(top_sql, top_pd)"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "groups-sql",
+      "kind": "variable",
+      "part": "filter",
+      "title": "Large groups, in SQL",
+      "ask": "Find the bookings of 5 `seats` or more whose `channel` is 'counter'. Write it in SQL. The table `groups_sql` has `booking_id`, `show_id` and `seats`.",
+      "name": "groups_sql",
+      "starter": "groups_sql = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "groups_sql = pd.read_sql(\"\"\"\nSELECT booking_id, show_id, seats\nFROM bookings\nWHERE seats >= 5 AND channel = 'counter'\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "more-than-5",
+          "why": "> 5 leaves out the bookings of exactly 5 seats",
+          "source": "groups_sql = pd.read_sql(\"\"\"\nSELECT booking_id, show_id, seats\nFROM bookings\nWHERE seats > 5 AND channel = 'counter'\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "either",
+          "why": "OR keeps every booking at the counter, and every large one from anywhere",
+          "source": "groups_sql = pd.read_sql(\"\"\"\nSELECT booking_id, show_id, seats\nFROM bookings\nWHERE seats >= 5 OR channel = 'counter'\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Both conditions are about one booking, so both go into WHERE.",
+        "They must be true together. Which word joins them?",
+        "5 or more is `>= 5`. The channel is a word, so it stands in single quotes."
+      ],
+      "explain": "WHERE keeps the 356 rows where both conditions are true, and SELECT gives three of the six columns. Keep this table: in the next activity pandas must make the same one.",
+      "order": "any"
+    },
+    {
+      "id": "groups-pd",
+      "kind": "variable",
+      "part": "filter",
+      "title": "Large groups, in pandas",
+      "ask": "Now the same rows and the same three columns with pandas, from the table `bookings`. Name it `groups_pd`, then run the cell below to see if the two agree.",
+      "name": "groups_pd",
+      "starter": "",
+      "solution": "groups_pd = bookings.loc[(bookings[\"seats\"] >= 5) & (bookings[\"channel\"] == \"counter\"), [\"booking_id\", \"show_id\", \"seats\"]]",
+      "wrong": [
+        {
+          "id": "and-the-word",
+          "why": "The word and wants one True or False. Here there is one for each row, so Python stops with an error",
+          "source": "groups_pd = bookings.loc[(bookings[\"seats\"] >= 5) and (bookings[\"channel\"] == \"counter\"), [\"booking_id\", \"show_id\", \"seats\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "no-brackets",
+          "why": "Without brackets & is done first, on 5 and the channel, and Python stops with an error",
+          "source": "groups_pd = bookings.loc[bookings[\"seats\"] >= 5 & bookings[\"channel\"] == \"counter\", [\"booking_id\", \"show_id\", \"seats\"]]",
+          "caught": "shown"
+        },
+        {
+          "id": "every-column",
+          "why": "The rows are right, but all six columns came along",
+          "source": "groups_pd = bookings[(bookings[\"seats\"] >= 5) & (bookings[\"channel\"] == \"counter\")]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "WHERE becomes a condition in square brackets, and SELECT becomes a list of column names.",
+        "In pandas AND is written `&`, and each condition needs its own round brackets.",
+        "`bookings.loc[rows, columns]` takes both at once: the condition first, then the list."
+      ],
+      "explain": "`loc` does the work of WHERE and SELECT in one step. Three small things change: `=` becomes `==`, AND becomes `&`, and each condition gets brackets. The question is the same, so `agree` says True.",
+      "order": "any"
+    },
+    {
+      "id": "differ",
+      "kind": "choice",
+      "part": "filter",
+      "title": "They do not agree",
+      "ask": "The last cell of this part asks both tools for the bookings that were not made in the app, and gets two different numbers. Which rows does pandas keep that SQL leaves out?",
+      "options": [
+        "The rows with no channel",
+        "The rows with no rating",
+        "The phone bookings",
+        "The rows that stand twice"
+      ],
+      "correct": 0,
+      "nudge": "Take `pandas_rows` and count each value of channel, with `value_counts(dropna=False)`.",
+      "hints": [
+        "The difference is 832 rows. What do they have in common?",
+        "Look at the channel column of `pandas_rows`.",
+        "What does SQL say when it must compare something it does not know with 'app'?"
+      ],
+      "explain": "832 bookings have an empty channel. SQL answers: I do not know if this is the app, and WHERE keeps only what is surely true, so it gives 3,262 rows. pandas says that an empty value is not equal to 'app', and gives 4,094. To make SQL do the same, add `OR channel IS NULL`."
+    },
+    {
+      "id": "channels-sql",
+      "kind": "variable",
+      "part": "group",
+      "title": "Seats by channel, in SQL",
+      "ask": "How many seats were booked through each channel? In SQL, make a table `channels_sql` with `channel` and `seats` (all seats added up), one row for each channel and one more for the bookings where `channel` is empty. Leave `channel` empty in that row.",
+      "name": "channels_sql",
+      "starter": "channels_sql = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "channels_sql = pd.read_sql(\"\"\"\nSELECT channel, SUM(seats) AS seats\nFROM bookings\nGROUP BY channel\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "bookings-not-seats",
+          "why": "This is the number of bookings. One booking can have many seats",
+          "source": "channels_sql = pd.read_sql(\"\"\"\nSELECT channel, COUNT(*) AS seats\nFROM bookings\nGROUP BY channel\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "empty-left-out",
+          "why": "The bookings without a channel were asked for too, and WHERE dropped them",
+          "source": "channels_sql = pd.read_sql(\"\"\"\nSELECT channel, SUM(seats) AS seats\nFROM bookings\nWHERE channel IS NOT NULL\nGROUP BY channel\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "channels-by-hand",
+          "why": "The channels written by hand: in another table people also book on a website",
+          "source": "channels_sql = pd.read_sql(\"\"\"\nSELECT channel, SUM(seats) AS seats\nFROM bookings\nWHERE channel IN ('app', 'counter', 'phone') OR channel IS NULL\nGROUP BY channel\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "One row for each channel is a group.",
+        "You want seats added up, not bookings counted.",
+        "Do nothing special for the empty ones. See what `GROUP BY` does with them."
+      ],
+      "explain": "SQL puts all empty values together in a group of their own, so there are four rows. 2,366 of the 18,821 seats came in a way that nobody wrote down, and you can see it at once. More than half of those bookings are from Akola.",
+      "order": "any"
+    },
+    {
+      "id": "channels-pd",
+      "kind": "variable",
+      "part": "group",
+      "title": "Seats by channel, in pandas",
+      "ask": "Make the same table with pandas, from `bookings`: `channel` and `seats` as two columns. Keep the row of the bookings with no channel, and leave its `channel` empty. Name the table `channels_pd`.",
+      "name": "channels_pd",
+      "starter": "",
+      "solution": "channels_pd = bookings.groupby(\"channel\", dropna=False)[\"seats\"].sum().reset_index()",
+      "wrong": [
+        {
+          "id": "dropped-in-silence",
+          "why": "groupby leaves out the rows whose channel is empty, and says nothing: 2,366 seats are gone",
+          "source": "channels_pd = bookings.groupby(\"channel\")[\"seats\"].sum().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "rows-counted",
+          "why": "size counts the bookings, not their seats",
+          "source": "channels_pd = bookings.groupby(\"channel\", dropna=False).size().reset_index(name=\"seats\")",
+          "caught": "shown"
+        },
+        {
+          "id": "still-a-label",
+          "why": "The channel is the label of each row here, not a column, so this is not the same table",
+          "source": "channels_pd = bookings.groupby(\"channel\", dropna=False)[\"seats\"].sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Group, take seats, add up, and make a column again of the label. Then compare with `agree`.",
+        "Is a row missing? Add up your seats and compare with `bookings[\"seats\"].sum()`.",
+        "`groupby` has a setting that begins with `dropna`. It is True if you say nothing."
+      ],
+      "explain": "pandas drops the rows with an empty key unless you write `dropna=False`. No warning comes: you get three clean rows that hold 16,455 seats, and 2,366 are missing. After each groupby, check that the total is still the whole.",
+      "order": "any"
+    },
+    {
+      "id": "rating",
+      "kind": "choice",
+      "part": "group",
+      "title": "What is an empty rating?",
+      "ask": "Run the cell with the three averages. SQL and pandas agree, and both leave out the empty ratings. Meena wants to count them as 0. What do you tell her?",
+      "options": [
+        "Yes: a table must not have empty values in it",
+        "Yes, but only in SQL, because pandas cannot do it",
+        "No: empty means nobody answered, not that the film was bad",
+        "It makes no difference to the average"
+      ],
+      "correct": 2,
+      "nudge": "Compare the first and the last of the three numbers. Then think of what a person did who has no rating here.",
+      "hints": [
+        "The lowest rating a person can give is 1.",
+        "How many bookings have a rating at all? Try `bookings[\"rating\"].count()`.",
+        "Would a hall where few people answer messages have worse films?"
+      ],
+      "explain": "The average is 3.83 from 1,777 answers. With zeros it is 1.03, which says only that most people did not answer. Leave the empty ones out, and write the number of answers beside the average, since those who answer may not be like those who do not."
+    },
+    {
+      "id": "money-sql",
+      "kind": "variable",
+      "part": "join",
+      "title": "Money by film, in SQL",
+      "ask": "How many rupees did each film bring in each hall? In SQL, make a table `money_sql` with `hall`, `film` and `money`, which is all `paid` added up. One row for each pair of hall and film that has a booking.",
+      "name": "money_sql",
+      "starter": "money_sql = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "money_sql = pd.read_sql(\"\"\"\nSELECT s.hall, s.film, SUM(b.paid) AS money\nFROM bookings b\nJOIN shows s ON s.show_id = b.show_id\nGROUP BY s.hall, s.film\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "film-alone",
+          "why": "Grouped by film alone: the halls are added together, and the hall beside it is only one of them",
+          "source": "money_sql = pd.read_sql(\"\"\"\nSELECT s.hall, s.film, SUM(b.paid) AS money\nFROM bookings b\nJOIN shows s ON s.show_id = b.show_id\nGROUP BY s.film\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "same-price-once",
+          "why": "DISTINCT adds each amount only once, and many bookings paid the same",
+          "source": "money_sql = pd.read_sql(\"\"\"\nSELECT s.hall, s.film, SUM(DISTINCT b.paid) AS money\nFROM bookings b\nJOIN shows s ON s.show_id = b.show_id\nGROUP BY s.hall, s.film\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-on",
+          "why": "Without ON every booking is matched with every show",
+          "source": "money_sql = pd.read_sql(\"\"\"\nSELECT s.hall, s.film, SUM(b.paid) AS money\nFROM bookings b\nJOIN shows s\nGROUP BY s.hall, s.film\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The money is in bookings, the hall and the film are in shows. What do both have?",
+        "`JOIN shows s ON` the two show_id are equal. Then each booking knows its hall and film.",
+        "Group by both columns, hall and film, and add up paid."
+      ],
+      "explain": "The join puts hall and film beside each booking, and the group is a pair of the two. 5 halls and 5 films give 25 rows. Two shows had no booking at all: a plain JOIN leaves them out, and here that changes nothing, because they brought no money.",
+      "order": "any"
+    },
+    {
+      "id": "money-pd",
+      "kind": "variable",
+      "part": "join",
+      "title": "Money by film, in pandas",
+      "ask": "The same table with pandas, from `bookings` and `shows`, with the columns `hall`, `film` and `money`. Name it `money_pd`.",
+      "name": "money_pd",
+      "starter": "",
+      "solution": "money_pd = bookings.merge(shows, on=\"show_id\").groupby([\"hall\", \"film\"])[\"paid\"].sum().reset_index(name=\"money\")",
+      "wrong": [
+        {
+          "id": "old-name",
+          "why": "The column is still called paid, not money",
+          "source": "money_pd = bookings.merge(shows, on=\"show_id\").groupby([\"hall\", \"film\"])[\"paid\"].sum().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "average-booking",
+          "why": "The average of a booking, not all the money",
+          "source": "money_pd = bookings.merge(shows, on=\"show_id\").groupby([\"hall\", \"film\"])[\"paid\"].mean().reset_index(name=\"money\")",
+          "caught": "shown"
+        },
+        {
+          "id": "side-by-side",
+          "why": "concat puts row 1 beside row 1: each booking gets the hall of a show that is not its own",
+          "source": "money_pd = pd.concat([bookings, shows.drop(columns=\"show_id\")], axis=1).groupby([\"hall\", \"film\"])[\"paid\"].sum().reset_index(name=\"money\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "JOIN with ON has its own word in pandas, and so has GROUP BY.",
+        "`bookings.merge(shows, on=\"show_id\")` is the join. Then group by a list of two columns.",
+        "After the sum, `reset_index(name=\"money\")` makes columns again and names the new one."
+      ],
+      "explain": "Read the two side by side: JOIN is `merge`, GROUP BY is `groupby`, SUM is `sum`, AS is the `name` in `reset_index`. In SQL you write what the answer looks like, in pandas you write the steps one after another.",
+      "order": "any"
+    },
+    {
+      "id": "top-pd",
+      "kind": "variable",
+      "part": "best",
+      "title": "The best film, in pandas",
+      "ask": "From `money_pd`, keep for each hall the film that earned most in that hall. In no hall do two films share first place. The table `top_pd` has `hall`, `film` and `money`, one row for each hall.",
+      "name": "top_pd",
+      "starter": "",
+      "solution": "top_pd = money_pd.sort_values(\"money\", ascending=False).drop_duplicates(\"hall\")",
+      "wrong": [
+        {
+          "id": "max-of-each",
+          "why": "max takes the largest of each column by itself: the last film of the alphabet beside the money of another one",
+          "source": "top_pd = money_pd.groupby(\"hall\").max().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "top-of-all",
+          "why": "These are the five largest rows of the whole table, and most are from Nagpur",
+          "source": "top_pd = money_pd.nlargest(5, \"money\")",
+          "caught": "shown"
+        },
+        {
+          "id": "five-halls",
+          "why": "Right while there are five halls. When one more opens, head(5) loses it",
+          "source": "top_pd = money_pd.sort_values(\"money\", ascending=False).drop_duplicates(\"hall\").head(5)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "If the largest money stands first, the first row of each hall is the one you want.",
+        "Sort the table, then keep one row for each hall.",
+        "`drop_duplicates` with a column name keeps the first row it meets for each value."
+      ],
+      "explain": "After sorting, the first row of each hall is its best film, and `drop_duplicates(\"hall\")` keeps that one. Take care with `groupby(\"hall\").max()`: it looks right, but it says Platform Nau for every hall, because that name is last in the alphabet.",
+      "order": "any"
+    },
+    {
+      "id": "top-sql",
+      "kind": "variable",
+      "part": "best",
+      "title": "The best film, in SQL",
+      "ask": "The cell above put your table into the database as film_money. From it, make the same answer in SQL: a table `top_sql` with `hall`, `film` and `money`, one row for each hall.",
+      "name": "top_sql",
+      "starter": "top_sql = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "top_sql = pd.read_sql(\"\"\"\nSELECT hall, film, money\nFROM film_money f\nWHERE money = (SELECT MAX(money) FROM film_money WHERE hall = f.hall)\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "one-winner",
+          "why": "This is the largest of the whole table, so only one hall has a row",
+          "source": "top_sql = pd.read_sql(\"\"\"\nSELECT hall, film, money\nFROM film_money f\nWHERE money = (SELECT MAX(money) FROM film_money)\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "largest-five",
+          "why": "The five largest rows of the whole table: most are from one hall",
+          "source": "top_sql = pd.read_sql(\"\"\"\nSELECT hall, film, money\nFROM film_money f\nORDER BY money DESC\nLIMIT 5\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "any-hall-will-do",
+          "why": "It asks if the money is the best of some hall, not of its own. A second film passes when it earned the same as another hall's best",
+          "source": "top_sql = pd.read_sql(\"\"\"\nSELECT hall, film, money\nFROM film_money f\nWHERE money IN (SELECT MAX(money) FROM film_money GROUP BY hall)\n\"\"\", con)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "Keep a row if its money is the largest of its own hall.",
+        "The largest can come from a second SELECT, in brackets, inside WHERE.",
+        "That second SELECT must look only at the hall of the row outside. Give the outer table a short name, like `film_money f`, and compare with `f.hall`."
+      ],
+      "explain": "For each row the inner SELECT finds the best money of that same hall, and the row stays if it is equal. Each hall has its own favourite: Lal Scooter brought 2,75,930 rupees in Nagpur, but in Akola it was Ek Kilo Aam. In a later lab you will do this with a window, which is shorter.",
+      "order": "any"
+    },
+    {
+      "id": "which",
+      "kind": "choice",
+      "part": "best",
+      "title": "Which one for the job?",
+      "ask": "Next year the bookings of all halls, 4 crore rows, sit in a database on a server. Every Monday Meena wants a bar chart of the money of each hall. What is the best way?",
+      "options": [
+        "Read all the rows into pandas, then group and draw there",
+        "Read the first 1 lakh rows into pandas, which is quick",
+        "Write everything in SQL, the chart too",
+        "Group in SQL on the server, then draw the few rows in pandas"
+      ],
+      "correct": 3,
+      "nudge": "How many rows does the chart need, and how many must travel from the server for each way?",
+      "hints": [
+        "SQL works where the data is. pandas works in the memory of your own computer.",
+        "The chart has one bar for each hall.",
+        "Which of the two can draw? Which can add up without moving the rows?"
+      ],
+      "explain": "The database adds up the rows where they are and sends one row for each hall, and pandas draws them. As a rule: use SQL to join, filter and group large tables, and pandas for charts, dates and steps you try one by one. The first 1 lakh rows are quick, but they are not all the money."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cinema ke ticket",
+      "skill": "Ek jawab, do tareeke",
+      "summary": "Paanch cinema halls ki aath hafte ki bookings. Har sawaal SQL aur pandas dono me karein, aur dekhein ki dono kahan nahi milte.",
+      "learn": [
+        "Ek hi sawaal SQL me aur pandas me likhna",
+        "Jaanna ki khaali value jawab ko kahan badalti hai aur kahan nahi",
+        "Kaam ke liye sahi tool chunna, aur wajah batana"
+      ],
+      "data": [
+        {
+          "file": "bookings.csv",
+          "note": "Isi lab ke liye banaya gaya. Hall aur filmein asli nahi hain, sheher asli hain.",
+          "columns": [
+            {
+              "name": "booking_id",
+              "what": "Booking ka number"
+            },
+            {
+              "name": "show_id",
+              "what": "Kis show ke liye hai"
+            },
+            {
+              "name": "seats",
+              "what": "Kitni seats book hui"
+            },
+            {
+              "name": "paid",
+              "what": "Saari seats ke kul rupaye"
+            },
+            {
+              "name": "channel",
+              "what": "app, counter ya phone. Jahan kisi ne nahi likha wahan khaali"
+            },
+            {
+              "name": "rating",
+              "what": "1 se 5, un logon se jinhone film ke baad message ka jawab diya. Zyadatar khaali"
+            }
+          ]
+        },
+        {
+          "file": "shows.csv",
+          "note": "Isi lab ke liye, bookings ke saath banaya gaya.",
+          "columns": [
+            {
+              "name": "show_id",
+              "what": "Show ka apna number"
+            },
+            {
+              "name": "starts",
+              "what": "Din aur samay"
+            },
+            {
+              "name": "hall",
+              "what": "Hall kis sheher me hai"
+            },
+            {
+              "name": "film",
+              "what": "Kaun si film dikhayi gayi"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "filter",
+          "title": "Rows chunein, do baar",
+          "line": "Meena ek cinema company ka hisaab rakhti hain, jiska paanch sheharon me ek ek screen hai. Wahi tables yahan do baar hain: SQL ke liye database con me, aur pandas ke liye bookings aur shows naam se."
+        },
+        {
+          "id": "group",
+          "title": "Group karein, do baar",
+          "line": "Log booking kaise karte hain? Har channel ki seats ginein, dono tools me."
+        },
+        {
+          "id": "join",
+          "title": "Jodein, do baar",
+          "line": "Booking ko apna show pata hai. Hall aur film doosri table me hain."
+        },
+        {
+          "id": "best",
+          "title": "Har group ka sabse achha",
+          "line": "Har hall me ek film ek hafte ke liye wapas aayegi. Company wahi film legi jisne wahan sabse zyada kamaya."
+        }
+      ],
+      "activities": [
+        {
+          "id": "groups-sql",
+          "title": "Bade groups, SQL me",
+          "ask": "5 ya zyada `seats` ki wo bookings dhoondhein jinka `channel` 'counter' hai. Ise SQL me likhein. `groups_sql` table me `booking_id`, `show_id` aur `seats` hon.",
+          "hints": [
+            "Dono shartein ek booking ke baare me hain, isliye dono WHERE me jaayengi.",
+            "Dono saath me sach honi chahiye. Unhe kaun sa shabd jodta hai?",
+            "5 ya zyada matlab `>= 5`. channel ek shabd hai, isliye single quotes me aayega."
+          ],
+          "explain": "WHERE wo 356 rows rakhta hai jahan dono shartein sach hain, aur SELECT chhe me se teen columns deta hai. Ye table sambhaal kar rakhein: agli activity me pandas ko yahi banani hai."
+        },
+        {
+          "id": "groups-pd",
+          "title": "Bade groups, pandas me",
+          "ask": "Ab wahi rows aur wahi teen columns pandas se laayein, `bookings` table se. Naam `groups_pd` dein, phir neeche wala cell chala kar dekhein ki dono milte hain ya nahi.",
+          "hints": [
+            "WHERE square brackets me ek shart ban jaata hai, aur SELECT column ke naamon ki list.",
+            "pandas me AND ko `&` likhte hain, aur har shart ko apne round brackets chahiye.",
+            "`bookings.loc[rows, columns]` dono ek saath leta hai: pehle shart, phir list."
+          ],
+          "explain": "`loc` WHERE aur SELECT dono ka kaam ek kadam me karta hai. Teen chhoti cheezein badalti hain: `=` ban jaata hai `==`, AND ban jaata hai `&`, aur har shart ko brackets milte hain. Sawaal wahi hai, isliye `agree` True kehta hai."
+        },
+        {
+          "id": "differ",
+          "title": "Dono nahi milte",
+          "ask": "Is part ka aakhri cell dono tools se wo bookings maangta hai jo app se nahi hui, aur do alag number aate hain. pandas kaun si rows rakhta hai jo SQL chhod deta hai?",
+          "options": [
+            "Jin rows me channel nahi hai",
+            "Jin rows me rating nahi hai",
+            "Phone se hui bookings",
+            "Jo rows do baar hain"
+          ],
+          "nudge": "`pandas_rows` lein aur channel ki har value ginein, `value_counts(dropna=False)` se.",
+          "hints": [
+            "Farak 832 rows ka hai. Un sab me ek jaisi baat kya hai?",
+            "`pandas_rows` ka channel column dekhein.",
+            "Jo SQL ko pata hi nahi, use 'app' se milaana pade to wo kya kahega?"
+          ],
+          "explain": "832 bookings ka channel khaali hai. SQL kehta hai: mujhe nahi pata ki ye app hai ya nahi, aur WHERE sirf wahi rakhta hai jo pakka sach ho, isliye wo 3,262 rows deta hai. pandas kehta hai ki khaali value 'app' ke barabar nahi hai, aur 4,094 deta hai. SQL se bhi yahi karwana ho to `OR channel IS NULL` jodein."
+        },
+        {
+          "id": "channels-sql",
+          "title": "Channel se seats, SQL me",
+          "ask": "Har channel se kitni seats book hui? SQL me `channels_sql` table banayein, jisme `channel` aur `seats` (saari seats ka jod) hon, har channel ki ek row, aur ek aur row un bookings ki jinme `channel` khaali hai. Us row me `channel` khaali hi rehne dein.",
+          "hints": [
+            "Har channel ki ek row, yaani ek group.",
+            "Bookings ginni nahi hain, seats jodni hain.",
+            "Khaali walon ke liye alag se kuch na karein. Dekhein ki `GROUP BY` unke saath kya karta hai."
+          ],
+          "explain": "SQL saari khaali values ko ek alag group me rakhta hai, isliye chaar rows hain. 18,821 me se 2,366 seats kaise book hui ye kisi ne nahi likha, aur ye turant dikh jaata hai. Un bookings me se aadhi se zyada Akola ki hain."
+        },
+        {
+          "id": "channels-pd",
+          "title": "Channel se seats, pandas me",
+          "ask": "Wahi table pandas se banayein, `bookings` se: `channel` aur `seats` do columns. Bina channel wali bookings ki row bhi rakhein, aur usme `channel` khaali hi rehne dein. Table ka naam `channels_pd` dein.",
+          "hints": [
+            "Group karein, seats lein, jodein, aur label ko phir se column banayein. Phir `agree` se milayein.",
+            "Kya ek row kam hai? Apni seats jodein aur `bookings[\"seats\"].sum()` se milayein.",
+            "`groupby` ki ek setting `dropna` se shuru hoti hai. Kuch na kahein to wo True hoti hai."
+          ],
+          "explain": "Jab tak aap `dropna=False` na likhein, pandas khaali key wali rows hata deta hai. Koi warning nahi aati: teen saaf rows milti hain jinme 16,455 seats hain, aur 2,366 gayab hain. Har groupby ke baad dekhein ki jod abhi bhi poora hai."
+        },
+        {
+          "id": "rating",
+          "title": "Khaali rating kya hai?",
+          "ask": "Teen averages wala cell chalayein. SQL aur pandas ek hi number dete hain, aur dono khaali ratings ko chhod dete hain. Meena unhe 0 ginna chahti hain. Aap unse kya kahenge?",
+          "options": [
+            "Haan: table me khaali values nahi honi chahiye",
+            "Haan, par sirf SQL me, kyunki pandas ye nahi kar sakta",
+            "Nahi: khaali ka matlab hai ki kisi ne jawab nahi diya, ye nahi ki film buri thi",
+            "Isse average me koi farak nahi padta"
+          ],
+          "nudge": "Teeno me se pehla aur aakhri number milayein. Phir sochein ki jiski rating yahan nahi hai, usne kya kiya tha.",
+          "hints": [
+            "Koi insaan jo sabse kam rating de sakta hai wo 1 hai.",
+            "Kitni bookings me rating hai bhi? `bookings[\"rating\"].count()` chala kar dekhein.",
+            "Jis hall me kam log message ka jawab dete hain, kya uski filmein zyada buri hain?"
+          ],
+          "explain": "1,777 jawabon ka average 3.83 hai. Zero ginne par wo 1.03 ho jaata hai, jo sirf itna batata hai ki zyadatar logon ne jawab nahi diya. Khaali walon ko chhod dein, aur average ke saath likhein ki kitne jawab the, kyunki jawab dene wale shayad jawab na dene walon jaise na hon."
+        },
+        {
+          "id": "money-sql",
+          "title": "Film se paise, SQL me",
+          "ask": "Har hall me har film se kitne rupaye aaye? SQL me `money_sql` table banayein, jisme `hall`, `film` aur `money` hon, yaani saare `paid` ka jod. Hall aur film ke har us jode ki ek row jiski koi booking hai.",
+          "hints": [
+            "Paise bookings me hain, hall aur film shows me. Dono me kaun sa column hai?",
+            "`JOIN shows s ON` dono show_id barabar hon. Tab har booking ko apna hall aur film pata hai.",
+            "Dono columns, hall aur film, se group karein, aur paid ko jodein."
+          ],
+          "explain": "Join har booking ke bagal me hall aur film rakhta hai, aur ek group in dono ki jodi hai. 5 hall aur 5 films se 25 rows bani. Do shows me ek bhi booking nahi thi: saada JOIN unhe chhod deta hai, aur yahan isse kuch nahi badalta, kyunki unse paise aaye hi nahi."
+        },
+        {
+          "id": "money-pd",
+          "title": "Film se paise, pandas me",
+          "ask": "Wahi table pandas se, `bookings` aur `shows` se, jisme columns `hall`, `film` aur `money` hon. Naam `money_pd` dein.",
+          "hints": [
+            "JOIN aur ON ke liye pandas ka apna shabd hai, aur GROUP BY ke liye bhi.",
+            "`bookings.merge(shows, on=\"show_id\")` hi join hai. Phir do columns ki list se group karein.",
+            "Jod ke baad `reset_index(name=\"money\")` phir se columns banata hai aur naye wale ko naam deta hai."
+          ],
+          "explain": "Dono ko bagal me rakh kar padhein: JOIN hai `merge`, GROUP BY hai `groupby`, SUM hai `sum`, aur AS hai `reset_index` ka `name`. SQL me aap likhte hain ki jawab kaisa dikhega, pandas me aap ek ke baad ek kadam likhte hain."
+        },
+        {
+          "id": "top-pd",
+          "title": "Sabse achhi film, pandas me",
+          "ask": "`money_pd` se har hall ki wo film rakhein jisne usi hall me sabse zyada kamaya. Kisi bhi hall me do films pehli jagah par barabar nahi hain. `top_pd` table me `hall`, `film` aur `money` hon, har hall ki ek row.",
+          "hints": [
+            "Sabse bada money pehle ho, to har hall ki pehli row wahi hai jo chahiye.",
+            "Table ko kram me lagayein, phir har hall ki ek row rakhein.",
+            "Column ke naam ke saath `drop_duplicates` har value ki pehli mili row rakhta hai."
+          ],
+          "explain": "Kram lagane ke baad har hall ki pehli row uski sabse achhi film hai, aur `drop_duplicates(\"hall\")` wahi rakhta hai. `groupby(\"hall\").max()` se bachein: wo sahi dikhta hai, par har hall ke liye Platform Nau kehta hai, kyunki alphabet me wahi naam aakhri hai."
+        },
+        {
+          "id": "top-sql",
+          "title": "Sabse achhi film, SQL me",
+          "ask": "Upar wale cell ne aapki table ko film_money naam se database me rakh diya. Usse wahi jawab SQL me banayein: `top_sql` table, jisme `hall`, `film` aur `money` hon, har hall ki ek row.",
+          "hints": [
+            "Row ko tab rakhein jab uska money apne hi hall me sabse bada ho.",
+            "Sabse bada money ek doosre SELECT se aa sakta hai, brackets me, WHERE ke andar.",
+            "Wo doosra SELECT sirf bahar wali row ke hall ko dekhe. Bahar wali table ko chhota naam dein, jaise `film_money f`, aur `f.hall` se milayein."
+          ],
+          "explain": "Har row ke liye andar wala SELECT usi hall ka sabse bada money dhoondhta hai, aur barabar ho to row rehti hai. Har hall ki apni pasand hai: Nagpur me Lal Scooter 2,75,930 rupaye laayi, par Akola me Ek Kilo Aam aage thi. Aage ke ek lab me aap yahi window se karenge, jo chhota padta hai."
+        },
+        {
+          "id": "which",
+          "title": "Is kaam ke liye kaun sa?",
+          "ask": "Agle saal saare halls ki bookings, 4 crore rows, ek server ke database me hongi. Har Monday Meena ko har hall ke paison ka bar chart chahiye. Sabse achha tareeka kya hai?",
+          "options": [
+            "Saari rows pandas me laayein, phir wahin group karein aur chart banayein",
+            "Pehli 1 lakh rows pandas me laayein, ye jaldi hota hai",
+            "Sab kuch SQL me likhein, chart bhi",
+            "Server par SQL me group karein, phir thodi si rows ka chart pandas me banayein"
+          ],
+          "nudge": "Chart ko kitni rows chahiye, aur har tareeke me server se kitni rows aani padengi?",
+          "hints": [
+            "SQL wahin kaam karta hai jahan data hai. pandas aapke apne computer ki memory me kaam karta hai.",
+            "Chart me har hall ki ek patti hai.",
+            "Dono me se chart kaun bana sakta hai? Aur bina rows hilaaye jod kaun sakta hai?"
+          ],
+          "explain": "Database rows ko wahin jod deta hai jahan wo hain aur har hall ki ek row bhejta hai, aur pandas unka chart banata hai. Aam niyam: badi tables ko jodne, chhaantne aur group karne ke liye SQL, aur chart, dates aur ek ek karke aazmaye jaane wale kadmon ke liye pandas. Pehli 1 lakh rows jaldi aati hain, par wo saare paise nahi hain."
+        }
+      ]
+    }
+  }
+}

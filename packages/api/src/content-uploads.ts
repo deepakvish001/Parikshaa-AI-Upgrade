@@ -78,6 +78,7 @@ import {
   type RowTexts,
   type TrackSpec,
 } from "./content-publish.js";
+import { labTables } from "./content-lab.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { saveStageTests, type StageTestsWritten } from "./content-stage-tests.js";
 import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBuild } from "./content-visuals.js";
@@ -2068,10 +2069,10 @@ class SiteWriter {
       const texts = Object.fromEntries(
         TEXT_LANGUAGES.flatMap((lang) => {
           const own = lang === textLanguage ? null : localizeItem("lab", lab, lang);
-          return own === null ? [] : [[lang, { title: own.title, summary: own.summary }]];
+          return own === null ? [] : [[lang, { title: own.title, summary: own.summary, skill: own.skill, tables: labTables(own) }]];
         }),
       );
-      await this.#content.labs.save(this.#orgId, { id: lab.slug, version: kept.version, title: lab.title, summary: lab.summary, textLanguage, texts, subject: lab.subject, level: lab.level, minutes: lab.minutes, activities: lab.activities.map((a) => a.id), item: lab, built });
+      await this.#content.labs.save(this.#orgId, { id: lab.slug, version: kept.version, title: lab.title, summary: lab.summary, textLanguage, texts, subject: lab.subject, level: lab.level, minutes: lab.minutes, activities: lab.activities.map((a) => a.id), track: lab.track, skill: lab.skill, tables: labTables(lab), item: lab, built });
       return {};
     }
     if (projection.kind === "problem") {

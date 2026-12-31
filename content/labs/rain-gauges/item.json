@@ -1,0 +1,791 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-rain-gauges",
+  "version": 1,
+  "title": "Rain gauges",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "pandas",
+      "melt",
+      "pivot-table",
+      "merge",
+      "missing-data"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "pandas",
+  "track": "pandas-join",
+  "skill": "Wide tables and long tables",
+  "minutes": 50,
+  "summary": "Twelve years of rain at fifty gauges, with one column for each month. Turn the table round, and find when the rain comes in each district.",
+  "learn": [
+    "Turn columns into rows with melt, and back with pivot_table",
+    "Keep months in the order of the year",
+    "Add up numbers without taking a gap for a 0"
+  ],
+  "data": [
+    {
+      "file": "rain.csv",
+      "rows": 567,
+      "columns": [
+        {
+          "name": "gauge",
+          "what": "Number of the gauge"
+        },
+        {
+          "name": "year",
+          "what": "The year"
+        },
+        {
+          "name": "Jan",
+          "what": "Rain in January, in millimetres (mm)"
+        },
+        {
+          "name": "Feb",
+          "what": "Rain in February, in millimetres (mm)"
+        },
+        {
+          "name": "Mar",
+          "what": "Rain in March, in millimetres (mm)"
+        },
+        {
+          "name": "Apr",
+          "what": "Rain in April, in millimetres (mm)"
+        },
+        {
+          "name": "May",
+          "what": "Rain in May, in millimetres (mm)"
+        },
+        {
+          "name": "Jun",
+          "what": "Rain in June, in millimetres (mm)"
+        },
+        {
+          "name": "Jul",
+          "what": "Rain in July, in millimetres (mm)"
+        },
+        {
+          "name": "Aug",
+          "what": "Rain in August, in millimetres (mm)"
+        },
+        {
+          "name": "Sep",
+          "what": "Rain in September, in millimetres (mm)"
+        },
+        {
+          "name": "Oct",
+          "what": "Rain in October, in millimetres (mm)"
+        },
+        {
+          "name": "Nov",
+          "what": "Rain in November, in millimetres (mm)"
+        },
+        {
+          "name": "Dec",
+          "what": "Rain in December, in millimetres (mm)"
+        }
+      ],
+      "note": "Made for this lab. The districts, their gauges and their rain are not real.",
+      "content": {
+        "$file": "rain.csv"
+      },
+      "other": {
+        "$file": "other-rain.csv"
+      }
+    },
+    {
+      "file": "gauges.csv",
+      "rows": 51,
+      "columns": [
+        {
+          "name": "gauge",
+          "what": "Number of the gauge"
+        },
+        {
+          "name": "district",
+          "what": "Where it stands"
+        },
+        {
+          "name": "height_m",
+          "what": "How high above the sea, in metres"
+        }
+      ],
+      "note": "Made for this lab, with the rain.",
+      "content": {
+        "$file": "gauges.csv"
+      },
+      "other": {
+        "$file": "other-gauges.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "wide",
+      "title": "From wide to long",
+      "line": "A clerk likes one column for each month. pandas likes one row for each reading.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import pandas as pd\n\nrain = pd.read_csv(\"rain.csv\")\ngauges = pd.read_csv(\"gauges.csv\")\nrain.head()",
+          "first": true
+        },
+        {
+          "id": "see-gauges",
+          "source": "gauges.head()",
+          "first": true
+        },
+        {
+          "activity": "long"
+        },
+        {
+          "activity": "ordered"
+        }
+      ]
+    },
+    {
+      "id": "gaps",
+      "title": "A gap is not a dry month",
+      "line": "0 means that no rain fell. Empty means that nobody knows.",
+      "cells": [
+        {
+          "id": "g40",
+          "source": "one = ordered[ordered[\"gauge\"] == \"G40\"]\none.groupby(\"year\")[\"mm\"].sum().plot(kind=\"bar\", title=\"Rain at gauge G40, each year added up\")"
+        },
+        {
+          "activity": "yearly"
+        }
+      ]
+    },
+    {
+      "id": "districts",
+      "title": "District by district",
+      "line": "rain does not know where a gauge stands. The second table does.",
+      "cells": [
+        {
+          "activity": "placed"
+        },
+        {
+          "activity": "usual"
+        },
+        {
+          "id": "lines",
+          "source": "usual.set_index(\"district\").T.plot(title=\"Rain in a usual month, in mm\", figsize=(9, 4))"
+        }
+      ]
+    },
+    {
+      "id": "monsoon",
+      "title": "Who waits for the monsoon?",
+      "line": "The monsoon months are June, July, August and September. Does every district get its rain then?",
+      "cells": [
+        {
+          "activity": "wettest"
+        },
+        {
+          "activity": "share"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "empty",
+      "kind": "number",
+      "part": "wide",
+      "title": "Months nobody knows",
+      "ask": "How many of the monthly values in `rain` are empty (NaN)? Count only the rows that are in the table.",
+      "answer": 156,
+      "tolerance": 0,
+      "solution": "int(rain.isna().sum().sum())",
+      "nudge": "One `sum()` gives a number for each column. You need one number for all of them.",
+      "hints": [
+        "`isna()` works on a whole table: it gives True where a value is missing.",
+        "`sum()` counts the True ones of each column.",
+        "That leaves one number for each column. Add those up too."
+      ],
+      "explain": "156 of 6,804 values are missing, a little over 2 in 100. It sounds like nothing. But they stand in 121 of the 567 rows, and if one missing month spoils a year, then one year in five is spoiled."
+    },
+    {
+      "id": "long",
+      "kind": "variable",
+      "part": "wide",
+      "title": "One row for a reading",
+      "ask": "Turn `rain` into a long table `long`: one row for each gauge, year and month. Columns: gauge, year, month (Jan, Feb and so on) and mm. Keep the empty ones too.",
+      "name": "long",
+      "starter": "",
+      "solution": "long = rain.melt(id_vars=[\"gauge\", \"year\"], var_name=\"month\", value_name=\"mm\")",
+      "wrong": [
+        {
+          "id": "year-melted",
+          "why": "year is not named as something to keep, so it became one of the months",
+          "source": "long = rain.melt(id_vars=\"gauge\", var_name=\"month\", value_name=\"mm\")",
+          "caught": "shown"
+        },
+        {
+          "id": "no-names",
+          "why": "Without names the new columns are called variable and value",
+          "source": "long = rain.melt(id_vars=[\"gauge\", \"year\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "gaps-dropped",
+          "why": "The empty months are thrown out, and with them the sign that something is missing",
+          "source": "long = rain.melt(id_vars=[\"gauge\", \"year\"], var_name=\"month\", value_name=\"mm\").dropna()",
+          "caught": "shown"
+        },
+        {
+          "id": "gaps-as-zero",
+          "why": "A missing month written as 0 says that it was dry",
+          "source": "long = rain.melt(id_vars=[\"gauge\", \"year\"], var_name=\"month\", value_name=\"mm\").fillna({\"mm\": 0})",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Twelve columns must become twelve rows. The tool is called `melt`.",
+        "Tell it in `id_vars` which columns stay as they are. They are repeated in every row.",
+        "`var_name` names the column that holds the old column names, `value_name` the one that holds the numbers."
+      ],
+      "explain": "567 rows with 12 months each become 6,804 rows. The month was hidden in the names of the columns, where you cannot filter or group by it. Now it is a value like any other. Whenever column names are really data, `melt` them first.",
+      "order": "any"
+    },
+    {
+      "id": "ordered",
+      "kind": "variable",
+      "part": "wide",
+      "title": "April is not the first month",
+      "ask": "Copy `long` to `ordered`. Add the column month_no, 1 for Jan to 12 for Dec, and sort the table by gauge, year and month_no.",
+      "name": "ordered",
+      "starter": "",
+      "solution": "months = list(rain.columns[2:])\nordered = long.copy()\nordered[\"month_no\"] = ordered[\"month\"].map({name: i for i, name in enumerate(months, 1)})\nordered = ordered.sort_values([\"gauge\", \"year\", \"month_no\"])",
+      "wrong": [
+        {
+          "id": "abc-months",
+          "why": "Sorted by the name of the month: Apr comes first, then Aug, then Dec",
+          "source": "months = list(rain.columns[2:])\nordered = long.copy()\nordered[\"month_no\"] = ordered[\"month\"].map({name: i for i, name in enumerate(months, 1)})\nordered = ordered.sort_values([\"gauge\", \"year\", \"month\"])",
+          "caught": "shown"
+        },
+        {
+          "id": "not-sorted",
+          "why": "The numbers are right, but all Januaries still stand together at the top",
+          "source": "months = list(rain.columns[2:])\nordered = long.copy()\nordered[\"month_no\"] = ordered[\"month\"].map({name: i for i, name in enumerate(months, 1)})",
+          "caught": "shown"
+        },
+        {
+          "id": "from-zero",
+          "why": "enumerate begins with 0, so Jan is 0 and Dec is 11",
+          "source": "months = list(rain.columns[2:])\nordered = long.copy()\nordered[\"month_no\"] = ordered[\"month\"].map({name: i for i, name in enumerate(months)})\nordered = ordered.sort_values([\"gauge\", \"year\", \"month_no\"])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "To pandas, Jan is a word. Something must tell it that Jan is 1.",
+        "`map` with a dictionary changes each name into its number. The names stand in the right order in `rain.columns[2:]`.",
+        "`{name: i for i, name in enumerate(names, 1)}` makes such a dictionary. Then `sort_values` with a list of three columns."
+      ],
+      "explain": "As words, the months run Apr, Aug, Dec, Feb. Nothing warns you: a chart in that order looks like rain that comes and goes at random. Giving each month its number settles the order once for everything after it."
+    },
+    {
+      "id": "drought",
+      "kind": "choice",
+      "part": "gaps",
+      "title": "The dry year of G40",
+      "ask": "Draw the bars of gauge G40. The bar of 2019 is little more than half of a usual one. Look at the twelve rows of that year in `ordered`. What made the bar so short?",
+      "options": [
+        "The gauge was put up in the middle of 2019",
+        "August is missing, and `sum()` went over the gap as if it were 0",
+        "It did not rain at all from June to September",
+        "Some months are in centimetres"
+      ],
+      "correct": 1,
+      "solution": "g = ordered[(ordered[\"gauge\"] == \"G40\") & (ordered[\"year\"] == 2019)]\ng.loc[g[\"mm\"].isna(), \"month\"].iloc[0]",
+      "gives": "Aug",
+      "nudge": "Filter `ordered` by the gauge and the year, and read the mm column from top to bottom.",
+      "hints": [
+        "A sum hides what it is made of. Look at the rows themselves.",
+        "`one[one[\"year\"] == 2019]` shows them, after the cell of the chart has run.",
+        "Is there a value in every row?"
+      ],
+      "explain": "In other years August brings about 590 mm there, and in 2019 it is not in the sum. `sum()` leaves out empty values without telling you. For G09 in 2019 all twelve are missing, and its sum is 0: a year without a drop of rain that never was."
+    },
+    {
+      "id": "yearly",
+      "kind": "variable",
+      "part": "gaps",
+      "title": "A year only if it is whole",
+      "ask": "From `ordered`, make the table `yearly`, one row for each gauge and year. Columns: gauge, year and mm (the total of the year). If any of the twelve months is missing, the total is empty (NaN), but the row stays.",
+      "name": "yearly",
+      "starter": "",
+      "solution": "yearly = ordered.groupby([\"gauge\", \"year\"])[\"mm\"].sum(min_count=12).reset_index()",
+      "wrong": [
+        {
+          "id": "gap-as-dry",
+          "why": "sum() leaves out what is missing, so a year with a gap looks like a dry year",
+          "source": "yearly = ordered.groupby([\"gauge\", \"year\"])[\"mm\"].sum().reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "one-is-enough",
+          "why": "min_count=1 only saves the years in which all twelve months are missing",
+          "source": "yearly = ordered.groupby([\"gauge\", \"year\"])[\"mm\"].sum(min_count=1).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "rows-dropped",
+          "why": "The years with a gap are gone from the table, and nobody can see that they were there",
+          "source": "yearly = ordered.groupby([\"gauge\", \"year\"])[\"mm\"].sum(min_count=12).reset_index().dropna()",
+          "caught": "shown"
+        },
+        {
+          "id": "average-by-twelve",
+          "why": "Fills the gap with the average month, and an average month is not a rainy one",
+          "source": "yearly = ordered.groupby([\"gauge\", \"year\"])[\"mm\"].mean().reset_index()\nyearly[\"mm\"] = yearly[\"mm\"] * 12",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Group by two columns, gauge and year, and add up mm.",
+        "A plain `sum()` is content with whatever is there. It has an option for how many values it needs.",
+        "Look at `min_count`. How many months must be there?"
+      ],
+      "explain": "`sum(min_count=12)` gives a total only when twelve values went into it. 121 of the 567 years are now empty, and that is the honest answer: we do not know. An empty cell makes somebody ask. A number that is too small makes them believe it.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "placed",
+      "kind": "variable",
+      "part": "districts",
+      "title": "Where each gauge stands",
+      "ask": "Make the table `placed`: all rows of `ordered`, with the district of the gauge from `gauges` as one more column at the end. Do not bring height_m. Keep every reading, even if its gauge were not in the list, and add no row for a gauge without readings.",
+      "name": "placed",
+      "starter": "",
+      "solution": "placed = ordered.merge(gauges[[\"gauge\", \"district\"]], on=\"gauge\", how=\"left\")",
+      "wrong": [
+        {
+          "id": "inner",
+          "why": "A plain merge drops the readings of a gauge that is not in the list. Here all are in it, elsewhere one is not",
+          "source": "placed = ordered.merge(gauges[[\"gauge\", \"district\"]], on=\"gauge\")",
+          "caught": "other"
+        },
+        {
+          "id": "other-side",
+          "why": "how=\"right\" keeps every gauge of the list, also one that never sent a reading",
+          "source": "placed = ordered.merge(gauges[[\"gauge\", \"district\"]], on=\"gauge\", how=\"right\")",
+          "caught": "shown"
+        },
+        {
+          "id": "everything",
+          "why": "Brings height_m as well",
+          "source": "placed = ordered.merge(gauges, on=\"gauge\", how=\"left\")",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Take only the two columns you need from `gauges` before you merge.",
+        "Which table must keep all its rows? Put it on the left.",
+        "`how=` says whose rows are safe. The usual one, inner, keeps only what is in both."
+      ],
+      "explain": "The merge added a column and no row: 6,804 before, 6,804 after. Gauge G51 is in the list but has sent nothing, and a left merge keeps it out. Look up with `how=\"left\"` by habit: the day somebody forgets to list a new gauge, its rain stays and its district is empty, where you can see it.",
+      "order": "any"
+    },
+    {
+      "id": "usual",
+      "kind": "variable",
+      "part": "districts",
+      "title": "A usual year in each district",
+      "ask": "Now make a wide table again, with districts. `usual` has one row for each district and the columns district, then Jan to Dec in the order of the year. Each value is the average mm of all readings of that month in that district. Do not round.",
+      "name": "usual",
+      "starter": "",
+      "solution": "usual = placed.pivot_table(index=\"district\", columns=\"month\", values=\"mm\")\nusual = usual[list(rain.columns[2:])].reset_index()",
+      "wrong": [
+        {
+          "id": "abc-months",
+          "why": "pivot_table puts the months in the order of the alphabet: Apr, Aug, Dec",
+          "source": "usual = placed.pivot_table(index=\"district\", columns=\"month\", values=\"mm\").reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "added-up",
+          "why": "Added up, so a district with many gauges looks wet",
+          "source": "usual = placed.pivot_table(index=\"district\", columns=\"month\", values=\"mm\", aggfunc=\"sum\")\nusual = usual[list(rain.columns[2:])].reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "gaps-as-zero",
+          "why": "Missing months counted as 0 pull every average down",
+          "source": "usual = placed.fillna({\"mm\": 0}).pivot_table(index=\"district\", columns=\"month\", values=\"mm\")\nusual = usual[list(rain.columns[2:])].reset_index()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`pivot_table` turns rows into columns and takes the average of what falls into one place.",
+        "What is its index, what are its columns, what are its values?",
+        "The months come out in the order of the alphabet. Pick the columns in the order you want with a list of names, then `reset_index()`."
+      ],
+      "explain": "`pivot_table` leaves out empty values when it averages, so a gap does no harm here. An average is also fair to a district with few gauges: Balupur has 4 and Sagarpur 13, and a sum would only say who has more. Long is for working, wide is for reading.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "wettest",
+      "kind": "variable",
+      "part": "monsoon",
+      "title": "The wettest month",
+      "ask": "From `usual`, find the month with the most rain in each district. Name it `wettest`: a Series with the district as its label and the month's name, like Jan, as its value.",
+      "name": "wettest",
+      "starter": "",
+      "solution": "wettest = usual.set_index(\"district\").idxmax(axis=1)",
+      "wrong": [
+        {
+          "id": "how-much",
+          "why": "How much rain fell in that month, not which month it was",
+          "source": "wettest = usual.set_index(\"district\").max(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "other-way",
+          "why": "Without axis=1 it looks down the columns: which district is wettest in each month",
+          "source": "wettest = usual.set_index(\"district\").idxmax()",
+          "caught": "shown"
+        },
+        {
+          "id": "one-big-month",
+          "why": "The month of the largest single reading, which one storm can decide",
+          "source": "top = placed.loc[placed.groupby(\"district\")[\"mm\"].idxmax()]\nwettest = top.set_index(\"district\")[\"month\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "read-off-the-chart",
+          "why": "Typed from the chart: a district that is not in this table is left out",
+          "source": "wettest = pd.Series({\"Balupur\": \"Aug\", \"Chandanpur\": \"Aug\", \"Girivan\": \"Jul\", \"Madhupur\": \"Sep\", \"Sagarpur\": \"Jul\", \"Velkudi\": \"Nov\"})",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "You want the name of a column, not a number.",
+        "`max` gives the largest value, `idxmax` gives its label.",
+        "First make district the index, so that only months are left. Then look along each row: `axis=1`."
+      ],
+      "explain": "Sagarpur and Girivan are wettest in July, Balupur and Chandanpur in August, Madhupur in September. The last one is wettest in November, when the others are dry. `idxmax(axis=1)` goes along a row and gives the name of the column with the largest value.",
+      "order": "any",
+      "labels": true
+    },
+    {
+      "id": "share",
+      "kind": "variable",
+      "part": "monsoon",
+      "title": "How much is monsoon?",
+      "ask": "From `usual`, find for each district what percent of its usual year falls in Jun, Jul, Aug and Sep together. Name it `share`: a Series with the district as its label and the percent, from 0 to 100, as its value. Do not round.",
+      "name": "share",
+      "starter": "",
+      "solution": "m = usual.set_index(\"district\")\nshare = m[[\"Jun\", \"Jul\", \"Aug\", \"Sep\"]].sum(axis=1) / m.sum(axis=1) * 100",
+      "wrong": [
+        {
+          "id": "one-column-off",
+          "why": "Columns 4 to 7 are May to August: counting starts at 0, and the end is left out",
+          "source": "m = usual.set_index(\"district\")\nshare = m.iloc[:, 4:8].sum(axis=1) / m.sum(axis=1) * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "against-the-rest",
+          "why": "Divided by the other eight months, not by the whole year",
+          "source": "m = usual.set_index(\"district\")\nwet = m[[\"Jun\", \"Jul\", \"Aug\", \"Sep\"]].sum(axis=1)\nshare = wet / (m.sum(axis=1) - wet) * 100",
+          "caught": "shown"
+        },
+        {
+          "id": "part-of-one",
+          "why": "0.75 is a part of one, not a percent",
+          "source": "m = usual.set_index(\"district\")\nshare = m[[\"Jun\", \"Jul\", \"Aug\", \"Sep\"]].sum(axis=1) / m.sum(axis=1)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You need two sums for each district: the four months, and all twelve.",
+        "Make district the index. Then `sum(axis=1)` adds along a row.",
+        "Pick the four months by their names in a list. Divide the first sum by the second, and multiply by 100."
+      ],
+      "explain": "In four districts the four months bring 88 to 91 percent of the rain, in Madhupur 75, and in one district only 25. These shares come from the averages of each month, so a gauge with a missing July does no harm. The same share taken from plain yearly sums would be a little wrong for every gap.",
+      "order": "any",
+      "labels": true,
+      "tolerance": 0.01
+    },
+    {
+      "id": "advice",
+      "kind": "choice",
+      "part": "monsoon",
+      "title": "One date for all?",
+      "ask": "A newspaper takes all gauges together and writes: the wettest month is July, so clean every drain in May. For which district is this the worst advice?",
+      "options": [
+        "Girivan",
+        "Balupur",
+        "Madhupur",
+        "Velkudi"
+      ],
+      "correct": 3,
+      "solution": "share.idxmin()",
+      "gives": "Velkudi",
+      "nudge": "Look for the district whose rain comes at another time, not for the one with the least rain.",
+      "hints": [
+        "Where does the monsoon bring the smallest part of the year's rain?",
+        "`share.sort_values()` puts that district on top.",
+        "Then see in `wettest` when its rain does come."
+      ],
+      "explain": "Velkudi gets only 25 percent of its rain in the monsoon and its most in November. Drains cleaned in May would be full of leaves again by then; September is better. The newspaper's average is right for the whole state and wrong for one of its six districts. Before you give one answer for all, look at the groups."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baarish ke gauge",
+      "skill": "Chaudi aur lambi tables",
+      "summary": "Pachaas gauges par baarah saal ki baarish, har mahine ka ek column. Table ko ghumayein, aur dekhein ki kis district me baarish kab aati hai.",
+      "learn": [
+        "melt se columns ko rows banana, aur pivot_table se wapas",
+        "Mahinon ko saal ke kram me rakhna",
+        "Number jodna, bina gap ko 0 samjhe"
+      ],
+      "data": [
+        {
+          "file": "rain.csv",
+          "note": "Isi lab ke liye banaya gaya. Districts, unke gauges aur baarish asli nahi.",
+          "columns": [
+            {
+              "name": "gauge",
+              "what": "Gauge ka number"
+            },
+            {
+              "name": "year",
+              "what": "Saal"
+            },
+            {
+              "name": "Jan",
+              "what": "January ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Feb",
+              "what": "February ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Mar",
+              "what": "March ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Apr",
+              "what": "April ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "May",
+              "what": "May ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Jun",
+              "what": "June ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Jul",
+              "what": "July ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Aug",
+              "what": "August ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Sep",
+              "what": "September ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Oct",
+              "what": "October ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Nov",
+              "what": "November ki baarish, millimetre (mm) me"
+            },
+            {
+              "name": "Dec",
+              "what": "December ki baarish, millimetre (mm) me"
+            }
+          ]
+        },
+        {
+          "file": "gauges.csv",
+          "note": "Isi lab ke liye, baarish ke saath banaya gaya.",
+          "columns": [
+            {
+              "name": "gauge",
+              "what": "Gauge ka number"
+            },
+            {
+              "name": "district",
+              "what": "Kahan laga hai"
+            },
+            {
+              "name": "height_m",
+              "what": "Samudra se kitne metre upar"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "wide",
+          "title": "Chaudi se lambi",
+          "line": "Clerk ko har mahine ka ek column pasand hai. pandas ko har reading ki ek row."
+        },
+        {
+          "id": "gaps",
+          "title": "Gap ka matlab sookha nahi",
+          "line": "0 ka matlab hai baarish nahi hui. Khaali ka matlab hai kisi ko pata nahi."
+        },
+        {
+          "id": "districts",
+          "title": "District dar district",
+          "line": "rain ko nahi pata ki gauge kahan laga hai. Doosri table ko pata hai."
+        },
+        {
+          "id": "monsoon",
+          "title": "Monsoon ka intezaar kise hai?",
+          "line": "Monsoon ke mahine June, July, August aur September hain. Kya har district ko baarish tabhi milti hai?"
+        }
+      ],
+      "activities": [
+        {
+          "id": "empty",
+          "title": "Mahine jinka pata nahi",
+          "ask": "`rain` me mahine wali kitni values khaali (NaN) hain? Sirf wahi rows ginein jo table me hain.",
+          "nudge": "Ek `sum()` har column ka ek number deta hai. Aapko sabka ek hi number chahiye.",
+          "hints": [
+            "`isna()` poori table par chalta hai: jahan value nahi hai wahan True deta hai.",
+            "`sum()` har column ke True ginta hai.",
+            "Ab har column ka ek number bacha. Unhe bhi jod lein."
+          ],
+          "explain": "6,804 me se 156 values gayab hain, 100 me 2 se thodi zyada. Sunne me kuch nahi lagta. Par ye 567 me se 121 rows me hain, aur agar ek gayab mahina poora saal bigaad de, to har paanch me se ek saal bigda hua hai."
+        },
+        {
+          "id": "long",
+          "title": "Ek reading, ek row",
+          "ask": "`rain` ko lambi table `long` me badlein: har gauge, saal aur mahine ki ek row. Columns: gauge, year, month (Jan, Feb wagairah) aur mm. Khaali wali rows bhi rakhein.",
+          "hints": [
+            "Baarah columns ko baarah rows banna hai. Auzaar ka naam `melt` hai.",
+            "`id_vars` me batayein ki kaun se columns waise hi rahenge. Wo har row me dohraye jaate hain.",
+            "`var_name` us column ka naam hai jisme purane column names aayenge, aur `value_name` us ka jisme numbers aayenge."
+          ],
+          "explain": "567 rows, har ek me 12 mahine, ab 6,804 rows hain. Mahina column ke naam me chhupa tha, jahan us par filter ya group nahi ho sakta. Ab wo baaki values jaisa ek value hai. Jab bhi column ke naam asal me data hon, pehle `melt` karein."
+        },
+        {
+          "id": "ordered",
+          "title": "April pehla mahina nahi hai",
+          "ask": "`long` ki copy `ordered` me banayein. Column month_no jodein, Jan ke liye 1 se Dec ke liye 12 tak, aur table ko gauge, year aur month_no se sort karein.",
+          "hints": [
+            "pandas ke liye Jan ek shabd hai. Use kisi ko batana hoga ki Jan 1 hai.",
+            "Dictionary ke saath `map` har naam ko uske number me badalta hai. Naam `rain.columns[2:]` me sahi kram me hain.",
+            "`{name: i for i, name in enumerate(names, 1)}` aisi dictionary banata hai. Phir teen columns ki list ke saath `sort_values`."
+          ],
+          "explain": "Shabdon ke roop me mahine Apr, Aug, Dec, Feb chalte hain. Koi chetavni nahi aati: us kram ka chart aisa dikhta hai jaise baarish kabhi bhi aa jaati ho. Har mahine ko uska number dene se aage ke har kaam ka kram tay ho jaata hai."
+        },
+        {
+          "id": "drought",
+          "title": "G40 ka sookha saal",
+          "ask": "Gauge G40 ka bar chart banayein. 2019 wala bar aam bar ke aadhe se thoda hi bada hai. `ordered` me us saal ki baarah rows dekhein. Bar itna chhota kyun hai?",
+          "options": [
+            "Gauge 2019 ke beech me lagaya gaya",
+            "August gayab hai, aur `sum()` ne us gap ko 0 jaisa maan liya",
+            "June se September tak baarish hui hi nahi",
+            "Kuch mahine centimetre me hain"
+          ],
+          "nudge": "`ordered` ko gauge aur saal se filter karein, aur mm column upar se neeche tak padhein.",
+          "hints": [
+            "Jod ye chhupa leta hai ki wo kis se bana hai. Rows ko hi dekhein.",
+            "Chart wala cell chalane ke baad `one[one[\"year\"] == 2019]` unhe dikhata hai.",
+            "Kya har row me value hai?"
+          ],
+          "explain": "Baaki saalon me wahan August me kareeb 590 mm baarish hoti hai, aur 2019 ke jod me wo hai hi nahi. `sum()` khaali values ko bina bataye chhod deta hai. G09 ke 2019 me baarah ke baarah gayab hain, aur uska jod 0 hai: bina ek boond wala saal, jo kabhi hua hi nahi."
+        },
+        {
+          "id": "yearly",
+          "title": "Saal tabhi jab poora ho",
+          "ask": "`ordered` se `yearly` table banayein, har gauge aur saal ki ek row. Columns: gauge, year aur mm (poore saal ka jod). Baarah me se ek bhi mahina gayab ho to jod khaali (NaN) ho, par row rahe.",
+          "hints": [
+            "Do columns se group karein, gauge aur year, aur mm jodein.",
+            "Seedha `sum()` jo mile usi se khush hai. Uska ek option batata hai ki use kitni values chahiye.",
+            "`min_count` dekhein. Kitne mahine maujood hone chahiye?"
+          ],
+          "explain": "`sum(min_count=12)` jod tabhi deta hai jab usme baarah values gayi hon. 567 me se 121 saal ab khaali hain, aur yahi sachcha jawab hai: humein pata nahi. Khaali jagah dekhkar koi sawaal poochhta hai. Zaroorat se chhote number par log bharosa kar lete hain."
+        },
+        {
+          "id": "placed",
+          "title": "Gauge kahan laga hai",
+          "ask": "`placed` table banayein: `ordered` ki saari rows, aur aakhir me ek column aur, `gauges` se us gauge ka district. height_m na laayein. Har reading rakhein, chahe uska gauge list me na bhi ho, aur jis gauge ki reading nahi hai uski koi row na jodein.",
+          "hints": [
+            "Merge se pehle `gauges` se sirf zaroorat ke do columns lein.",
+            "Kis table ki saari rows bachni chahiye? Use left me rakhein.",
+            "`how=` batata hai ki kiski rows surakshit hain. Aam wala, inner, sirf wahi rakhta hai jo dono me ho."
+          ],
+          "explain": "Merge ne ek column joda aur koi row nahi: pehle 6,804, baad me bhi 6,804. Gauge G51 list me hai par usne kuch nahi bheja, aur left merge use bahar rakhta hai. Aadat se `how=\"left\"` lagayein: jis din koi naya gauge list me likhna bhool jaaye, uski baarish rahegi aur district khaali dikhega."
+        },
+        {
+          "id": "usual",
+          "title": "Har district ka aam saal",
+          "ask": "Ab phir ek chaudi table banayein, districts ke saath. `usual` me har district ki ek row ho, aur columns district, phir Jan se Dec saal ke kram me. Har value us district me us mahine ki saari readings ka average mm hai. Round na karein.",
+          "hints": [
+            "`pivot_table` rows ko columns banata hai aur jo values ek jagah aati hain unka average leta hai.",
+            "Uska index kya hoga, columns kya, aur values kya?",
+            "Mahine alphabet ke kram me nikalte hain. Mahinon ke naam ki ek list likhkar columns ko us kram me chunein jo aapko chahiye, phir `reset_index()` lagayein."
+          ],
+          "explain": "`pivot_table` average lete samay khaali values chhod deta hai, isliye yahan gap se nuksaan nahi hota. Average kam gauge wale district ke liye bhi barabar hai: Balupur me 4 hain aur Sagarpur me 13, aur jod sirf ye batata ki kiske paas zyada hain. Lambi table kaam ke liye hai, chaudi padhne ke liye."
+        },
+        {
+          "id": "wettest",
+          "title": "Sabse zyada baarish wala mahina",
+          "ask": "`usual` se har district ka wo mahina nikaalein jisme sabse zyada baarish hoti hai. Naam `wettest` dein: ek Series jisme district label ho aur mahine ka naam, jaise Jan, value ho.",
+          "hints": [
+            "Aapko number nahi, column ka naam chahiye.",
+            "`max` sabse badi value deta hai, `idxmax` uska label.",
+            "Pehle district ko index banayein, taaki sirf mahine bachein. Phir har row ke saath saath dekhein: `axis=1`."
+          ],
+          "explain": "Sagarpur aur Girivan me sabse zyada baarish July me hoti hai, Balupur aur Chandanpur me August me, Madhupur me September me. Aakhri district me November me, jab baaki sab sookhe hain. `idxmax(axis=1)` row ke saath chalta hai aur sabse badi value wale column ka naam deta hai."
+        },
+        {
+          "id": "share",
+          "title": "Kitni baarish monsoon ki hai?",
+          "ask": "`usual` se har district ke liye nikaalein ki uske aam saal ki baarish ka kitna percent Jun, Jul, Aug aur Sep me milakar hota hai. Naam `share` dein: ek Series jisme district label ho aur value percent ho, 0 se 100 tak. Round na karein.",
+          "hints": [
+            "Har district ke do jod chahiye: chaar mahinon ka, aur poore baarah ka.",
+            "district ko index banayein. Phir `sum(axis=1)` row ke saath jodta hai.",
+            "Chaar mahine unke naam ki list se chunein. Pehle jod ko doosre se divide karein, aur 100 se guna karein."
+          ],
+          "explain": "Chaar districts me ye chaar mahine 88 se 91 percent baarish laate hain, Madhupur me 75, aur ek district me sirf 25. Ye hisse har mahine ke average se bane hain, isliye kisi gauge ka July gayab ho to nuksaan nahi hota. Saal ke seedhe jod se nikaalein to har gap par thodi galti aati."
+        },
+        {
+          "id": "advice",
+          "title": "Sabke liye ek hi taareekh?",
+          "ask": "Ek akhbaar saare gauges ko milakar likhta hai: sabse zyada baarish July me hoti hai, isliye har naali May me saaf karein. Kis district ke liye ye sabse kharab salaah hai?",
+          "options": [
+            "Girivan",
+            "Balupur",
+            "Madhupur",
+            "Velkudi"
+          ],
+          "nudge": "Wo district dhoondhein jiski baarish kisi aur samay aati hai, wo nahi jahan sabse kam hoti hai.",
+          "hints": [
+            "Kahan monsoon saal ki baarish ka sabse chhota hissa laata hai?",
+            "`share.sort_values()` us district ko sabse upar rakhta hai.",
+            "Phir `wettest` me dekhein ki uski baarish kab aati hai."
+          ],
+          "explain": "Velkudi ko monsoon me sirf 25 percent baarish milti hai aur sabse zyada November me. May me saaf ki gayi naaliyan tab tak phir patton se bhar jaayengi; September behtar hai. Akhbaar ka average poore state ke liye sahi hai aur chhe me se ek district ke liye galat. Sabke liye ek jawab dene se pehle groups dekhein."
+        }
+      ]
+    }
+  }
+}

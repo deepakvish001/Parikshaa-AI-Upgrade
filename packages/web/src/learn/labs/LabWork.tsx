@@ -5,7 +5,7 @@ import { Empty, FocusBar, Panes, PHONE_QUERY, useMedia, usePanes } from "@pariks
 import { cellsUpTo, labFirstCells, type LabCell } from "@parikshaa/core/lab";
 import type { LabPage, LabStep, LabVerdict, LabWork as WorkOf } from "@parikshaa/core/browser";
 import { ApiError } from "../../api.ts";
-import { LabsApi, useLab } from "../api-labs.ts";
+import { LabsApi, labSize, useLab } from "../api-labs.ts";
 import { Bar } from "../box.tsx";
 import { ScreenLink, useLearn } from "../context.tsx";
 import { Failed, isNotFound, learnKey, Loading, Offline, useLearnData, useMe, useOnline, waitingForNetwork } from "../data.tsx";
@@ -251,7 +251,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
             {lab.data.map((d) => (
               <section key={d.file}>
                 <h2>{d.file}</h2>
-                <p className="nb-kept">{`${d.rows.toLocaleString("en-IN")} rows, ${d.columns.length} columns, ${Math.round(d.bytes / 1000).toLocaleString("en-IN")} KB`}</p>
+                <p className="nb-kept">{`${labSize(d)}, ${Math.round(d.bytes / 1000).toLocaleString("en-IN")} KB`}</p>
                 <DataList columns={d.columns.map((c) => [c.name, c.what] as const)} note={d.note} lang={lang} />
               </section>
             ))}
@@ -277,9 +277,11 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
           </p>
         ) : null}
         {kernel.state === null ? (
-          <section className="dl-intro" lang={lang} data-content>
-            <p>{lab.summary}</p>
-            <ul>
+          <section className="dl-intro">
+            <p lang={lang} data-content>
+              {lab.summary}
+            </p>
+            <ul lang={lang} data-content>
               {lab.learn.map((l) => (
                 <li key={l}>
                   <CircleCheck aria-hidden="true" className="dl-yes-i" />
@@ -287,6 +289,7 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
                 </li>
               ))}
             </ul>
+            <p className="nb-kept">When an activity asks for a table, keep its columns in the order it names them.</p>
           </section>
         ) : null}
         <Cells layout={layout} own={own} cells={cells} change={change} kernel={kernel} canRun={canRunIn(kernel.state)} lang={lang} headOf={headOf} onEnter={(cell) => lab.list.some((a) => a.id === cell) && setOpen(cell)} />

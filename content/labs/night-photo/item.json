@@ -1,0 +1,673 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-night-photo",
+  "version": 1,
+  "title": "A small photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "numpy",
+      "images",
+      "slicing",
+      "boolean-masks",
+      "dtypes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own pictures, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "numpy",
+  "track": "numpy-shapes",
+  "skill": "A picture is a grid",
+  "minutes": 45,
+  "summary": "A night photo is only a grid of numbers. Crop it, turn it, brighten it, and count the lit windows without looking.",
+  "learn": [
+    "Crop, turn and brighten a picture with slices and arithmetic",
+    "Avoid the trap of small whole numbers that wrap round",
+    "Compare each pixel with its neighbours without a loop"
+  ],
+  "data": [
+    {
+      "file": "photo.csv",
+      "rows": 72,
+      "columns": [
+        {
+          "name": "pixels",
+          "what": "One row of the picture on each line: a whole number from 0 (black) to 255 (white) for each pixel, with spaces between them"
+        }
+      ],
+      "note": "Made for this lab. A small program of ours drew the picture. The street is not real.",
+      "content": {
+        "$file": "photo.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "grid",
+      "title": "A picture is a grid",
+      "line": "Each number is one dot of the picture, a pixel: 0 is black, 255 is white. Row 0 is at the top, column 0 at the left.",
+      "cells": [
+        {
+          "id": "load",
+          "source": "import numpy as np\n\n# uint8 is how cameras keep a pixel: a whole number from 0 to 255\nphoto = np.loadtxt(\"photo.csv\", dtype=np.uint8, skiprows=1)\nphoto",
+          "first": true
+        },
+        {
+          "id": "size",
+          "source": "photo.shape",
+          "first": true
+        },
+        {
+          "id": "look",
+          "source": "import matplotlib.pyplot as plt\n\nplt.figure(figsize=(8, 6))\nplt.imshow(photo, cmap=\"gray\", vmin=0, vmax=255)\nplt.title(\"The street at night\")\nplt.show()"
+        },
+        {
+          "activity": "moon"
+        },
+        {
+          "activity": "mirror"
+        },
+        {
+          "activity": "negative"
+        },
+        {
+          "id": "look-two",
+          "source": "import matplotlib.pyplot as plt\n\nfig, (left, right) = plt.subplots(1, 2, figsize=(10, 4))\nleft.imshow(mirror, cmap=\"gray\", vmin=0, vmax=255)\nleft.set_title(\"mirror\")\nright.imshow(negative, cmap=\"gray\", vmin=0, vmax=255)\nright.set_title(\"negative\")\nplt.show()"
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "title": "Make it brighter",
+      "line": "A uint8 number has no room above 255. That matters as soon as you add something.",
+      "cells": [
+        {
+          "activity": "bright"
+        },
+        {
+          "id": "look-wrap",
+          "source": "import matplotlib.pyplot as plt\n\nfig, (left, right) = plt.subplots(1, 2, figsize=(10, 4))\nleft.imshow(photo + 60, cmap=\"gray\", vmin=0, vmax=255)\nleft.set_title(\"photo + 60\")\nright.imshow(bright, cmap=\"gray\", vmin=0, vmax=255)\nright.set_title(\"bright\")\nplt.show()"
+        },
+        {
+          "activity": "lit"
+        }
+      ]
+    },
+    {
+      "id": "near",
+      "title": "Look at the neighbours",
+      "line": "Take the same grid twice, once moved by one step, and every pixel meets its neighbour.",
+      "cells": [
+        {
+          "id": "shift",
+          "source": "# Each number, and beside it its right neighbour\nsmall = np.array([[1, 2, 4, 8], [10, 20, 40, 80]])\nprint(small[:, :-1])\nprint(small[:, 1:])\nprint(small[:, :-1] + small[:, 1:])",
+          "first": true
+        },
+        {
+          "activity": "edges"
+        },
+        {
+          "activity": "blur"
+        },
+        {
+          "id": "look-near",
+          "source": "import matplotlib.pyplot as plt\n\nfig, (left, right) = plt.subplots(1, 2, figsize=(10, 4))\nleft.imshow(edges, cmap=\"gray\", vmin=0, vmax=255)\nleft.set_title(\"edges\")\nright.imshow(blur, cmap=\"gray\", vmin=0, vmax=255)\nright.set_title(\"blur\")\nplt.show()"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "corner",
+      "kind": "choice",
+      "part": "grid",
+      "title": "Where is this pixel?",
+      "ask": "The picture has 72 rows and 96 columns. In which corner is `photo[0, 95]`?",
+      "options": [
+        "Top left",
+        "Bottom left",
+        "Top right",
+        "Bottom right"
+      ],
+      "correct": 2,
+      "nudge": "The first number is the row. Is row 0 at the top or at the bottom?",
+      "hints": [
+        "The row comes first, then the column.",
+        "Rows are counted from the top down, as lines on a page.",
+        "Columns are counted from the left. With 96 of them, where is number 95?"
+      ],
+      "explain": "Row 0 is the top line and column 95 is the last one on the right. This differs from a graph in maths, where the second number goes up. In a picture you say how far down first, then how far right."
+    },
+    {
+      "id": "moon",
+      "kind": "variable",
+      "part": "grid",
+      "title": "Cut out the moon",
+      "ask": "Cut out rows 5 to 24 and columns 65 to 84, counted from 0, with both ends included. Name the small picture `moon`.",
+      "name": "moon",
+      "starter": "",
+      "solution": "moon = photo[5:25, 65:85]",
+      "wrong": [
+        {
+          "id": "ends-lost",
+          "why": "A slice stops before its end, so row 24 and column 84 are left out",
+          "source": "moon = photo[5:24, 65:84]",
+          "caught": "shown"
+        },
+        {
+          "id": "rows-and-columns-swapped",
+          "why": "The columns stand first, and the picture does not have so many rows",
+          "source": "moon = photo[65:85, 5:25]",
+          "caught": "shown"
+        },
+        {
+          "id": "two-steps",
+          "why": "The second bracket cuts the rows once more, not the columns",
+          "source": "moon = photo[5:25][65:85]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One pair of brackets, with the rows, a comma, and the columns.",
+        "A slice `a:b` begins at a and stops before b.",
+        "So to have row 24 in it, the slice must end one later."
+      ],
+      "explain": "Both slices go in one bracket: rows first, then columns. The end is not included, so 5:25 gives the 20 rows from 5 to 24. Check `moon.shape` when you are not sure: it is (20, 20)."
+    },
+    {
+      "id": "mirror",
+      "kind": "variable",
+      "part": "grid",
+      "title": "In the mirror",
+      "ask": "Turn the picture so that left becomes right, as in a mirror. The top stays at the top. Name it `mirror`.",
+      "name": "mirror",
+      "starter": "",
+      "solution": "mirror = photo[:, ::-1]",
+      "wrong": [
+        {
+          "id": "upside-down",
+          "why": "This turns the rows round: the street now hangs from the top",
+          "source": "mirror = photo[::-1]",
+          "caught": "shown"
+        },
+        {
+          "id": "both-ways",
+          "why": "Turned both ways, so the picture stands on its head too",
+          "source": "mirror = photo[::-1, ::-1]",
+          "caught": "shown"
+        },
+        {
+          "id": "rows-become-columns",
+          "why": "T makes rows of the columns: the picture lies on its side",
+          "source": "mirror = photo.T",
+          "caught": "shown"
+        },
+        {
+          "id": "starts-at-95",
+          "why": "Column 95 is the last one in this picture only. A wider one loses its right side",
+          "source": "mirror = photo[:, 95::-1]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "All rows stay as they are. Only the order of the columns changes.",
+        "A slice has a third part, the step: `[start:stop:step]`.",
+        "A step of -1 walks backwards. Put it in the place of the columns."
+      ],
+      "explain": "`::-1` means everything, walked backwards. After the comma it turns the columns, so the moon goes from the right to the left. Before the comma it would turn the rows and put the street on its head."
+    },
+    {
+      "id": "negative",
+      "kind": "variable",
+      "part": "grid",
+      "title": "Black becomes white",
+      "ask": "Make the negative, as on old camera film: black 0 becomes white 255, white 255 becomes black 0, and 100 becomes 155. Name it `negative`.",
+      "name": "negative",
+      "starter": "",
+      "solution": "negative = 255 - photo",
+      "wrong": [
+        {
+          "id": "the-other-way",
+          "why": "Taken away the wrong way round: the results are below 0, and uint8 cannot hold them",
+          "source": "negative = photo - 255",
+          "caught": "shown"
+        },
+        {
+          "id": "brightest-pixel",
+          "why": "The brightest pixel is 255 only in this picture. In a darker one nothing is quite white",
+          "source": "negative = photo.max() - photo",
+          "caught": "other"
+        },
+        {
+          "id": "back-to-front",
+          "why": "This turns the order of the pixels, not their brightness",
+          "source": "negative = photo[::-1, ::-1]",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "What do you do with 100 to get 155? And with 0 to get 255?",
+        "The two always add up to the same number.",
+        "Take the whole picture away from that number. No loop is needed."
+      ],
+      "explain": "One number and a whole grid: NumPy uses the number for every pixel. The white of the scale, 255, is a rule of the format. The brightest pixel of one picture is not a rule, and in a darker photo it is less."
+    },
+    {
+      "id": "wrap",
+      "kind": "choice",
+      "part": "light",
+      "title": "250 plus 20",
+      "ask": "`photo` holds uint8 numbers, from 0 to 255. One pixel of the moon is 250. What does it become in `photo + 20`?",
+      "options": [
+        "14",
+        "255",
+        "270",
+        "An error"
+      ],
+      "correct": 0,
+      "solution": "int((np.array([250], dtype=np.uint8) + 20)[0])",
+      "gives": 14,
+      "nudge": "Think of the km meter of an old scooter: after 99999 it does not stop.",
+      "hints": [
+        "270 has no place in a uint8. So what does NumPy keep?",
+        "Try it in a new cell: `np.array([250], dtype=np.uint8) + 20`.",
+        "After 255 the counting begins at 0 again."
+      ],
+      "explain": "After 255 comes 0, so 250 + 20 lands on 14. That is 270 less 256. NumPy says nothing about it: a bright moon would turn nearly black, and no error tells you."
+    },
+    {
+      "id": "bright",
+      "kind": "variable",
+      "part": "light",
+      "title": "Brighter, the right way",
+      "ask": "Make every pixel 60 brighter. What would go above 255 becomes 255: so 100 becomes 160, and 230 becomes 255. Leave `photo` itself as it is, since later steps use it. Name the picture `bright`.",
+      "name": "bright",
+      "starter": "",
+      "solution": "bright = np.clip(photo.astype(int) + 60, 0, 255)",
+      "wrong": [
+        {
+          "id": "wraps-round",
+          "why": "In uint8 the numbers above 255 begin at 0 again: the moon and the windows go dark",
+          "source": "bright = photo + 60",
+          "caught": "shown"
+        },
+        {
+          "id": "clip-too-late",
+          "why": "The sum has already wrapped round before clip sees it",
+          "source": "bright = np.clip(photo + 60, 0, 255)",
+          "caught": "shown"
+        },
+        {
+          "id": "above-white",
+          "why": "The sum is right now, but some pixels are above 255, which no picture can show",
+          "source": "bright = photo.astype(int) + 60",
+          "caught": "shown"
+        },
+        {
+          "id": "times-60",
+          "why": "This makes each pixel 60 times as large, not 60 larger",
+          "source": "bright = np.clip(photo.astype(int) * 60, 0, 255)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Do two things: make room for larger numbers, and then cut what is too large.",
+        "`photo.astype(int)` holds the same numbers with much more room.",
+        "Add the 60 to that. `np.clip(grid, low, high)` then pulls everything back between two ends."
+      ],
+      "explain": "The order matters: first more room with `astype(int)`, then add, then `np.clip`. If you clip first, or add in uint8, the harm is done before anybody looks. Run the cell below to see both side by side."
+    },
+    {
+      "id": "lit",
+      "kind": "variable",
+      "part": "light",
+      "title": "What gives light?",
+      "ask": "Make a grid of the same size as `photo` that is True where a pixel is brighter than 180, and False everywhere else. Name it `lit`.",
+      "name": "lit",
+      "starter": "",
+      "solution": "lit = photo > 180",
+      "wrong": [
+        {
+          "id": "only-the-values",
+          "why": "The bright pixels come out in one long line, and nobody knows any more where they were",
+          "source": "lit = photo[photo > 180]",
+          "caught": "shown"
+        },
+        {
+          "id": "dark-made-zero",
+          "why": "A picture with the dark parts made 0. It is not True and False",
+          "source": "lit = np.where(photo > 180, photo, 0)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-a-count",
+          "why": "This says how many pixels are bright, not which ones",
+          "source": "lit = (photo > 180).sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "A comparison with a grid is made for each pixel.",
+        "The answer of a comparison is already True or False.",
+        "There is nothing to add: no square brackets and no `where`."
+      ],
+      "explain": "One comparison gives 6,912 answers, in a grid of the same shape. Such a mask can pick pixels, but it can also be counted, because True counts as 1. That is how the next question becomes easy."
+    },
+    {
+      "id": "windows",
+      "kind": "number",
+      "part": "light",
+      "title": "How many windows are lit?",
+      "ask": "Every lit window is 4 pixels high and 3 pixels wide. They are all in row 32 or below it, and the moon is all above that row. How many windows are lit?",
+      "answer": 20,
+      "solution": "int(lit[32:].sum() / 12)",
+      "nudge": "Is the moon still in your count? And how many pixels does one window have?",
+      "hints": [
+        "Count lit pixels first. The windows come after that.",
+        "Take only the rows from 32 to the end, so that the moon stays out.",
+        "`sum()` of a mask counts its True values. How many of them make one window?"
+      ],
+      "explain": "From row 32 down there are 240 lit pixels, and 12 of them make a window: 20 windows. You can count them in the picture and get the same. With a thousand pictures you could not, and this line still could."
+    },
+    {
+      "id": "edges",
+      "kind": "variable",
+      "part": "near",
+      "title": "Where does it change?",
+      "ask": "For each pixel and its right neighbour, find how far apart the two are: 40 beside 48 gives 8, and 48 beside 40 also gives 8. Name the grid `edges`. It has one column fewer than `photo`.",
+      "name": "edges",
+      "starter": "",
+      "solution": "edges = np.abs(np.diff(photo.astype(int), axis=1))",
+      "wrong": [
+        {
+          "id": "wraps-below-0",
+          "why": "In uint8, 40 - 48 is not -8 but 248: a small step looks like a very large one",
+          "source": "edges = np.abs(np.diff(photo, axis=1))",
+          "caught": "shown"
+        },
+        {
+          "id": "the-one-below",
+          "why": "This is the neighbour below, not the one on the right",
+          "source": "edges = np.abs(np.diff(photo.astype(int), axis=0))",
+          "caught": "shown"
+        },
+        {
+          "id": "with-minus",
+          "why": "A step down is still a minus number, so 48 beside 40 does not give 8",
+          "source": "edges = np.diff(photo.astype(int), axis=1)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The cell above shows the two grids: one without its last column, one without its first.",
+        "Take one from the other. `np.diff` with an axis does the same in one step.",
+        "A difference can be below 0. Has uint8 room for that? And which function takes the minus away?"
+      ],
+      "explain": "Inside a wall the neighbours are nearly the same, so the difference is small. At the border of a window it jumps, and the outline appears. Once more `astype(int)` comes first, because uint8 has no numbers below 0 either."
+    },
+    {
+      "id": "blur",
+      "kind": "variable",
+      "part": "near",
+      "title": "Make it soft",
+      "ask": "Make each pixel the mean of the 3 by 3 square around it: itself and its 8 neighbours. Pixels at the border do not have 8 neighbours, so leave them out: 2 rows and 2 columns fewer. Name the grid `blur`, and do not round it.",
+      "name": "blur",
+      "starter": "",
+      "solution": "rows, columns = photo.shape\np = photo.astype(float)\nblur = sum(p[r:r + rows - 2, c:c + columns - 2] for r in range(3) for c in range(3)) / 9",
+      "tolerance": 0.01,
+      "wrong": [
+        {
+          "id": "sum-wraps",
+          "why": "Nine pixels added in uint8 pass 255 again and again, so the sums are nonsense",
+          "source": "rows, columns = photo.shape\nblur = sum(photo[r:r + rows - 2, c:c + columns - 2] for r in range(3) for c in range(3)) / 9",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-row",
+          "why": "The mean of three pixels in a row. The rows above and below are left out",
+          "source": "rows, columns = photo.shape\np = photo.astype(float)\nblur = sum(p[1:rows - 1, c:c + columns - 2] for c in range(3)) / 3",
+          "caught": "shown"
+        },
+        {
+          "id": "eight",
+          "why": "The pixel itself counts too, so there are nine",
+          "source": "rows, columns = photo.shape\np = photo.astype(float)\nblur = sum(p[r:r + rows - 2, c:c + columns - 2] for r in range(3) for c in range(3)) / 8",
+          "caught": "shown"
+        },
+        {
+          "id": "typed-size",
+          "why": "70 rows and 94 columns are left in this picture only",
+          "source": "p = photo.astype(float)\nblur = sum(p[r:r + 70, c:c + 94] for r in range(3) for c in range(3)) / 9",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "For `edges` you had the same grid twice, moved by one step. Here you need it nine times: moved by 0, 1 or 2 down, and by 0, 1 or 2 to the right.",
+        "The nine slices must have the same size, 2 rows and 2 columns less than the picture. Two short loops over 0, 1, 2 are fine. Begin with `photo.astype(float)`.",
+        "Or let NumPy cut all the squares: `np.lib.stride_tricks.sliding_window_view(photo, (3, 3))`. Then take the mean over axes 2 and 3."
+      ],
+      "explain": "The two short loops run nine times, not once for each of 6,580 pixels. Nine slices of the same size, added and divided by 9, give all the means together. Every blur, and much of what a phone does to a photo, is built like this."
+    },
+    {
+      "id": "noise",
+      "kind": "choice",
+      "part": "near",
+      "title": "What happened to the noise?",
+      "ask": "The sky has small random dots, called noise. In its top left part, `photo[:12, :40]`, the standard deviation is 7.1. It says how far the pixels lie from their mean. What is it in the same part of the blur, `blur[:10, :38]`?",
+      "options": [
+        "About 7.1, as before",
+        "About 2.5",
+        "0, the noise is gone",
+        "About 21, three times as much"
+      ],
+      "correct": 1,
+      "solution": "round(float(blur[:10, :38].std()), 1)",
+      "gives": 2.5,
+      "nudge": "Some of the nine pixels are too bright and some are too dark. What happens when you take their mean?",
+      "hints": [
+        "`std()` of a grid gives its standard deviation.",
+        "In a mean of nine, a pixel that is too bright and one that is too dark cancel each other in part.",
+        "In part, but not fully. Ask `std()` of that slice of `blur`."
+      ],
+      "explain": "The mean of nine noisy values is steadier than one: the noise falls to about a third, because the square root of 9 is 3. The price is that the borders of the windows are soft now. That is why programs often blur a little first and look for edges after that."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chhoti photo",
+      "skill": "Photo ek grid hai",
+      "summary": "Raat ki photo sirf numbers ka ek grid hai. Use kaatein, palatein, ujla karein, aur light wali khidkiyan bina dekhe ginein.",
+      "learn": [
+        "Slices aur hisaab se photo ko kaatna, palatna aur ujla karna",
+        "Chhote whole numbers ke ghoom jaane wale jaal se bachna",
+        "Bina loop ke har pixel ko uske padosi se milana"
+      ],
+      "data": [
+        {
+          "file": "photo.csv",
+          "note": "Isi lab ke liye banaya gaya. Photo hamare ek chhote program ne banayi. Gali asli nahi.",
+          "columns": [
+            {
+              "name": "pixels",
+              "what": "Har line par photo ki ek row: har pixel ka 0 (kaala) se 255 (safed) tak ka whole number, beech me space"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "grid",
+          "title": "Photo ek grid hai",
+          "line": "Har number photo ka ek bindu hai, yaani pixel: 0 kaala, 255 safed. Row 0 sabse upar hai, column 0 sabse baayein."
+        },
+        {
+          "id": "light",
+          "title": "Ise ujla karein",
+          "line": "uint8 number me 255 ke upar jagah nahi hoti. Kuch jodte hi ye baat maayne rakhti hai."
+        },
+        {
+          "id": "near",
+          "title": "Padosi pixels dekhein",
+          "line": "Wahi grid do baar lein, ek baar ek kadam khiska kar, aur har pixel apne padosi se mil jaata hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "corner",
+          "title": "Ye pixel kahan hai?",
+          "ask": "Photo me 72 rows aur 96 columns hain. `photo[0, 95]` kaun se kone me hai?",
+          "options": [
+            "Upar baayein",
+            "Neeche baayein",
+            "Upar daayein",
+            "Neeche daayein"
+          ],
+          "nudge": "Pehla number row hai. Row 0 upar hai ya neeche?",
+          "hints": [
+            "Pehle row aati hai, phir column.",
+            "Rows upar se neeche gini jaati hain, jaise page par lines.",
+            "Columns baayein se gine jaate hain. 96 columns me number 95 kahan hoga?"
+          ],
+          "explain": "Row 0 sabse upar ki line hai aur column 95 daayein taraf ka aakhri. Ye maths ke graph se alag hai, jahan doosra number upar jaata hai. Photo me pehle kehte hain kitna neeche, phir kitna daayein."
+        },
+        {
+          "id": "moon",
+          "title": "Chaand kaat kar nikaalein",
+          "ask": "Rows 5 se 24 aur columns 65 se 84 kaat kar nikaalein, 0 se gin kar, dono sire shaamil. Chhoti photo ka naam `moon` dein.",
+          "hints": [
+            "Ek hi bracket, usme rows, phir comma, phir columns.",
+            "Slice `a:b` a se shuru hota hai aur b se pehle ruk jaata hai.",
+            "Isliye row 24 bhi chahiye to slice ek aage khatam hona chahiye."
+          ],
+          "explain": "Dono slices ek hi bracket me jaate hain: pehle rows, phir columns. Aakhri sira shaamil nahi hota, isliye 5:25 se 5 se 24 tak ki 20 rows milti hain. Pakka na ho to `moon.shape` dekhein: wo (20, 20) hai."
+        },
+        {
+          "id": "mirror",
+          "title": "Aaine me",
+          "ask": "Photo ko aise palat dein ki baayan daayan ho jaaye, jaise aaine me. Upar wala hissa upar hi rahe. Naam `mirror` dein.",
+          "hints": [
+            "Saari rows waisi hi rehti hain. Sirf columns ka kram badalta hai.",
+            "Slice ka ek teesra hissa hota hai, kadam: `[start:stop:step]`.",
+            "Kadam -1 ho to ulta chalta hai. Use columns ki jagah par rakhein."
+          ],
+          "explain": "`::-1` ka matlab hai sab kuch, ulta chal kar. Comma ke baad wo columns ko palat deta hai, isliye chaand daayein se baayein chala jaata hai. Comma se pehle wo rows ko palat deta aur gali ulti latak jaati."
+        },
+        {
+          "id": "negative",
+          "title": "Kaala ban jaaye safed",
+          "ask": "Negative banayein, jaise purani camera film me: kaala 0 safed 255 ban jaaye, safed 255 kaala 0, aur 100 ka 155 ho jaaye. Naam `negative` dein.",
+          "hints": [
+            "100 se 155 kaise banega? Aur 0 se 255?",
+            "Dono ka jod hamesha ek hi number hota hai.",
+            "Us number me se poori photo ghata dein. Loop ki zaroorat nahi."
+          ],
+          "explain": "Ek number aur poora grid: NumPy wahi number har pixel ke liye lagata hai. Safed ka 255 is format ka niyam hai. Kisi ek photo ka sabse ujla pixel niyam nahi hai, aur andheri photo me wo kam hota hai."
+        },
+        {
+          "id": "wrap",
+          "title": "250 plus 20",
+          "ask": "`photo` me uint8 numbers hain, 0 se 255 tak. Chaand ka ek pixel 250 hai. `photo + 20` me wo kya ban jaata hai?",
+          "options": [
+            "14",
+            "255",
+            "270",
+            "Error"
+          ],
+          "nudge": "Purane scooter ka km meter sochiye: 99999 ke baad wo rukta nahi.",
+          "hints": [
+            "uint8 me 270 ki jagah nahi hai. To NumPy kya rakhta hai?",
+            "Naye cell me chala kar dekhein: `np.array([250], dtype=np.uint8) + 20`.",
+            "255 ke baad ginti phir 0 se shuru hoti hai."
+          ],
+          "explain": "255 ke baad 0 aata hai, isliye 250 + 20 pahunchta hai 14 par. Yaani 270 me se 256 kam. NumPy is par kuch nahi kehta: ujla chaand lagbhag kaala ho jaata, aur koi error nahi aata."
+        },
+        {
+          "id": "bright",
+          "title": "Ujla, sahi tareeke se",
+          "ask": "Har pixel ko 60 zyada ujla karein. Jo 255 se upar jaaye wo 255 ban jaaye: yaani 100 ka 160 ho jaaye, aur 230 ka 255. `photo` ko waisa hi rehne dein, aage kaam aayegi. Nayi photo ka naam `bright` dein.",
+          "hints": [
+            "Do kaam karein: bade numbers ke liye jagah banayein, phir jo zyada bada ho use kaat dein.",
+            "`photo.astype(int)` me wahi numbers hain, par jagah bahut zyada.",
+            "60 usme jodein. Phir `np.clip(grid, low, high)` sab kuch do siron ke beech le aata hai."
+          ],
+          "explain": "Kram zaroori hai: pehle `astype(int)` se zyada jagah, phir jodna, phir `np.clip`. Pehle clip karein, ya uint8 me hi jod dein, to nuksaan kisi ke dekhne se pehle ho jaata hai. Neeche wala cell chala kar dono ko bagal me dekhein."
+        },
+        {
+          "id": "lit",
+          "title": "Roshni kahan se hai?",
+          "ask": "`photo` ke hi size ka grid banayein jo wahan True ho jahan pixel 180 se zyada ujla hai, aur baaki sab jagah False. Naam `lit` dein.",
+          "hints": [
+            "Grid ke saath tulna har pixel ke liye hoti hai.",
+            "Tulna ka jawab pehle se hi True ya False hota hai.",
+            "Aur kuch nahi chahiye: na square brackets, na `where`."
+          ],
+          "explain": "Ek tulna 6,912 jawab deti hai, usi shape ke grid me. Aisa mask pixels chun sakta hai, aur use gina bhi ja sakta hai, kyunki True 1 gina jaata hai. Isi se agla sawaal aasan ho jaata hai."
+        },
+        {
+          "id": "windows",
+          "title": "Kitni khidkiyon me light hai?",
+          "ask": "Light wali har khidki 4 pixel oonchi aur 3 pixel chaudi hai. Sab khidkiyan row 32 me ya usse neeche hain, aur poora chaand us row se upar hai. Kitni khidkiyon me light hai?",
+          "nudge": "Kya chaand abhi bhi aapki ginti me hai? Aur ek khidki me kitne pixel hote hain?",
+          "hints": [
+            "Pehle ujle pixel ginein. Khidkiyan uske baad.",
+            "Sirf row 32 se aakhir tak ki rows lein, taaki chaand bahar rahe.",
+            "Mask ka `sum()` uske True ginta hai. Unme se kitne milkar ek khidki banti hai?"
+          ],
+          "explain": "Row 32 se aakhir tak 240 ujle pixel hain, aur 12 se ek khidki banti hai: 20 khidkiyan. Photo me aap khud ginein to yahi milega. Hazaar photo ho to aap nahi gin paayenge, par ye line tab bhi gin legi."
+        },
+        {
+          "id": "edges",
+          "title": "Badlaav kahan hai?",
+          "ask": "Har pixel aur uske daayein padosi me kitna farak hai, ye nikaalein: 40 ke bagal me 48 ho to 8, aur 48 ke bagal me 40 ho to bhi 8. Grid ka naam `edges` dein. Usme `photo` se ek column kam hai.",
+          "hints": [
+            "Upar wala cell dono grid dikhata hai: ek aakhri column ke bina, ek pehle column ke bina.",
+            "Ek me se doosra ghatayein. `np.diff` axis ke saath yahi ek kadam me karta hai.",
+            "Farak 0 se neeche bhi ja sakta hai. Kya uint8 me uski jagah hai? Aur minus kaun sa function hataata hai?"
+          ],
+          "explain": "Deewar ke andar padosi lagbhag ek jaise hote hain, isliye farak chhota hai. Khidki ke kinaare par wo uchhalta hai, aur uski rekha dikhne lagti hai. Phir se `astype(int)` pehle aata hai, kyunki uint8 me 0 se neeche ke numbers bhi nahi hote."
+        },
+        {
+          "id": "blur",
+          "title": "Ise mulayam karein",
+          "ask": "Har pixel ko uske aas paas ke 3 by 3 square ka mean banayein: wo khud aur uske 8 padosi. Kinaare ke pixels ke 8 padosi nahi hote, isliye unhe chhod dein: 2 rows aur 2 columns kam. Grid ka naam `blur` dein, aur use round na karein.",
+          "hints": [
+            "`edges` me wahi grid do baar tha, ek kadam khiska hua. Yahan nau baar chahiye: neeche 0, 1 ya 2 kadam, aur daayein 0, 1 ya 2 kadam.",
+            "Nau slices ek hi size ke hone chahiye, photo se 2 rows aur 2 columns kam. 0, 1, 2 par do chhote loop theek hain. `photo.astype(float)` se shuru karein.",
+            "Ya NumPy se saare square katwa lein: `np.lib.stride_tricks.sliding_window_view(photo, (3, 3))`. Phir axis 2 aur 3 par mean lein."
+          ],
+          "explain": "Do chhote loop nau baar chalte hain, 6,580 me se har pixel ke liye ek baar nahi. Ek hi size ke nau slices, jod kar 9 se bhaag dein, to saare mean ek saath mil jaate hain. Har blur, aur phone jo photo ke saath karta hai uska bada hissa, aise hi banta hai."
+        },
+        {
+          "id": "noise",
+          "title": "Noise ka kya hua?",
+          "ask": "Aasman me chhote bikhre bindu hain, jinhe noise kehte hain. Uske upar baayein hisse `photo[:12, :40]` me standard deviation 7.1 hai. Wo batata hai ki pixels apne mean se kitni door hain. Blur ke usi hisse `blur[:10, :38]` me wo kitna hai?",
+          "options": [
+            "Kareeb 7.1, pehle jaisa",
+            "Kareeb 2.5",
+            "0, noise khatam",
+            "Kareeb 21, teen guna"
+          ],
+          "nudge": "Nau pixels me se kuch zyada ujle hain aur kuch zyada gehre. Unka mean lein to kya hota hai?",
+          "hints": [
+            "Grid ka `std()` uska standard deviation deta hai.",
+            "Nau ke mean me ek zyada ujla aur ek zyada gehra pixel ek doosre ko kuch had tak kaat dete hain.",
+            "Kuch had tak, poora nahi. `blur` ke us slice se `std()` poochhein."
+          ],
+          "explain": "Nau noise wali values ka mean ek value se zyada sthir hota hai: noise kareeb ek tihai reh jaata hai, kyunki 9 ka square root 3 hai. Iski keemat ye hai ki khidkiyon ke kinaare ab dhundhle hain. Isliye programs aksar pehle thoda blur karte hain aur uske baad edges dhoondhte hain."
+        }
+      ]
+    }
+  }
+}

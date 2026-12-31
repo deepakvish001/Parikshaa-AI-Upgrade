@@ -52,6 +52,30 @@ describe("the first difference", () => {
     expect(say(table({ crop: text("Onion", "Onion"), price: text("10", null) }, 2), want)).toBe("`price` holds text. It should hold numbers.");
     expect(say(table({ crop: text("Onion", "Onion"), price: num(10.001, null) }, 2), want)).toBe("In row 1, `price`, you have 10.001. It should be 10.");
   });
+  it("says that numbers were rounded, and only when the rounding is all that is wrong", () => {
+    const mean = table({ crop: text("Onion", "Garlic", "Tomato"), price: num(33.07142857, 912.6666667, null) }, 3);
+    const told = (price: unknown, rule: Partial<LabRule> = {}, crops = text("Onion", "Garlic", "Tomato")) => say(table({ crop: crops, price }, 3), mean, { tolerance: 0.001, ...rule });
+    const rounded = "The numbers in `price` of `t` are rounded. Leave them as they come.";
+    for (const price of [num(33, 913, null), num(33.1, 912.7, null), num(33.07, 912.67, null)]) expect(told(price)).toBe(rounded);
+    expect(told(num(912.67, null, 33.07), { order: "any" }, text("Garlic", "Tomato", "Onion"))).toBe(rounded);
+    expect(told(num(33.071, 912.667, null))).toBeNull();
+    // Rounded, but wrong too; not rounded; a share that a whole-number division made 0.
+    expect(told(num(34.1, 912.7, null))).toContain("In row 1, `price`, you have 34.1.");
+    expect(told(num(33.08142857, 912.6666667, null))).toContain("you have 33.08.");
+    expect(say({ t: "list", type: "list", n: 2, values: num(0, 0) }, { t: "list", type: "list", n: 2, values: num(0.31, 0.42) })).toContain("you have 0. It should be 0.31.");
+    expect(say({ t: "list", type: "list", n: 2, values: num(31, 42) }, { t: "list", type: "list", n: 2, values: num(31.2, 42.4) })).toBe("The numbers in `t` are rounded. Leave them as they come.");
+  });
+  it("calls NumPy's arrays by their name, and counts a grid's columns", () => {
+    const grid = (columns: number, type = "ndarray", names = Array.from({ length: columns }, (_, i) => String(i))) => ({ t: "table", type, n: 1, names, columns: names.map(() => num(1)) });
+    const list = { t: "list", type: "ndarray", n: 2, values: num(1, 2) };
+    expect(say({ t: "series", type: "Series", n: 2, values: num(1, 2), index: [num(0, 1)] }, list)).toBe("`t` is a Series. It should be an array (NumPy).");
+    expect(say({ ...list, type: "list" }, list)).toBeNull();
+    expect(say(list, grid(2))).toBe("`t` is an array (NumPy). It should be a 2-D array (NumPy).");
+    expect(say(grid(2), grid(3))).toBe("`t` has 2 columns. It should have 3.");
+    expect(say(grid(3, "DataFrame"), grid(3))).toBeNull();
+    expect(say(grid(3, "DataFrame", ["22", "23", "24"]), grid(3))).toBe("`t` is a table (DataFrame). It should be a 2-D array (NumPy).");
+    expect(say(grid(2), table({ a: num(1), b: num(1) }, 1))).toBe("`t` is a 2-D array (NumPy). It should be a table (DataFrame).");
+  });
   it("takes the rows in any order only where the activity does", () => {
     const [a, b] = [table({ n: num(1, 2, 3), s: text("x", "y", null) }, 3), table({ n: num(3, 1, 2), s: text(null, "x", "y") }, 3)];
     expect(say(b, a)).toContain("in another order");

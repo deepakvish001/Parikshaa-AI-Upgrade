@@ -1,0 +1,683 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-signup-pages",
+  "version": 1,
+  "title": "Two sign-up pages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "statistics",
+      "ab-testing",
+      "permutation-test",
+      "p-value",
+      "peeking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own table, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "statistics",
+  "track": "stats-decide",
+  "skill": "Read an A/B test",
+  "minutes": 55,
+  "summary": "A course site showed two pages to its visitors, by chance. Is the new one better, or lucky? And is better enough to pay for it?",
+  "learn": [
+    "Test a difference by shuffling who saw which page",
+    "Read a one-sided and a two-sided p-value",
+    "Tell a real difference from a useful one"
+  ],
+  "data": [
+    {
+      "file": "visits.csv",
+      "rows": 8640,
+      "columns": [
+        {
+          "name": "visitor",
+          "what": "The visitor's number"
+        },
+        {
+          "name": "day",
+          "what": "Which day of the test, from 1 to 28"
+        },
+        {
+          "name": "page",
+          "what": "The page they were shown: A, the old one, or B, the new one"
+        },
+        {
+          "name": "device",
+          "what": "What they came with"
+        },
+        {
+          "name": "signed_up",
+          "what": "1 if they signed up, 0 if not"
+        }
+      ],
+      "note": "Made for this lab. The course site and its visitors are not real.",
+      "content": {
+        "$file": "visits.csv"
+      },
+      "other": {
+        "$file": "other.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "look",
+      "title": "Two pages, one coin",
+      "line": "Page B is new: it has a live chat, where a person answers questions. For 28 days a coin decided which page each visitor saw. This is called an A/B test.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\nvisits = pd.read_csv(\"visits.csv\")\nvisits.head()",
+          "first": true
+        },
+        {
+          "activity": "rates"
+        },
+        {
+          "activity": "mix"
+        }
+      ]
+    },
+    {
+      "id": "luck",
+      "title": "Could it be luck?",
+      "line": "Suppose the page makes no difference. Then the labels A and B mean nothing, and we may shuffle them. We make 2,000 shuffles for you from a fixed start number, so your answers and ours can be the same.",
+      "cells": [
+        {
+          "activity": "gap"
+        },
+        {
+          "id": "shuffle",
+          "source": "# each row of shuffles is one shuffle: True for the visitors who now count as page B\nis_b = (visits[\"page\"] == \"B\").to_numpy()\nsigned = visits[\"signed_up\"].to_numpy()\nrng = np.random.default_rng(11)\nshuffles = np.array([rng.permutation(is_b) for _ in range(2000)])\nshuffles.shape",
+          "first": true
+        },
+        {
+          "activity": "by-chance"
+        },
+        {
+          "id": "chance-chart",
+          "source": "ax = pd.Series(by_chance).plot(kind=\"hist\", bins=40, title=\"B minus A in 2,000 shuffles. The line is the real one\")\nax.axvline(gap, color=\"red\")"
+        },
+        {
+          "activity": "p-two"
+        }
+      ]
+    },
+    {
+      "id": "peek",
+      "title": "Looking every day",
+      "line": "The owner opened the numbers each morning and wanted to stop on the first day that looked good. In the shuffles no page is better, so every alarm there is a false one.",
+      "cells": [
+        {
+          "id": "looks",
+          "source": "# Same shuffles, but we look every day at all visits so far.\n# True: on that day the difference is large enough for the usual 5% test\nday = visits[\"day\"].to_numpy()\nends = np.flatnonzero(np.diff(day, append=day[-1] + 1))      # the last visit of each day\nseen = ends + 1\ntotal = signed.cumsum()[ends]\nlooks = []\nfor row in shuffles:\n    n_b = row.cumsum()[ends]\n    signups_b = (row * signed).cumsum()[ends]\n    p = total / seen\n    diff = signups_b / n_b - (total - signups_b) / (seen - n_b)\n    error = np.sqrt(p * (1 - p) * (1 / n_b + 1 / (seen - n_b)))\n    looks.append(np.abs(diff) > 1.96 * error)\nlooks = np.array(looks)\nlooks.shape"
+        },
+        {
+          "activity": "alarms"
+        },
+        {
+          "id": "so-far",
+          "source": "t = visits.pivot_table(index=\"day\", columns=\"page\", values=\"signed_up\", aggfunc=[\"sum\", \"count\"]).cumsum()\nso_far = 100 * t[\"sum\"] / t[\"count\"]\n(so_far[\"B\"] - so_far[\"A\"]).plot(title=\"B minus A in percentage points, all visits up to each day\")"
+        }
+      ]
+    },
+    {
+      "id": "decide",
+      "title": "Is it worth it?",
+      "line": "One sign-up is worth 50 rupees to the site. The person who answers the chat of page B costs 15,000 rupees a month.",
+      "cells": [
+        {
+          "id": "money",
+          "source": "month = 8640         # visitors in a month\none_signup = 50      # rupees\nchat = 15000         # rupees a month"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "rates",
+      "kind": "variable",
+      "part": "look",
+      "title": "How many sign up?",
+      "ask": "Make the table `rates` with one row for each page and the columns page, visitors (how many saw it), signups (how many signed up) and rate (signups for each visitor of that page, from 0 to 1). Do not round.",
+      "name": "rates",
+      "starter": "",
+      "solution": "rates = visits.groupby(\"page\")[\"signed_up\"].agg(visitors=\"size\", signups=\"sum\").reset_index()\nrates[\"rate\"] = rates[\"signups\"] / rates[\"visitors\"]",
+      "wrong": [
+        {
+          "id": "of-all",
+          "why": "Divided by all visitors of the test: a page can only win those who saw it",
+          "source": "rates = visits.groupby(\"page\")[\"signed_up\"].agg(visitors=\"size\", signups=\"sum\").reset_index()\nrates[\"rate\"] = rates[\"signups\"] / len(visits)",
+          "caught": "shown"
+        },
+        {
+          "id": "in-percent",
+          "why": "In percent, where a number from 0 to 1 was asked for",
+          "source": "rates = visits.groupby(\"page\")[\"signed_up\"].agg(visitors=\"size\", signups=\"sum\").reset_index()\nrates[\"rate\"] = 100 * rates[\"signups\"] / rates[\"visitors\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "signups-share",
+          "why": "Each page's share of the sign-ups, not the share of its visitors who sign up",
+          "source": "rates = visits.groupby(\"page\")[\"signed_up\"].agg(visitors=\"size\", signups=\"sum\").reset_index()\nrates[\"rate\"] = rates[\"signups\"] / rates[\"signups\"].sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One group for each page. How many rows has it, and what does signed_up add up to?",
+        "`groupby(\"page\")[\"signed_up\"].agg(...)` can make both at once, with names that you choose.",
+        "The rate is one column divided by the other. `reset_index()` makes page a column."
+      ],
+      "explain": "Page A: 460 of 4,255, or 10.8 percent. Page B: 546 of 4,385, or 12.5 percent. The coin did not give each page the same number of visitors, so the counts alone cannot be compared. The rates can.",
+      "order": "any",
+      "tolerance": 0.0001
+    },
+    {
+      "id": "mix",
+      "kind": "variable",
+      "part": "look",
+      "title": "Are the two groups alike?",
+      "ask": "Before you trust a test, see if the coin put the same kinds of people in both groups. For each page, find which share of its visitors came with each device. Make the table `mix`: one row for each device, columns device, A and B, with shares from 0 to 1, so that A adds up to 1 and B adds up to 1. Do not round.",
+      "name": "mix",
+      "starter": "",
+      "solution": "mix = pd.crosstab(visits[\"device\"], visits[\"page\"], normalize=\"columns\").reset_index()",
+      "wrong": [
+        {
+          "id": "across",
+          "why": "Shares of a device's visitors, along the row: each row adds up to 1, not each page",
+          "source": "mix = pd.crosstab(visits[\"device\"], visits[\"page\"], normalize=\"index\").reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "counts",
+          "why": "The number of visitors, and page B had more of them",
+          "source": "mix = pd.crosstab(visits[\"device\"], visits[\"page\"]).reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "of-the-whole",
+          "why": "Shares of all visitors: all the numbers together add up to 1",
+          "source": "mix = pd.crosstab(visits[\"device\"], visits[\"page\"], normalize=\"all\").reset_index()",
+          "caught": "shown"
+        },
+        {
+          "id": "devices-by-hand",
+          "why": "The devices written by hand: in another test somebody comes with another one",
+          "source": "mix = pd.crosstab(visits[\"device\"], visits[\"page\"], normalize=\"columns\").reset_index()\nmix = mix[mix[\"device\"].isin([\"phone\", \"laptop\", \"tablet\"])]",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "First count: how many visitors for each device and page?",
+        "`pd.crosstab(rows, columns)` counts two columns against each other.",
+        "Its `normalize` turns counts into shares, and you choose along what. `reset_index()` makes device a column."
+      ],
+      "explain": "Phones are 71.2 percent of both groups, and laptops 23.5 percent of A and 23.7 of B. Small differences are normal when a coin decides. Large ones would mean that something is wrong with the way the pages were given out.",
+      "order": "any",
+      "tolerance": 0.0001
+    },
+    {
+      "id": "alike",
+      "kind": "choice",
+      "part": "look",
+      "title": "Why look at devices?",
+      "ask": "People on laptops sign up about twice as often as people on phones, on either page. What does `mix` tell you about the test?",
+      "options": [
+        "Page B is better on laptops, so it should be shown only there",
+        "The test is not fair, because there are far more phones than laptops",
+        "Each device has nearly the same share in both groups, so devices are not why B looks better",
+        "Nothing: only the rates of the two pages matter"
+      ],
+      "correct": 2,
+      "nudge": "Suppose page B had been shown mostly on laptops. What would its rate look like then, even if the page were no better?",
+      "hints": [
+        "Compare the numbers of A and B in the same row of `mix`, not the rows with each other.",
+        "A group with many laptops has a high rate on any page.",
+        "Is one of the two pages given more laptops than the other?"
+      ],
+      "explain": "If B had been shown mostly on laptops, its rate would be high for that reason alone. The coin takes care of this, and also of everything that is not in the table, such as age or hurry. That is why an A/B test can say more than a comparison of this month with the last one."
+    },
+    {
+      "id": "gap",
+      "kind": "variable",
+      "part": "luck",
+      "title": "The difference",
+      "ask": "Find the rate of page B minus the rate of page A. Name this one number `gap`, between 0 and 1. Do not round.",
+      "name": "gap",
+      "starter": "",
+      "solution": "by_page = visits.groupby(\"page\")[\"signed_up\"].mean()\ngap = by_page[\"B\"] - by_page[\"A\"]",
+      "wrong": [
+        {
+          "id": "a-minus-b",
+          "why": "A minus B: the sign now says that the new page is worse",
+          "source": "by_page = visits.groupby(\"page\")[\"signed_up\"].mean()\ngap = by_page[\"A\"] - by_page[\"B\"]",
+          "caught": "shown"
+        },
+        {
+          "id": "in-parts-of-a",
+          "why": "How much larger B is in parts of A: a fair number too, but not the difference of the rates",
+          "source": "by_page = visits.groupby(\"page\")[\"signed_up\"].mean()\ngap = by_page[\"B\"] / by_page[\"A\"] - 1",
+          "caught": "shown"
+        },
+        {
+          "id": "typed",
+          "why": "The difference typed by hand: another test has another one",
+          "source": "gap = 0.0164073",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The two numbers are in `rates`, or you can work them out again.",
+        "signed_up is 0 or 1, so its mean is the rate.",
+        "Take the value of B first, then the minus, then A."
+      ],
+      "explain": "0.0164, which people call 1.64 percentage points: 1.64 more sign-ups from every 100 visitors. The same thing can be sold as 15 percent more, because 1.64 is 15 percent of 10.8. When you read such a number, ask which of the two it is.",
+      "tolerance": 1e-05
+    },
+    {
+      "id": "by-chance",
+      "kind": "variable",
+      "part": "luck",
+      "title": "What luck can do",
+      "ask": "In each row of `shuffles`, True marks the visitors who count as page B in that shuffle, and False those who count as A. For each row, find the rate of B minus the rate of A, from `signed`. Name the 1-D NumPy array of 2,000 differences `by_chance`. Do not round.",
+      "name": "by_chance",
+      "starter": "",
+      "solution": "by_chance = np.array([signed[row].mean() - signed[~row].mean() for row in shuffles])",
+      "wrong": [
+        {
+          "id": "against-all",
+          "why": "B was compared with all visitors, B's own among them, and not with A",
+          "source": "by_chance = np.array([signed[row].mean() - signed.mean() for row in shuffles])",
+          "caught": "shown"
+        },
+        {
+          "id": "counts",
+          "why": "Sign-ups were counted, not divided by the visitors: the larger group has more of them anyway",
+          "source": "by_chance = np.array([signed[row].sum() - signed[~row].sum() for row in shuffles])",
+          "caught": "shown"
+        },
+        {
+          "id": "real-pages",
+          "why": "The real A was used in every row: only half of the labels were shuffled",
+          "source": "by_chance = np.array([signed[row].mean() - signed[~is_b].mean() for row in shuffles])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Begin with one shuffle: `row = shuffles[0]`. Then `signed[row]` holds the sign-ups of its page B.",
+        "`~row` turns True and False round, so `signed[~row]` is its page A.",
+        "The mean of zeros and ones is a rate. Do it for every row, in a list, and put `np.array(...)` round it."
+      ],
+      "explain": "Nobody's sign-up was touched, only the label of the page. So these 2,000 differences come from chance alone. They pile up round 0, and 95 of 100 are within 1.4 percentage points of it.",
+      "tolerance": 1e-05
+    },
+    {
+      "id": "p-one",
+      "kind": "number",
+      "part": "luck",
+      "title": "As good as B, by luck",
+      "ask": "In what percent of the 2,000 shuffles is the difference at least as large as the real `gap`? This is called the one-sided p-value. Equal ones count too. Give a percent from 0 to 100.",
+      "answer": 0.7,
+      "tolerance": 0.15,
+      "solution": "100 * (by_chance >= gap).mean()",
+      "nudge": "Compare every number of `by_chance` with `gap`. The mean of True and False is a share from 0 to 1, and percent is asked for.",
+      "hints": [
+        "Look at the chart: how much of the heap is to the right of the line?",
+        "`by_chance >= gap` is True for each shuffle that did as well as the real page B.",
+        "The mean of those True and False, times 100."
+      ],
+      "explain": "14 of 2,000, or 0.7 percent. If the two pages were the same, B would look this much better only about once in 140 tests. It looks at one side only: the shuffles in which B seems better."
+    },
+    {
+      "id": "p-two",
+      "kind": "variable",
+      "part": "luck",
+      "title": "Better or worse",
+      "ask": "Before the test the owner had asked whether page B changes anything, for better or for worse. So count both sides: find the percent of the shuffles whose difference is at least as far from 0 as `gap`, up or down. Name this one number `p_two`, a percent from 0 to 100. Equal ones count too. With a `gap` of 0.01, both 0.012 and -0.012 would count. Do not round.",
+      "name": "p_two",
+      "starter": "",
+      "solution": "p_two = 100 * (np.abs(by_chance) >= abs(gap)).mean()",
+      "wrong": [
+        {
+          "id": "one-side",
+          "why": "Only the shuffles in which B seems better: a B that is as much worse would also have been news",
+          "source": "p_two = 100 * (by_chance >= gap).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "the-rest",
+          "why": "The shuffles that are less far from 0: this is 100 minus the p-value",
+          "source": "p_two = 100 * (np.abs(by_chance) < abs(gap)).mean()",
+          "caught": "shown"
+        },
+        {
+          "id": "how-many",
+          "why": "The number of shuffles, not their percent",
+          "source": "p_two = (np.abs(by_chance) >= abs(gap)).sum()",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "A shuffle with −0.02 is as surprising as one with +0.02.",
+        "How do you ask for the distance from 0, whatever the sign?",
+        "`np.abs(by_chance)` takes the signs away. The rest is as in the step before."
+      ],
+      "explain": "1.85 percent: a difference this far from 0, in either direction, comes in about 2 of 100 tests of equal pages. It is more than the one-sided 0.7 percent, since both ends count. Choose the side before you see the data. To take one side because it gives the smaller number is cheating yourself.",
+      "tolerance": 0.2
+    },
+    {
+      "id": "meaning",
+      "kind": "choice",
+      "part": "luck",
+      "title": "What does it say?",
+      "ask": "Your `p_two` is close to 2 percent. Which sentence is true?",
+      "options": [
+        "If the pages were equal, a difference at least this large, up or down, would come in about 2 of 100 tests",
+        "The chance that the two pages are equal is about 2 percent",
+        "Page B is better for 98 of 100 visitors",
+        "There is a 98 percent chance that B will win again next month"
+      ],
+      "correct": 0,
+      "nudge": "How did you get this number? What was taken as true in every one of the shuffles?",
+      "hints": [
+        "In the shuffles the labels meant nothing. So the number is about a world where the pages are equal.",
+        "It says how often luck does this. Does it say how likely it is that it was luck?",
+        "It is about tests, and not about single visitors."
+      ],
+      "explain": "A p-value begins with if: if there were no difference. It tells how well luck alone could explain what you saw, and here it explains it badly. It cannot tell the chance that B is better, and it says nothing about how much better."
+    },
+    {
+      "id": "alarms",
+      "kind": "variable",
+      "part": "peek",
+      "title": "The price of peeking",
+      "ask": "In `looks`, one row is one shuffle and one column is one day. True: on that day the difference was large enough for the usual 5% test. Such a test, looked at once, should raise a false alarm in only about 5 of 100 cases. Make the 1-D array `alarms` with two shares. The first is of the shuffles that are True on the last day, the second of those that are True on at least one day. Both are from 0 to 1. Do not round.",
+      "name": "alarms",
+      "starter": "",
+      "solution": "alarms = np.array([looks[:, -1].mean(), looks.any(axis=1).mean()])",
+      "wrong": [
+        {
+          "id": "all-the-looks",
+          "why": "The share of all single looks, not of the shuffles that had at least one",
+          "source": "alarms = np.array([looks[:, -1].mean(), looks.mean()])",
+          "caught": "shown"
+        },
+        {
+          "id": "days-not-shuffles",
+          "why": "any went down the columns: on every day some shuffle is True, which says nothing",
+          "source": "alarms = np.array([looks[:, -1].mean(), looks.any(axis=0).mean()])",
+          "caught": "shown"
+        },
+        {
+          "id": "day-28-by-hand",
+          "why": "The place of the last day typed by hand: another test ran for fewer days",
+          "source": "alarms = np.array([looks[:, 27].mean(), looks.any(axis=1).mean()])",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "The last day is the last column. The mean of its True and False is the first number.",
+        "For the second, ask each row: is there any True in it?",
+        "`looks.any(axis=1)` answers that for every shuffle. Then take the mean."
+      ],
+      "explain": "With one look at the end, 5.6 percent of equal pages raise a false alarm, close to the 5 that the test promises. With a look every day and a stop at the first good one, it is 29.7 percent. Decide the length of a test before it starts, and decide on its last day.",
+      "tolerance": 0.0001
+    },
+    {
+      "id": "worth",
+      "kind": "number",
+      "part": "decide",
+      "title": "What does B bring in?",
+      "ask": "About 8,640 visitors come in a month. If all of them saw page B in place of A, how many rupees more would the extra sign-ups bring? One sign-up is worth 50 rupees. The nearest 10 rupees is enough.",
+      "answer": 7088,
+      "tolerance": 30,
+      "solution": "month * gap * one_signup",
+      "nudge": "`gap` is the number of extra sign-ups from one visitor. Go from there to the whole month, and then to rupees.",
+      "hints": [
+        "First find the extra sign-ups in a month.",
+        "Every visitor brings `gap` more sign-ups on average.",
+        "Visitors times `gap` gives sign-ups. Then multiply by the worth of one."
+      ],
+      "explain": "About 142 more sign-ups, or 7,088 rupees a month. This is the number an owner can use. A p-value cannot be put beside a bill, but this can."
+    },
+    {
+      "id": "tell",
+      "kind": "choice",
+      "part": "decide",
+      "title": "What do you tell the owner?",
+      "ask": "The chat of page B costs 15,000 rupees a month. Which advice does the test support?",
+      "options": [
+        "Change to B: the p-value is under 5%, so the page pays for itself",
+        "Keep A: a difference this small is only luck",
+        "The difference is more than luck easily explains, but it brings in less than the chat costs",
+        "Let the test run on, and change to B on the first day that it looks good"
+      ],
+      "correct": 2,
+      "nudge": "There are two questions here. Is the difference more than luck? And is it large enough for the bill?",
+      "hints": [
+        "`p_two` answers one question, and your last number answers the other.",
+        "Put what B brings in a month beside what its chat costs.",
+        "Remember `alarms` before you let anybody wait for a good day."
+      ],
+      "explain": "The difference is real enough: luck gives one like it in 2 of 100 tests. But it brings 7,088 rupees and costs 15,000. B would need 3.5 points more than A to pay, and with 1.4 points of luck on top it reaches only 3.0. A cheaper B, with answers to common questions and no live chat, is worth the next test."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do sign-up page",
+      "skill": "A/B test padhna",
+      "summary": "Course site ne sikke se tay karke visitors ko do page dikhaye. Naya sach me behtar hai, ya kismat? Aur kya itna behtar ki kharcha nikle?",
+      "learn": [
+        "Kisne kaun sa page dekha, ise shuffle karke farak ko parakhna",
+        "One-sided aur two-sided p-value padhna",
+        "Asli farak aur kaam ke farak ko alag pehchaanna"
+      ],
+      "data": [
+        {
+          "file": "visits.csv",
+          "note": "Isi lab ke liye banaya gaya. Course site aur uske visitors asli nahi.",
+          "columns": [
+            {
+              "name": "visitor",
+              "what": "Visitor ka number"
+            },
+            {
+              "name": "day",
+              "what": "Test ka kaun sa din, 1 se 28"
+            },
+            {
+              "name": "page",
+              "what": "Kaun sa page dikhaya gaya: A, purana, ya B, naya"
+            },
+            {
+              "name": "device",
+              "what": "Kis cheez se aaye"
+            },
+            {
+              "name": "signed_up",
+              "what": "1 agar sign up kiya, 0 agar nahi"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "look",
+          "title": "Do page, ek sikka",
+          "line": "Page B naya hai: usme live chat hai, jahan ek vyakti sawaalon ke jawab deta hai. 28 din tak sikke ne tay kiya ki kaun sa visitor kaun sa page dekhega. Ise A/B test kehte hain."
+        },
+        {
+          "id": "luck",
+          "title": "Kya ye kismat ho sakti hai?",
+          "line": "Maan lijiye page se koi farak nahi padta. Tab A aur B ke label ka koi matlab nahi, aur hum unhe mila sakte hain. Hum ek tay number se 2,000 shuffle banate hain, taaki aapke aur hamare jawab ek jaise aayein."
+        },
+        {
+          "id": "peek",
+          "title": "Roz dekhna",
+          "line": "Maalik har subah number kholte the aur chahte the ki jis din pehli baar achha dikhe, usi din rok dein. Shuffles me koi page behtar nahi hai, isliye wahan har alarm jhootha hai."
+        },
+        {
+          "id": "decide",
+          "title": "Kya ye fayde ka hai?",
+          "line": "Ek sign-up site ke liye 50 rupaye ka hai. Page B ki chat par jawab dene wale vyakti par mahine ke 15,000 rupaye lagte hain."
+        }
+      ],
+      "activities": [
+        {
+          "id": "rates",
+          "title": "Kitne sign up karte hain?",
+          "ask": "`rates` table banayein, har page ki ek row, aur columns page, visitors (kitno ne dekha), signups (kitno ne sign up kiya) aur rate (us page ke har visitor par signups, 0 se 1 tak). Round na karein.",
+          "hints": [
+            "Har page ka ek group. Usme kitni rows hain, aur signed_up ka jod kitna hai?",
+            "`groupby(\"page\")[\"signed_up\"].agg(...)` dono ek saath bana sakta hai, aapke chune hue naam ke saath.",
+            "Rate matlab ek column divided by doosra. `reset_index()` page ko column bana deta hai."
+          ],
+          "explain": "Page A: 4,255 me se 460, yaani 10.8 percent. Page B: 4,385 me se 546, yaani 12.5 percent. Sikke ne dono page ko barabar visitors nahi diye, isliye sirf ginti ko nahi milaya ja sakta. Rate ko mila sakte hain."
+        },
+        {
+          "id": "mix",
+          "title": "Kya dono group ek jaise hain?",
+          "ask": "Test par bharosa karne se pehle dekhein ki sikke ne dono groups me ek jaise log daale ya nahi. Har page ke liye nikaalein ki uske visitors ka kitna hissa kis device se aaya. `mix` table banayein: har device ki ek row, columns device, A aur B, hisse 0 se 1 tak, taaki A ka jod 1 ho aur B ka jod 1. Round na karein.",
+          "hints": [
+            "Pehle ginein: har device aur page ke kitne visitors?",
+            "`pd.crosstab(rows, columns)` do columns ko ek doosre ke saath ginta hai.",
+            "Uska `normalize` ginti ko hisse me badalta hai, aur aap chunte hain ki kiske saath. `reset_index()` device ko column bana deta hai."
+          ],
+          "explain": "Phone dono groups ka 71.2 percent hai, aur laptop A ka 23.5 aur B ka 23.7 percent. Jab sikka tay karta hai to chhote farak aam hain. Bade farak ka matlab hota ki page baantne ke tareeke me kuch gadbad hai."
+        },
+        {
+          "id": "alike",
+          "title": "Device kyun dekhein?",
+          "ask": "Laptop wale log phone walon se kareeb do guna sign up karte hain, dono page par. `mix` test ke baare me kya batata hai?",
+          "options": [
+            "Page B laptop par behtar hai, isliye use sirf wahin dikhana chahiye",
+            "Test sahi nahi hai, kyunki phone laptop se bahut zyada hain",
+            "Dono groups me har device ka hissa lagbhag barabar hai, isliye B device ki wajah se behtar nahi dikhta",
+            "Kuch nahi: sirf dono page ke rate dekhne chahiye"
+          ],
+          "nudge": "Maan lijiye page B zyada tar laptop par dikhaya gaya hota. Tab page behtar na hone par bhi uska rate kaisa dikhta?",
+          "hints": [
+            "`mix` ki ek hi row me A aur B ke number milayein, rows ko aapas me nahi.",
+            "Jis group me laptop zyada hon, uska rate kisi bhi page par zyada hota hai.",
+            "Kya dono me se kisi page ko laptop zyada mile hain?"
+          ],
+          "explain": "B zyada tar laptop par dikhaya jaata to sirf isi wajah se uska rate zyada hota. Sikka ise sambhaal leta hai, aur wo sab bhi jo table me nahi hai, jaise umar ya jaldi. Isiliye A/B test, is mahine ko pichhle mahine se milane se zyada bata sakta hai."
+        },
+        {
+          "id": "gap",
+          "title": "Farak",
+          "ask": "Page B ka rate minus page A ka rate nikaalein. Is ek number ka naam `gap` dein, 0 aur 1 ke beech. Round na karein.",
+          "hints": [
+            "Dono number `rates` me hain, ya aap unhe phir se nikaal sakte hain.",
+            "signed_up 0 ya 1 hai, isliye uska mean hi rate hai.",
+            "Pehle B ki value, phir minus, phir A."
+          ],
+          "explain": "0.0164, jise log 1.64 percentage points kehte hain: har 100 visitors par 1.64 sign-up zyada. Isi baat ko 15 percent zyada kehkar bhi becha ja sakta hai, kyunki 1.64, 10.8 ka 15 percent hai. Aisa number padhein to poochhein ki dono me se kaun sa hai."
+        },
+        {
+          "id": "by-chance",
+          "title": "Kismat kya kar sakti hai",
+          "ask": "`shuffles` ki har row me True un visitors par hai jo us shuffle me page B ke gine jaate hain, aur False un par jo A ke. Har row ke liye `signed` se B ka rate minus A ka rate nikaalein. 2,000 farak ke 1-D NumPy array ka naam `by_chance` dein. Round na karein.",
+          "hints": [
+            "Ek shuffle se shuru karein: `row = shuffles[0]`. Tab `signed[row]` me uske page B ke sign-up hain.",
+            "`~row` True aur False ko ulta kar deta hai, isliye `signed[~row]` uska page A hai.",
+            "Zero aur ek ka mean rate hota hai. Har row ke liye karein, ek list me, aur bahar `np.array(...)` lagayein."
+          ],
+          "explain": "Kisi ke sign-up ko chhua nahi gaya, sirf page ka label badla. Isliye ye 2,000 farak sirf kismat se aaye hain. Ye 0 ke aas paas jama hain, aur 100 me se 95 usse 1.4 percentage points ke andar hain."
+        },
+        {
+          "id": "p-one",
+          "title": "B jitna achha, kismat se",
+          "ask": "2,000 shuffles me se kitne percent me farak asli `gap` ke barabar ya usse bada hai? Ise one-sided p-value kehte hain. Barabar wale bhi ginein. Percent 0 se 100 tak dein.",
+          "nudge": "`by_chance` ke har number ko `gap` se milayein. True aur False ka mean 0 se 1 tak ka hissa hai, aur yahan percent poochha hai.",
+          "hints": [
+            "Chart dekhein: dher ka kitna hissa line ke daayin taraf hai?",
+            "`by_chance >= gap` har us shuffle ke liye True hai jo asli page B jitna achha nikla.",
+            "Un True aur False ka mean, guna 100."
+          ],
+          "explain": "2,000 me se 14, yaani 0.7 percent. Dono page ek jaise hote, to B kareeb 140 tests me ek baar hi itna behtar dikhta. Ye sirf ek taraf dekhta hai: wo shuffles jinme B behtar lagta hai."
+        },
+        {
+          "id": "p-two",
+          "title": "Behtar ya badtar",
+          "ask": "Test se pehle maalik ne poochha tha ki page B se kuch bhi badalta hai ya nahi, achhe ke liye ya bure ke liye. Isliye dono taraf ginein: nikaalein ki kitne percent shuffles ka farak 0 se kam se kam `gap` jitna door hai, upar ya neeche. Is ek number ka naam `p_two` dein, 0 se 100 tak ka percent. Barabar wale bhi ginein. `gap` 0.01 hota, to 0.012 aur -0.012 dono gine jaate. Round na karein.",
+          "hints": [
+            "−0.02 wala shuffle utna hi chaunkane wala hai jitna +0.02 wala.",
+            "Sign jo bhi ho, 0 se doori kaise poochhenge?",
+            "`np.abs(by_chance)` sign hata deta hai. Baaki pichhle step jaisa hai."
+          ],
+          "explain": "1.85 percent: ek jaise pages ke 100 tests me se kareeb 2 me farak 0 se itna door hota hai, kisi bhi taraf. Ye one-sided 0.7 percent se zyada hai, kyunki dono sire gine jaate hain. Taraf data dekhne se pehle chunein. Chhota number dekhkar ek taraf chunna khud ko dhokha dena hai."
+        },
+        {
+          "id": "meaning",
+          "title": "Ye kya kehta hai?",
+          "ask": "Aapka `p_two` 2 percent ke paas hai. Kaun sa vaakya sach hai?",
+          "options": [
+            "Pages ek jaise hote, to kam se kam itna bada farak, upar ya neeche, 100 me se kareeb 2 tests me aata",
+            "Dono page ek jaise hone ki sambhavna kareeb 2 percent hai",
+            "Page B 100 me se 98 visitors ke liye behtar hai",
+            "98 percent sambhavna hai ki B agle mahine phir jeetega"
+          ],
+          "nudge": "Ye number aapne kaise nikaala? Har shuffle me kya sach maana gaya tha?",
+          "hints": [
+            "Shuffles me label ka koi matlab nahi tha. Yaani ye number us duniya ka hai jahan pages ek jaise hain.",
+            "Ye batata hai ki kismat aisa kitni baar karti hai. Kya ye batata hai ki ye kismat hi thi?",
+            "Ye tests ke baare me hai, ek ek visitor ke baare me nahi."
+          ],
+          "explain": "p-value agar se shuru hoti hai: agar koi farak na hota. Ye batati hai ki jo dikha use akeli kismat kitna samjha sakti hai, aur yahan wo kam hi samjha paati hai. Ye nahi bata sakti ki B ke behtar hone ki sambhavna kitni hai, na ye ki wo kitna behtar hai."
+        },
+        {
+          "id": "alarms",
+          "title": "Baar baar dekhne ki keemat",
+          "ask": "`looks` me ek row ek shuffle hai aur ek column ek din. True ka matlab hai ki us din farak aam 5% wale test ke liye kaafi bada tha. Aisa test ek hi baar dekha jaaye, to 100 me se kareeb 5 baar hi jhootha alarm aana chahiye. 1-D array `alarms` me do hisse rakhein. Pehla un shuffles ka jo aakhri din True hain, doosra unka jo kam se kam ek din True hain. Dono 0 se 1 tak hain. Round na karein.",
+          "hints": [
+            "Aakhri din aakhri column hai. Uske True aur False ka mean pehla number hai.",
+            "Doosre ke liye har row se poochhein: kya isme koi bhi True hai?",
+            "`looks.any(axis=1)` har shuffle ke liye yahi batata hai. Phir mean lein."
+          ],
+          "explain": "Aakhir me ek baar dekhein to ek jaise pages me 5.6 percent jhoothe alarm aate hain, test ke 5 ke waade ke paas. Roz dekhein aur pehle achhe din par rok dein, to 29.7 percent. Test kitne din chalega ye shuru hone se pehle tay karein, aur faisla aakhri din karein."
+        },
+        {
+          "id": "worth",
+          "title": "B se kitna aata hai?",
+          "ask": "Mahine me kareeb 8,640 visitors aate hain. Agar sab ko A ki jagah page B dikhe, to zyada sign-ups se kitne rupaye zyada aayenge? Ek sign-up 50 rupaye ka hai. Paas ke 10 rupaye tak kaafi hai.",
+          "nudge": "`gap` ek visitor se aane wale zyada sign-up hain. Wahan se poore mahine par jaayein, aur phir rupaye par.",
+          "hints": [
+            "Pehle mahine ke zyada sign-ups nikaalein.",
+            "Har visitor average me `gap` zyada sign-up laata hai.",
+            "Visitors guna `gap` se sign-up milte hain. Phir ek ki keemat se multiply karein."
+          ],
+          "explain": "Kareeb 142 zyada sign-up, yaani mahine ke 7,088 rupaye. Maalik ke kaam ka number yahi hai. p-value ko bill ke bagal me nahi rakh sakte, ise rakh sakte hain."
+        },
+        {
+          "id": "tell",
+          "title": "Aap maalik se kya kahenge?",
+          "ask": "Page B ki chat par mahine ke 15,000 rupaye lagte hain. Test kis salaah ko sahi thehrata hai?",
+          "options": [
+            "B kar dein: p-value 5% se kam hai, to page apna kharcha nikaal lega",
+            "A rehne dein: itna chhota farak sirf kismat hai",
+            "Farak kismat se aasani se nahi samjhaya ja sakta, par usse chat ke kharche se kam aata hai",
+            "Test chalne dein, aur jis din pehli baar achha dikhe B kar dein"
+          ],
+          "nudge": "Yahan do sawaal hain. Kya farak kismat se zyada hai? Aur kya wo bill ke liye kaafi bada hai?",
+          "hints": [
+            "`p_two` ek sawaal ka jawab hai, aur aapka pichhla number doosre ka.",
+            "B mahine me jo laata hai, use uski chat ke kharche ke bagal me rakhein.",
+            "Kisi ko achhe din ka intezaar karne dene se pehle `alarms` yaad karein."
+          ],
+          "explain": "Farak kaafi had tak asli hai: kismat aisa 100 me se 2 tests me karti hai. Par wo 7,088 rupaye laata hai aur 15,000 leta hai. Kharcha nikaalne ke liye B ko A se 3.5 points zyada chahiye, aur 1.4 points ki kismat upar se jod dein to bhi wo 3.0 tak hi pahunchta hai. Sasta B, jisme aam sawaalon ke jawab hon aur live chat na ho, agle test ke laayak hai."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,760 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-ticket-counter",
+  "version": 1,
+  "title": "The ticket counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "numpy",
+      "simulation",
+      "random-numbers",
+      "queues"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "numpy",
+  "track": "numpy-models",
+  "skill": "Simulate with random numbers",
+  "minutes": 60,
+  "summary": "One window, one line, and a crowd that comes at random. Run 160 days of it in NumPy, and see what a little more crowd does to the wait.",
+  "learn": [
+    "Turn random numbers from 0 to 1 into gaps and service times",
+    "Run a queue for many days at once with arrays",
+    "Judge a plan on many simulated days, not on one"
+  ],
+  "data": [
+    {
+      "file": "people.csv",
+      "rows": 2506,
+      "columns": [
+        {
+          "name": "day",
+          "what": "Which of the 45 days"
+        },
+        {
+          "name": "person",
+          "what": "The person's place in that day"
+        },
+        {
+          "name": "work",
+          "what": "What they came for"
+        },
+        {
+          "name": "gap",
+          "what": "Minutes since the person before came. For the first one, since the window opened"
+        },
+        {
+          "name": "service",
+          "what": "Minutes they took at the window. Some were not noted"
+        }
+      ],
+      "note": "Made for this lab. The station, its window and its people are not real.",
+      "content": {
+        "$file": "people.csv"
+      },
+      "other": {
+        "$file": "other-people.csv"
+      }
+    },
+    {
+      "file": "draws.csv",
+      "rows": 8000,
+      "columns": [
+        {
+          "name": "day",
+          "what": "Which of the days to be simulated"
+        },
+        {
+          "name": "person",
+          "what": "The person's place in that day"
+        },
+        {
+          "name": "u_gap",
+          "what": "A random number from 0 to 1, for this person's gap"
+        },
+        {
+          "name": "u_service",
+          "what": "Another one, for this person's time at the window"
+        }
+      ],
+      "note": "Random numbers made for this lab by our own program.",
+      "content": {
+        "$file": "draws.csv"
+      },
+      "other": {
+        "$file": "other-draws.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "look",
+      "title": "What the clerk noted",
+      "line": "A railway ticket window in a small town. For 45 days a clerk noted when each person came and how long they took.",
+      "cells": [
+        {
+          "id": "read",
+          "source": "import numpy as np\nimport pandas as pd\n\npeople = pd.read_csv(\"people.csv\")\npeople.head()",
+          "first": true
+        },
+        {
+          "id": "sizes",
+          "source": "people.describe()",
+          "first": true
+        },
+        {
+          "id": "gap-chart",
+          "source": "people[\"gap\"].plot(kind=\"hist\", bins=40, title=\"Minutes between one person and the next\")"
+        }
+      ]
+    },
+    {
+      "id": "make",
+      "title": "Make new days",
+      "line": "To simulate is to let the computer play out days that never happened. It needs random numbers. We give you ours in a file, so your answers and ours can be the same.",
+      "cells": [
+        {
+          "id": "grid",
+          "source": "draws = pd.read_csv(\"draws.csv\")\ndays = draws[\"day\"].max()\ncrowd = draws[\"person\"].max()      # people in one day\n\nu_gap = draws[\"u_gap\"].to_numpy().reshape(days, crowd)\nu_service = draws[\"u_service\"].to_numpy().reshape(days, crowd)\nu_gap.shape, u_gap[0, :5]",
+          "first": true
+        },
+        {
+          "activity": "gaps"
+        },
+        {
+          "activity": "services"
+        },
+        {
+          "activity": "arrive"
+        }
+      ]
+    },
+    {
+      "id": "line",
+      "title": "Let them stand in line",
+      "line": "One window serves one person at a time. Now find out how long each one stands and waits.",
+      "cells": [
+        {
+          "activity": "wait"
+        },
+        {
+          "activity": "day-wait"
+        },
+        {
+          "id": "days-chart",
+          "source": "pd.Series(day_wait).plot(kind=\"hist\", bins=30, title=\"Average wait of each simulated day, in minutes\")"
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "title": "Try it before you build it",
+      "line": "A second window costs money and a festival crowd is a risk. In a simulation you can try both for free.",
+      "cells": [
+        {
+          "id": "factors",
+          "source": "# 0.9 means that every gap is 10 percent shorter, so people come faster\nshorter = np.array([1, 0.95, 0.9, 0.85, 0.8])"
+        },
+        {
+          "activity": "busier"
+        },
+        {
+          "id": "busier-chart",
+          "source": "pd.Series(busier, index=[\"today\", \"5% shorter\", \"10%\", \"15%\", \"20%\"]).plot(marker=\"o\", title=\"Average wait when the gaps get shorter\")"
+        },
+        {
+          "activity": "two"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "busy",
+      "kind": "number",
+      "part": "look",
+      "title": "How busy is the clerk?",
+      "ask": "Divide the average `service` by the average `gap`. This is the share of the time for which the clerk has work. Give it in percent. Count from 0 to 100.",
+      "answer": 84.29,
+      "tolerance": 0.5,
+      "solution": "100 * people[\"service\"].mean() / people[\"gap\"].mean()",
+      "nudge": "Take each average on its own column first, over all the rows. Then divide, and multiply by 100.",
+      "hints": [
+        "You need two averages, one from each column.",
+        "The time at the window goes on top, the gap below.",
+        "`people[\"service\"].mean()` is the first of the two. It passes over the empty ones by itself."
+      ],
+      "explain": "A person comes every 2.38 minutes and takes 2.01 minutes, so the clerk works 84 percent of the time. That sounds safe: there is time to spare. If people came like a clock, and each took the same time, nobody would ever wait."
+    },
+    {
+      "id": "short-gaps",
+      "kind": "choice",
+      "part": "look",
+      "title": "Most gaps are short",
+      "ask": "Run the chart. 1,591 of the 2,506 gaps are shorter than the average gap. Why more than half?",
+      "options": [
+        "The clerk wrote the gaps shorter than they were",
+        "In any table most values are below the average",
+        "A few very long gaps pull the average up",
+        "The empty values count as zero"
+      ],
+      "correct": 2,
+      "nudge": "Look at the right end of the chart. What do the few values there do to the average?",
+      "hints": [
+        "The tall bars are on the left. What is on the right?",
+        "Compare the average gap with the middle one, 50%, in `people.describe()`.",
+        "One gap of 18 minutes weighs as much as eighteen gaps of one minute."
+      ],
+      "explain": "The middle gap is 1.66 minutes and the average is 2.38: a few gaps of 10 or 18 minutes lift it. When people come at random, on their own, this is the shape you get. Short gaps come in bunches, and a bunch is what makes a line."
+    },
+    {
+      "id": "gaps",
+      "kind": "variable",
+      "part": "make",
+      "title": "Random numbers to gaps",
+      "ask": "In `u_gap`, one row is one day and every number from 0 to 1 is equally likely. When people come at random, `-average * log(1 - u)` turns such a number u into a gap, where log is the natural logarithm: with an average of 2, a u of 0.5 gives 1.39. Do it for the whole of `u_gap`, with the average gap of `people`. Name the 2-D array `gaps`. It has the shape of `u_gap`. Do not round.",
+      "name": "gaps",
+      "starter": "",
+      "solution": "gaps = -people[\"gap\"].mean() * np.log(1 - u_gap)",
+      "wrong": [
+        {
+          "id": "no-minus",
+          "why": "The log of a number below 1 is negative, so without the minus every gap is negative",
+          "source": "gaps = people[\"gap\"].mean() * np.log(1 - u_gap)",
+          "caught": "shown"
+        },
+        {
+          "id": "log-ten",
+          "why": "np.log10 is another logarithm: every gap comes out less than half as long",
+          "source": "gaps = -people[\"gap\"].mean() * np.log10(1 - u_gap)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-times",
+          "why": "u times the average: every gap up to the average is as likely as any other, and none is longer",
+          "source": "gaps = people[\"gap\"].mean() * u_gap",
+          "caught": "shown"
+        },
+        {
+          "id": "average-by-hand",
+          "why": "The average gap typed as a number: another table has another average",
+          "source": "gaps = -2.37879 * np.log(1 - u_gap)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "No loop is needed. NumPy does the sum on every number of the array.",
+        "`np.log` is the logarithm that is meant. The average gap is one number, from the column gap.",
+        "Write the formula as it stands: a minus, the average, times `np.log` of 1 minus the array."
+      ],
+      "explain": "A u of 0.5 becomes 1.65 minutes and a u of 0.99 becomes about 11, so short gaps are common and long ones are rare, as in the clerk's notes. The average of `gaps` is 2.40, close to the measured 2.38. This way of making gaps is called the exponential distribution.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "services",
+      "kind": "variable",
+      "part": "make",
+      "title": "Service times from the notes",
+      "ask": "Service times have no easy formula, so take them from the notes. Stand the noted `service` values in order. A number u says how far to go along them: 0.5 gives the middle, and 0.9 the point that 90 percent are below. Between two noted values, NumPy takes a point in between. Do it for the whole of `u_service` with `np.quantile` or one of its sisters, without choosing a `method`, and leave out the empty services. Name the 2-D array `services`. It has the shape of `u_service`. Do not round.",
+      "name": "services",
+      "starter": "",
+      "solution": "services = np.nanquantile(people[\"service\"], u_service)",
+      "wrong": [
+        {
+          "id": "empty-left-in",
+          "why": "One empty value is enough: np.quantile then answers nan for everybody",
+          "source": "services = np.quantile(people[\"service\"], u_service)",
+          "caught": "shown"
+        },
+        {
+          "id": "percent-meant",
+          "why": "np.percentile counts from 0 to 100, so numbers up to 1 all give the very shortest times",
+          "source": "services = np.nanpercentile(people[\"service\"], u_service)",
+          "caught": "shown"
+        },
+        {
+          "id": "the-same-draws",
+          "why": "The numbers of the gaps used again: then whoever comes after a long gap always takes long",
+          "source": "services = np.nanquantile(people[\"service\"], u_gap)",
+          "caught": "shown"
+        },
+        {
+          "id": "empty-as-zero",
+          "why": "The empty ones made 0: now some people take no time at all",
+          "source": "services = np.quantile(people[\"service\"].fillna(0), u_service)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "In `np.quantile(values, u)` the u may be a whole array.",
+        "Did you get nan everywhere? Some services were not noted.",
+        "Drop the empty ones first with `dropna()`, or look for quantile's sister whose name begins with nan."
+      ],
+      "explain": "This is a way to draw from what was measured without a formula. The new times average 2.00 minutes, like the noted ones. Gaps and services each need their own random numbers: with the same ones, a long gap would always come with a long service, which is not true at the window.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "arrive",
+      "kind": "variable",
+      "part": "make",
+      "title": "When does each one come?",
+      "ask": "A person comes after all the gaps before them, and their own. From `gaps`, make the 2-D array `arrive`: for each person of each day, the minutes since the window opened that day. For example, gaps of 2, 3 and 1 give 2, 5 and 6. Do not round.",
+      "name": "arrive",
+      "starter": "",
+      "solution": "arrive = gaps.cumsum(axis=1)",
+      "wrong": [
+        {
+          "id": "across-days",
+          "why": "axis=0 adds down the days: the first person of day 2 comes after the first person of day 1",
+          "source": "arrive = gaps.cumsum(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "one-long-day",
+          "why": "Without an axis all the days become one long line of numbers",
+          "source": "arrive = gaps.cumsum()",
+          "caught": "shown"
+        },
+        {
+          "id": "with-services",
+          "why": "The times at the window added in: people come when they come, whether the window is free or not",
+          "source": "arrive = (gaps + services).cumsum(axis=1)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The third person comes at gap 1 + gap 2 + gap 3. This is a running total.",
+        "`cumsum` makes running totals. Each day must start again from zero.",
+        "One row is one day, so the total runs along the row. Which axis is that?"
+      ],
+      "explain": "`cumsum(axis=1)` adds along each row, so every day starts again. The last of the 50 people comes after about 120 minutes on average: 50 gaps of 2.4 minutes.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "wait",
+      "kind": "variable",
+      "part": "line",
+      "title": "How long does each one wait?",
+      "ask": "Fill in the loop of `queue_wait`. A person's turn starts when they have come and the window is free, whichever is later. They wait from coming to that start, and then the window is busy for their service. Keep the last line: it makes `wait`, a 2-D array of minutes like `arrive`. For example, one who comes at minute 2, when the window is free at minute 4, waits 2 minutes. Do not round.",
+      "name": "wait",
+      "starter": "def queue_wait(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros(len(arrive))      # when the window is free: one time for each day\n    for p in range(arrive.shape[1]):     # the first person of every day, then the second, ...\n        ...\n    return wait\n\nwait = queue_wait(arrive, services)",
+      "solution": "def queue_wait(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros(len(arrive))\n    for p in range(arrive.shape[1]):\n        start = np.maximum(arrive[:, p], free_at)\n        wait[:, p] = start - arrive[:, p]\n        free_at = start + services[:, p]\n    return wait\n\nwait = queue_wait(arrive, services)",
+      "wrong": [
+        {
+          "id": "no-maximum",
+          "why": "Nobody can be served before they come: without the maximum, some waits are negative",
+          "source": "def queue_wait(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros(len(arrive))\n    for p in range(arrive.shape[1]):\n        start = free_at\n        wait[:, p] = start - arrive[:, p]\n        free_at = start + services[:, p]\n    return wait\n\nwait = queue_wait(arrive, services)",
+          "caught": "shown"
+        },
+        {
+          "id": "own-service-too",
+          "why": "The person's own time at the window is counted as waiting",
+          "source": "def queue_wait(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros(len(arrive))\n    for p in range(arrive.shape[1]):\n        start = np.maximum(arrive[:, p], free_at)\n        free_at = start + services[:, p]\n        wait[:, p] = free_at - arrive[:, p]\n    return wait\n\nwait = queue_wait(arrive, services)",
+          "caught": "shown"
+        },
+        {
+          "id": "only-the-one-before",
+          "why": "The window is taken as free one service after the last person came, as if that person had not waited",
+          "source": "def queue_wait(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros(len(arrive))\n    for p in range(arrive.shape[1]):\n        start = np.maximum(arrive[:, p], free_at)\n        wait[:, p] = start - arrive[:, p]\n        free_at = arrive[:, p] + services[:, p]\n    return wait\n\nwait = queue_wait(arrive, services)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "`arrive[:, p]` is the time when person p comes, on every day at once. Three lines inside the loop are enough: the start, the wait, and the new `free_at`.",
+        "The later of two times, for each day: `np.maximum(a, b)`. Its first letters are those of max, but it goes number by number.",
+        "The wait is the start minus the coming. After that, `free_at` is the start plus `services[:, p]`."
+      ],
+      "explain": "The loop goes over 50 people, not over 8,000: each step does all 160 days at once. The average wait is 3.87 minutes, though the clerk is free 16 percent of the time. It can even be done with no loop: with `before = services.cumsum(axis=1) - services`, the wait is `before + np.maximum.accumulate(arrive - before, axis=1) - arrive`.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "day-wait",
+      "kind": "variable",
+      "part": "line",
+      "title": "One number for each day",
+      "ask": "Find the average wait of each simulated day. Name the 1-D array `day_wait`, with one number for each day, in the order of the days. Do not round.",
+      "name": "day_wait",
+      "starter": "",
+      "solution": "day_wait = wait.mean(axis=1)",
+      "wrong": [
+        {
+          "id": "each-place",
+          "why": "The average of the first person, the second person and so on: one number for each place, not for each day",
+          "source": "day_wait = wait.mean(axis=0)",
+          "caught": "shown"
+        },
+        {
+          "id": "worst-wait",
+          "why": "The longest wait of each day, not the average",
+          "source": "day_wait = wait.max(axis=1)",
+          "caught": "shown"
+        },
+        {
+          "id": "sorted-days",
+          "why": "The right numbers, but sorted: they no longer stand in the order of the days",
+          "source": "day_wait = np.sort(wait.mean(axis=1))",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "One row of `wait` is one day.",
+        "`mean` can work along one axis only. How many numbers should come out?",
+        "`wait.shape` tells you both sizes. Average away the people, and keep the days."
+      ],
+      "explain": "The same window with the same kind of crowd gives very different days: the calmest has an average wait of 0.74 minutes and the worst 17.36. Nothing changed between them but luck.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "one-visit",
+      "kind": "number",
+      "part": "line",
+      "title": "An officer comes for one day",
+      "ask": "An officer visits on one day and measures the average wait of that day. On what percent of the simulated days would he see less than the average of all the days? Count from 0 to 100.",
+      "answer": 68.125,
+      "tolerance": 0.5,
+      "solution": "100 * (day_wait < day_wait.mean()).mean()",
+      "nudge": "Compare each day in `day_wait` with the average of `day_wait`, and count the days that are below it.",
+      "hints": [
+        "First you need one number: the average of `day_wait`.",
+        "Call it `m`. Then `day_wait < m` gives True or False for each day.",
+        "The mean of True and False is the share of True. Multiply it by 100."
+      ],
+      "explain": "On 68 of 100 days he would see less than the true average of 3.87 minutes and go home pleased. Most days are calm, and a few terrible ones carry the average. So one visit does not only tell you little: it usually tells you something too good."
+    },
+    {
+      "id": "busier",
+      "kind": "variable",
+      "part": "plan",
+      "title": "When the crowd grows",
+      "ask": "If every gap is 10 percent shorter, everybody comes at 0.9 of their time. For each number in `shorter`, multiply `arrive` by it, run `queue_wait` with the same `services`, and take the average over all the people. Name the 1-D array `busier`: five averages, in the order of `shorter`. Do not round.",
+      "name": "busier",
+      "starter": "",
+      "solution": "busier = np.array([queue_wait(arrive * s, services).mean() for s in shorter])",
+      "wrong": [
+        {
+          "id": "gaps-not-times",
+          "why": "The gaps given in place of the times: then everybody comes in the first few minutes",
+          "source": "busier = np.array([queue_wait(gaps * s, services).mean() for s in shorter])",
+          "caught": "shown"
+        },
+        {
+          "id": "faster-clerk",
+          "why": "The services made shorter too: a faster clerk cannot be counted on",
+          "source": "busier = np.array([queue_wait(arrive * s, services * s).mean() for s in shorter])",
+          "caught": "shown"
+        },
+        {
+          "id": "wait-times-less",
+          "why": "The old waits multiplied: with a bigger crowd they do not shrink",
+          "source": "busier = np.array([(wait * s).mean() for s in shorter])",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "You wrote `queue_wait` once. Now call it five times, with other arrival times.",
+        "One call gives a whole 2-D array. `.mean()` with no axis makes one number of it.",
+        "A list with `for s in shorter` inside collects the five numbers. `np.array(...)` round it makes the array."
+      ],
+      "explain": "Gaps 10 percent shorter take the wait from 3.87 to 5.23 minutes, and 20 percent shorter to 7.40. The gaps shrank by a fifth and the wait nearly doubled. Near the point where the clerk is always busy, each small addition to the crowd costs more than the last one.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "two",
+      "kind": "variable",
+      "part": "plan",
+      "title": "Open a second window",
+      "ask": "Now there are two windows and one line: the next person goes to the window that is free first. Fill in the loop of `two_windows` for today's `arrive` and `services`. Keep the last line: it makes `wait_two`, a 2-D array of minutes like `wait`. Do not round.",
+      "name": "wait_two",
+      "starter": "def two_windows(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros((len(arrive), 2))   # two windows: two times for each day\n    for p in range(arrive.shape[1]):\n        first = free_at.min(axis=1)        # the window that is free first\n        other = free_at.max(axis=1)\n        ...\n    return wait\n\nwait_two = two_windows(arrive, services)",
+      "solution": "def two_windows(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros((len(arrive), 2))\n    for p in range(arrive.shape[1]):\n        first = free_at.min(axis=1)\n        other = free_at.max(axis=1)\n        start = np.maximum(arrive[:, p], first)\n        wait[:, p] = start - arrive[:, p]\n        free_at = np.column_stack([start + services[:, p], other])\n    return wait\n\nwait_two = two_windows(arrive, services)",
+      "wrong": [
+        {
+          "id": "two-lines",
+          "why": "Two lines, every second person in each: somebody can wait while the other window stands empty",
+          "source": "wait_two = np.zeros(arrive.shape)\nfor k in range(2):\n    wait_two[:, k::2] = queue_wait(arrive[:, k::2], services[:, k::2])",
+          "caught": "shown"
+        },
+        {
+          "id": "half-the-wait",
+          "why": "Two windows do not halve the wait: they take away far more of it",
+          "source": "wait_two = wait / 2",
+          "caught": "shown"
+        },
+        {
+          "id": "the-busier-one",
+          "why": "Everybody goes to the window that is free last, so the other one is never used",
+          "source": "def two_windows(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros((len(arrive), 2))\n    for p in range(arrive.shape[1]):\n        first = free_at.max(axis=1)\n        other = free_at.min(axis=1)\n        start = np.maximum(arrive[:, p], first)\n        wait[:, p] = start - arrive[:, p]\n        free_at = np.column_stack([start + services[:, p], other])\n    return wait\n\nwait_two = two_windows(arrive, services)",
+          "caught": "shown"
+        },
+        {
+          "id": "days-by-hand",
+          "why": "The number of days typed by hand: another file has fewer days",
+          "source": "def two_windows(arrive, services):\n    wait = np.zeros(arrive.shape)\n    free_at = np.zeros((160, 2))\n    for p in range(arrive.shape[1]):\n        first = free_at.min(axis=1)\n        other = free_at.max(axis=1)\n        start = np.maximum(arrive[:, p], first)\n        wait[:, p] = start - arrive[:, p]\n        free_at = np.column_stack([start + services[:, p], other])\n    return wait\n\nwait_two = two_windows(arrive, services)",
+          "caught": "other"
+        }
+      ],
+      "hints": [
+        "`first` and `other` are ready. The person takes the window of `first`, and the other window stays as it is.",
+        "The start and the wait are as before, with `first` in place of `free_at`.",
+        "At the end put the two times side by side again: `np.column_stack([a, b])`, where a is the start plus the service, and b is `other`."
+      ],
+      "explain": "The average wait falls from 3.87 minutes to 0.27, which is 16 seconds: not half, but 14 times less. With one window, one slow person holds up everybody behind. With two, the line keeps moving. That is also why one shared line is better than a line for each window, which would give 0.34.",
+      "tolerance": 0.01
+    },
+    {
+      "id": "tell",
+      "kind": "choice",
+      "part": "plan",
+      "title": "What do you tell them?",
+      "ask": "In the festival month people will come faster: gaps 20 percent shorter, with still 50 people in our simulated day. The station can pay for one clerk more. Run `two_windows` for these shorter gaps too. Which advice does your work support?",
+      "options": [
+        "Nothing is needed: gaps a fifth shorter make the wait a fifth longer",
+        "Open a second window: the wait would at least nearly double without it, and be under a minute with it",
+        "Open a second window: it halves the longer wait, so all stays as it is today",
+        "Come for one day in that month and measure before you decide"
+      ],
+      "correct": 1,
+      "nudge": "Look at the last number of `busier`. Then run `two_windows` with `arrive * 0.8` and see its average.",
+      "hints": [
+        "Two questions are hidden here: how long is the wait then with one window, and how long with two?",
+        "You have a function for each. The arrival times are `arrive * 0.8`.",
+        "Remember what one day can tell you, and what one day cannot."
+      ],
+      "explain": "With one window the wait goes from 3.87 to 7.40 minutes. With two and the same festival crowd it is 0.45, less than half a minute. In the same hours more than 50 people would come, and one window would fall further and further behind, so the advice only gets stronger. This holds for the kind of crowd the clerk noted. If people come in train loads, measure again and run it again: only the gaps change."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket ki khidki",
+      "skill": "Random numbers se simulate karna",
+      "summary": "Ek window, ek line, aur random aati bheed. NumPy me iske 160 din chalayein, aur dekhein ki thodi si zyada bheed wait ka kya karti hai.",
+      "learn": [
+        "0 se 1 ke random numbers ko gap aur service time banana",
+        "Arrays se ek saath kai din ki line chalana",
+        "Plan ko ek din par nahi, kai simulated dino par parakhna"
+      ],
+      "data": [
+        {
+          "file": "people.csv",
+          "note": "Isi lab ke liye banaya gaya. Station, uski window aur log asli nahi.",
+          "columns": [
+            {
+              "name": "day",
+              "what": "45 me se kaun sa din"
+            },
+            {
+              "name": "person",
+              "what": "Us din vyakti ka number"
+            },
+            {
+              "name": "work",
+              "what": "Kis kaam se aaye"
+            },
+            {
+              "name": "gap",
+              "what": "Pichhle vyakti ke kitne minute baad aaye. Pehle ke liye, window khulne ke baad se"
+            },
+            {
+              "name": "service",
+              "what": "Window par kitne minute lage. Kuch likhe nahi gaye"
+            }
+          ]
+        },
+        {
+          "file": "draws.csv",
+          "note": "Isi lab ke liye hamare apne program se bane random numbers.",
+          "columns": [
+            {
+              "name": "day",
+              "what": "Kaun sa simulated din"
+            },
+            {
+              "name": "person",
+              "what": "Us din vyakti ka number"
+            },
+            {
+              "name": "u_gap",
+              "what": "0 se 1 ka random number, is vyakti ke gap ke liye"
+            },
+            {
+              "name": "u_service",
+              "what": "Ek aur, is vyakti ke window ke samay ke liye"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "look",
+          "title": "Clerk ne kya likha",
+          "line": "Ek chhote sheher ki railway ticket window. 45 din tak clerk ne likha ki har vyakti kab aaya aur kitna samay laga."
+        },
+        {
+          "id": "make",
+          "title": "Naye din banayein",
+          "line": "Simulate karna matlab computer se wo din chalwana jo kabhi hue nahi. Iske liye random numbers chahiye. Hum apne numbers file me de rahe hain, taaki aapke aur hamare jawab ek jaise aayein."
+        },
+        {
+          "id": "line",
+          "title": "Ab line me khada karein",
+          "line": "Ek window ek baar me ek hi vyakti ka kaam karti hai. Ab dekhein ki har vyakti kitni der khada rehta hai."
+        },
+        {
+          "id": "plan",
+          "title": "Banane se pehle aazmayein",
+          "line": "Doosri window me paisa lagta hai, aur tyohaar ki bheed ek jokhim hai. Simulation me dono ko muft me aazma sakte hain."
+        }
+      ],
+      "activities": [
+        {
+          "id": "busy",
+          "title": "Clerk kitna vyast hai?",
+          "ask": "`service` ke average ko `gap` ke average se divide karein. Yahi samay ka wo hissa hai jisme clerk ke paas kaam hota hai. Percent me batayein. 0 se 100 tak ginein.",
+          "nudge": "Pehle dono columns ka average alag alag nikaalein, saari rows par. Phir divide karein aur 100 se multiply karein.",
+          "hints": [
+            "Do average chahiye, har column se ek.",
+            "Window wala samay upar, gap neeche.",
+            "`people[\"service\"].mean()` pehla average hai. Khaali values ko ye khud chhod deta hai."
+          ],
+          "explain": "Har 2.38 minute me ek vyakti aata hai aur 2.01 minute leta hai, yaani clerk 84 percent samay kaam karta hai. Sunne me theek lagta hai, thoda samay bachta bhi hai. Agar log ghadi ki tarah aate aur sab barabar samay lete, to koi kabhi wait nahi karta."
+        },
+        {
+          "id": "short-gaps",
+          "title": "Zyada gap chhote hain",
+          "ask": "Chart chalayein. 2,506 me se 1,591 gap average gap se chhote hain. Aadhe se zyada kyun?",
+          "options": [
+            "Clerk ne gap asli se chhote likhe",
+            "Har table me zyada values average se neeche hoti hain",
+            "Kuch bahut lambe gap average ko upar kheench lete hain",
+            "Khaali values zero gini jaati hain"
+          ],
+          "nudge": "Chart ka daayan sira dekhein. Wahan ki thodi si values average ke saath kya karti hain?",
+          "hints": [
+            "Oonchi pattiyan baayin taraf hain. Daayin taraf kya hai?",
+            "`people.describe()` me gap ka average aur beech wali value, 50%, milayein.",
+            "18 minute ka ek gap utna hi bhaari hai jitne ek ek minute ke athaarah gap."
+          ],
+          "explain": "Beech wala gap 1.66 minute hai aur average 2.38: 10 ya 18 minute ke kuch gap use upar le jaate hain. Jab log apni marzi se, random aate hain, to yahi shakl banti hai. Chhote gap jhund me aate hain, aur jhund se hi line lagti hai."
+        },
+        {
+          "id": "gaps",
+          "title": "Random number se gap",
+          "ask": "`u_gap` me ek row ek din hai, aur 0 se 1 tak ka har number barabar sambhav hai. Jab log random aate hain, to `-average * log(1 - u)` aise number u ko gap bana deta hai, jahan log natural logarithm hai: average 2 ho, to u 0.5 se 1.39 milta hai. Poore `u_gap` par ye karein, `people` ke average gap ke saath. 2-D array ka naam `gaps` dein. Iski shape `u_gap` jaisi hai. Round na karein.",
+          "hints": [
+            "Loop ki zaroorat nahi. NumPy array ke har number par hisaab khud karta hai.",
+            "`np.log` wala logarithm chahiye. Average gap ek hi number hai, gap column se.",
+            "Formula jaisa hai waisa hi likhein: minus, average, phir 1 minus array ka `np.log`."
+          ],
+          "explain": "u 0.5 ho to 1.65 minute banta hai, aur 0.99 ho to kareeb 11. Yaani chhote gap aam hain aur lambe kam, jaise clerk ke notes me. `gaps` ka average 2.40 hai, naape hue 2.38 ke paas. Gap banane ke is tareeke ko exponential distribution kehte hain."
+        },
+        {
+          "id": "services",
+          "title": "Notes se service time",
+          "ask": "Service time ka koi aasan formula nahi hai, isliye use notes se lein. Likhe hue `service` ko chhote se bade kram me rakhein. Number u batata hai ki unme kitna aage jaana hai: 0.5 par beech, aur 0.9 par wo point jisse 90 percent neeche hain. Do likhi hui values ke beech NumPy beech ka point leta hai. Poore `u_service` par `np.quantile` ya uske kisi saathi se, `method` chune bina, ye karein, aur khaali service chhod dein. 2-D array ka naam `services` dein. Iski shape `u_service` jaisi hai. Round na karein.",
+          "hints": [
+            "`np.quantile(values, u)` me u poora array ho sakta hai.",
+            "Har jagah nan aaya? Kuch service likhe nahi gaye the.",
+            "Pehle `dropna()` se khaali hata dein, ya quantile ka wo saathi dhoondhein jiska naam nan se shuru hota hai."
+          ],
+          "explain": "Bina formula ke, naapi hui values se number nikaalne ka ye tareeka hai. Naye samay ka average 2.00 minute hai, notes jaisa. Gap aur service ko apne alag random numbers chahiye: ek hi hote to lambe gap ke saath hamesha lamba service aata, jo window par sach nahi hai."
+        },
+        {
+          "id": "arrive",
+          "title": "Kaun kab aata hai?",
+          "ask": "Har vyakti apne se pehle ke saare gap aur apne gap ke baad aata hai. `gaps` se 2-D array `arrive` banayein: har din ke har vyakti ke liye, us din window khulne ke kitne minute baad wo aaya. Jaise gap 2, 3 aur 1 hon, to 2, 5 aur 6 milte hain. Round na karein.",
+          "hints": [
+            "Teesra vyakti gap 1 + gap 2 + gap 3 par aata hai. Ye chalta hua jod hai.",
+            "`cumsum` chalta hua jod banata hai. Har din phir zero se shuru hona chahiye.",
+            "Ek row ek din hai, isliye jod row ke saath saath chalega. Wo kaun sa axis hai?"
+          ],
+          "explain": "`cumsum(axis=1)` har row ke saath jodta hai, isliye har din naye sire se shuru hota hai. 50 me se aakhri vyakti average me kareeb 120 minute baad aata hai: 2.4 minute ke 50 gap."
+        },
+        {
+          "id": "wait",
+          "title": "Kaun kitna wait karta hai?",
+          "ask": "`queue_wait` ka loop poora karein. Vyakti ki baari tab shuru hoti hai jab wo aa chuka ho aur window khaali ho, dono me se jo baad me ho. Aane se us shuruaat tak uska wait hai, phir window uske service tak vyast rehti hai. Aakhri line rehne dein: wahi `wait` banati hai, `arrive` jaisa 2-D array, minute me. Jaise koi minute 2 par aaye aur window minute 4 par khaali ho, to wait 2 minute hai. Round na karein.",
+          "hints": [
+            "`arrive[:, p]` vyakti p ke aane ka samay hai, ek saath har din ka. Loop ke andar teen line kaafi hain: shuruaat, wait, aur naya `free_at`.",
+            "Do samay me se baad wala, har din ke liye: `np.maximum(a, b)`. Ye max jaisa hai, par ek ek number par chalta hai.",
+            "Wait matlab shuruaat minus aana. Uske baad `free_at` hai shuruaat plus `services[:, p]`."
+          ],
+          "explain": "Loop 8,000 par nahi, 50 logon par chalta hai: har kadam me 160 din ek saath hote hain. Average wait 3.87 minute hai, jabki clerk 16 percent samay khaali hai. Bina loop ke bhi ho sakta hai: `before = services.cumsum(axis=1) - services` ho, to wait hai `before + np.maximum.accumulate(arrive - before, axis=1) - arrive`."
+        },
+        {
+          "id": "day-wait",
+          "title": "Har din ka ek number",
+          "ask": "Har simulated din ka average wait nikaalein. 1-D array ka naam `day_wait` dein, har din ka ek number, dino ke kram me. Round na karein.",
+          "hints": [
+            "`wait` ki ek row ek din hai.",
+            "`mean` sirf ek axis par bhi chal sakta hai. Kitne number nikalne chahiye?",
+            "`wait.shape` dono size batata hai. Logon ka average lein, aur din rehne dein."
+          ],
+          "explain": "Wahi window, waisi hi bheed, phir bhi din bahut alag hain: sabse shaant din ka average wait 0.74 minute hai aur sabse bure ka 17.36. Dono me farak sirf kismat ka hai."
+        },
+        {
+          "id": "one-visit",
+          "title": "Officer ek din ke liye aate hain",
+          "ask": "Ek officer ek din aate hain aur us din ka average wait naapte hain. Kitne percent simulated dino par unhe saare dino ke average se kam dikhega? 0 se 100 tak ginein.",
+          "nudge": "`day_wait` ke har din ko `day_wait` ke average se milayein, aur usse neeche wale din ginein.",
+          "hints": [
+            "Pehle ek number chahiye: `day_wait` ka average.",
+            "Use `m` naam dein. Phir `day_wait < m` har din ke liye True ya False deta hai.",
+            "True aur False ka mean, True ka hissa hota hai. Use 100 se multiply karein."
+          ],
+          "explain": "100 me se 68 din unhe 3.87 minute ke asli average se kam dikhega aur wo khush hokar laut jaayenge. Zyada din shaant hote hain, aur thode se bahut bure din average ko uthate hain. Yaani ek din ka dekhna kam batata hai, aur aksar asli se achha batata hai."
+        },
+        {
+          "id": "busier",
+          "title": "Jab bheed badhti hai",
+          "ask": "Agar har gap 10 percent chhota ho, to har vyakti apne samay ke 0.9 par aata hai. `shorter` ke har number ke liye `arrive` ko usse multiply karein, wahi `services` ke saath `queue_wait` chalayein, aur saare logon ka average lein. 1-D array ka naam `busier` dein: paanch average, `shorter` ke kram me. Round na karein.",
+          "hints": [
+            "`queue_wait` aap ek baar likh chuke hain. Ab use paanch baar bulayein, har baar aane ka samay alag.",
+            "Ek baar bulane par poora 2-D array milta hai. Bina axis wala `.mean()` uska ek number bana deta hai.",
+            "List ke andar `for s in shorter` paanch number ikattha karta hai. Bahar `np.array(...)` lagayein to array ban jaata hai."
+          ],
+          "explain": "Gap 10 percent chhote hue to wait 3.87 se 5.23 minute ho gaya, aur 20 percent par 7.40. Gap paanchva hissa ghate aur wait lagbhag do guna ho gaya. Jab clerk lagbhag hamesha vyast ho, tab bheed me har chhoti badhat pichhli wali se zyada mehngi padti hai."
+        },
+        {
+          "id": "two",
+          "title": "Doosri window kholein",
+          "ask": "Ab do window hain aur ek hi line: agla vyakti us window par jaata hai jo pehle khaali ho. Aaj ke `arrive` aur `services` ke liye `two_windows` ka loop poora karein. Aakhri line rehne dein: wahi `wait_two` banati hai, `wait` jaisa 2-D array, minute me. Round na karein.",
+          "hints": [
+            "`first` aur `other` taiyaar hain. Vyakti `first` wali window leta hai, aur doosri waisi hi rehti hai.",
+            "Shuruaat aur wait pehle jaise hain, bas `free_at` ki jagah `first`.",
+            "Aakhir me dono samay phir se bagal me rakhein: `np.column_stack([a, b])`, jahan a shuruaat plus service hai, aur b `other` hai."
+          ],
+          "explain": "Average wait 3.87 minute se 0.27 ho jaata hai, yaani 16 second: aadha nahi, 14 guna kam. Ek window ho to ek dheema vyakti peeche ke sab logon ko rok deta hai. Do ho to line chalti rehti hai. Isiliye sabki ek line har window ki alag line se behtar hai, jo 0.34 deti."
+        },
+        {
+          "id": "tell",
+          "title": "Aap unse kya kahenge?",
+          "ask": "Tyohaar ke mahine me log jaldi jaldi aayenge: gap 20 percent chhote, aur hamare simulated din me log ab bhi 50. Station ek aur clerk ka paisa de sakta hai. In chhote gap ke liye `two_windows` bhi chalayein. Aapka kaam kis salaah ko sahi thehrata hai?",
+          "options": [
+            "Kuch nahi chahiye: gap paanchva hissa chhote, to wait paanchva hissa lamba",
+            "Doosri window kholein: uske bina wait kam se kam lagbhag do guna hoga, aur uske saath ek minute se kam",
+            "Doosri window kholein: wo badhe hue wait ko aadha karegi, to sab aaj jaisa rahega",
+            "Us mahine ek din aakar naapein, phir faisla karein"
+          ],
+          "nudge": "`busier` ka aakhri number dekhein. Phir `two_windows` ko `arrive * 0.8` ke saath chalayein aur uska average dekhein.",
+          "hints": [
+            "Yahan do sawaal chhupe hain: tab ek window par wait kitna hoga, aur do par kitna?",
+            "Dono ke liye aapke paas ek function hai. Aane ka samay `arrive * 0.8` hai.",
+            "Yaad karein ki ek din kya bata sakta hai aur kya nahi."
+          ],
+          "explain": "Ek window par wait 3.87 se 7.40 minute ho jaata hai. Do window par, usi tyohaar ki bheed ke saath, 0.45, yaani aadhe minute se kam. Utne hi ghanton me 50 se zyada log aayenge aur ek window aur bhi peeche rehti jaayegi, isliye salaah aur pakki hi hoti hai. Ye us tarah ki bheed ke liye sach hai jo clerk ne likhi. Agar log train ke saath jhund me aayein, to phir naapein aur phir chalayein: sirf gap badlenge."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/lab@1",
+  "slug": "lab-street-cricket",
+  "version": 1,
+  "title": "Street cricket",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "sql",
+      "window-functions",
+      "rank",
+      "cte",
+      "partition-by"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tables, made by our own program, and our own story, activities, hints and wrong answers. No other site's lab was opened or copied.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "subject": "sql",
+  "track": "sql-windows",
+  "skill": "Rank inside a group",
+  "minutes": 55,
+  "summary": "Five months of a street cricket league. Rank players inside their teams with SQL windows, and find the team that depends on one person.",
+  "learn": [
+    "Rank rows with ROW_NUMBER, RANK and DENSE_RANK, and choose the right one when there are ties",
+    "Take the top rows of each group with a window and a CTE",
+    "Set each row beside the total or the best of its group"
+  ],
+  "data": [
+    {
+      "file": "scores.csv",
+      "rows": 2291,
+      "columns": [
+        {
+          "name": "match_id",
+          "what": "The match. A later match has a larger number"
+        },
+        {
+          "name": "day",
+          "what": "When it was played"
+        },
+        {
+          "name": "player_id",
+          "what": "Who batted"
+        },
+        {
+          "name": "runs",
+          "what": "Runs the player made in this match"
+        },
+        {
+          "name": "balls",
+          "what": "Balls the player faced"
+        }
+      ],
+      "note": "Made for this lab. The league, its teams and its players are not real.",
+      "content": {
+        "$file": "scores.csv"
+      },
+      "other": {
+        "$file": "other-scores.csv"
+      }
+    },
+    {
+      "file": "players.csv",
+      "rows": 120,
+      "columns": [
+        {
+          "name": "player_id",
+          "what": "The player's own number"
+        },
+        {
+          "name": "name",
+          "what": "The player's name"
+        },
+        {
+          "name": "team",
+          "what": "The team, which stays the same all season"
+        }
+      ],
+      "note": "Made for this lab, with the scores.",
+      "content": {
+        "$file": "players.csv"
+      },
+      "other": {
+        "$file": "other-players.csv"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "league",
+      "title": "The whole league",
+      "line": "Zoya keeps the score book of a street league in Indore: ten teams, twelve players in each, 135 matches. First add up the season, then put the players in order.",
+      "cells": [
+        {
+          "id": "open",
+          "source": "import sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\":memory:\")\nfor name in [\"scores\", \"players\"]:\n    pd.read_csv(f\"{name}.csv\").to_sql(name, con, index=False)",
+          "first": true
+        },
+        {
+          "id": "see-scores",
+          "source": "pd.read_sql(\"SELECT * FROM scores LIMIT 5\", con)",
+          "first": true
+        },
+        {
+          "id": "see-players",
+          "source": "pd.read_sql(\"SELECT * FROM players LIMIT 5\", con)",
+          "first": true
+        },
+        {
+          "activity": "totals"
+        },
+        {
+          "id": "keep",
+          "source": "# your table goes into the database, so that the next queries can ask it\ntotals.to_sql(\"totals\", con, index=False, if_exists=\"replace\")"
+        },
+        {
+          "id": "window",
+          "source": "pd.read_sql(\"\"\"\nSELECT name, team, runs, ROW_NUMBER() OVER (ORDER BY runs DESC) AS line\nFROM totals\nORDER BY line\nLIMIT 8\n\"\"\", con)"
+        },
+        {
+          "activity": "places"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "title": "Inside each team",
+      "line": "PARTITION BY starts the counting again for each team. Unlike GROUP BY, it keeps every row.",
+      "cells": [
+        {
+          "activity": "team-places"
+        },
+        {
+          "activity": "top-two"
+        },
+        {
+          "activity": "best-innings"
+        }
+      ]
+    },
+    {
+      "id": "beside",
+      "title": "A player beside the team",
+      "line": "SUM and MAX can have a window too. Then each player stands next to a number of the whole team.",
+      "cells": [
+        {
+          "activity": "behind"
+        },
+        {
+          "activity": "shares"
+        },
+        {
+          "id": "chart",
+          "source": "shares.groupby(\"team\")[\"share\"].max().sort_values().plot(kind=\"barh\", title=\"Best player's share of the team's runs, in percent\")"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "totals",
+      "kind": "variable",
+      "part": "league",
+      "title": "Runs of the season",
+      "ask": "Add up the runs of each player over the whole season. The table `totals` has `player_id`, `name`, `team` and `runs`, one row for each player.",
+      "name": "totals",
+      "starter": "totals = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "totals = pd.read_sql(\"\"\"\nSELECT p.player_id, p.name, p.team, SUM(s.runs) AS runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name, p.team\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "by-name",
+          "why": "Players of different teams share a name, and grouped by name they become one",
+          "source": "totals = pd.read_sql(\"\"\"\nSELECT p.player_id, p.name, p.team, SUM(s.runs) AS runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.name\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "name-and-team",
+          "why": "Right while no team has two players of one name. In another season one has",
+          "source": "totals = pd.read_sql(\"\"\"\nSELECT p.player_id, p.name, p.team, SUM(s.runs) AS runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.name, p.team\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "innings-counted",
+          "why": "This is how often the player batted, not the runs",
+          "source": "totals = pd.read_sql(\"\"\"\nSELECT p.player_id, p.name, p.team, COUNT(*) AS runs\nFROM scores s\nJOIN players p ON p.player_id = s.player_id\nGROUP BY p.player_id, p.name, p.team\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The runs are in scores, the name and the team are in players. Join them.",
+        "One row for each player: which column is different for every player, even if two have the same name?",
+        "Group by player_id, and you may add name and team after it."
+      ],
+      "explain": "There are 120 players but only 106 different names, so the group must rest on player_id. name and team belong to one player_id, and adding them to GROUP BY changes nothing in the counting. The next cell puts this table into the database as totals.",
+      "order": "any"
+    },
+    {
+      "id": "places",
+      "kind": "variable",
+      "part": "league",
+      "title": "Two ways to rank",
+      "ask": "The cell above numbers the players by runs with ROW_NUMBER, and gives two equal players two different numbers. From totals, make a table `places` that ranks all players of the league, the most runs first: `name`, `team`, `runs`, `place` (with RANK) and `step` (with DENSE_RANK).",
+      "name": "places",
+      "starter": "places = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "places = pd.read_sql(\"\"\"\nSELECT name, team, runs,\n       RANK() OVER (ORDER BY runs DESC) AS place,\n       DENSE_RANK() OVER (ORDER BY runs DESC) AS step\nFROM totals\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "changed-round",
+          "why": "The two are the wrong way round: place has DENSE_RANK and step has RANK",
+          "source": "places = pd.read_sql(\"\"\"\nSELECT name, team, runs,\n       DENSE_RANK() OVER (ORDER BY runs DESC) AS place,\n       RANK() OVER (ORDER BY runs DESC) AS step\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "fewest-first",
+          "why": "Without DESC the player with the fewest runs is in place 1",
+          "source": "places = pd.read_sql(\"\"\"\nSELECT name, team, runs,\n       RANK() OVER (ORDER BY runs) AS place,\n       DENSE_RANK() OVER (ORDER BY runs) AS step\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "row-number",
+          "why": "ROW_NUMBER gives equal players different numbers, by chance",
+          "source": "places = pd.read_sql(\"\"\"\nSELECT name, team, runs,\n       ROW_NUMBER() OVER (ORDER BY runs DESC) AS place,\n       DENSE_RANK() OVER (ORDER BY runs DESC) AS step\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "Copy the shape of the cell above: a function, then `OVER`, then brackets with the order.",
+        "You need two such columns in one SELECT, each with its own `OVER (...)`.",
+        "`RANK()` and `DENSE_RANK()` have empty brackets. The order, from most to fewest, goes into the brackets of `OVER`."
+      ],
+      "explain": "OVER opens a window: for each row SQL looks at the other rows too, but no row is lost. All three functions agree until two players are equal. Lokesh Chouhan leads with 589, only 5 runs before Rahul Sharma.",
+      "order": "any"
+    },
+    {
+      "id": "tie",
+      "kind": "choice",
+      "part": "league",
+      "title": "After a tie",
+      "ask": "In `places`, Ravi Qureshi and Karan Malviya both have 476 runs. Look at Sandeep Verma, the next one below them. His place and his step are not the same. Why?",
+      "options": [
+        "One of the two functions has made a mistake",
+        "step leaves out both of the equal players, place counts them",
+        "place counts the players above him, step counts the different scores above him",
+        "place counts matches, step counts runs"
+      ],
+      "correct": 2,
+      "nudge": "Sort `places` by runs, look at its first eight rows, and count who stands above him.",
+      "hints": [
+        "`places.sort_values(\"runs\", ascending=False).head(8)` shows the top.",
+        "How many players have more runs than he has?",
+        "How many different numbers of runs are above his?"
+      ],
+      "explain": "Six players are above him, so his place is 7. They have only five different scores, so his step is 6. For prizes people usually want RANK: if two share fifth place, nobody is sixth. Use DENSE_RANK when you ask for the best three scores, however many players have them."
+    },
+    {
+      "id": "team-places",
+      "kind": "variable",
+      "part": "team",
+      "title": "A place in the team",
+      "ask": "Now rank each player only inside their own team, with RANK and the most runs first. The table `team_places` has `name`, `team`, `runs` and `place`, for all players.",
+      "name": "team_places",
+      "starter": "team_places = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "team_places = pd.read_sql(\"\"\"\nSELECT name, team, runs, RANK() OVER (PARTITION BY team ORDER BY runs DESC) AS place\nFROM totals\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "whole-league",
+          "why": "Without PARTITION BY this is still the place in the whole league",
+          "source": "team_places = pd.read_sql(\"\"\"\nSELECT name, team, runs, RANK() OVER (ORDER BY runs DESC) AS place\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "group-by",
+          "why": "GROUP BY leaves one row for each team, and the other players are gone",
+          "source": "team_places = pd.read_sql(\"\"\"\nSELECT name, team, runs, RANK() OVER (PARTITION BY team ORDER BY runs DESC) AS place\nFROM totals\nGROUP BY team\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "no-order",
+          "why": "Without an order inside the window all players of a team are equal, and each one is first",
+          "source": "team_places = pd.read_sql(\"\"\"\nSELECT name, team, runs, RANK() OVER (PARTITION BY team) AS place\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The query is like the last one, with one more thing inside the brackets of `OVER`.",
+        "`PARTITION BY` says which rows belong together.",
+        "First the partition, then the order: both stand in the same brackets, with no comma between them."
+      ],
+      "explain": "PARTITION BY cuts the table into teams, and the ranking starts again at 1 in each. All 120 rows are still there, which is the difference from GROUP BY. Rahul Sharma is second in the league, and first in Kite Colony.",
+      "order": "any"
+    },
+    {
+      "id": "no-where",
+      "kind": "choice",
+      "part": "team",
+      "title": "WHERE stops you",
+      "ask": "Zoya wants the first two of each team. She puts `WHERE place <= 2` right after `FROM totals` in your last query, and SQL stops with an error. Why?",
+      "options": [
+        "WHERE is done before the window, so there is no place yet",
+        "place is a word that SQL keeps for itself",
+        "RANK needs a GROUP BY before you can ask about it",
+        "WHERE cannot compare a number with <="
+      ],
+      "correct": 0,
+      "nudge": "Try the same WHERE with runs, and then with place. Which of the two is a column of the table totals?",
+      "hints": [
+        "Try it, and read the last line of the error.",
+        "SQL does not work in the order in which you write. FROM and WHERE are done first.",
+        "HAVING exists because WHERE cannot see a count. A window has the same trouble."
+      ],
+      "explain": "SQL first takes the rows with FROM and WHERE, then makes groups, and only then works out the windows. At the time of WHERE the column place does not exist. So the ranking must be finished in one query, and a second one around it can ask about place."
+    },
+    {
+      "id": "top-two",
+      "kind": "variable",
+      "part": "team",
+      "title": "The first two of each team",
+      "ask": "Get the players whose place in their own team, by RANK, is 1 or 2. Two players who share place 2 are both in. If two share place 1, RANK gives the next one place 3, who is not in. The table `top_two` has `name`, `team`, `runs` and `place`.",
+      "name": "top_two",
+      "starter": "top_two = pd.read_sql(\"\"\"\nWITH ranked AS (\n\n)\nSELECT name, team, runs, place\nFROM ranked\n\n\"\"\", con)",
+      "solution": "top_two = pd.read_sql(\"\"\"\nWITH ranked AS (\n  SELECT name, team, runs, RANK() OVER (PARTITION BY team ORDER BY runs DESC) AS place\n  FROM totals\n)\nSELECT name, team, runs, place\nFROM ranked\nWHERE place <= 2\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "one-is-lost",
+          "why": "ROW_NUMBER gives equal players different numbers, so one of two equal players is left out by chance",
+          "source": "top_two = pd.read_sql(\"\"\"\nWITH ranked AS (\n  SELECT name, team, runs, ROW_NUMBER() OVER (PARTITION BY team ORDER BY runs DESC) AS place\n  FROM totals\n)\nSELECT name, team, runs, place\nFROM ranked\nWHERE place <= 2\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "dense",
+          "why": "The same as RANK until two players share first place. Then DENSE_RANK lets a third player in as number 2",
+          "source": "top_two = pd.read_sql(\"\"\"\nWITH ranked AS (\n  SELECT name, team, runs, DENSE_RANK() OVER (PARTITION BY team ORDER BY runs DESC) AS place\n  FROM totals\n)\nSELECT name, team, runs, place\nFROM ranked\nWHERE place <= 2\n\"\"\", con)",
+          "caught": "other"
+        },
+        {
+          "id": "in-the-league",
+          "why": "The first two of the whole league, not of each team",
+          "source": "top_two = pd.read_sql(\"\"\"\nWITH ranked AS (\n  SELECT name, team, runs, RANK() OVER (ORDER BY runs DESC) AS place\n  FROM totals\n)\nSELECT name, team, runs, place\nFROM ranked\nWHERE place <= 2\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The starter has a CTE: the query in the brackets of `WITH ranked AS (...)` is done first, and then you can read ranked like a table.",
+        "Your query of `team_places` goes into the brackets.",
+        "Outside, place is a normal column of ranked, so WHERE can see it. Add that line at the end."
+      ],
+      "explain": "A CTE gives a name to a result, and the query below uses it as a table. You get 22 rows for ten teams, because in Blue Gate and in Old Well two players share second place. With ROW_NUMBER two of these four would be left out, and they would ask why.",
+      "order": "any"
+    },
+    {
+      "id": "best-innings",
+      "kind": "variable",
+      "part": "team",
+      "title": "One best day each",
+      "ask": "From scores, find the best match of each player: the most `runs`, if equal the fewer `balls`, and if still equal the smaller `match_id`. The table `best` has `player_id`, `match_id`, `runs` and `balls`, exactly one row for each player.",
+      "name": "best",
+      "starter": "best = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "best = pd.read_sql(\"\"\"\nWITH numbered AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY runs DESC, balls, match_id) AS n\n  FROM scores\n)\nSELECT player_id, match_id, runs, balls\nFROM numbered\nWHERE n = 1\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "rank-on-runs",
+          "why": "RANK by runs alone gives two rows to a player who made the same best score twice",
+          "source": "best = pd.read_sql(\"\"\"\nWITH numbered AS (\n  SELECT *, RANK() OVER (PARTITION BY player_id ORDER BY runs DESC) AS n\n  FROM scores\n)\nSELECT player_id, match_id, runs, balls\nFROM numbered\nWHERE n = 1\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "balls-forgotten",
+          "why": "Between two equal scores the earlier match is taken, and the balls are not looked at",
+          "source": "best = pd.read_sql(\"\"\"\nWITH numbered AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY runs DESC, match_id) AS n\n  FROM scores\n)\nSELECT player_id, match_id, runs, balls\nFROM numbered\nWHERE n = 1\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "most-balls",
+          "why": "DESC on balls too: between two equal scores the slower one is taken",
+          "source": "best = pd.read_sql(\"\"\"\nWITH numbered AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY player_id ORDER BY runs DESC, balls DESC, match_id) AS n\n  FROM scores\n)\nSELECT player_id, match_id, runs, balls\nFROM numbered\nWHERE n = 1\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "The groups are now players, and the rows are the matches in which each one batted.",
+        "Exactly one row for each player, also after a tie: which of the three functions never gives the same number twice?",
+        "The order inside `OVER` can have three columns. Only the first one goes from large to small. Then keep number 1, outside a CTE."
+      ],
+      "explain": "Here ROW_NUMBER is right, because exactly one row is wanted and the order says fully which one. 6 of the 120 players made their best score twice or more, so without balls and match_id the answer could change from one run to the next. Always end the order with a column that has no ties.",
+      "order": "any"
+    },
+    {
+      "id": "behind",
+      "kind": "variable",
+      "part": "beside",
+      "title": "Runs behind the best",
+      "ask": "How many season runs is each player behind the best player of their own team? With 300 and a team best of 340, it is 40. From totals, make a table `behind` with `name`, `team`, `runs` and this number, in a column also called behind. For the best player it is 0.",
+      "name": "behind",
+      "starter": "behind = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "behind = pd.read_sql(\"\"\"\nSELECT name, team, runs, MAX(runs) OVER (PARTITION BY team) - runs AS behind\nFROM totals\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "an-order-too-many",
+          "why": "With ORDER BY in the window, MAX looks only at the rows up to this one. In this order the player is always the largest so far, and all are 0",
+          "source": "behind = pd.read_sql(\"\"\"\nSELECT name, team, runs, MAX(runs) OVER (PARTITION BY team ORDER BY runs) - runs AS behind\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "best-of-all",
+          "why": "This is the distance to the best of the whole league",
+          "source": "behind = pd.read_sql(\"\"\"\nSELECT name, team, runs, MAX(runs) OVER () - runs AS behind\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "minus-first",
+          "why": "Taken the other way round, so the numbers are below 0",
+          "source": "behind = pd.read_sql(\"\"\"\nSELECT name, team, runs, runs - MAX(runs) OVER (PARTITION BY team) AS behind\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "For each player you need one more number: the most runs in the same team.",
+        "`MAX(runs)` can have an `OVER` too. What makes the groups?",
+        "Take the player's own runs away from that. There is no order to think of here, only a partition."
+      ],
+      "explain": "`MAX(runs) OVER (PARTITION BY team)` writes the team's best beside each player, and then it is a simple minus. Leave ORDER BY out: with it, SUM and MAX work only up to the current row, which is good for a running total and wrong here.",
+      "order": "any"
+    },
+    {
+      "id": "shares",
+      "kind": "variable",
+      "part": "beside",
+      "title": "A share of the team",
+      "ask": "What percent of all runs of their own team did each player make in the season? With 50 of the team's 200 runs, it is 25.0. From totals, make a table `shares` with `name`, `team` and `share`, for all players. Do not round.",
+      "name": "shares",
+      "starter": "shares = pd.read_sql(\"\"\"\n\n\"\"\", con)",
+      "solution": "shares = pd.read_sql(\"\"\"\nSELECT name, team, 100.0 * runs / SUM(runs) OVER (PARTITION BY team) AS share\nFROM totals\n\"\"\", con)",
+      "wrong": [
+        {
+          "id": "whole-numbers",
+          "why": "All the numbers are whole, so SQL cuts off the decimals: 31 and not 31.9",
+          "source": "shares = pd.read_sql(\"\"\"\nSELECT name, team, 100 * runs / SUM(runs) OVER (PARTITION BY team) AS share\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "running-total",
+          "why": "ORDER BY in the window makes a running total: the best player is divided by their own runs alone and gets 100",
+          "source": "shares = pd.read_sql(\"\"\"\nSELECT name, team, 100.0 * runs / SUM(runs) OVER (PARTITION BY team ORDER BY runs DESC) AS share\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        },
+        {
+          "id": "of-the-league",
+          "why": "A share of the runs of all teams, not of their own team",
+          "source": "shares = pd.read_sql(\"\"\"\nSELECT name, team, 100.0 * runs / SUM(runs) OVER () AS share\nFROM totals\n\"\"\", con)",
+          "caught": "shown"
+        }
+      ],
+      "hints": [
+        "A share is a part divided by the whole. The part is runs. What is the whole?",
+        "`SUM` with `OVER` writes the team's total beside each player.",
+        "Begin with `100.0 *`, so that the division keeps its decimals."
+      ],
+      "explain": "The window gives the whole, and each row gives its own part. A quick test: the shares of one team must add up to 100. With 12 players an equal share would be 8.3 percent, so you can see at once who makes more.",
+      "order": "any",
+      "tolerance": 0.01
+    },
+    {
+      "id": "leans",
+      "kind": "choice",
+      "part": "beside",
+      "title": "If one player is ill",
+      "ask": "Run the chart. Lokesh Chouhan of Tower Square made the most runs in the league. But which team would lose the largest part of its runs if its best player did not come?",
+      "options": [
+        "Tower Square",
+        "Kite Colony",
+        "Clock Tower",
+        "Station Side"
+      ],
+      "correct": 1,
+      "solution": "shares.loc[shares[\"share\"].idxmax(), \"team\"]",
+      "gives": "Kite Colony",
+      "nudge": "The question is about a part of the team's runs, not about how many runs. Read the longest bar.",
+      "hints": [
+        "The chart has the largest share of each team.",
+        "The most runs and the largest share need not be in the same team.",
+        "Read the name beside the longest bar."
+      ],
+      "explain": "Rahul Sharma made 584 runs, 31.9 percent of all that Kite Colony has, and the next player there has 210. Lokesh Chouhan made 589, but that is 23.1 percent of Tower Square. So Kite Colony should give others more time to bat, and only a share shows this: the list of runs does not."
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gali cricket",
+      "skill": "Group ke andar rank",
+      "summary": "Ek gali cricket league ke paanch mahine. SQL windows se players ko team ke andar rank karein, aur wo team dhoondhein jo ek hi player par tiki hai.",
+      "learn": [
+        "ROW_NUMBER, RANK aur DENSE_RANK se rank dena, aur barabari me sahi wala chunna",
+        "Window aur CTE se har group ki upar wali rows lena",
+        "Har row ke bagal me group ka jod ya sabse bada number rakhna"
+      ],
+      "data": [
+        {
+          "file": "scores.csv",
+          "note": "Isi lab ke liye banaya gaya. League, uski teams aur players asli nahi hain.",
+          "columns": [
+            {
+              "name": "match_id",
+              "what": "Match. Baad wale match ka number bada hai"
+            },
+            {
+              "name": "day",
+              "what": "Kab khela gaya"
+            },
+            {
+              "name": "player_id",
+              "what": "Kisne batting ki"
+            },
+            {
+              "name": "runs",
+              "what": "Is match me player ke runs"
+            },
+            {
+              "name": "balls",
+              "what": "Player ne kitni balls kheli"
+            }
+          ]
+        },
+        {
+          "file": "players.csv",
+          "note": "Isi lab ke liye, scores ke saath banaya gaya.",
+          "columns": [
+            {
+              "name": "player_id",
+              "what": "Player ka apna number"
+            },
+            {
+              "name": "name",
+              "what": "Player ka naam"
+            },
+            {
+              "name": "team",
+              "what": "Team, jo poore season wahi rehti hai"
+            }
+          ]
+        }
+      ],
+      "parts": [
+        {
+          "id": "league",
+          "title": "Poori league",
+          "line": "Zoya Indore ki ek gali cricket league ka hisaab rakhti hain: dus team, har ek me baarah players, 135 matches. Pehle season ke runs jodein, phir players ko kram me rakhein."
+        },
+        {
+          "id": "team",
+          "title": "Har team ke andar",
+          "line": "PARTITION BY har team ke liye ginti phir se shuru karta hai. GROUP BY ki tarah rows kam nahi hoti, har row rehti hai."
+        },
+        {
+          "id": "beside",
+          "title": "Team ke saath player",
+          "line": "SUM aur MAX ki bhi window ho sakti hai. Tab har player ke bagal me poori team ka ek number aa jaata hai."
+        }
+      ],
+      "activities": [
+        {
+          "id": "totals",
+          "title": "Season ke runs",
+          "ask": "Poore season me har player ke runs jodein. `totals` table me `player_id`, `name`, `team` aur `runs` hon, har player ki ek row.",
+          "hints": [
+            "Runs scores me hain, naam aur team players me. Dono ko jodein.",
+            "Har player ki ek row: kaun sa column har player ka alag hai, chahe do ka naam ek hi ho?",
+            "player_id se group karein, aur uske baad name aur team bhi likh sakte hain."
+          ],
+          "explain": "Players 120 hain par alag alag naam sirf 106, isliye group player_id par banna chahiye. name aur team ek hi player_id ke hote hain, unhe GROUP BY me jodne se ginti nahi badalti. Agla cell is table ko totals naam se database me rakh deta hai."
+        },
+        {
+          "id": "places",
+          "title": "Rank ke do tareeke",
+          "ask": "Upar wala cell ROW_NUMBER se players ko runs ke hisaab se number deta hai, aur do barabar players ko do alag number de deta hai. totals se `places` table banayein jo league ke saare players ko rank kare, sabse zyada runs pehle: `name`, `team`, `runs`, `place` (RANK se) aur `step` (DENSE_RANK se).",
+          "hints": [
+            "Upar wale cell ka dhaancha lein: ek function, phir `OVER`, phir brackets me kram.",
+            "Ek hi SELECT me aise do columns chahiye, har ek ka apna `OVER (...)`.",
+            "`RANK()` aur `DENSE_RANK()` ke brackets khaali rehte hain. Zyada se kam wala kram `OVER` ke brackets me jaata hai."
+          ],
+          "explain": "OVER ek window kholta hai: har row ke liye SQL baaki rows ko bhi dekhta hai, par koi row jaati nahi. Jab tak do players barabar na hon, teeno functions ek hi number dete hain. Lokesh Chouhan 589 ke saath sabse aage hain, Rahul Sharma se sirf 5 runs zyada."
+        },
+        {
+          "id": "tie",
+          "title": "Barabari ke baad",
+          "ask": "`places` me Ravi Qureshi aur Karan Malviya dono ke 476 runs hain. Unke theek neeche Sandeep Verma ko dekhein. Unka place aur step ek jaisa nahi hai. Kyun?",
+          "options": [
+            "Do me se ek function se galti hui hai",
+            "step dono barabar players ko chhod deta hai, place unhe ginta hai",
+            "place unse upar ke players ginta hai, step unse upar ke alag alag scores",
+            "place matches ginta hai, step runs"
+          ],
+          "nudge": "`places` ko runs se kram me lagayein, pehli aath rows dekhein, aur ginein ki unse upar kaun kaun hai.",
+          "hints": [
+            "`places.sort_values(\"runs\", ascending=False).head(8)` se upar ke players dikhte hain.",
+            "Kitne players ke runs unse zyada hain?",
+            "Unse upar runs ke kitne alag alag number hain?"
+          ],
+          "explain": "Unse upar chhe players hain, isliye place 7 hai. Un sab ke scores sirf paanch alag hain, isliye step 6 hai. Inaam ke liye log aksar RANK chahte hain: do log paanchvi jagah par hon to chhathi jagah kisi ki nahi. DENSE_RANK tab lein jab sabse achhe teen scores chahiye, chahe wo kitne bhi players ke hon."
+        },
+        {
+          "id": "team-places",
+          "title": "Team me jagah",
+          "ask": "Ab har player ko sirf apni team ke andar rank karein, RANK se, sabse zyada runs pehle. `team_places` table me `name`, `team`, `runs` aur `place` hon, saare players ke liye.",
+          "hints": [
+            "Query pichhli jaisi hai, bas `OVER` ke brackets ke andar ek cheez aur aayegi.",
+            "`PARTITION BY` batata hai ki kaun si rows ek saath hain.",
+            "Pehle partition, phir kram: dono ek hi brackets me aate hain, beech me comma nahi."
+          ],
+          "explain": "PARTITION BY table ko teams me baant deta hai, aur har team me rank phir 1 se shuru hota hai. Saari 120 rows abhi bhi hain, GROUP BY se yahi farak hai. Rahul Sharma league me doosre hain, aur Kite Colony me pehle."
+        },
+        {
+          "id": "no-where",
+          "title": "WHERE rok deta hai",
+          "ask": "Zoya ko har team ke pehle do chahiye. Wo aapki pichhli query me `FROM totals` ke theek baad `WHERE place <= 2` lagati hain, aur SQL error dekar ruk jaata hai. Kyun?",
+          "options": [
+            "WHERE window se pehle hota hai, isliye tab tak place hai hi nahi",
+            "place shabd SQL ne apne liye rakha hua hai",
+            "RANK ke baare me poochhne se pehle GROUP BY chahiye",
+            "WHERE kisi number ko <= se nahi mila sakta"
+          ],
+          "nudge": "Yahi WHERE pehle runs ke saath aazmayein, phir place ke saath. Dono me se kaun sa totals table ka column hai?",
+          "hints": [
+            "Chala kar dekhein, aur error ki aakhri line padhein.",
+            "SQL us kram me kaam nahi karta jisme aap likhte hain. FROM aur WHERE sabse pehle hote hain.",
+            "HAVING isliye hai kyunki WHERE ginti ko nahi dekh sakta. Window ke saath bhi yahi dikkat hai."
+          ],
+          "explain": "SQL pehle FROM aur WHERE se rows leta hai, phir groups banata hai, aur uske baad hi windows nikaalta hai. WHERE ke samay place column hota hi nahi. Isliye rank ek query me poora hona chahiye, aur uske bahar ki doosri query place ke baare me pooch sakti hai."
+        },
+        {
+          "id": "top-two",
+          "title": "Har team ke pehle do",
+          "ask": "Wo players laayein jinki apni team me jagah, RANK se, 1 ya 2 hai. Place 2 par do players barabar hon to dono aayenge. Place 1 par do barabar hon to RANK agle ko place 3 deta hai, aur wo nahi aayega. `top_two` table me `name`, `team`, `runs` aur `place` hon.",
+          "hints": [
+            "Starter me ek CTE hai: `WITH ranked AS (...)` ke brackets wali query pehle hoti hai, phir aap ranked ko table ki tarah padh sakte hain.",
+            "`team_places` wali aapki query brackets me jaayegi.",
+            "Bahar place, ranked ka aam column hai, isliye WHERE use dekh sakta hai. Wahi line ant me jodein."
+          ],
+          "explain": "CTE ek jawab ko naam deta hai, aur neeche ki query use table ki tarah leti hai. Dus teams ke liye 22 rows milti hain, kyunki Blue Gate aur Old Well me do players doosri jagah par barabar hain. ROW_NUMBER se in chaar me se do chhoot jaate, aur wo poochhte ki kyun."
+        },
+        {
+          "id": "best-innings",
+          "title": "Har ek ka sabse achha din",
+          "ask": "scores se har player ka sabse achha match dhoondhein: sabse zyada `runs`, barabar hon to kam `balls`, aur phir bhi barabar hon to chhota `match_id`. `best` table me `player_id`, `match_id`, `runs` aur `balls` hon, har player ki theek ek row.",
+          "hints": [
+            "Ab groups players hain, aur rows wo matches hain jinme har ek ne batting ki.",
+            "Har player ki theek ek row, barabari ke baad bhi: teeno me se kaun sa function ek number kabhi do baar nahi deta?",
+            "`OVER` ke andar kram me teen columns ho sakte hain. Sirf pehla bade se chhote jaata hai. Phir CTE ke bahar number 1 rakhein."
+          ],
+          "explain": "Yahan ROW_NUMBER sahi hai, kyunki theek ek row chahiye aur kram poori tarah batata hai ki kaun si. 120 me se 6 players ne apna sabse bada score do ya zyada baar banaya, isliye balls aur match_id ke bina jawab har baar badal sakta tha. Kram ke ant me hamesha aisa column rakhein jisme barabari na ho."
+        },
+        {
+          "id": "behind",
+          "title": "Sabse aage wale se kitne peeche",
+          "ask": "Season ke runs me har player apni team ke sabse achhe player se kitna peeche hai? 300 runs hon aur team ka sabse bada number 340, to wo 40 hai. totals se `behind` table banayein, jisme `name`, `team`, `runs` aur ye number ho, us column ka naam bhi behind. Sabse achhe player ke liye wo 0 hai.",
+          "hints": [
+            "Har player ke liye ek number aur chahiye: usi team ke sabse zyada runs.",
+            "`MAX(runs)` ka bhi `OVER` ho sakta hai. Groups kisse bante hain?",
+            "Usme se player ke apne runs ghatayein. Yahan kram ki baat nahi hai, sirf partition ki."
+          ],
+          "explain": "`MAX(runs) OVER (PARTITION BY team)` har player ke bagal me team ka sabse bada number likh deta hai, phir bas ghatana hai. ORDER BY na lagayein: uske saath SUM aur MAX sirf current row tak kaam karte hain, jo chalte hue jod ke liye achha hai aur yahan galat."
+        },
+        {
+          "id": "shares",
+          "title": "Team me hissa",
+          "ask": "Season me apni team ke saare runs ka kitna percent har player ne banaya? Team ke 200 me se 50 runs hon, to wo 25.0 hai. totals se `shares` table banayein, jisme `name`, `team` aur `share` hon, saare players ke liye. Round na karein.",
+          "hints": [
+            "Hissa yaani ek bhaag ko poore se divide karna. Bhaag runs hai. Poora kya hai?",
+            "`OVER` ke saath `SUM` har player ke bagal me team ka kul jod likh deta hai.",
+            "`100.0 *` se shuru karein, taaki division me decimals bache rahein."
+          ],
+          "explain": "Window poora jod deti hai, aur har row apna bhaag. Ek chhoti jaanch: ek team ke saare shares ka jod 100 hona chahiye. 12 players me barabar hissa 8.3 percent hota, isliye turant dikhta hai ki kaun zyada runs bana raha hai."
+        },
+        {
+          "id": "leans",
+          "title": "Agar ek player beemar ho",
+          "ask": "Chart chalayein. League me sabse zyada runs Tower Square ke Lokesh Chouhan ne banaye. Par kis team ke runs ka sabse bada hissa chala jaayega agar uska sabse achha player na aaye?",
+          "options": [
+            "Tower Square",
+            "Kite Colony",
+            "Clock Tower",
+            "Station Side"
+          ],
+          "nudge": "Sawaal team ke runs ke hisse ka hai, ye nahi ki runs kitne hain. Sabse lambi patti padhein.",
+          "hints": [
+            "Chart me har team ka sabse bada share hai.",
+            "Sabse zyada runs aur sabse bada share ek hi team me hon, ye zaroori nahi.",
+            "Sabse lambi patti ke bagal ka naam padhein."
+          ],
+          "explain": "Rahul Sharma ne 584 runs banaye, yaani Kite Colony ke saare runs ka 31.9 percent, aur wahan agle player ke 210 hain. Lokesh Chouhan ne 589 banaye, par wo Tower Square ka 23.1 percent hai. Isliye Kite Colony ko doosron ko batting ka zyada mauka dena chahiye, aur ye baat sirf share dikhata hai, runs ki list nahi."
+        }
+      ]
+    }
+  }
+}

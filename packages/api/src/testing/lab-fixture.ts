@@ -14,10 +14,12 @@ export const labFixture = (more: Partial<LabItem> = {}): LabItem =>
     tier: "public",
     text_language: "en",
     difficulty: "easy",
-    level: "L0",
+    level: "L1",
     tags: { topics: ["python", "lists"] },
     authoring: { author: "Parikshaa content team", generated_with: "ai+human", originality: "Written for Parikshaa's own tests: our own table and our own words.", review: { state: "self-checked" } },
-    subject: "python",
+    subject: "statistics",
+    track: "stats-describe",
+    skill: "Read a list",
     minutes: 10,
     summary: "Six rows of sales. Find the big ones and add them up.",
     learn: ["Read a file into a list", "Keep the rows you need"],
@@ -75,6 +77,7 @@ export const labFixture = (more: Partial<LabItem> = {}): LabItem =>
     translations: {
       "hi-Latn": {
         title: "Shehar ki bikri",
+        skill: "List padhna",
         summary: "Bikri ki 6 rows. Badi wali dhoondhein aur jodein.",
         learn: ["File ko list me padhna", "Zaroori rows rakhna"],
         data: [{ file: "sales.csv", note: "Humne isi lab ke liye banaya.", columns: [{ name: "city", what: "Shehar ka naam" }, { name: "sales", what: "Ek din ki bikri, rupaye me" }] }],

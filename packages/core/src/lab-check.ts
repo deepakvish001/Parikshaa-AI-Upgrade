@@ -119,6 +119,10 @@ const SHAPES: Readonly<Record<LabValue["t"], WebWords>> = {
   one: { en: "one value", hg: "ek value" },
   other: { en: "something else", hg: "kuch aur" },
 };
+/** What a value is called: NumPy's arrays by their own name, however they are compared. */
+const ARRAYS: Partial<Readonly<Record<LabValue["t"], WebWords>>> = { table: { en: "a 2-D array (NumPy)", hg: "2-D array (NumPy)" }, list: { en: "an array (NumPy)", hg: "array (NumPy)" } };
+const isArray = (v: LabValue) => v.type === "ndarray";
+const shapeOf = (v: LabValue): WebWords => (isArray(v) ? ARRAYS[v.t] : undefined) ?? SHAPES[v.t];
 const count = (n: number) => n.toLocaleString("en-IN");
 const shown = (c: LabColumnValues, v: Cell): string =>
   v === null ? "NaN" : typeof v === "number" ? String(Number(v.toPrecision(10))) : typeof v === "boolean" ? (v ? "True" : "False") : c.k === "date" && v.endsWith("T00:00:00") ? v.slice(0, 10) : v.slice(0, 60).replaceAll("`", "'");
@@ -136,6 +140,19 @@ function sameValues(a: LabColumnValues, b: LabColumnValues, n: number, tolerance
   return x.every((at, i) => same(cellOf(a, at), cellOf(b, y[i]!), tolerance));
 }
 
+/** To how many places a column was rounded, 0 to 4, when ours goes on past them; null when it was not. */
+function placesOf(got: LabColumnValues, want: LabColumnValues): number | null {
+  if (got.k !== "number" || want.k !== "number") return null;
+  const whole = (v: number | "inf" | "-inf" | null, unit: number) => typeof v !== "number" || Math.abs(v * unit - Math.round(v * unit)) < 1e-6;
+  const most = want.v.reduce<number>((m, v) => (typeof v === "number" ? Math.max(m, Math.abs(v)) : m), 0);
+  for (let places = 0; places <= 4; places++) {
+    const unit = 10 ** places;
+    // Of 0.3 rounded to 0 nothing is left to know it by.
+    if (most * unit >= 10 && got.v.every((v) => whole(v, unit))) return want.v.every((v) => whole(v, unit)) ? null : places;
+  }
+  return null;
+}
+
 /** Two values as they are told apart: numbers to two places, where that is enough. */
 function told(g: LabColumnValues, a: Cell, w: LabColumnValues, b: Cell): readonly [string, string] {
   if (typeof a === "number" && typeof b === "number") {
@@ -151,13 +168,15 @@ export type LabRule = Pick<LabVariable, "name" | "order" | "labels" | "tolerance
 export function labDifference(rule: LabRule, got: LabValue, want: LabValue): WebWords | null {
   const name = `\`${rule.name}\``;
   const tolerance = rule.tolerance ?? 1e-6;
-  if (got.t !== want.t) {
+  // A DataFrame whose columns are numbered as an array's are does for one.
+  if (got.t !== want.t || (want.t === "table" && isArray(got) !== isArray(want) && got.names.some((c, i) => c !== want.names[i]))) {
     const mask = got.t === "series" && got.columns[0]?.k === "bool" && want.t === "table";
     return both(
-      `${name} is ${got.t === "other" ? `a ${got.type.replaceAll("`", "'")}` : SHAPES[got.t].en}. It should be ${SHAPES[want.t].en}.${mask ? " These are the True and False answers, not the rows." : ""}`,
-      `${name} abhi ${got.t === "other" ? got.type.replaceAll("`", "'") : SHAPES[got.t].hg} hai. Ise ${SHAPES[want.t].hg} hona chahiye.${mask ? " Ye True aur False wale jawab hain, rows nahi." : ""}`,
+      `${name} is ${got.t === "other" ? `a ${got.type.replaceAll("`", "'")}` : shapeOf(got).en}. It should be ${shapeOf(want).en}.${mask ? " These are the True and False answers, not the rows." : ""}`,
+      `${name} abhi ${got.t === "other" ? got.type.replaceAll("`", "'") : shapeOf(got).hg} hai. Ise ${shapeOf(want).hg} hona chahiye.${mask ? " Ye True aur False wale jawab hain, rows nahi." : ""}`,
     );
   }
+  if (want.t === "table" && isArray(want) && got.names.length !== want.names.length) return both(`${name} has ${count(got.names.length)} columns. It should have ${count(want.names.length)}.`, `${name} me ${count(got.names.length)} columns hain. ${count(want.names.length)} hone chahiye.`);
   if (want.t === "table") {
     const missing = want.names.find((c) => !got.names.includes(c));
     if (missing !== undefined) return both(`The column \`${missing}\` is not in ${name}.`, `${name} me column \`${missing}\` nahi hai.`);
@@ -180,10 +199,10 @@ export function labDifference(rule: LabRule, got: LabValue, want: LabValue): Web
     if (at < labels.length || g.k === w.k || g.k === "none" || w.k === "none") continue;
     return both(`${titled(at)} holds ${KINDS[g.k].en}. It should hold ${KINDS[w.k].en}.`, `${titled(at)} me ${KINDS[g.k].hg} hai. Usme ${KINDS[w.k].hg} hona chahiye.`);
   }
-  const straight = (rows: (i: number) => readonly [number, number]) => {
+  const straight = (rows: (i: number) => readonly [number, number], within = tolerance) => {
     for (let i = 0; i < want.n; i++) {
       const [a, b] = rows(i);
-      for (const [at, w] of ours.entries()) if (!same(cellOf(mine[at]!, a), cellOf(w, b), tolerance)) return { at, a, b };
+      for (const [at, w] of ours.entries()) if (!same(cellOf(mine[at]!, a), cellOf(w, b), within)) return { at, a, b };
     }
     return null;
   };
@@ -193,6 +212,13 @@ export function labDifference(rule: LabRule, got: LabValue, want: LabValue): Web
   const only = straight((i) => [x[i]!, y[i]!]) === null;
   if (only && rule.order === "any") return null;
   if (only) return both(`${name} has the right ${want.t === "table" ? "rows" : "values"} in another order.`, `${name} me sahi ${want.t === "table" ? "rows" : "values"} hain, par kram alag hai.`);
+  // Ours to a few places: the work is right, and only the rounding is not. Said, or they would look for a mistake elsewhere.
+  const rounded = ours.findIndex((w, at) => at >= labels.length && w.k === "number" && !sameValues(mine[at]!, w, want.n, tolerance) && placesOf(mine[at]!, w) !== null);
+  if (rounded >= 0) {
+    const half = 0.5 * 10 ** -placesOf(mine[rounded]!, ours[rounded]!)! + 1e-6;
+    if (straight((i) => [i, i], half) === null || (rule.order === "any" && straight((i) => [x[i]!, y[i]!], half) === null))
+      return both(`The numbers in ${want.t === "table" ? `${titled(rounded)} of ${name}` : name} are rounded. Leave them as they come.`, `${want.t === "table" ? `${name} ke ${titled(rounded)}` : name} ke numbers round kiye hue hain. Unhe waisa hi rehne dein jaise aate hain.`);
+  }
   // With any order asked for, which row is meant cannot be said; a column whose values are not ours can.
   const wrong = rule.order === "any" && want.t === "table" ? want.names.findIndex((_, i) => !sameValues(got.columns[i]!, want.columns[i]!, want.n, tolerance)) : -1;
   if (wrong >= 0) return both(`Some values of \`${want.names[wrong]!}\` in ${name} are not right.`, `${name} me \`${want.names[wrong]!}\` ki kuch values sahi nahi hain.`);
@@ -224,8 +250,8 @@ const STOPPED: Readonly<Record<string, WebWords>> = {
 const STOPPED_ELSE = both("Python stopped before your cells were done.", "Aapke cells poore hone se pehle Python ruk gaya.");
 /** On the second table no value of it is told: only that the code does not hold there. */
 const OTHER = both(
-  "Right on your table, but not on a second one with the same columns and other rows. Is a value written by hand, or true only for this table?",
-  "Aapki table par sahi hai, par doosri table par nahi, jisme columns wahi hain aur rows alag. Kya koi value haath se likhi hai, ya sirf isi table ke liye sach hai?",
+  "Right on your table, but not on a second one of the same kind. It has other rows, and not as many. Is a value written by hand, or true only for this table?",
+  "Aapki table par sahi hai, par waisi hi ek doosri table par nahi. Usme rows alag hain, aur unki ginti bhi. Kya koi value haath se likhi hai, ya sirf isi table ke liye sach hai?",
 );
 
 /**

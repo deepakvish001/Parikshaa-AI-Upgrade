@@ -1,4 +1,4 @@
-import { holdLab, labAnswerCells, LAB_DRIVER, labFiles, labInput, labFirstCells, cellsUpTo, readLabRun, type LabActivity, type LabCell, type LabKit, type LabRan, type LabValue } from "@parikshaa/core";
+import { holdLab, labAnswerCells, LAB_DRIVER, labFiles, labInput, labFirstCells, cellsUpTo, readLabRun, type LabActivity, type LabCell, type LabDataView, type LabKit, type LabRan, type LabValue } from "@parikshaa/core";
 import type { RunRequest, RunResult } from "@parikshaa/runner";
 import type { GateMode } from "@parikshaa/store";
 import type { LabItem } from "./content/types.js";
@@ -17,6 +17,9 @@ export const labTests = (kit: Pick<LabKit, "data">, cells: readonly LabCell[], w
 
 export const labRuns = (result: RunResult): { readonly shown: LabRan | undefined; readonly other: LabRan | undefined } =>
   result.compiled ? { shown: result.tests.find((t) => t.id === "shown"), other: result.tests.find((t) => t.id === "other") } : { shown: { status: "runtime_error", stdout: "" }, other: undefined };
+
+/** A lab's tables as pages tell of them: never their second ones. */
+export const labTables = (kit: Pick<LabKit, "data">): readonly LabDataView[] => kit.data.map((d) => ({ file: d.file, rows: d.rows, bytes: Buffer.byteLength(d.content), columns: d.columns, note: d.note }));
 
 /** What a lab's gates need of the gates' runner (content-gates.ts `Runner`). */
 interface GateRunner {

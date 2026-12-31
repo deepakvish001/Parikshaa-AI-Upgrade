@@ -304,7 +304,8 @@ describe("submissions", () => {
     const [asha, ravi] = [await learner(), await learner(A, "ravi@example.com", "Ravi")];
     const p1 = await store.addProblem(A, draft("stable-sort"));
     const p2 = await store.addProblem(A, draft("two-sum", { difficulty: "medium" }));
-    await store.addSubmission(practiceLearner(A, asha.id), sub(p1.id, "wrong_answer"));
+    // One before the other: PGlite's clock goes by the millisecond, and two of one moment are listed in either order.
+    await store.addSubmission(practiceLearner(A, asha.id), sub(p1.id, "wrong_answer"), new Date(Date.now() - 5));
     await store.addSubmission(practiceLearner(A, asha.id), sub(p1.id, "passed"));
     await store.addSubmission(practiceLearner(A, ravi.id), sub(p2.id, "passed"));
 

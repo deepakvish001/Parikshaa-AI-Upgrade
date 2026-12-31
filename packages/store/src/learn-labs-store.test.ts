@@ -15,7 +15,7 @@ const LAB = "lab-city-sales";
 const ALL = ["big", "total"];
 const CELLS = [{ id: "big", source: "big = 1" }];
 const draft = (more: Partial<LabDraft> = {}): LabDraft => ({
-  id: LAB, version: 1, title: "City sales", summary: "Add them up.", textLanguage: "en", texts: { "hi-Latn": { title: "Bikri", summary: "Jodo." } }, subject: "python", level: "L0", minutes: 10, activities: ALL, item: { secret: "the second table" }, built: { big: {} }, ...more,
+  id: LAB, version: 1, title: "City sales", summary: "Add them up.", textLanguage: "en", texts: { "hi-Latn": { title: "Bikri", summary: "Jodo." } }, subject: "python", level: "L0", minutes: 10, activities: ALL, track: "numpy-arrays", skill: "Add", tables: [{ file: "a.csv", rows: 2, bytes: 9, columns: [], note: "Ours." }], item: { secret: "the second table" }, built: { big: {} }, ...more,
 });
 let db: PGlite;
 let sql: SqlExecutor;
@@ -45,7 +45,7 @@ describe("what is published", () => {
     expect([await store.publish(A, "lab-other", false), await store.publish(A, "lab-none", false)]).toEqual([true, false]);
     await store.save(A, draft({ id: "lab-other", version: 2, title: "Other", item: { v: 2 }, built: { b: 2 } }));
     expect((await store.labs(A)).map((l) => l.id)).toEqual([LAB]);
-    expect((await store.labs(A, { all: true }))[1]).toMatchObject({ title: "Other", version: 2, published: false });
+    expect((await store.labs(A, { all: true }))[1]).toMatchObject({ title: "Other", version: 2, published: false, track: "numpy-arrays", skill: "Add", tables: [{ file: "a.csv", rows: 2 }] });
     expect([await store.version(A, "lab-other", 1), await store.version(A, "lab-other", 2), await store.version(B, "lab-other", 1)]).toEqual([{ item: { v: 1 }, built: { big: {} } }, { item: { v: 2 }, built: { b: 2 } }, null]);
     expect(await store.labs(B, { all: true })).toEqual([]);
   });
