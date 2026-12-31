@@ -183,7 +183,7 @@ def trouble(error, name):
     if isinstance(error, SystemExit):
         text = "The cell stopped itself."
     if isinstance(error, ModuleNotFoundError):
-        text += ". This notebook has numpy, pandas and matplotlib."
+        text += ". This notebook has numpy, pandas, matplotlib, scipy and scikit-learn."
     return {
         "kind": "error",
         "name": type(error).__name__,

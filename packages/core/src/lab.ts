@@ -1,5 +1,8 @@
 import type { TextLanguage } from "./text-language.js";
+import { scoringProblems, type LabMetric, type LabScoring } from "./lab-score.js";
 import type { WebWords } from "./web-checks.js";
+
+export { LAB_METRICS, scoreText } from "./lab-score.js";
 
 /**
  * A lab (docs/content/LAB.md; docs/learn/DATA-LABS.md): a real table, and activities on it, one step at a time, in a
@@ -10,7 +13,7 @@ import type { WebWords } from "./web-checks.js";
  *
  * Pure, and small: Learn's lab page takes the notebook's cells from here (`@parikshaa/core/lab`).
  */
-export const LAB_LIMITS = { activities: [4, 20], hints: 3, wrong: 2, files: 4, cells: 80, source: 20_000, sources: 150_000, inputBytes: 1_000_000 } as const;
+export const LAB_LIMITS = { activities: [4, 20], hints: 3, wrong: 2, files: 4, cells: 80, source: 20_000, sources: 150_000, inputBytes: 1_000_000, tableBytes: 3_000_000 } as const;
 
 export interface LabColumn {
   readonly name: string;
@@ -64,6 +67,8 @@ export interface LabVariable extends AnyActivity {
   readonly labels?: boolean;
   /** How far a number may be; a millionth where it is not said. */
   readonly tolerance?: number;
+  /** The variable is a model's guesses: it is held to a score, not to our own guesses. One in a lab, at most. */
+  readonly score?: LabScoring;
 }
 export interface LabNumber extends AnyActivity {
   readonly kind: "number";
@@ -130,6 +135,11 @@ export const LAB_TRACKS: readonly LabTrack[] = [
   { id: "stats-describe", subject: "statistics", level: "L1", name: { en: "Mean, spread, surprise", hg: "Average, phailaav, hairaani" } },
   { id: "stats-sample", subject: "statistics", level: "L2", name: { en: "From a few to all", hg: "Thode se sab tak" } },
   { id: "stats-decide", subject: "statistics", level: "L3", name: { en: "Did the change work?", hg: "Badlaav se fayda hua?" } },
+  { id: "ml-first", subject: "ml", level: "L1", name: { en: "Train a first model", hg: "Pehla model banayein" } },
+  { id: "ml-honest", subject: "ml", level: "L2", name: { en: "A score you can trust", hg: "Bharose wala score" } },
+  { id: "ml-groups", subject: "ml", level: "L2", name: { en: "Find groups by themselves", hg: "Apne aap group dhoondhein" } },
+  { id: "ml-own", subject: "ml", level: "L3", name: { en: "Write the model yourself", hg: "Model khud likhein" } },
+  { id: "ml-trees", subject: "ml", level: "L4", name: { en: "Trees that learn from mistakes", hg: "Galti se seekhne wale tree" } },
 ];
 /** Names of the catalogue's own addresses under `labs/`, which no lab may take. */
 export const LAB_RESERVED: readonly string[] = ["notebook", "tables"];
@@ -202,6 +212,7 @@ export function labKitProblems(kit: LabKit): string[] {
       if (!a.ask.includes(a.name)) say(`the ask does not name ${a.name}`);
       const twice = repeats(a.wrong.map((w) => w.id));
       if (twice !== undefined) say(`wrong: the id ${twice} twice`);
+      if (a.score !== undefined) for (const p of scoringProblems(a.score)) say(p);
       if (a.wrong.length < LAB_LIMITS.wrong) say(`wrong: ${a.wrong.length}, at least ${LAB_LIMITS.wrong}`);
     }
     if (a.kind === "choice") {
@@ -217,8 +228,9 @@ export function labKitProblems(kit: LabKit): string[] {
   if (kit.activities.some((a) => a.kind === "variable") && !kit.activities.some((a) => a.kind === "variable" && a.wrong.some((w) => w.caught === "other"))) out.push('wrong: none is caught by the second table alone (caught: "other")');
   for (const which of ["content", "other"] as const) {
     const size = kit.data.reduce((n, d) => n + bytes(d[which]), 0);
-    if (size > LAB_LIMITS.inputBytes - LAB_LIMITS.sources) out.push(`data: the files make ${size} bytes of ${which}, more than a check can send the judge (${LAB_LIMITS.inputBytes - LAB_LIMITS.sources})`);
+    if (size > LAB_LIMITS.tableBytes) out.push(`data: the files make ${size} bytes of ${which}, more than a notebook and a check are to carry (${LAB_LIMITS.tableBytes})`);
   }
+  if (kit.activities.filter((a) => a.kind === "variable" && a.score !== undefined).length > 1) out.push("activities: more than one with a score, and a lab has one board");
   for (const d of kit.data) {
     const lines = d.content.trimEnd().split("\n");
     if (lines.length - 1 !== d.rows) out.push(`data ${d.file}: ${lines.length - 1} rows, not ${d.rows}`);
@@ -282,6 +294,8 @@ export interface LabStep {
   /** Once it is right, or its answer is opened. */
   readonly explain: string | null;
   readonly answer: LabAnswer | null;
+  /** My best score, on the second table, before I opened the answer; null where there is none. */
+  readonly best: number | null;
 }
 export interface LabAnswer {
   /** The cell that gives it; null where none does. */
@@ -300,6 +314,8 @@ export interface LabActivityView {
   readonly starter: string;
   readonly options: readonly string[];
   readonly hints: number;
+  /** What its guesses are scored by, and the score that is enough. */
+  readonly score: { readonly metric: LabMetric; readonly bar: number } | null;
 }
 export interface LabDataView {
   readonly file: string;
@@ -324,6 +340,20 @@ export interface LabWork {
   readonly steps: readonly LabStep[];
   readonly finishedAt: string | null;
 }
+/**
+ * How everyone did in a lab's scored activity. No name is on it: only scores past the bar, and where mine stands.
+ * `rows` are empty and `middle` null until enough learners are past it.
+ */
+export interface LabBoard {
+  readonly metric: LabMetric;
+  readonly bar: number;
+  /** Learners past the bar; null until there are enough. */
+  readonly people: number | null;
+  readonly rows: readonly { readonly rank: number; readonly score: number; readonly you: boolean }[];
+  /** Half of them did this well or better. */
+  readonly middle: number | null;
+  readonly me: { readonly score: number; readonly rank: number | null } | null;
+}
 /** An error of the learner's cells on the judge: which cell, by its id. */
 export interface LabCellError {
   readonly cell: string;
@@ -338,6 +368,8 @@ export interface LabVerdict {
   readonly error: LabCellError | null;
   /** For a variable: right on the table they see, and on the second one; null where that was not reached. */
   readonly tables: { readonly shown: boolean; readonly other: boolean | null } | null;
+  /** The guesses' score on each table; null where that was not reached. */
+  readonly score: { readonly shown: number; readonly other: number | null } | null;
   readonly step: LabStep;
   /** Every activity is right. */
   readonly finished: boolean;

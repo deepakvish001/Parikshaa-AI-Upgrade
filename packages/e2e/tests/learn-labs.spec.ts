@@ -204,6 +204,39 @@ for (const [name, title, charts, last] of [
   });
 }
 
+test("a lab with a model: scikit-learn comes with the cell that uses it, and guesses are scored on answers nobody is told", async ({ page, request }) => {
+  test.setTimeout(240_000);
+  const { site, org, token, open, main } = await begin(page, request, "dark");
+  await seedLab(org, "flat-rents");
+  const headers = { authorization: `Bearer ${token}` };
+  await open("labs/flat-rents");
+  await expect(main.getByRole("heading", { level: 1, name: "Flat rents" })).toBeVisible();
+  await ok(request.put(`/api/practice/${site}/labs/flat-rents/cells`, { headers, data: { cells: answered("flat-rents"), saves: 0 } }));
+  await page.reload();
+  await main.getByRole("button", { name: "Start Python" }).click();
+  await expect(main.getByText("Python is ready")).toBeVisible(UP);
+  await main.getByRole("button", { name: "Run all" }).click();
+  await expect(main.getByText("Getting scikit-learn, 19 MB the first time…")).toBeVisible(UP);
+  await expect(main.getByText("Python is ready")).toBeVisible(UP);
+  await expect(main.getByRole("region").getByRole("alert")).toHaveCount(0);
+
+  const last = main.getByRole("listitem").filter({ has: page.getByRole("button", { name: /Guess, and be scored$/ }) });
+  await last.getByRole("button", { name: /Guess, and be scored$/ }).click();
+  await expect(last).toContainText("Scored by mean absolute error.");
+  await last.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(last).toContainText("Right, first try.", JUDGED);
+  for (const name of ["Your table", "Second table", "Your best"]) await expect(last.getByText(name, { exact: true })).toBeVisible();
+  await expect(last.getByText("How others did shows here once 5 learners are past the bar.")).toBeVisible();
+  await expect(last.getByText("Our model")).toHaveCount(0);
+  await fits(page, "flat-rents-scored");
+  // What the page was given has the bar and no answer, and says nothing of a second table's.
+  const given = await (await request.get(`/api/practice/${site}/labs/flat-rents`, { headers })).text();
+  expect(given).toContain('"bar"');
+  expect(given).not.toContain("answers");
+  await last.getByRole("button", { name: "Show our model" }).click();
+  await expect(last.getByRole("heading", { name: "Our model" })).toBeVisible();
+});
+
 test("the catalogue: every lab of ours in its track, and every table with its file", async ({ page, request }) => {
   test.setTimeout(120_000);
   const { org, open, main } = await begin(page, request, "light");

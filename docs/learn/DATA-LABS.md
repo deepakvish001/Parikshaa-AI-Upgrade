@@ -146,6 +146,33 @@ Track = ek vishay, ek level, do ya teen lab. Tracks ki list `packages/core/src/l
   nahi dikhta. Labs page ka pehla lab bhi ab sabse taaza adhura wala hai.
 - **Nahi:** leaderboard ke points, coins aur public profile ke khaane me lab nahi ginte. Wo alag faisla hai.
 
+## 4c. Machine learning ke lab (DL5, tracker row 211)
+
+**Naap (31 Dec, container ka 4 CPU):**
+
+| Kya | Kitna |
+|---|---|
+| Judge par `sklearn` import, NumPy aur pandas ke upar | kareeb 0.7 s (pehli baar 2 s); memory 215 MB |
+| 60 se 100 tree ka RandomForest, 6,000 rows | 4 s; HistGradientBoosting 0.2 s. Isliye lab me 1 se 6 hazaar rows, chhote forest |
+| Judge ki image | kareeb 140 MB badi (SciPy 110, scikit-learn 31) |
+| Browser me scikit-learn | 18.7 MB files (SciPy 14 MB), sirf jab koi cell use maange; aane aur import me kareeb 8 s |
+
+- **scikit-learn 1.8.0 dono jagah ek hi version**, isliye `random_state` wala tree dono jagah wahi tree hai. Browser ka kit `python-kit.json` ka set `learn`; judge `Dockerfile.runner`.
+- **matplotlib judge par nahi lagaya** (plan me tha). Tasveer se jawab jaancha nahi ja sakta; chart browser me banta hai aur uska sawaal MCQ hai. Image aur samay bache.
+- **Score wali activity:** variable me model ke anumaan, har row ka ek. Sahi jawab judge ko kabhi nahi bheje jaate: anumaan bahar aakar milaaye jaate hain (`core/src/lab-score.ts`; MAE, RMSE, accuracy, F1, ROC AUC, average precision; numbers scikit-learn jaise hi). Learner ki table aur doosri table, dono par bar paar karna hota hai. Doosri table par model wahin dobara seekhta hai, isliye haath se likha number wahan girta hai.
+- **Bar paar hone ke baad bhi behtar kar sakte hain.** Sabse achha score (doosri table wala) rakha jaata hai. "Show our model" dabane ke baad naye score nahi rakhe jaate, aur wo page par pehle se likha hota hai.
+- **Score board bina naam ka:** 5 learner bar paar karein tab khulta hai: top 10 score, beech ka score, aur aapki jagah. Naam nahi dikhte, isliye alag ijaazat bhi nahi chahiye. Jawab ya table badle to board naya; sirf shabd badle to wahi. Migration 0166.
+- **Bade table:** 850 KB se badi table judge ko pack hokar (gzip) jaati hai, driver khol leta hai. Ek taraf 3 MB tak: kareeb 40 hazaar rows.
+
+| Track | Lab | Stage ka project |
+|---|---|---|
+| Basic: Train a first model | Flat rents | |
+| Medium: A score you can trust | A score too good (5 leak dhoondein) | M4 |
+| | Rare alerts (30 hazaar payment, 150 me 1 fraud) | |
+| Medium: Find groups by themselves | Shoppers ke group (k-means) | |
+| Hard: Write the model yourself | House prices, apna ridge solver | M5 |
+| Expert: Trees that learn from mistakes | Mini booster, jo random forest ko haraye | M6 |
+
 ## 5. Kram
 
 | Tukda | Kya | Done kab |
@@ -155,7 +182,7 @@ Track = ek vishay, ek level, do ya teen lab. Tracks ki list `packages/core/src/l
 | **DL2 Lab engine** ✅ | Lab ka format, activity list, variable / number / MCQ ki jaanch, hint, progress | Khaali starter fail, sahi hal pass, har galat hal pakda jaaye; data export aur delete me lab bhi |
 | **DL3 Pilot** 🟡 | 3 lab, 31 activity: pandas filter ("Mandi prices"), pandas saaf karna ("Tiffin orders"), SQL + pandas ("City cycles"). Console → Content → Labs → "Where learners stop" | Staging par live; 5 learner poora karein; kahan atke ye dikhe |
 | **DL4 Catalogue** ✅ | Grid, track popup, tables page (§4a); 30 lab, 317 activity: pandas 10, SQL 8, NumPy 6, statistics 6 | Tests ke saath; 31 Dec se staging par 30 lab live ([import](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/52880773618)) |
-| **DL5 ML labs** | scikit-learn aur matplotlib judge par, bade dataset ki file, score board | ML ke M4–M6 ke stage project lab ban jaayein |
+| **DL5 ML labs** 🟡 | scikit-learn judge par aur browser me, bade table, score wali activity, bina naam ka score board (§4c); 6 lab | ML ke M4–M6 ke stage project lab ban jaayein; staging par live |
 
 DL2 ka engine sirf data ke liye nahi: Build Labs ke E1 projects (apna shell, HTTP server) aur web ke guided labs isi par chalenge.
 Linux, Docker aur cloud labs ko asli machine chahiye, unka kharch alag hai; wo LEARN-BUILD-LABS P1 me hi rahenge.

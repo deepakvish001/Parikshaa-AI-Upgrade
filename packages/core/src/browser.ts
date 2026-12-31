@@ -63,6 +63,7 @@ export type * from "./learn-battles.js";
 export type * from "./learn-friends.js";
 export type { ProjectLanguage } from "./project-kit.js";
 export type * from "./lab.js";
+export type * from "./lab-score.js";
 // ---- Lane G ----
 export type * from "./learn-practice-tools.js";
 // ---- Lane H ----
