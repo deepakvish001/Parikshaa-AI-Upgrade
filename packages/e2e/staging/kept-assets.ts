@@ -2,8 +2,8 @@ import { test as base, type BrowserContext, type Response } from "@playwright/te
 
 /**
  * The site's own scripts, styles and fonts, asked of the host once a worker and not once a page. Every test opens a
- * browser that has never seen the site, so the run's 200 pages asked for the same hundred files each: some 40,000
- * requests a deploy, nearly all that staging was asked at all (31 Dec 2026), and the host counts each.
+ * browser that has never seen the site, so the run's 324 pages asked for the same files again and again: 27,584 requests
+ * a run (31 Dec 2026), two thirds of all it asked, and the host counts each. Kept, they are some 2,400.
  *
  * Only what can never change is kept: a file under /assets/, whose name has its hash, that the host answered 200 and
  * called `immutable`. A page, the API and the host's browser check always come from the host.
