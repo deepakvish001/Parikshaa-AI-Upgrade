@@ -146,6 +146,8 @@ function Work({ lab, learner, more, readAgain }: { readonly lab: LabPage; readon
       if ("step" in got) {
         put(activity, (was) => ({ ...was, verdict: got, trouble: null }));
         keep(got.step);
+        // A day may be kept by it: what tells of the streak and the week is read again where it is next shown.
+        if (got.right) for (const part of ["streak", "home", "progress"]) void queryClient.invalidateQueries({ queryKey: learnKey(site, part) });
       } else {
         put(activity, (was) => ({ ...was, trouble: null }));
         keep(got);

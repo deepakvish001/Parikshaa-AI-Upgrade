@@ -130,7 +130,7 @@ export class StreakEngine {
   /** The best thing the learner did on a day that keeps it, from what is stored (TP2-PLAN §5.2); null when nothing does. */
   async #wayOf(orgId: OrgId, learnerId: string, day: string): Promise<StreakWay | null> {
     const rules = await this.rules(orgId);
-    const { accepted, lessons, projects } = await this.#store.run(orgId, (t) => t.work(learnerId, day));
+    const { accepted, lessons, projects, labs } = await this.#store.run(orgId, (t) => t.work(learnerId, day));
     // A whole project is more than a problem.
     if (projects > 0) return "solve";
     // A code problem is told from a quiz question by its brief, never by its whole question.
@@ -146,6 +146,7 @@ export class StreakEngine {
     }
     if (revision && rules.revision) return "revision";
     if (rules.quizRight > 0 && quiz >= rules.quizRight) return "quiz";
+    if (rules.labRight > 0 && (labs.right >= rules.labRight || labs.finished)) return "lab";
     return lessons > 0 && rules.lesson ? "lesson" : null;
   }
 
@@ -153,13 +154,14 @@ export class StreakEngine {
   async ensure(orgId: OrgId, learnerId: string): Promise<StreakSummary> {
     const today = this.today();
     const way = await this.#wayOf(orgId, learnerId, today);
+    const { labRight } = await this.rules(orgId);
     const made = await this.#store.run(orgId, async (t) => {
       const learner = await t.lock(learnerId);
       if (learner === null) return { summary: streakOf([]), fresh: false };
       const had = await t.streak(learnerId);
       if (had !== null) return { summary: had, fresh: false };
       const at = this.#at();
-      const history = await t.history(learnerId);
+      const history = await t.history(learnerId, labRight);
       // Someone who starts today is held to today's rule; one with a past keeps today by the rule they knew.
       const past = history.some((h) => h.day < today);
       await t.addPast(
@@ -307,6 +309,7 @@ export class StreakEngine {
     if (day >= today || day < dayAfter(today, -400)) throw new PracticeError("invalid", "Choose a day before today, in the last 400 days");
     await this.summary(orgId, learnerId);
     const way = to === "restore" ? await this.#wayOf(orgId, learnerId, day) : null;
+    const { labRight } = await this.rules(orgId);
     const changed = await this.#store.run(orgId, async (t) => {
       if ((await t.lock(learnerId)) === null) throw new PracticeError("not_found", "No such learner");
       const at = this.#at();
@@ -314,7 +317,7 @@ export class StreakEngine {
       const held = (await t.days(learnerId, day)).find((d) => d.day === day);
       if (to === "restore") {
         if (held === undefined || !staffKind(held)) throw new PracticeError("invalid", "Our team has not changed that day");
-        const history = (await t.history(learnerId)).find((h) => h.day === day);
+        const history = (await t.history(learnerId, labRight)).find((h) => h.day === day);
         const old = was !== null && day <= istDay(Date.parse(was.backfilledAt));
         const kept = way ?? (old && history?.practised === true ? "history" : null);
         if (kept !== null) await t.putDay(learnerId, { day, kind: "practice", way: kept, note: null, setBy: null }, at);
@@ -402,6 +405,7 @@ export class StreakEngine {
   /** Work out who nobody has yet, repair days a failure missed, check changed badges, contests and experiences. */
   async sweep(orgId: OrgId, until: number = Date.now() + SWEEP_MS): Promise<void> {
     await this.seed(orgId);
+    const { labRight } = await this.rules(orgId);
     const inTime = () => Date.now() < until;
     for (let after = ""; inTime(); ) {
       const ids = await this.#store.run(orgId, (t) => t.withoutStreak(after, SWEEP_BATCH));
@@ -417,7 +421,7 @@ export class StreakEngine {
       if (ids.length < SWEEP_BATCH) break;
       after = ids.at(-1)!;
     }
-    for (const m of await this.#store.run(orgId, (t) => t.missedDays(dayAfter(this.today(), -2)))) {
+    for (const m of await this.#store.run(orgId, (t) => t.missedDays(dayAfter(this.today(), -2), labRight))) {
       if (!inTime()) return;
       if (await this.keep(orgId, m.learnerId, m.day)) await this.checkBadges(orgId, m.learnerId, ["streak", ...TYPES_SOLVE, "lessons"]);
     }
@@ -448,7 +452,8 @@ export class StreakEngine {
   /** `learn-streak-cli repair`: every day since `from` worked out again, days off taken included; a day staff set is kept. */
   async repair(orgId: OrgId, from: string): Promise<number> {
     let n = 0;
-    for (const m of await this.#store.run(orgId, (t) => t.missedDays(from, 1_000_000))) if (await this.keep(orgId, m.learnerId, m.day)) n += 1;
+    const { labRight } = await this.rules(orgId);
+    for (const m of await this.#store.run(orgId, (t) => t.missedDays(from, labRight, 1_000_000))) if (await this.keep(orgId, m.learnerId, m.day)) n += 1;
     for (const m of await this.#store.run(orgId, (t) => t.missedDaysOff(from, 1_000_000))) if (await this.#keepDayOff(orgId, m.learnerId, m.day)) n += 1;
     return n;
   }

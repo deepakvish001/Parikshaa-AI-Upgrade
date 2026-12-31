@@ -14,7 +14,7 @@ import { patternsOfTags, type PatternSetting } from "./learn-config.js";
 export const STREAK_DAY_KINDS = ["practice", "day_off", "staff_counted", "staff_kept", "removed"] as const;
 export type StreakDayKind = (typeof STREAK_DAY_KINDS)[number];
 /** The best thing done on a practised day. `history`: from before the ledger. Best first. */
-export const STREAK_WAYS = ["solve", "revision", "quiz", "lesson", "history"] as const;
+export const STREAK_WAYS = ["solve", "revision", "quiz", "lab", "lesson", "history"] as const;
 export type StreakWay = (typeof STREAK_WAYS)[number];
 
 export interface StreakDay {
@@ -76,6 +76,8 @@ export interface EngageRules {
   readonly revision: boolean;
   /** This many quiz questions answered right for the first time in one day keep it; 0: quizzes do not count. */
   readonly quizRight: number;
+  /** This many activities of labs made right in one day, without our answer, keep it, and so does a lab finished; 0: labs do not count. */
+  readonly labRight: number;
   /** A day off may be taken for yesterday, until midnight. */
   readonly lateDayOff: boolean;
   /** An account's age, in days, before it may claim an item. */
@@ -86,9 +88,9 @@ export interface EngageRules {
   readonly rewardsNote: string;
 }
 
-export const DEFAULT_ENGAGE_RULES: EngageRules = { lesson: true, revision: true, quizRight: 5, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" };
+export const DEFAULT_ENGAGE_RULES: EngageRules = { lesson: true, revision: true, quizRight: 5, labRight: 3, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" };
 
-const RULE_BOUNDS = { quizRight: [0, 50], minAccountDays: [0, 365], addressKeepDays: [7, 180] } as const;
+const RULE_BOUNDS = { quizRight: [0, 50], labRight: [0, 30], minAccountDays: [0, 365], addressKeepDays: [7, 180] } as const;
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const whole = (value: unknown, min: number, max: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 

@@ -11,7 +11,7 @@ import { deviceStore } from "./flag.ts";
 import { screenOn, useShownConfig } from "./dash.ts";
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight } from "./icons.tsx";
-import { HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
+import { HomeGoOnSlot, HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
 import { PageHead } from "./page-head.tsx";
 import { Level } from "./page-kit.tsx";
 import { PinnedCards } from "./pinned-cards.tsx";
@@ -103,6 +103,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
           )}
           {plan === null ? null : <ToDo tasks={plan.today} />}
           {module === null || (plan !== null && plan.today.length > 0) ? null : <Chapters module={module} next={next} at={course.id} track={course.track} />}
+          <HomeGoOnSlot />
           {signedIn ? <SeeAgain config={config} /> : null}
           <PinnedCards config={config} />
           {config.popularTopics.length === 0 ? null : <PopularTopics config={config} />}

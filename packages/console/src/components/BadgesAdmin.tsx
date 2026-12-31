@@ -347,6 +347,8 @@ function Rules({ api, data }: { readonly api: LearnBadgesApi; readonly data: Bad
       {check("lesson", "A lesson finished for the first time")}
       {check("revision", "A problem solved again after a week, at most three times each")}
       <NumberField label="Quiz questions right in a day (0: quizzes do not count)" value={rules.quizRight} min={0} max={50} onChange={(quizRight) => set({ quizRight })} />
+      <NumberField label="Lab activities right in a day, without our answer (0: labs do not count)" value={rules.labRight} min={0} max={30} onChange={(labRight) => set({ labRight })} />
+      <p className="notice">A lab finished keeps the day too, while labs count.</p>
       {check("lateDayOff", "A day off may be taken for yesterday, until midnight")}
       <p className="notice">How many days off a month has, and what each step pays, are in Learn settings.</p>
       <h3>Rewards</h3>
@@ -426,7 +428,7 @@ function OneLearner({ api, badges }: { readonly api: LearnBadgesApi; readonly ba
   );
 }
 
-const KIND: Readonly<Record<string, string>> = { solve: "solved a problem", revision: "revised a problem", quiz: "quiz questions", lesson: "finished a lesson", history: "kept (before the ledger)", day_off: "day off", staff_counted: "counted by our team", staff_kept: "kept by our team", removed: "taken out by our team", none: "nothing" };
+const KIND: Readonly<Record<string, string>> = { solve: "solved a problem", revision: "revised a problem", quiz: "quiz questions", lab: "worked in a lab", lesson: "finished a lesson", history: "kept (before the ledger)", day_off: "day off", staff_counted: "counted by our team", staff_kept: "kept by our team", removed: "taken out by our team", none: "nothing" };
 const dayWords = (d: LearnerEngagement["days"][number]) => KIND[d.kind === "practice" ? (d.way ?? "history") : d.kind]!;
 const ORDER_WORDS = { checking: "being checked", approved: "to send", sent: "sent", taken_back: "taken back", refused: "refused" } as const;
 const SOURCE = { rule: "earned", history: "earned earlier", milestone: "from a milestone", staff: "given" } as const;

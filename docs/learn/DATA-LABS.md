@@ -135,6 +135,17 @@ Track = ek vishay, ek level, do ya teen lab. Tracks ki list `packages/core/src/l
   lab bina jawab dekhe do tareeke se hal kiya. Isse pata chala: ek sahi jawab galat maana ja raha tha (khaali complaints ki ginti), kai sawaal round karne par
   chup the, aur ek hint galat number par le jaata tha. Teeno theek hue, aur niyam `docs/content/LAB.md` me hain.
 
+## 4b. Streak aur "Continue" (tracker row 210)
+
+- **Din kab ginta hai:** ek din (India) me 3 activity pehli baar sahi, hamara jawab khole bina; ya us din ek lab poora, jisme us din ki kam se kam ek
+  activity khud sahi ho. Hint lene se ginti nahi rukti. Wahi activity dobara sahi karna naya din nahi banata. Ginti staff badalte hain: Console → Badges →
+  Streak rules → "Lab activities right in a day" (0: lab nahi ginte). Sirf aage ke dino par.
+- **Kahan:** `learn-streak.ts` (`labRight`), migration 0165 (`learn_streak_days.way = 'lab'`). Check sahi hote hi din pakka; wo na ho paaye to har ghante wala
+  sweep pakka karta hai. Streak panel aur Today ki hafte ki patti me bhi lab ka din dikhta hai.
+- **"A lab you began":** Today par (dono roop) sabse taaza adhura lab, kitna hua aur "Continue". `GET /practice/:site/lab-at-hand`. 14 din se chhoda hua lab
+  nahi dikhta. Labs page ka pehla lab bhi ab sabse taaza adhura wala hai.
+- **Nahi:** leaderboard ke points, coins aur public profile ke khaane me lab nahi ginte. Wo alag faisla hai.
+
 ## 5. Kram
 
 | Tukda | Kya | Done kab |

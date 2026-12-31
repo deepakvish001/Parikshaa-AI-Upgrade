@@ -13,7 +13,7 @@ export const STREAK: StreakPanel = {
   fixed: null,
   newBadges: [],
   reached: null,
-  ways: { revision: true, lesson: true, quizRight: 5 },
+  ways: { revision: true, lesson: true, quizRight: 5, labRight: 3 },
 };
 
 const badge = (over: Partial<LearnerBadge> & Pick<LearnerBadge, "id" | "title">): LearnerBadge => ({ line: "Three days in a row", art: "flame", tone: "coin", state: "open", have: 0, need: 3, unit: "days", earnedAt: null, reason: null, isNew: false, ...over });

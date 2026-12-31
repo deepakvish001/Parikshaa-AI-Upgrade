@@ -149,7 +149,14 @@ test("a lab, from its first activity to its result: right only on the judge's wo
   // All of it is with the account: another visit, on a device that kept nothing.
   await expect(main.getByText("Saved to your account")).toBeVisible();
   await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes("notebook")).forEach((k) => localStorage.removeItem(k)));
-  await page.reload();
+  // Today has it to go on with, and the day is kept: of the nine, eight were right without our answer.
+  await open("");
+  const begun = main.getByRole("region", { name: "A lab you began" });
+  await expect(begun.getByText("9 of 10 activities done")).toBeVisible();
+  await expect(main.getByText("1 day streak")).toBeVisible();
+  await expect(main.getByRole("region", { name: "This week" }).locator("[aria-current=date]")).toContainText("9 right in labs");
+  await fits(page, "lab-today");
+  await begun.getByRole("link", { name: "Continue: Mandi prices" }).click();
   await expect(main.getByText("9 of 10")).toBeVisible();
   await expect(own("onion")).toContainText("onion.tail(2)");
   const why = "Why not one average?";
