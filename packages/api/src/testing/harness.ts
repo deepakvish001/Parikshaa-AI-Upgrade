@@ -467,6 +467,7 @@ export async function wire(
   // Learn's pictures (plan P23), signed with a key made from the test secret; a test may bring its own (a bucket, a purge).
   const learnMedia = options.learnMedia ?? LearnMedia.on(sql, { serverSecret: TOKEN_SECRET });
   const practice = new PracticeService({
+    statsKeepMs: 0,
     store: new PracticeStore(sql),
     bank: new QuestionBank(sql),
     tests: testSets,
