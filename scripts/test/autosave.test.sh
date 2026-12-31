@@ -64,6 +64,20 @@ echo more >>"$work/a/new.txt"
 save "$work/a" edit "$(input aaaaaaaa-1111-2222-3333-444444444444)"
 check "edit within 30 s of a save pushes nothing (throttle kept)" '[[ "$(snap aaaaaaaa)" == "$snap_a" ]]'
 
+# --- no key or token goes along with a message ----------------------------------
+# The marks are put together here: written out, the secret scan would take this file for a key.
+clone keys
+echo work-k >"$work/keys/new.txt"
+mark() { printf -- '-----%s OPENSSH PRIVATE %s-----' "$1" KEY; }
+token="ghp$(printf '_%s' abcdefghijklmnop1234)"
+printf '{"type":"user","message":{"content":"before %s\\nabcSECRETdef\\n%s after %s end"}}\n{"type":"assistant","message":{"content":[{"type":"text","text":"copy from %s to the last line"}]}}\n' \
+  "$(mark BEGIN)" "$(mark END)" "$token" "$(mark BEGIN)" >"$work/talk.jsonl"
+save "$work/keys" stop "{\"session_id\":\"cccccccc-1\",\"transcript_path\":\"$work/talk.jsonl\"}"
+told="$(g --git-dir="$bare" show "$(snap cccccccc):.claude/live/state.md")"
+check "a message's words are in state.md" '[[ "$told" == *before* && "$told" == *"after"* && "$told" == *"copy from"* ]]'
+check "its key and its token are not, nor the marks around a key" \
+  '[[ "$told" != *SECRET* && "$told" != *"PRIVATE KEY--"* && "$told" != *"$token"* && "$told" == *"a private key, left out"* && "$told" == *"a token, left out"* ]]'
+
 # --- two sessions on one branch: two refs ---------------------------------------
 clone b
 echo work-b >"$work/b/new.txt"
