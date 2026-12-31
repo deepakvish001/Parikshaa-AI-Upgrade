@@ -27,7 +27,8 @@ export function nextFilesProblems(files: unknown): string[] {
   const paths = Object.keys(files);
   const out: string[] = [];
   if (paths.length === 0) out.push("files: at least one");
-  if (paths.length > NEXT_LIMITS.files) out.push(`files: at most ${NEXT_LIMITS.files}`);
+  // Too many is all there is to say: none of them is looked at.
+  if (paths.length > NEXT_LIMITS.files) return [`files: at most ${NEXT_LIMITS.files}`];
   let total = 0;
   for (const path of paths) {
     const at = path.slice(0, 120);

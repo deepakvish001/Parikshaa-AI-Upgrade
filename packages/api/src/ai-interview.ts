@@ -57,7 +57,7 @@ export function redactResume(resume: string, candidate: { readonly name: string;
 }
 
 /** Text from outside as the model is given it: nothing in it can open or close one of the prompt's tags (S16). */
-const within = (text: string): string => text.replace(/<(?=\s*\/?\s*(?:job|resume|answer|transcript)\b)/gi, "‹");
+const within = (text: string): string => text.replace(/<(?=\s*(?:\/\s*)?(?:job|resume|answer|transcript)\b)/gi, "‹");
 
 export class AiInterviewGone extends Error {
   constructor() {

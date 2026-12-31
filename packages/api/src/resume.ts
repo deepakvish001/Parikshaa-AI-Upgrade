@@ -51,9 +51,11 @@ type Outcome =
 /** Tidy the text: no control characters, runs of blank space folded, and no more than the limit. */
 function tidy(text: string): string {
   return text
+    .replace(/[\u000b-\u000d]/g, " ")
+    .replace(/[\u0000-\u0008\u000e-\u001f\u007f]/g, "")
     .replace(/[^\S\n]+/g, " ")
-    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "")
-    .replace(/ *\n */g, "\n")
+    // One space at most on either side by now, so each line is a step.
+    .replace(/ ?\n ?/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
     .slice(0, MAX_RESUME_CHARS);

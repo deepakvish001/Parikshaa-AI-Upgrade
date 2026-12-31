@@ -83,6 +83,8 @@ export interface FoundLoop {
 
 /** The most loops, and variables of one, a program is asked about. */
 const MAX_LOOPS = 6;
+/** Loops looked at for them: each is read against the code before it. */
+const LOOKED_AT = 24;
 const MAX_VARIABLES = 3;
 
 const TYPES: Readonly<Record<Exclude<CodeQuestionLanguage, "python">, string>> = {
@@ -125,11 +127,41 @@ function visibleBefore(masked: string, at: number): string {
   return out;
 }
 
-/** Whether `text` declares `name` as something a question can ask the value of. `set`: with a value given there. */
+/**
+ * Whether `text` declares `name` as something a question can ask the value of. `set`: with a value given there, or as a
+ * function's own. Read a statement at a time (no declaration goes past a `;` or a brace), each from its first type on, so
+ * a long list of names costs its length.
+ */
 function declares(text: string, name: string, language: Exclude<CodeQuestionLanguage, "python">, set: boolean): boolean {
-  const n = name.replace(/\$/g, "\\$");
-  const list = String.raw`(?:^|[;{}(,])\s*${TYPES[language]}\s+(?:[^;{}]*?,\s*)?&?${n}\s*`;
-  return new RegExp(list + (set ? String.raw`(?:=(?!=)|[,)][^;]*\{)` : String.raw`(?:[=;,)(]|$|of\b|in\b)`)).test(text);
+  const n = `&?${name.replace(/\$/g, "\\$")}\\s*`;
+  const type = String.raw`(?:^|[(,])\s*${TYPES[language]}\s+`;
+  const after = set ? "(=(?!=)|[,)])" : String.raw`([=,)(]|$|of\b|in\b)`;
+  const first = new RegExp(type);
+  const itself = new RegExp(type + n + after);
+  const listed = new RegExp(String.raw`,\s*${n}${after}`);
+  /** What was found counts: a value given; a function's own, when its body opens before the next `;`; else a name that is declared, not one a brace cuts off. */
+  const counts = (m: RegExpExecArray | null, end: number): boolean => {
+    if (m === null) return false;
+    if (!set) return m[1] !== "" || end === text.length || text[end] === ";";
+    if (m[1] === "=") return true;
+    const body = text.indexOf("{", end);
+    const stop = text.indexOf(";", end);
+    return body >= 0 && (stop < 0 || body < stop);
+  };
+  for (let from = 0; from <= text.length; ) {
+    const rest = text.slice(from).search(/[;{}]/);
+    const end = rest < 0 ? text.length : from + rest;
+    const piece = text.slice(from, end);
+    const typed = first.exec(piece);
+    if (typed !== null) {
+      if (counts(itself.exec(piece), end)) return true;
+      if (counts(listed.exec(piece.slice(typed.index + typed[0].length)), end)) return true;
+      // A value given further on in the same list: `for (int i, …; …)` names it before.
+      if (set && new RegExp(String.raw`(?:${type}|,\s*)${n}=(?!=)`).test(piece.slice(typed.index))) return true;
+    }
+    from = end + 1;
+  }
+  return false;
 }
 
 /** The loops of a C++, Java or JavaScript program that are in no other loop, each with a braced body. */
@@ -137,6 +169,7 @@ export function loopsOf(source: string, language: Exclude<CodeQuestionLanguage, 
   const masked = maskCode(source, language);
   const found: FoundLoop[] = [];
   let after = 0;
+  let looked = 0;
   for (const m of masked.matchAll(/\b(?:for|while)\b/g)) {
     const at = m.index;
     if (at < after || found.length >= MAX_LOOPS) continue;
@@ -156,6 +189,7 @@ export function loopsOf(source: string, language: Exclude<CodeQuestionLanguage, 
     // Java refuses code after a loop that never ends by itself.
     if (language === "java" && (/^\s*true\s*$/.test(header) || /;\s*;/.test(header))) continue;
     const loop = masked.slice(at, end + 1);
+    if (++looked > LOOKED_AT) break;
     const visible = visibleBefore(masked, at);
     const variables = assigned(loop)
       .slice(0, MAX_NAMES)

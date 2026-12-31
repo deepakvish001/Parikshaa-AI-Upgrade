@@ -82,7 +82,8 @@ export function webFilesProblems(files: unknown, runs?: WebRuns): string[] {
   const out: string[] = [];
   if (paths.length === 0) out.push("files: at least one");
   const most = runs === undefined ? WEB_LIMITS.files : SERVER_FILES;
-  if (paths.length > most) out.push(`files: at most ${most}`);
+  // Too many is all there is to say: none of them is looked at.
+  if (paths.length > most) return [`files: at most ${most}`];
   let total = 0;
   for (const path of paths) {
     const text = files[path];

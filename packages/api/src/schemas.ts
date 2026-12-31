@@ -621,7 +621,8 @@ export const extendBody = z.object({
 
 export const extendResponse = z.object({ expiresAt: z.number() });
 
-export const answerBody = z.object({ questionId: z.string().min(1), answer: z.string() });
+/** As long as a program may be (runBody): the longest answer there is. */
+export const answerBody = z.object({ questionId: z.string().min(1), answer: z.string().max(256 * 1024) });
 
 export const runBody = z.object({
   questionId: z.string().min(1),

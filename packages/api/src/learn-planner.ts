@@ -73,6 +73,8 @@ import { taskTitle } from "./prep.js";
  */
 
 const CONFIG_CACHE_MS = 30_000;
+/** The most sprints a plan is shown as: the longest one (PLANNER_LIMITS.maxDays), and its breaks. */
+const MAX_SPRINTS = 260;
 const SETUP_CACHE_MS = 5 * 60_000;
 /** A wizard left alone this long is forgotten. */
 const DRAFT_DAYS = 180;
@@ -643,7 +645,7 @@ export class LearnPlanner implements LaneService {
     const open = tasks.filter((t) => t.doneAt === null);
     const todays = tasks.filter((t) => t.day === today);
     const missed = open.filter((t) => t.day < today);
-    const sprintsTotal = Math.max(0, ...tasks.map((t) => t.sprint));
+    const sprintsTotal = Math.min(MAX_SPRINTS, Math.max(0, ...tasks.map((t) => t.sprint)));
     const current = Math.max(1, Math.min(sprintsTotal, placeOf(plan.startsOn, breaks, today).sprint));
     const sprints = Array.from({ length: sprintsTotal }, (_, i) => sprintSummary(state, i + 1, current, wrapOf(state, i + 1) !== null));
     const done = tasks.length - open.length;

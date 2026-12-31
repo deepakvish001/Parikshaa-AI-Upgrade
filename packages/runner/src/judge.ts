@@ -35,17 +35,22 @@ export type Checker =
 export const EXACT: Checker = { kind: "exact" };
 
 /** Output as a judge compares it: LF endings, no trailing space on a line, no trailing blank lines. */
-export const normalise = (text: string): string =>
-  text
+export const normalise = (text: string): string => {
+  const lines = text
     .replace(/\r\n?/g, "\n")
     .split("\n")
-    .map((line) => line.trimEnd())
-    .join("\n")
-    .replace(/\n+$/, "");
+    .map((line) => line.trimEnd());
+  // From the end, one line at a time: a program's output is judged here, outside its own time limit, so no step may cost
+  // more than the output is long.
+  let end = lines.length;
+  while (end > 0 && lines[end - 1] === "") end--;
+  return lines.slice(0, end).join("\n");
+};
 
 const words = (text: string): string[] => text.split(/\s+/).filter((w) => w !== "");
 
-const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+/** Each digit has one place in it, so a long word that is no number is told at once. */
+const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /** Equal within `tolerance`, absolutely or relative to the expected value. */
 export const near = (expected: number, actual: number, tolerance: number): boolean => {

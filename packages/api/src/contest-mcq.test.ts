@@ -172,8 +172,11 @@ describe("MCQs in a proctored contest", () => {
     }
     const asha = tokens["asha"]!;
     expect(await ok("GET", "/attempts/me/contest/mcqs", asha.token, undefined, 200, asha.device)).toMatchObject({ started: false, mcqs: [], maxScore: 2 + 3 + 4 });
+    // Nor by the result's page: it opens at the start, and shows no question while the contest runs.
+    await refused("GET", `${SITE}/proctored-contests/class-quiz-1/result`, learnerB, undefined, 403, "contest_not_started");
 
     now = START + 60_000;
+    expect(await ok("GET", `${SITE}/proctored-contests/class-quiz-1/result`, learnerB)).toMatchObject({ mcq: { questions: 3, items: [] } });
     type Sheet = { started: boolean; score: number | null; mcqs: { id: string; number: number; stem: string; options: { index: number; text: string }[]; multiple: boolean; answer: string; review: unknown }[] };
     const sheet = await ok<Sheet>("GET", "/attempts/me/contest/mcqs", asha.token, undefined, 200, asha.device);
     expect(sheet.started).toBe(true);
