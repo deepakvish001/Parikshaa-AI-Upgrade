@@ -53,17 +53,21 @@ Owner (29 Dec 2026): "jo log game join kiye unki ek alag leaderboard and aapke f
 ## Load, asli judge par (staging, 30 Dec 2026)
 2 CPU wali VM, Vercel ke raaste, hamare sahi hal (C++, Python, Java; har ek 20 se 31 tests). "Ek saath": sabne ek hi pal me Submit kiya.
 
-| Learners | Ek saath ke submit | Jawab p50 | Jawab sabse der | "Judge busy" |
-|---|---|---|---|---|
-| 4 | 4 | 13.5 s | 18.9 s | 0 |
-| 10 | 10 | 31 s | 61 s | 0 |
-| 20 | 20 | 47 s | 84 s | 4 submit, aur baad ke 20 Run me 4 |
+Pehle: har test ka apna sandbox. Baad me: ek submit ka ek hi sandbox (tracker row 203, [#250](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/250)).
 
-- **Judge hi had hai:** lagbhag 10–11 poore submit ek minute me. 45 second se zyada line me ruka program lauta diya jaata hai (`waitMs`, `judge-queue.ts`). 20 par hi lautne lage, isliye 40 nahi chalaya.
-- **Baaki sab theek:** 20 learners tak player milna p95 947 ms, battle ki polling p95 629 ms, aur us dauran lobby p95 577 ms. In me ek bhi error nahi.
+| Learners ek saath | Pehle: aam jawab / sabse der | Pehle: "judge busy" | Baad me: aam jawab / sabse der | Baad me: "judge busy" |
+|---|---|---|---|---|
+| 4 | 13.5 s / 18.9 s | 0 | 5.9 s / 7.5 s | 0 |
+| 10 | 31 s / 61 s | 0 | 8.2 s / 15.5 s | 0 |
+| 20 | 47 s / 84 s | 4 | 17 s / 36.5 s | 0 |
+| 40 | nahi chalaya | | 35 s / 58 s | 9 submit, aur baad ke 40 Run me 7 |
+
+- **Judge hi had hai, ab teen guna door:** ek saath aaye 20 poore submit 36.5 s me, yaani lagbhag 33 ek minute me (pehle 10–11). 45 second se zyada line me ruka program lauta diya jaata hai (`waitMs`, `judge-queue.ts`): 20 ek saath theek, 40 me se 9 laute.
+- Baad ke daur me 116 sahi hal bheje, saare pass hue.
+- **Baaki sab theek:** 40 learners par bhi player milna p95 1.2 s, battle ki polling p95 619 ms, lobby p95 575 ms, bina error.
 - Haarna-jeetna der se nahi badalta: submit ka waqt server tak pahunchne ka gina jaata hai, aur jo judge ne lauta diya wo koshish nahi ginta.
 - Galat jawab pehle hi galat test par rukta hai, isliye wo sasta hai; ye naap sabse mehnge (sahi) submit ka hai.
-- Aage: ek submit ke saare tests ek hi sandbox me (content import me Python ke liye aisa hai, `together` in `execute.ts`), ya zyada CPU. Uske baad phir naapna.
+- Aage, zarurat ho to: zyada CPU. Custom checker wale sawaal (267) abhi bhi har test ke alag sandbox me.
 
 ## Code me kahan
 - Niyam: `core/src/learn-battles.ts`. Tables: migration 0170 (`prep_battles`, `prep_battle_players`, `prep_battle_submissions`), `store/src/learn-battles-store.ts`.
@@ -72,4 +76,4 @@ Owner (29 Dec 2026): "jo log game join kiye unki ek alag leaderboard and aapke f
 - Dost: `core/src/learn-friends.ts`, `store/src/learn-friends-store.ts` (migration 0171), `api/src/learn-friends.ts`, `learn-friends-routes.ts`; web `battles/BattleFriends.tsx`, `Talk.tsx`, `Bell.tsx` (har page par nyota); console Moderation "Friends' messages". Baat ka alag switch: feature `battleChat`.
 - Switch: Learn settings me screen `battles`, shuru me band. Kholna: console, ya Staging admin workflow ka `battles-on` (undo `battles-off`), yaani `learn-battles-cli.ts`.
 - Tests: `learn-battles.test.ts` (core, api), `battles.test.tsx` (web), `e2e/tests/learn-battles.spec.ts` (do browser, poori battle). Dost ke: `learn-friends.test.ts` (api), `friends.test.tsx` (web), `FriendReports.test.tsx` (console), `learn-battle-friends.spec.ts` (e2e).
-- Staging ka judge ek saath 2 program chalata hai. Sabke liye kholne se pehle judge tez karna zaroori ("Load, asli judge par").
+- Staging ka judge ek saath 2 program chalata hai: ek hi pal me 20 submit tak theek ("Load, asli judge par"). Bade launch me usse zyada ki ummeed ho to zyada CPU.
