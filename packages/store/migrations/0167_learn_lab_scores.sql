@@ -1,4 +1,4 @@
--- Scores in Data Labs (docs/learn/DATA-LABS.md §4c; PREP-TRACKER 213): a learner's best score in a lab's scored activity.
+-- Scores in Data Labs (docs/learn/DATA-LABS.md §4c; PREP-TRACKER 214): a learner's best score in a lab's scored activity.
 --
 -- score_key names what it was scored on (the answers, the metric, the tables): a score on another version's is no longer
 -- compared. seen_at is when our answer was opened at all, right or not: a score after it is not kept.
