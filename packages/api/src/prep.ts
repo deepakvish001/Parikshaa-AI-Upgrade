@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { createHash, randomBytes } from "node:crypto";
-import { candidateQuestion, DEFAULT_LEARN_CONFIG, familyOf, isPlanTrack, plannerOn, scoreDeterministic, socialProof, topicToRead, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, familyOf, isPlanTrack, PLANNER_LIMITS, plannerOn, scoreDeterministic, socialProof, topicToRead, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -1323,6 +1323,7 @@ export class PrepService {
     const today = this.#today();
     const day = input.day ?? today;
     if (!DAY.test(day) || day < today) throw new PracticeError("invalid", "A task is for today or a day to come");
+    if (day > addDays(today, PLANNER_LIMITS.maxDays)) throw new PracticeError("invalid", "Choose a day within three years");
     const tasks = await this.#store.tasks(scope, plan.id);
     const sameDay = tasks.filter((t) => t.day === day);
     const sprint = sameDay[0]?.sprint ?? tasks.filter((t) => t.day <= day).at(-1)?.sprint ?? 1;

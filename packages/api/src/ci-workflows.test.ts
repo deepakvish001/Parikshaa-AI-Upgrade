@@ -134,9 +134,9 @@ describe("ci.yml: e2e in two halves", () => {
     }
   });
 
-  it("gives each of the three browsers a machine of its own, with that browser and the web judge's Chromium, and only Chromium to the rest", () => {
+  it("gives each of the three browsers three machines of its own, with that browser and the web judge's Chromium, and only Chromium to the rest", () => {
     // One browser's failure says nothing of the others: each runs to its end.
-    expect(browsers.strategy).toEqual({ "fail-fast": false, matrix: { browser: ["chromium", "firefox", "webkit"] } });
+    expect(browsers.strategy).toEqual({ "fail-fast": false, matrix: { browser: ["chromium", "firefox", "webkit"], shard: [1, 2, 3] } });
     expect(setupStep(browsers)?.with?.["browsers"]).toBe("${{ matrix.browser }} chromium-headless-shell");
     expect(browsersOf(ops)).toEqual(["chromium"]);
   });
@@ -144,7 +144,7 @@ describe("ci.yml: e2e in two halves", () => {
   it("runs Playwright in one half and visual, perf, chaos, load, the drill and the RDS import in the other", () => {
     const [judge, playwright, ...more] = browsers.steps.filter((s) => s.run !== undefined);
     expect(more).toEqual([]);
-    expect(playwright).toMatchObject({ run: 'npx playwright test --project="$BROWSER"', env: { BROWSER: "${{ matrix.browser }}" } });
+    expect(playwright).toMatchObject({ run: 'npx playwright test --project="$BROWSER" --shard="$SHARD/3"', env: { BROWSER: "${{ matrix.browser }}", SHARD: "${{ matrix.shard }}" } });
     expect(playwright?.if).toBeUndefined();
     // The web judge takes the program production has, and the run stops if it is not there.
     expect(judge?.if).toBeUndefined();
@@ -170,7 +170,7 @@ describe("ci.yml: e2e in two halves", () => {
     const uploads = [browsers, ops].map((j) => j.steps.filter((s) => s.uses === "actions/upload-artifact@v7"));
     expect(uploads.map((u) => u.length)).toEqual([1, 1]);
     const [b, o] = uploads.map((u) => u[0]);
-    expect(b?.with?.["name"]).toBe("playwright-report-${{ matrix.browser }}");
+    expect(b?.with?.["name"]).toBe("playwright-report-${{ matrix.browser }}-${{ matrix.shard }}");
     expect(o?.with?.["name"]).toBe("e2e-ops-report");
     expect([b?.if, o?.if]).toEqual(["failure() || cancelled()", "failure()"]);
     expect(String(b?.with?.["path"])).toContain("packages/e2e/playwright-report");

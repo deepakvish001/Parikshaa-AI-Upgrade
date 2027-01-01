@@ -81,7 +81,8 @@ function docxText(bytes: Uint8Array, maxChars: number): string {
     file.start();
   };
   try {
-    unzip.push(bytes, true);
+    // In small pieces, as unzip-steps.ts says why (written here again: under the tests a worker's own file is all it can load).
+    for (let at = 0; at < bytes.length && refused === null; at += 4_096) unzip.push(bytes.subarray(at, at + 4_096), at + 4_096 >= bytes.length);
   } catch {
     refused ??= new Refused("unsupported", "This is not a Word (.docx) file");
   }

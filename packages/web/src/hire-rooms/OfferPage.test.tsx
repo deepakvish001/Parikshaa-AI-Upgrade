@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomsClient } from "./client.ts";
 import OfferPage from "./OfferPage.tsx";
 import { at, axeProblems, ID, JUDGED, OFFER, offline, openRoom, refused, T0 } from "./testing.tsx";
@@ -8,6 +8,10 @@ import { at, axeProblems, ID, JUDGED, OFFER, offline, openRoom, refused, T0 } fr
 
 vi.mock("./client.ts", async (real) => (await import("./mocks.ts")).plainClient(real));
 vi.mock("../hire/queries.ts", async (real) => (await import("./mocks.ts")).plainMe(real));
+
+// The page's own clock too: a day of another year says its year.
+beforeEach(() => void vi.useFakeTimers({ now: T0, toFake: ["Date"] }));
+afterEach(() => void vi.useRealTimers());
 
 const ACCEPTED = { ...OFFER, status: "accepted" as const, respondedAt: new Date(T0).toISOString() };
 const open = (over: Partial<Record<keyof RoomsClient, unknown>> = {}, of = at("offer")) => openRoom(OfferPage, { now: vi.fn(() => T0), offer: vi.fn(async () => OFFER), stepUp: vi.fn(async () => undefined), ...over }, of);

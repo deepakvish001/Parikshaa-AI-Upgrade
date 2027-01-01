@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CONTENT_RUNNER_TIMEOUT_MS, HttpCodeRunner, withWebRunner } from "@parikshaa/runner";
-import { connect, ContentStore, LedgerStore, PracticeStore, PrepStore } from "@parikshaa/store";
+import { connect, ContentStore, LedgerStore, PracticeStore, PrepStore, seesTakenDown } from "@parikshaa/store";
 import { formatReport, type ImportArgs, IMPORT_USAGE, importCommit, importExitCode, importRunner, type ImportRunner, ImportSetupError, importSetup, importStages, parseImportArgs } from "./content-import.js";
 import { formatReproject, reprojectLive } from "./content-reproject.js";
 import { formatMove, moveInlineTests } from "./content-tests-move.js";
@@ -89,7 +89,9 @@ if (requireStorage && testBlobs === null) {
 
 /** Items looked at and published at once: a words-only one needs no runner, so it waits on the database alone. The runner still gets `inFlight` at a time. */
 const LANES = 6;
-const sql = connect(database, { max: LANES + 1 });
+// It writes content, what was taken down too (0168): that stays down.
+const db = connect(database, { max: LANES + 1 });
+const sql = seesTakenDown(db);
 try {
   const practice = new PracticeStore(sql);
   const { actor, audit } = await importSetup({ practice, ledger: new LedgerStore(sql), org: options.org, site: options.site, commit });
@@ -136,5 +138,5 @@ try {
   process.stderr.write(`${error.message}\n`);
   process.exitCode = 2;
 } finally {
-  await sql.end();
+  await db.end();
 }

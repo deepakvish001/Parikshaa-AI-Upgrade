@@ -285,7 +285,7 @@ describe("reading code", () => {
 
   it("takes a short while for the worst text there may be, and does not read a longer one", async () => {
     const full = (piece: string) => piece.repeat(Math.floor(11_900 / piece.length));
-    const worst = [full(",int "), full("for(;;){a=1;}"), full("for(;a;){"), full("{(["), full('"'), full("a < b "), full("int a,"), `int main(){int a=0;${full("int b,")};for(;;){${Array.from({ length: 40 }, (_, i) => `v${i}=1;`).join("")}}}`.slice(0, 12_000), full("/*"), full("x += 1\n").slice(0, 2_700)];
+    const worst = [full(",int "), full("for(;;){a=1;}"), full("for(;a;){"), full("{(["), full('"'), full("a < b "), full("int a,"), `int main(){int a=0;${full("int b,")};for(;;){${Array.from({ length: 40 }, (_, i) => `v${i}=1;`).join("")}}}`.slice(0, 12_000), full("/*"), `class M{static void f(){g(${"(int )i,".repeat(700)}${"i,".repeat(700)}i);${"while(i<0){i++;}".repeat(290)}`.slice(0, 11_990), full("x += 1\n").slice(0, 2_700)];
     for (const source of worst)
       for (const language of ["cpp", "java", "javascript"] as const) {
         expect(tooLong(source)).toBe(false);

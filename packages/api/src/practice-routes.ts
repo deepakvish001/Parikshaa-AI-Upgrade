@@ -384,7 +384,8 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     },
     async (request, reply) => {
       await siteOf(request);
-      const account = `practice:${request.params.site}:${request.body.email}`;
+      // As the look-up reads it (PracticeStore.learnerByEmail), so one account has one count.
+      const account = `practice:${request.params.site}:${request.body.email.trim().toLowerCase()}`;
       if (throttle.blocked(request.ip, account)) return tooMany(reply);
       const result = await practice.signIn(request.params.site, request.body.email, request.body.password, { method: "password", userAgent: request.headers["user-agent"], address: request.ip });
       if (result === null) {

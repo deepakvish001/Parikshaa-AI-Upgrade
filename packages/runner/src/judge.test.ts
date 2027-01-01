@@ -63,3 +63,19 @@ describe("the result marker", () => {
     expect(splitResult("\u001eR42\n\u001eR[1]\n", "\u001eR").result).toBe("[1]");
   });
 });
+
+describe("the time a judgement takes", () => {
+  it("is a step for each character, whatever a program prints", () => {
+    const n = 1_000_000;
+    const start = performance.now();
+    expect(accepts({ kind: "exact" }, "x", `${"\n".repeat(n)}x`)).toBe(false);
+    expect(accepts({ kind: "exact" }, "x", `x${"\n".repeat(n)}`)).toBe(true);
+    expect(accepts({ kind: "unordered" }, "x", `${" \n".repeat(n / 2)}x`)).toBe(false);
+    expect(accepts({ kind: "numbers", tolerance: 0 }, "1", `${"1".repeat(n)}x`)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(3_000);
+  });
+  it("reads the same numbers as before", () => {
+    for (const right of ["1", "1.", "1.0", ".1e1", "+1", "1e0", "10E-1"]) expect(accepts({ kind: "numbers", tolerance: 0 }, "1", right), right).toBe(true);
+    for (const wrong of [".", "1..0", "1e", "e1", "1.0.0", "--1", "0x1"]) expect(accepts({ kind: "numbers", tolerance: 0 }, "1", wrong), wrong).toBe(false);
+  });
+});

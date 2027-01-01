@@ -159,6 +159,9 @@ export class PracticeError extends Error {
       | "in_live_contest"
       /** A stage test's problem, put where learners would meet it outside the test (migration 0116): 409, staff only. */
       | "reserved"
+      /** A takedown (content-takedowns.ts) that waits for a running contest, or of what is down already: 409, staff only. */
+      | "contest_running"
+      | "taken_down"
       /** A stage test's attempt that is over takes no more runs or submissions: 409. */
       | "test_over"
       /** Another page saved it since this one read it: read it again. */

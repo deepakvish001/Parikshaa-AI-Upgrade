@@ -59,6 +59,7 @@ export * from "./review-store.js";
 export * from "./department-store.js";
 export * from "./ai-interview-store.js";
 export * from "./content-store.js";
+export * from "./content-takedown-store.js";
 export * from "./visual-store.js";
 export * from "./media-store.js";
 export * from "./contest-store.js";

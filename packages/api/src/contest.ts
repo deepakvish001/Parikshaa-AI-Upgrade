@@ -2080,6 +2080,8 @@ export class ContestService {
     const scope = staffScope(orgId);
     const registration = await this.#contests.registration(this.#learnerScope(access), contest.id, learner.id);
     if (registration === null || registration.attemptId === null) throw new ContestError(404, "not_entered", "You did not take this contest");
+    // One waiting in the lobby has an attempt already: what the contest asks opens at its start, here as everywhere (brief()).
+    if (this.#now() < clockOf(contest).revealAt) throw new ContestError(403, "contest_not_started", "The contest has not started: your result is here once you have taken it");
     const problems = await this.#contests.problems(scope, contest.id);
     const board = await this.#publicStandings(orgId, contest, registration.attemptId);
     const own = board.rows.find((s) => s.attemptId === registration.attemptId) ?? null;
@@ -2118,7 +2120,9 @@ export class ContestService {
     } catch (error) {
       if (!(error instanceof AttemptError)) throw error;
     }
-    return learnerMcqResult(exam, answers, contest.state === "published");
+    const result = learnerMcqResult(exam, answers, contest.state === "published");
+    // While it runs, how many were answered and no question: they are read in the contest alone, on its one device.
+    return result !== null && this.#now() < Date.parse(contest.endsAt) ? { ...result, items: [] } : result;
   }
 }
 

@@ -46,7 +46,7 @@ export const plain = (text: string): string =>
     .normalize("NFKC")
     .slice(0, 2_000)
     .toLowerCase()
-    .replace(/[\u0000-\u001f\u007f]+/g, " , ")
+    .replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029]+/g, " , ")
     .replace(/[’‘]/g, "'")
     .replace(/[‐-―]/g, "-")
     .replace(/ {2,}/g, " ")

@@ -88,3 +88,20 @@ describe("code similarity", () => {
     ).toEqual([]);
   });
 });
+
+describe("the tokens of any text", () => {
+  it("leave strings and comments out, each where it ends", () => {
+    expect(tokensOf('a = "x // y"; // b "c\nd = \'e\';', "java")).toEqual(["v", "=", "s", ";", "v", "=", "s", ";"]);
+    expect(tokensOf("/* it's */ a; /* open b", "cpp")).toEqual(["v", ";"]);
+    expect(tokensOf('a = """x # y\n"""\nb # c', "python")).toEqual(["v", "=", "s", "v"]);
+    expect(tokensOf("#include <vector>\n#define X 1", "cpp")).toEqual(["#", "include", "#", "define", "v", "n"]);
+    // A quote that never closes is a sign, and what follows is still read.
+    expect(tokensOf('a "b\nc', "java")).toEqual(["v", '"', "v", "v"]);
+  });
+  it("cost its length, whatever is left open in it", () => {
+    const start = performance.now();
+    for (const piece of ["/*", '\\"', "\\`", "\n", "<", "'\"", '"""\\'])
+      for (const language of ["cpp", "java", "javascript", "python"]) tokensOf(`#define ${piece.repeat(Math.floor(250_000 / piece.length))}x`, language);
+    expect(performance.now() - start).toBeLessThan(5_000);
+  });
+});

@@ -140,3 +140,11 @@ describe("a check as data", () => {
     expect(probe({ op: "page" })).toMatchObject({ kind: "error", detail: expect.stringContaining("document") as string });
   });
 });
+
+it("a project with too many files is told so at once, and none of them is read", () => {
+  const files = Object.fromEntries(Array.from({ length: 60_000 }, (_, i) => [`f${i}`, 0]));
+  const start = performance.now();
+  expect(webFilesProblems(files)).toEqual(["files: at most 12"]);
+  expect(webFilesProblems(files, "next")).toHaveLength(1);
+  expect(performance.now() - start).toBeLessThan(1_000);
+});

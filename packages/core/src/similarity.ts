@@ -61,19 +61,69 @@ const KEYWORDS: Record<string, ReadonlySet<string>> = {
 };
 
 /**
+ * `source` without its comments, each string as one control character: no name a candidate writes can be it. Read once,
+ * from the start, so its cost is its length whatever is in it: what an open quote or comment looked for and did not find
+ * is not looked for again. An open quote is a sign like any other; an open comment is dropped to the end.
+ */
+function withoutWords(source: string, python: boolean): string {
+  const out: string[] = [];
+  let from = 0;
+  let i = 0;
+  /** For each quote: up to here, one that opens finds no end. */
+  const open = new Map<string, number>();
+  const cut = (to: number, by: string) => {
+    out.push(source.slice(from, i), by);
+    i = from = to;
+  };
+  while (i < source.length) {
+    const c = source[i]!;
+    if (python ? c === "#" : c === "/" && source[i + 1] === "/") {
+      const end = source.indexOf("\n", i);
+      cut(end < 0 ? source.length : end, " ");
+    } else if (!python && c === "/" && source[i + 1] === "*") {
+      const end = source.indexOf("*/", i + 2);
+      cut(end < 0 ? source.length : end + 2, " ");
+    } else if (python && (c === '"' || c === "'") && source.startsWith(c.repeat(3), i) && (open.get(c.repeat(3)) ?? 0) <= i) {
+      const end = source.indexOf(c.repeat(3), i + 3);
+      if (end >= 0) cut(end + 3, " \u0001 ");
+      else open.set(c.repeat(3), source.length);
+    } else if ((c === '"' || c === "'" || c === "`") && (open.get(c) ?? 0) <= i) {
+      let end = i + 1;
+      while (end < source.length && source[end] !== c && (c === "`" || source[end] !== "\n")) end += source[end] === "\\" && (c === "`" || source[end + 1] !== "\n") ? 2 : 1;
+      if (source[end] === c) cut(end + 1, " \u0001 ");
+      else {
+        open.set(c, Math.min(end, source.length));
+        i++;
+      }
+    } else i++;
+  }
+  out.push(source.slice(from));
+  return out.join("");
+}
+
+/** `line` with each `<…>` as a space. */
+function withoutAngles(line: string): string {
+  let out = "";
+  let from = 0;
+  for (;;) {
+    const a = line.indexOf("<", from);
+    const b = a < 0 ? -1 : line.indexOf(">", a);
+    if (b < 0) return out + line.slice(from);
+    out += `${line.slice(from, a)} `;
+    from = b + 1;
+  }
+}
+
+/**
  * The answer as tokens that survive disguise: keywords stay as they are; names
  * become "v", numbers "n", strings "s"; comments and whitespace go.
  */
 export function tokensOf(source: string, language: string): string[] {
   const keywords = KEYWORDS[language] ?? new Set<string>();
   const hashComments = language === "python";
-  let text = source;
-  // Strings first, so a "#" or "//" inside one is not taken for a comment.
-  // A control character stands for a string: no name a candidate writes can be it.
-  text = text.replace(/"""[\s\S]*?"""|'''[\s\S]*?'''/g, hashComments ? " \u0001 " : "$&");
-  text = text.replace(/`(?:\\[\s\S]|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, " \u0001 ");
-  text = hashComments ? text.replace(/#[^\n]*/g, " ") : text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ");
-  if (!hashComments) text = text.replace(/^\s*#\s*(include|define)\b[^\n]*/gm, (line) => line.replace(/<[^>]*>|"[^"]*"/g, " "));
+  let text = withoutWords(source, hashComments);
+  // A header's name in angle brackets is no code of the candidate's.
+  if (!hashComments && text.includes("#")) text = text.split("\n").map((line) => (/^\s*#\s*(?:include|define)\b/.test(line) ? withoutAngles(line) : line)).join("\n");
 
   const tokens: string[] = [];
   for (const token of text.match(/[A-Za-z_]\w*|\d+(?:\.\d+)?|==|!=|<=|>=|&&|\|\||\+\+|--|<<|>>|->|\+=|-=|\*=|\/=|[^\s\w]/g) ?? []) {

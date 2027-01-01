@@ -32,7 +32,8 @@ const scope = (org: string, actor: string, learner = ""): TransactionSettings =>
 async function withoutIt(): Promise<string> {
   const all = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith(".sql")).sort();
   const dir = await mkdtemp(join(tmpdir(), "parikshaa-0082-"));
-  for (const f of all.filter((f) => f !== FILE)) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
+  // 0168 writes one of its functions again, so it comes after it wherever they are applied.
+  for (const f of all.filter((f) => f !== FILE && f !== "0168_content_takedowns.sql")) await copyFile(join(MIGRATIONS_DIR, f), join(dir, f));
   await migrate(sql, dir);
   return dir;
 }

@@ -297,6 +297,7 @@ describe("a learner's day", () => {
     expect(plan.today.map((t: { title: string }) => t.title)).toEqual(["What an array is"]);
     await ok("POST", asha, `${S}/lessons/what-an-array-is/done`, undefined, 200);
     await ok("POST", asha, `${S}/plan/tasks`, { title: "Mock interview", estMinutes: 30, day: "2026-10-07" });
+    for (const day of ["9999-12-31", "2029-12-31"]) expect((await call("POST", asha, `${S}/plan/tasks`, { title: "Far off", estMinutes: 30, day })).statusCode, day).toBe(422);
     clock += DAY; // Tuesday the 6th
     expect((await call("PATCH", asha, `${S}/plan`, { dailyMinutes: 5 })).statusCode).toBe(422);
     plan = (await ok("PATCH", asha, `${S}/plan`, { deadline: "2026-10-31", dailyMinutes: 150, weekendMinutes: 60 }, 200)).plan;

@@ -200,6 +200,8 @@ describe("learner accounts", () => {
     expect((await wrong()).statusCode).toBe(429);
     // The right password too, from that address, for now.
     expect((await call("POST", null, "/practice/nit-practice/signin", { email: "asha@example.com", password: LEARNER_PASSWORD })).statusCode).toBe(429);
+    // However the address is written: it is one account.
+    for (const email of [" asha@example.com", "\t ASHA@example.com ", "Asha@Example.com"]) expect((await call("POST", null, "/practice/nit-practice/signin", { email, password: LEARNER_PASSWORD })).statusCode, email).toBe(429);
 
     const codes: number[] = [];
     for (let i = 0; i < 21; i++) {

@@ -1,5 +1,5 @@
 import { orgId as toOrgId } from "@parikshaa/core";
-import { connect, ContentStore, IdentityStore, PracticeStore } from "@parikshaa/store";
+import { connect, ContentStore, IdentityStore, PracticeStore, seesTakenDown } from "@parikshaa/store";
 import { formatMove, moveInlineTests } from "./content-tests-move.js";
 import { testsStorageFromEnv } from "./storage.js";
 import { TestSets } from "./test-sets.js";
@@ -40,7 +40,9 @@ if (url === undefined || url === "" || unknown.length > 0 || (at >= 0 && (args[a
 const move = args.includes("--move");
 const only = at >= 0 ? args[at + 1]! : null;
 
-const sql = connect(url, { max: 2 });
+// It writes content, what was taken down too (0168): that stays down.
+const db = connect(url, { max: 2 });
+const sql = seesTakenDown(db);
 try {
   const blobs = move ? testsStorageFromEnv(process.env) : null;
   if (move && blobs === null) throw new Error("Set SUPABASE_URL and SUPABASE_SECRET_KEY: there is nowhere to move the tests to");
@@ -62,5 +64,5 @@ try {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 } finally {
-  await sql.end();
+  await db.end();
 }

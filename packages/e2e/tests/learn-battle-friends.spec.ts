@@ -16,8 +16,9 @@ test.setTimeout(120_000);
 // The production build's service worker would answer some reads itself.
 test.use({ serviceWorkers: "block" });
 
-test.beforeAll(async ({ request, browserName }, info) => {
-  SITE = `e2e-friends-${browserName}-${info.workerIndex}`;
+// A site for each test: its leaderboard has the two who played, whichever test ran before on this worker.
+test.beforeEach(async ({ request, browserName }, info) => {
+  SITE = `e2e-friends-${browserName}-${info.testId.replace(/[^a-z0-9]/g, "").slice(-10)}`;
   await seedBattles(request, SITE);
 });
 

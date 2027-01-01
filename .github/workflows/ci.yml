@@ -228,6 +228,12 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
+      # Four images and every lab are made here, more than the disk of a private repository's runner holds (1 Jan 2027:
+      # 71 MB left at the third image). What the runner comes with for other languages is not used.
+      - name: Room on the disk
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
       - uses: docker/build-push-action@v7
@@ -386,8 +392,11 @@ jobs:
     strategy:
       # One browser's failure says nothing of the others: let each finish.
       fail-fast: false
+      # Each browser's tests on three machines: a private repository's has two processors, where a public one's has four,
+      # and the 273 tests did not end in 45 minutes on one (1 Jan 2027).
       matrix:
         browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgres:16
@@ -413,15 +422,16 @@ jobs:
           test -x "$shell"
           echo "CHROMIUM_PATH=$shell" >>"$GITHUB_ENV"
 
-      - run: npx playwright test --project="$BROWSER"
+      - run: npx playwright test --project="$BROWSER" --shard="$SHARD/3"
         working-directory: packages/e2e
         env:
           BROWSER: ${{ matrix.browser }}
+          SHARD: ${{ matrix.shard }}
 
       - uses: actions/upload-artifact@v7
         if: failure() || cancelled()
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}
           path: |
             packages/e2e/playwright-report
             packages/e2e/test-results
