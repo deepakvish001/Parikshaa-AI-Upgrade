@@ -830,6 +830,29 @@ describe("the validator's flags, as the nightly reads them", () => {
   });
 });
 
+describe("restore-drill.yml: staging's database comes back from a dump", () => {
+  const drill = workflow("restore-drill.yml");
+  const { environment, steps } = job(drill, "drill");
+  const runs = steps.map((s) => s.run ?? "");
+
+  it("is run by hand, on staging alone, never beside a deploy, and may change nothing in the repository", () => {
+    expect(drill.on).toEqual({ workflow_dispatch: null });
+    expect(environment).toBe("staging");
+    expect(drill.permissions).toEqual({ contents: "read" });
+    expect(drill.concurrency).toEqual({ group: "deploy-api-staging", "cancel-in-progress": false });
+  });
+
+  it("gives the source's address to the drill alone, restores on its own server, and keeps no copy", () => {
+    const withSource = steps.filter((s) => JSON.stringify(s).includes("MIGRATE_DATABASE_URL"));
+    expect(withSource.map((s) => s.name)).toEqual(["Dump, restore, compare"]);
+    expect(JSON.stringify(drill.jobs["drill"])).toContain('"ADMIN_URL":"postgres://postgres@localhost:5432/postgres"');
+    expect(steps.some((s) => (s.uses ?? "").includes("upload-artifact") || (s.uses ?? "").includes("cache@"))).toBe(false);
+    for (const run of runs) expect(run).not.toContain("${{");
+    // A failure before `tee` is the step's own.
+    for (const run of runs.filter((r) => r.includes("| tee"))) expect(run).toContain("set -euo pipefail");
+  });
+});
+
 describe("staging-admin.yml: Learn's commands", () => {
   const admin = workflow("staging-admin.yml");
   const run = job(admin, "run").steps.find((s) => s.name === "Run on the machine");

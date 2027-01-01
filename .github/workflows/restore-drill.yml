@@ -1,0 +1,85 @@
+name: Restore drill (staging)
+
+# Proves that staging's database comes back from a dump, and says how long it takes (docs/OPERATIONS.md, "The restore
+# drill"; docs/learn/launch/PLAN.md R4): a dump of staging's own schema, restored into an empty Postgres of this job's
+# own, every table's rows counted against the source as it stood when the dump was taken, every ledger chain verified,
+# the migrations run over it, and the audit log's big index built again and timed. Staging is only read. The copy lives
+# on this job's machine alone and goes with it: nothing is uploaded.
+#
+# Actions → Restore drill (staging) → Run workflow (from main), monthly and before a launch. Staging only, on purpose:
+# production's data is real people's, and its drill is the provider's restore into a project of its own (OPERATIONS.md).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Not while a deploy changes the schema.
+concurrency:
+  group: deploy-api-staging
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: staging
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ADMIN_URL: postgres://postgres@localhost:5432/postgres
+    steps:
+      - name: From main only
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this from main."
+          exit 1
+
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build
+        run: |
+          npm ci
+          npm run build
+
+      # The server's own version, as Supabase runs it: an older pg_dump refuses a newer server.
+      - name: PostgreSQL 17 client
+        run: |
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >>"$GITHUB_PATH"
+
+      - name: Dump, restore, compare
+        env:
+          SOURCE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+          SCHEMA: public
+          KEEP: "1"
+        run: |
+          set -euo pipefail
+          [ -n "$SOURCE_URL" ] || { echo "::error::Set MIGRATE_DATABASE_URL in the staging environment."; exit 1; }
+          ./scripts/restore-drill.sh | tee drill.log
+
+      - name: The copy works as a database of ours
+        run: |
+          set -euo pipefail
+          scratch="$(psql -qAt "$ADMIN_URL" -c "SELECT datname FROM pg_database WHERE datname LIKE 'parikshaa_restore_drill_%'")"
+          copy="postgres://postgres@localhost:5432/$scratch"
+          DATABASE_URL="$copy" PARIKSHAA_APP_PASSWORD="$(openssl rand -hex 16)" node packages/store/dist/migrate-cli.js | tee migrate.log
+          grep -q "^0 migration(s) applied" migrate.log
+          psql "$copy" -v ON_ERROR_STOP=1 -c '\timing on' -c "REINDEX INDEX audit_log_target_idx" | tee index.log
+          {
+            echo "### Restore drill of staging"
+            grep -E "dumped in|dump is|restored in|verified in|drill passed" drill.log | sed 's/^/- /'
+            echo "- audit_log_target_idx built again: $(grep -o 'Time: .*' index.log)"
+          } >>"$GITHUB_STEP_SUMMARY"
