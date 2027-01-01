@@ -423,6 +423,8 @@ describe("the call, their code and recordings", () => {
   });
 
   it("plays a recording by the address the server gives, and deletes one only after a question", async () => {
+    // A day of another year says its year.
+    clock();
     const recording = { id: "rec1", interviewId: "i1", status: "ready", startedAt: "2026-12-28T05:30:00.000Z", keptUntil: "2027-01-27T05:30:00.000Z", bytes: 52_428_800 };
     let all: unknown[] = [recording, { ...recording, id: "rec2", status: "saving", bytes: 0 }];
     const { user, sent, container } = open("interviews", [standing("r4", "done")], at("r4", { status: "done" }), {

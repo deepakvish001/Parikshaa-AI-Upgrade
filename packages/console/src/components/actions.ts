@@ -283,6 +283,8 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   // ---- end L4a ----
   // ---- TP1 L6 ----
   "content.item_viewed": "opened a content item's page (one read in 20 is logged)",
+  "content.taken_down": "took content down from Learn",
+  "content.put_back": "put back content that was taken down from Learn",
   // ---- end L6 ----
   // ---- TP1 L7 ----
   // ---- end L7 ----
