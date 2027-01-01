@@ -846,7 +846,8 @@ describe("hostile code", () => {
     const { spawnSync } = await import("node:child_process");
     const left = spawnSync("pgrep", ["-u", "61001"]).stdout.toString().trim();
     expect(left).toBe("");
-  }, 20_000);
+    // 8 s under gVisor on four processors, 15 and more on two; a test cut off here leaves its bomb to the next one.
+  }, 60_000);
 
   it.skipIf(!isRoot)("cannot make namespaces or mounts, though threads and child processes still work", async () => {
     const result = await run("c", NAMESPACE_PROBE, one);
