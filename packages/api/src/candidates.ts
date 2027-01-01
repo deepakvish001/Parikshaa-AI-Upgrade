@@ -165,7 +165,9 @@ export class Candidates {
     const now = this.#now();
     const emailHash = this.#emailHash(email);
     const ipHash = this.#ips.of("", ip);
-    const counts = await this.#store.codeCounts(emailHash, ipHash, now);
+    // Each purpose on its own count: anyone can use up an address's sign-in codes without being it, and that must not keep
+    // someone signed in from answering an offer, whose code needs their session.
+    const counts = await this.#store.codeCounts(emailHash, ipHash, now, purpose);
     const l = this.#limits;
     if (counts.allHour >= l.allPerHour || counts.ipHour >= l.perIpHour) {
       throw new CandidateRefused("too_many", "Too many codes have been asked for. Try again in an hour");

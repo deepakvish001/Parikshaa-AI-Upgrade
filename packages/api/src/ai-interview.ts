@@ -8,7 +8,7 @@ import type { Mailer } from "./delivery.js";
 import { roleById } from "./roles.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { managesNone, reached, type Managed } from "./interview-reach.js";
-import { can, type Actor } from "./staff-auth.js";
+import { can, refuseUnconfirmed, type Actor } from "./staff-auth.js";
 
 /**
  * The AI interviewer (docs/PREP-TRACKER.md plan row 86): a first-round
@@ -227,6 +227,7 @@ export class AiInterviewService {
     },
   ): Promise<StaffView> {
     if (!can(actor, "exam:write")) throw new Forbidden("exam:write");
+    refuseUnconfirmed(actor);
     const roleId = request.roleId ?? null;
     const job = request.job?.trim() ?? "";
     if (roleId === null && job === "") throw new AttemptError("invalid_state", "Choose a role, or paste the job description");
@@ -383,7 +384,7 @@ export class AiInterviewService {
     const turns = await this.#store.turns(orgId, current.id);
     const late = await this.#closeIfLate(orgId, current, turns);
     if (late.interview.status !== "in_progress" || turns.at(-1)?.speaker === "interviewer") return this.#roomView(late.interview, late.turns);
-    return this.#next(orgId, current, turns);
+    return this.#next(orgId, current);
   }
 
   /** The candidate's answer: written down, then the next thing the interviewer says. */
@@ -423,7 +424,7 @@ export class AiInterviewService {
         tookMs: Math.max(0, Date.parse(answer.at) - Date.parse(last.at)),
       });
     }
-    return this.#next(orgId, interview, turns);
+    return this.#next(orgId, interview);
   }
 
   /** The candidate ends it before its questions or its time do. Nothing more is asked; what was answered is read as ever. */
@@ -443,8 +444,32 @@ export class AiInterviewService {
     }
   }
 
-  /** What the interviewer says next: the first question, a follow-up on a question's answer, the next question, or the end. */
-  async #next(orgId: OrgId, interview: AiInterview, turns: readonly AiTurn[]): Promise<RoomView> {
+  /** The interviews whose interviewer is being asked for the next turn now. */
+  readonly #asking = new Map<string, Promise<RoomView>>();
+
+  /**
+   * What the interviewer says next, asked of the model once however many requests want it: each ask is paid for, and
+   * only one can be the next turn. Those that come meanwhile get the same answer. (Within one API process.)
+   */
+  async #next(orgId: OrgId, interview: AiInterview): Promise<RoomView> {
+    const key = `${orgId}/${interview.id}`;
+    const asking = this.#asking.get(key);
+    if (asking !== undefined) return asking;
+    const asked = (async () => {
+      // Read again: a request that began before the last ask ended holds an older transcript.
+      const turns = await this.#store.turns(orgId, interview.id);
+      return turns.at(-1)?.speaker === "interviewer" ? this.#roomView(interview, turns) : this.#say(orgId, interview, turns);
+    })();
+    this.#asking.set(key, asked);
+    try {
+      return await asked;
+    } finally {
+      this.#asking.delete(key);
+    }
+  }
+
+  /** The first question, a follow-up on a question's answer, the next question, or the end. */
+  async #say(orgId: OrgId, interview: AiInterview, turns: readonly AiTurn[]): Promise<RoomView> {
     const said = [...turns].reverse().find((t) => t.speaker === "interviewer");
     if (said?.kind === "follow_up" && asked(turns) >= interview.questions) return this.#finish(orgId, interview, turns, "questions");
     const next = await this.#ask(orgId, interview, turns, said?.kind === "question" ? "follow_up" : "question");

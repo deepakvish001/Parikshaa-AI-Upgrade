@@ -7,7 +7,7 @@ import type { InvitationService } from "./invitation-service.js";
 import { istStamp } from "./results.js";
 import { safeRequest, UnsafeUrl, type SafeHttpOptions } from "./safe-http.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
-import { can, type Actor } from "./staff-auth.js";
+import { can, refuseUnconfirmed, type Actor } from "./staff-auth.js";
 import { reportUrl, type EventListener } from "./webhooks.js";
 
 /**
@@ -87,6 +87,7 @@ export class GreenhouseService {
 
   /** Turn the connector on, or replace its key. The key is shown now; the previous one stops working. */
   async issueKey(actor: Actor): Promise<{ key: string; endpoints: Record<string, string> }> {
+    refuseUnconfirmed(actor);
     const settings = await this.#o.integrations.issueGreenhouseKey(this.#require(actor));
     await this.#o.exams.recordAudit(actor, "greenhouse.key_issued", actor.orgId, { version: settings.keyVersion });
     return { key: this.#o.secrets.greenhouseKey(actor.orgId, settings.keyVersion), endpoints: this.endpoints() };

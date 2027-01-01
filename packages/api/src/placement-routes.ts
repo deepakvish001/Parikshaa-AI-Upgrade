@@ -11,6 +11,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { STAGES } from "@parikshaa/store";
 import { ImportRejected, type PlacementService } from "./placement.js";
+import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import type { Actor, LoginThrottle, Permission } from "./staff-auth.js";
 
@@ -90,6 +91,7 @@ const refs = z.array(z.string().min(1).max(100)).min(1).max(20_000);
 
 export function registerPlacementRoutes(routes: Routes, deps: PlacementRouteDeps): void {
   const { placement, staff, throttle } = deps;
+  const applying = new RateLimiter({ perSecond: 1, burst: 120 });
 
   routes.get(
     "/students",
@@ -647,11 +649,12 @@ export function registerPlacementRoutes(routes: Routes, deps: PlacementRouteDeps
           cgpa: z.number().min(0).max(10).nullable().default(null),
           backlogs: z.number().int().min(0).max(100).default(0),
         }),
-        response: { 200: z.object({ status: z.enum(["applied", "already"]), statusLink: z.string().describe("The student's own page to follow the application.") }), ...refusals },
+        response: { 200: z.object({ status: z.enum(["applied", "already"]), statusLink: z.string().optional().describe("The student's own page to follow the application: with the first application only, not when they had applied already.") }), ...refusals },
       },
     },
     async (request, reply) => {
-      if (throttle.blocked(request.ip, "apply")) return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
+      // A college's students share an address, so the rate is a hall's: enough for everyone in it, and an end for a loop.
+      if (throttle.blocked(request.ip, "apply") || !applying.take(`${request.ip}|${request.params.code}`).ok) return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
       try {
         return reply.send(await placement.apply(request.params.code, request.body));
       } catch (error) {

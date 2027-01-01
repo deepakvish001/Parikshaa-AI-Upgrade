@@ -52,9 +52,16 @@ export class DepartmentService {
     };
   }
 
+  /** Throws not_found for an exam of another department than this member's own: the one rule for every route that names an exam or an attempt. */
+  async mayOpen(actor: Actor, examId: string): Promise<void> {
+    if (actor.kind !== "user" || actor.role === "owner") return;
+    if (!(await this.scope(actor)).visible(examId)) throw new AttemptError("not_found", "No such exam");
+  }
+
   async list(actor: Actor) {
     if (!can(actor, "exam:read")) throw new Forbidden("exam:read");
-    const [staff, exams] = await Promise.all([this.#departments.staff(actor.orgId), this.#departments.exams(actor.orgId)]);
+    const [staff, every, { visible }] = await Promise.all([this.#departments.staff(actor.orgId), this.#departments.exams(actor.orgId), this.scope(actor)]);
+    const exams = new Map([...every].filter(([id]) => visible(id)));
     return {
       departments: [...new Set([...staff.values(), ...exams.values()])].sort((a, b) => a.localeCompare(b)),
       staff: [...staff].map(([userId, department]) => ({ userId, department })),
@@ -113,10 +120,20 @@ export class DepartmentService {
       seen.add(email);
       drafts.push({ row, email, name, role: roleText as StaffRole, department });
     });
+    // A check says only what the caller's own staff list does: that an address is someone's elsewhere is not theirs to know.
+    // Saving leaves those out too, and is written in the audit log.
+    const ours = new Set<string>();
     const existing = new Set<string>();
-    for (const d of drafts) if (this.#reserved(d.email) || (await this.#identity.findUserByEmail(d.email)) !== null) existing.add(d.email);
+    for (const d of drafts) {
+      const user = await this.#identity.findUserByEmail(d.email);
+      if (user?.orgId === actor.orgId) ours.add(d.email);
+      if (user !== null || this.#reserved(d.email)) existing.add(d.email);
+    }
+    if (dryRun || problems.length > 0) {
+      const shown = drafts.filter((d) => !ours.has(d.email));
+      return { dryRun: true as const, added: shown.length, skipped: ours.size, problems, preview: shown.slice(0, 20) };
+    }
     const fresh = drafts.filter((d) => !existing.has(d.email));
-    if (dryRun || problems.length > 0) return { dryRun: true as const, added: fresh.length, skipped: existing.size, problems, preview: fresh.slice(0, 20) };
     for (const d of fresh) {
       // A password nobody knows: the member sets their own from the link sent to them.
       const user = await this.#identity.createUser({ orgId: actor.orgId, email: d.email, name: d.name, role: d.role, passwordHash: await hashPassword(randomBytes(24).toString("base64url")), createdById: actor.kind === "user" ? actor.id : null });

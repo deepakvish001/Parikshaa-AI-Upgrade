@@ -124,8 +124,20 @@ async function oneMonth(page: Page) {
   });
 }
 
+/**
+ * Recent activity is listed by day, India's: at midnight there (18:30 UTC) what the run itself did is today's and
+ * yesterday's, and the second day's heading made the card, masked as it is, a line taller (1 January 2027). One day here.
+ */
+const ONE_DAY = ".activity-day + .activity-day { margin-top: var(--space-3) } .activity-day + .activity-day .agenda-date { display: none }";
+
 const PAGES: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
-  ["home", async (page) => oneMonth(page)],
+  [
+    "home",
+    async (page) => {
+      await oneMonth(page);
+      await page.addStyleTag({ content: ONE_DAY });
+    },
+  ],
   [
     "exams",
     async (page) => {

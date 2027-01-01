@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { OrgId } from "@parikshaa/core";
 import type { Learner, OutboxItem, PracticeSite, PracticeStore } from "@parikshaa/store";
 import type { ItemHandler, Mailer } from "./delivery.js";
@@ -178,14 +178,21 @@ export class PracticeIdentity {
 
   // --- signing in with Google ----------------------------------------------------------------
 
-  async googleStart(site: PracticeSite): Promise<string> {
+  /** Whether the site is on https, and its cookies kept to it. */
+  get secure(): boolean {
+    return this.#publicUrl.startsWith("https:");
+  }
+
+  /** Where to send the browser, and a value for it to keep: the way back is taken only from the browser that set out, or a link could sign someone in to another person's account. */
+  async googleStart(site: PracticeSite): Promise<{ readonly url: string; readonly browser: string }> {
     const s = await this.#store.signInSettings(site.orgId);
     if (!s.googleEnabled || s.googleClientId === null) throw new PracticeError("not_found", "This site does not offer Google sign-in");
     const discovery = await this.#discover();
     const nonce = randomToken();
     const verifier = randomToken();
-    const state = this.#secrets.seal("practice-state", "state", JSON.stringify({ s: site.slug, n: nonce, v: verifier, e: this.#now() + STATE_TTL_MS }));
-    return this.#oidc.authorizationUrl(discovery, { clientId: s.googleClientId, redirectUri: this.redirectUri(site.slug), state, nonce, verifier });
+    const browser = randomToken();
+    const state = this.#secrets.seal("practice-state", "state", JSON.stringify({ s: site.slug, n: nonce, v: verifier, b: digest(browser), e: this.#now() + STATE_TTL_MS }));
+    return { url: this.#oidc.authorizationUrl(discovery, { clientId: s.googleClientId, redirectUri: this.redirectUri(site.slug), state, nonce, verifier }), browser };
   }
 
   async #discover() {
@@ -198,13 +205,14 @@ export class PracticeIdentity {
   }
 
   /** Google sent the browser back: sign the learner in, making their account the first time. */
-  async googleCallback(site: PracticeSite, code: string, stateParam: string, from?: Omit<SignInFrom, "method">): Promise<LearnerSession> {
+  async googleCallback(site: PracticeSite, code: string, stateParam: string, browser: string | null, from?: Omit<SignInFrom, "method">): Promise<LearnerSession> {
     const opened = this.#secrets.open("practice-state", "state", stateParam);
     if (opened === null) throw new PracticeError("sign_in_failed", "This sign-in did not start here");
-    const state = JSON.parse(opened) as { s: string; n: string; v: string; e: number };
+    const state = JSON.parse(opened) as { s: string; n: string; v: string; b: string; e: number };
     const fail = (message: string) => new PracticeError("sign_in_failed", message);
     if (state.s !== site.slug) throw fail("This sign-in started on another site");
     if (state.e <= this.#now()) throw fail("The sign-in took too long; try again");
+    if (browser === null || digest(browser) !== state.b) throw fail("This sign-in started in another browser");
 
     const s = await this.#store.signInSettings(site.orgId);
     const secret = s.googleClientSecret === null ? null : this.#secrets.open("practice-google", site.orgId, s.googleClientSecret);
@@ -256,6 +264,8 @@ export class PracticeIdentity {
     return { ...(await this.#practice.sessionFor(learner, from, { proved: true, ...how })), created: existing === null };
   }
 }
+
+const digest = (value: string): string => createHash("sha256").update(value).digest("base64url");
 
 const escape = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

@@ -268,7 +268,7 @@ run "api_settings" {
     error_message = "The stack's own settings win over var.settings."
   }
   assert {
-    condition     = local.api_settings["RUNNER_URL"] == "http://parikshaa-0123456789.ap-south-1.elb.amazonaws.com:4000" && local.api_settings["TRUST_PROXY"] == "true"
+    condition     = local.api_settings["RUNNER_URL"] == "http://parikshaa-0123456789.ap-south-1.elb.amazonaws.com:4000" && local.api_settings["TRUST_PROXY"] == "true" && local.api_settings["TRUST_PROXY_HOPS"] == "1"
     error_message = "The API reaches the runners through their load balancer, and trusts the ALB's forwarded address."
   }
   assert {

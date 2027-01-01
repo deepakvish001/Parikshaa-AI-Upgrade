@@ -141,6 +141,27 @@ export interface Database extends SqlExecutor {
   end(): Promise<void>;
 }
 
+/** A database on this machine or the network it is on: a container's name, or a private address. */
+const near = (host: string): boolean =>
+  (!host.includes(".") && !host.includes(":")) || /^(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|\[?::1\]?$|\[?f[cd])/i.test(host) || /\.(?:internal|local)$/i.test(host);
+
+/**
+ * How to reach a database: over TLS when it is across the internet and its address does not say otherwise. The driver
+ * asks for none by itself, and a hosted database takes either. The certificate is not checked, as a host's own authority
+ * (Supabase's) is not one Node knows: `?sslmode=verify-full&sslrootcert=<file>` in the address checks it. Undefined: as
+ * the address says.
+ */
+export function tlsFor(url: string): { readonly rejectUnauthorized: false } | undefined {
+  let at: URL;
+  try {
+    at = new URL(url);
+  } catch {
+    return undefined;
+  }
+  const said = ["sslmode", "ssl", "host"].some((k) => at.searchParams.has(k));
+  return said || at.hostname === "" || near(at.hostname) ? undefined : { rejectUnauthorized: false };
+}
+
 /**
  * Open a pool with node-postgres.
  *
@@ -168,8 +189,10 @@ export function connect(
     readonly onError?: (error: Error) => void;
   } = {},
 ): Database {
+  const ssl = tlsFor(url);
   const pool = new pg.Pool({
     connectionString: url,
+    ...(ssl === undefined ? {} : { ssl }),
     max: options.max ?? 10,
     idleTimeoutMillis: options.idleTimeoutMs ?? 30_000,
     connectionTimeoutMillis: options.connectTimeoutMs ?? 10_000,

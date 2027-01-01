@@ -484,6 +484,7 @@ export function assemble(o: AssembleOptions): {
   // The author's hint on a problem's page obeys the tutor switch, as tutor/hint does.
   practice.useHintsOn(async (site) => (await prepPlus.settings(site.orgId)).tutorEnabled);
   const prepService: PrepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, settings: (orgId) => learnSettings.config(orgId), companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line), media: learnPictures });
+  prepService.lockedProblems = (orgId) => practice.lockedProblems(orgId);
   prepService.usePeople(people);
   practice.usePotd((site) => prepService.potdToday(site));
   const prepEngage: PrepEngage = new PrepEngage({
@@ -788,7 +789,7 @@ export function assemble(o: AssembleOptions): {
     // ---- TP1 L7 ----
     // ---- end L7 ----
     prepCampus,
-    prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked, runningPaper: (site, learner) => learnLanes.runningPaper(site, learner) }) },
+    prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked, runningPaper: (site, learner) => learnLanes.runningPaper(site, learner), contestLocked: (org, problem) => practice.contestLocked(org, problem) }) },
     contests,
     ...o.server,
   });

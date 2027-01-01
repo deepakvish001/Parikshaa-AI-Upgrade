@@ -73,6 +73,9 @@ const toWebhook = (r: WebhookRow): Webhook => ({
 
 const WEBHOOK_COLUMNS = "id, url, events, version, description, created_at, disabled_at";
 
+/** An organisation an operator suspended has no connectors: its keys stop with its sign-ins. */
+const NOT_SUSPENDED = "NOT EXISTS (SELECT 1 FROM organisations o WHERE o.id = $1 AND o.suspended_at IS NOT NULL)";
+
 export class IntegrationStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -151,7 +154,7 @@ export class IntegrationStore {
   async greenhouse(scope: Scope): Promise<GreenhouseSettings | null> {
     return withScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<{ key_version: number; enabled: boolean }>(
-        `SELECT key_version, enabled FROM greenhouse_settings WHERE org_id = $1`,
+        `SELECT key_version, enabled FROM greenhouse_settings WHERE org_id = $1 AND ${NOT_SUSPENDED}`,
         [scope.orgId],
       );
       return rows[0] === undefined ? null : { keyVersion: Number(rows[0].key_version), enabled: rows[0].enabled };
@@ -211,7 +214,7 @@ export class IntegrationStore {
     return withScope(this.#sql, scope, async (tx) =>
       (
         await tx.query<{ provider: AtsProvider; enabled: boolean; key_version: number; settings: Record<string, unknown>; credentials: string | null }>(
-          `SELECT provider, enabled, key_version, settings, credentials FROM ats_connectors WHERE org_id = $1 ORDER BY provider`,
+          `SELECT provider, enabled, key_version, settings, credentials FROM ats_connectors WHERE org_id = $1 AND ${NOT_SUSPENDED} ORDER BY provider`,
           [scope.orgId],
         )
       ).map((r) => ({ provider: r.provider, enabled: r.enabled, keyVersion: Number(r.key_version), settings: r.settings ?? {}, credentials: r.credentials })),

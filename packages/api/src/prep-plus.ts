@@ -1,5 +1,6 @@
 import type { OrgId } from "@parikshaa/core";
 import {
+  CouponHeld,
   CouponTaken,
   DEFAULT_PREP_SETTINGS,
   practiceLearner,
@@ -20,6 +21,7 @@ import { STATES, creditNote, inclusiveInvoice, validGstin, type Supplier } from 
 import { PracticeError, istDay } from "./practice.js";
 import { GatewayUnavailable, type PaymentGateway } from "./razorpay.js";
 import { COMING_SOON_MESSAGE, TUTOR_COMING_SOON } from "./sahayak.js";
+import { RateLimiter } from "./rate-limit.js";
 
 /**
  * Plus (ROADMAP §16): what a practice site sells its learners, and the credits
@@ -52,6 +54,8 @@ export const taxIn = (pricePaise: number): number => Math.round(pricePaise - pri
 
 /** No coupon takes a price below a rupee: Razorpay takes nothing smaller. */
 export const MIN_PRICE_PAISE = 100;
+/** How long an order not paid yet keeps its coupon, in minutes: a place in a limited one, and the learner's own single use. */
+const COUPON_HELD_MIN = { others: 30, mine: 60 } as const;
 const COUPON = /^[A-Z0-9][A-Z0-9-]{2,29}$/;
 export const normaliseCode = (code: string) => code.trim().toUpperCase();
 
@@ -297,6 +301,9 @@ export class PrepPlus {
     return this.#gateway;
   }
 
+  /** Each checkout is an order at the gateway and a row in the staff's list. */
+  readonly #checkouts = new RateLimiter({ perSecond: 1 / 20, burst: 15 });
+
   async checkout(
     site: PracticeSite,
     learner: Learner,
@@ -304,9 +311,21 @@ export class PrepPlus {
     extra: { coupon?: string | undefined; name?: string | undefined; stateCode?: string | undefined; gstin?: string | undefined } = {},
   ) {
     const gateway = this.#gatewayOrRefuse();
+    if (!this.#checkouts.take(learner.id).ok) throw new PracticeError("too_many_runs", "That is a lot of checkouts: wait a minute, then try again");
     const quote = await this.quote(site, learner, productId, extra.coupon);
     const product = (await this.#store.products(practiceLearner(site.orgId, null))).find((p) => p.id === productId)!;
     const buyer = this.#buyer(learner, extra);
+    const coupon = quote.coupon === null ? null : await this.#store.coupon(site.orgId, quote.coupon);
+    if (coupon !== null) {
+      // The same plan with the same coupon again is the same order, however often checkout is opened.
+      const open = (await this.#store.orders(practiceLearner(site.orgId, learner.id))).find(
+        (o) => o.status === "created" && o.couponCode === coupon.code && o.productId === product.id && o.amountPaise === quote.pricePaise,
+      );
+      if (open !== undefined) {
+        await this.#store.rename(site.orgId, open.id, buyer);
+        return { keyId: gateway.keyId, orderId: open.gatewayOrderId, amountPaise: open.amountPaise, title: product.title, learner: { name: learner.name, email: learner.email } };
+      }
+    }
     let order: { id: string };
     try {
       order = await gateway.createOrder({
@@ -318,7 +337,7 @@ export class PrepPlus {
       if (error instanceof GatewayUnavailable) throw new PracticeError("unavailable", "Payments are not reachable just now. Try again in a minute.");
       throw error;
     }
-    await this.#store.createOrder(site.orgId, {
+    const details = {
       learnerId: learner.id,
       productId: product.id,
       title: product.title,
@@ -332,7 +351,14 @@ export class PrepPlus {
       ...buyer,
       pass: product.kind === "company" || product.kind === "dsa" ? product.kind : "plus",
       gatewayOrderId: order.id,
-    });
+    } as const;
+    const ago = (minutes: number) => new Date(this.#now() - minutes * 60_000);
+    try {
+      await this.#store.createOrder(site.orgId, details, coupon === null ? undefined : { maxUses: coupon.maxUses, othersSince: ago(COUPON_HELD_MIN.others), mineSince: ago(COUPON_HELD_MIN.mine) });
+    } catch (error) {
+      if (error instanceof CouponHeld) throw new PracticeError("coupon_invalid", "That coupon is on another order that is still open. Pay that one, or try again in an hour");
+      throw error;
+    }
     return { keyId: gateway.keyId, orderId: order.id, amountPaise: quote.pricePaise, title: product.title, learner: { name: learner.name, email: learner.email } };
   }
 

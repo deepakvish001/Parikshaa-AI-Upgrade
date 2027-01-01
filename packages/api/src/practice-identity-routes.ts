@@ -65,6 +65,10 @@ const VERIFIES = { perSecond: 1 / 5, burst: 60 };
  * signing in with Google, and — for staff — how learners sign in, and whose
  * code looks alike.
  */
+/** Kept by the browser while it is at Google: what the way back is taken by (PracticeIdentity.googleStart). */
+const BROWSER = "pk_google";
+const browserOf = (cookies: string | undefined): string | null => /(?:^|;\s*)pk_google=([\w-]{20,200})/.exec(cookies ?? "")?.[1] ?? null;
+
 export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIdentityRouteDeps): void {
   const { practice, identity, service, bearer, staff } = deps;
   const verifies = new RateLimiter(VERIFIES);
@@ -157,7 +161,8 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
     async (request, reply) => {
       const site = await siteOf(request);
       try {
-        return reply.redirect(await identity.googleStart(site), 302);
+        const { url, browser } = await identity.googleStart(site);
+        return reply.header("set-cookie", `${BROWSER}=${browser}; Path=/; Max-Age=600; HttpOnly; SameSite=Lax${identity.secure ? "; Secure" : ""}`).redirect(url, 302);
       } catch (error) {
         if (error instanceof PracticeError) return reply.redirect(`/practice/${site.slug}?signin_error=${error.code}`, 302);
         throw error;
@@ -182,7 +187,8 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
       const { code, state } = request.query;
       if (code === undefined || state === undefined) return reply.redirect(`/practice/${site.slug}?signin_error=sign_in_failed`, 302);
       try {
-        const session = await identity.googleCallback(site, code, state, { userAgent: request.headers["user-agent"], address: request.ip });
+        const session = await identity.googleCallback(site, code, state, browserOf(request.headers.cookie), { userAgent: request.headers["user-agent"], address: request.ip });
+        void reply.header("set-cookie", `${BROWSER}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax`);
         return reply.redirect(`/practice/${site.slug}#session=${encodeURIComponent(session.token)}`, 302);
       } catch (error) {
         if (error instanceof PracticeError) return reply.redirect(`/practice/${site.slug}?signin_error=sign_in_failed`, 302);

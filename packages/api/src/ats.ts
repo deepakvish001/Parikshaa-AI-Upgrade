@@ -9,7 +9,7 @@ import type { InvitationService } from "./invitation-service.js";
 import { istStamp } from "./results.js";
 import { checkUrl, safeRequest, UnsafeUrl, type SafeHttpOptions, type SafeResponse } from "./safe-http.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
-import { can, type Actor } from "./staff-auth.js";
+import { can, refuseUnconfirmed, type Actor } from "./staff-auth.js";
 import type { StaffSecrets } from "./staff-secrets.js";
 import { reportUrl, type EventListener } from "./webhooks.js";
 
@@ -456,6 +456,7 @@ export class AtsService {
 
   /** A new inbound key and the hook URL that carries it. Shown once; the previous key stops working. */
   async issueKey(actor: Actor, provider: AtsProvider): Promise<{ key: string; hookUrl: string }> {
+    refuseUnconfirmed(actor);
     const version = await this.#o.integrations.rotateAtsKey(this.#require(actor), provider);
     if (version === null) throw new AttemptError("not_found", `Set up ${ATS_LABELS[provider]} first`);
     await this.#o.exams.recordAudit(actor, "ats.key_issued", provider, { version });

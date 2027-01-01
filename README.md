@@ -178,8 +178,12 @@ Integrations page. Their signing secrets and keys are derived from
 `ATTEMPT_TOKEN_SECRET` rather than stored, so rotating that secret also rotates
 every webhook secret and Greenhouse key: warn integrators first.
 
-Behind a load balancer or reverse proxy, set `TRUST_PROXY=true` so the login
-throttle sees each client's own address rather than the proxy's.
+Behind a load balancer or reverse proxy, set `TRUST_PROXY=true` and
+`TRUST_PROXY_HOPS` to the number of proxies you run in front of the API (one
+load balancer: 1), so the login throttle sees each client's own address rather
+than the proxy's. Without the hops the first address in `X-Forwarded-For` is
+believed, which the client can write itself unless the proxy replaces it, as
+Caddy does.
 
 Migrations are a separate step and never run on boot: several instances
 starting at once would race, and a schema change should be deliberate.

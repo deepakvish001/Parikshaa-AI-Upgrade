@@ -650,16 +650,16 @@ export class PlacementService {
    * Either way the drive's criteria are checked, and applying twice changes
    * nothing.
    */
-  async apply(code: string, form: Student): Promise<{ readonly status: "applied" | "already"; readonly statusLink: string }> {
+  async apply(code: string, form: Student): Promise<{ readonly status: "applied" | "already"; readonly statusLink?: string }> {
     const { orgId, drive, college } = await this.#byCode(code);
     if (drive.status === "closed" || (drive.applyBy !== null && drive.applyBy < this.#today())) throw new AttemptError("invalid_state", "Applications to this drive have closed");
     const given = form.ref.trim();
     const ref = college === null || given === "" || given.toUpperCase().startsWith(`${college.code}-`) ? given : `${college.code}-${given}`;
     const email = (form.email ?? "").trim().toLowerCase();
     if (ref === "" || email === "") throw new AttemptError("invalid_state", "Give your roll number and email");
-    const onFile = (await this.#placement.students(orgId)).find((s) => s.ref.toLowerCase() === ref.toLowerCase());
+    const onFile = await this.#placement.student(orgId, ref);
     let student: Student;
-    if (onFile !== undefined) {
+    if (onFile !== null) {
       if (onFile.email !== null && onFile.email !== email) throw new AttemptError("not_found", "That roll number and email do not match the college's list: check both, or ask your placement cell");
       student = onFile;
     } else {
@@ -672,7 +672,9 @@ export class PlacementService {
     }
     if (!eligible(student, drive.eligibility)) throw new AttemptError("invalid_state", "You do not meet this drive's criteria, as the college's records have them");
     const added = await this.#placement.addApplications(orgId, drive.id, [student.ref], `${student.name || student.ref} (applied online)`, new Date(this.#now()));
-    return { status: added > 0 ? "applied" : "already", statusLink: this.statusLink(orgId, drive.id, student.ref) };
+    // The link opens the student's page, and an offer on it: given with the application it belongs to, never again to
+    // whoever asks, since classmates know each other's roll numbers and addresses.
+    return added > 0 ? { status: "applied", statusLink: this.statusLink(orgId, drive.id, student.ref) } : { status: "already" };
   }
 
   // --- the student's own page (CO39) --------------------------------------------------
@@ -697,7 +699,7 @@ export class PlacementService {
     if (given.length !== expected.length || !timingSafeEqual(given, expected)) throw new AttemptError("not_found", "This link is not one of ours");
     const orgId = toOrgId(org);
     const drive = await this.#placement.drive(orgId, driveId);
-    const application = drive === null ? undefined : (await this.#placement.applications(orgId, driveId)).find((a) => a.ref === ref);
+    const application = drive === null ? undefined : (await this.#placement.applications(orgId, driveId, ref))[0];
     if (drive === null || application === undefined) throw new AttemptError("not_found", "This application is no longer on record");
     const institution = this.#identity === null ? "" : ((await this.#identity.getOrganisation(orgId))?.name ?? "");
     const offer = application.offer;

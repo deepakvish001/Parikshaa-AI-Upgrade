@@ -222,9 +222,12 @@ export class LearnSpace implements LaneService {
     const reports = company[0] === undefined ? [] : await this.store.reports(site.orgId, this.#today(), company[0].id);
     const asked = mostAsked(pool, reports, rule.window);
     const of = (rows: typeof asked) => smartPick(rule, pool.dsa, { ...state, asked: new Map(rows.map((r) => [r.problem.id, r.times])) });
-    const all = of(asked);
-    const picked = access.active ? all : of(asked.slice(0, FREE_COMPANY_PROBLEMS));
-    return { picked, locked: all.length - picked.length };
+    if (access.active) return { picked: of(asked), locked: 0 };
+    // How many more, of the company's list as its page tells it, never of this rule: counted after the learner's own
+    // filters it would say, problem by problem, which of theirs are on the list they have not paid for.
+    const anyone = (rows: typeof asked) => smartPick({ ...rule, status: "any", levels: [], topics: [], daysAgo: 0 }, pool.dsa, { ...state, asked: new Map(rows.map((r) => [r.problem.id, r.times])) }).length;
+    const free = asked.slice(0, FREE_COMPANY_PROBLEMS);
+    return { picked: of(free), locked: anyone(asked) - anyone(free) };
   }
 
   #rows(problems: readonly ProblemBrief[], standing: Awaited<ReturnType<LearnSpaceStore["standing"]>>) {

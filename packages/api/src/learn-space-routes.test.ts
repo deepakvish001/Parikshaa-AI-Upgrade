@@ -218,6 +218,11 @@ describe("companies", () => {
     expect(shown).toHaveLength(5);
     const rule = normalizeSmartRule({ status: "any", company: "acme", limit: 100 });
     expect(await ok("POST", token, `${S}/space/lists/preview`, { rule })).toMatchObject({ total: 5, locked: 3 });
+    // How many more never says which: the learner's own saved problems, one by one, do not change it.
+    const hidden = ["two-sum", ...n.map((i) => `extra-${i}`)].find((slug) => !shown.includes(slug))!;
+    await ok("PUT", token, `${S}/lists/Bookmarks/${hidden}`);
+    expect(await ok("POST", token, `${S}/space/lists/preview`, { rule: normalizeSmartRule({ status: "saved", company: "acme", limit: 100 }) })).toMatchObject({ total: 0, locked: 3 });
+    await ok("DELETE", token, `${S}/lists/Bookmarks/${hidden}`);
     const smart = await ok("POST", token, `${S}/space/lists`, { name: "All of Acme", rule });
     const list = await ok("GET", token, `${S}/space/lists/${smart.id}`);
     expect(list.locked).toBe(3);

@@ -128,6 +128,12 @@ describe("password reset", () => {
 });
 
 describe("signing in", () => {
+  it("checks ten passwords for an account and no more, however many are sent together", async () => {
+    const tries = await Promise.all(Array.from({ length: 20 }, () => app.inject({ method: "POST", url: "/auth/login", remoteAddress: "10.9.0.7", payload: { email: "author@acme.test", password: "not the password" } })));
+    expect(tries.filter((r) => r.statusCode === 401)).toHaveLength(10);
+    expect(tries.filter((r) => r.statusCode === 429)).toHaveLength(10);
+  }, 60_000);
+
   it("is held to a rate for an address that tries a new account every time, and for no other address", async () => {
     const from = (ip: string, n: number) => app.inject({ method: "POST", url: "/auth/login", remoteAddress: ip, payload: { email: `nobody${n}@acme.test`, password: "" } });
     // An empty password is refused before any hash, so the test is quick; the rate is asked first either way.

@@ -383,6 +383,9 @@ describe("following a drive", () => {
     const applied = (await app.inject({ method: "POST", url: `/apply/${encodeURIComponent(code)}`, payload: { ref: "CS001", email: "ananya@college.test" } })).json();
     const status = new URL(applied.statusLink).searchParams.get("status")!;
     expect((await app.inject({ method: "GET", url: `/status/${encodeURIComponent(status)}` })).json()).toMatchObject({ company: "Wipro", stage: "applied", offer: null });
+    // Asked again, by whoever knows the number and the address, it says so and gives no link: an offer would be on it.
+    const again = (await app.inject({ method: "POST", url: `/apply/${encodeURIComponent(code)}`, payload: { ref: "cs001", email: "ananya@college.test" } })).json();
+    expect(again).toEqual({ status: "already" });
   });
 });
 

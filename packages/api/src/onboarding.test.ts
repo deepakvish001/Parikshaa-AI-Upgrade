@@ -102,6 +102,21 @@ describe("signing an institution up", () => {
     expect(await count()).toBe(before);
   });
 
+  it("lets nobody reach others or spend before the address is confirmed, and caps what a new organisation may", async () => {
+    const { app } = await start(POLICY);
+    const { token } = (await signup(ASHA)).json();
+    const post = (url: string, payload?: object) => app.inject({ method: "POST", url, headers: bearer(token), ...(payload === undefined ? {} : { payload }) });
+    const refused = [
+      await post("/interviews", { title: "T", candidateName: "V", candidateEmail: "victim@x.test", scheduledAt: new Date(Date.now() + 86_400_000).toISOString() }),
+      await post("/ai-interviews", { title: "T", job: "A job.", candidateName: "V", candidateEmail: "victim@x.test" }),
+      await post("/integrations/greenhouse/key"),
+      await post("/job-tests/draft", { description: "We need a developer who writes Java services and tests them well." }),
+    ];
+    for (const r of refused) expect([r.statusCode, r.json().error], r.payload).toEqual([403, "email_unverified"]);
+    const org = await identity.getOrganisation((await identity.findUserByEmail(ASHA.email))!.orgId);
+    expect(org!.monthlySpendCapMicroUsd).toBe(10_000_000);
+  });
+
   it("takes a few sign-ups from one network, then asks it to wait", async () => {
     await start(POLICY);
     for (let i = 0; i < 5; i++) expect((await signup({ ...ASHA, email: `p${i}@x.test` }, "10.9.9.9")).statusCode).toBe(201);

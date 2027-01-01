@@ -119,7 +119,8 @@ function withoutAngles(line: string): string {
  * become "v", numbers "n", strings "s"; comments and whitespace go.
  */
 export function tokensOf(source: string, language: string): string[] {
-  const keywords = KEYWORDS[language] ?? new Set<string>();
+  // Only a language of the table: a name every object has ("constructor") is no set of keywords.
+  const keywords = Object.hasOwn(KEYWORDS, language) ? KEYWORDS[language]! : new Set<string>();
   const hashComments = language === "python";
   let text = withoutWords(source, hashComments);
   // A header's name in angle brackets is no code of the candidate's.

@@ -463,6 +463,14 @@ describe("the end of a sprint, and a day off", () => {
     // The answer key never leaves.
     expect(JSON.stringify(quiz)).not.toContain("correctIndex");
 
+    // It says which answer is right, so not while a contest asks one of its questions.
+    const contest = { title: "Weekly", description: "", startsAt: new Date(clock - 60_000).toISOString(), problemIds: [problems.graphs!.id] };
+    const { id } = await ok("POST", owner, "/practice-admin/contests", { ...contest, endsAt: new Date(clock + 3_600_000).toISOString() });
+    const shut = await call("POST", asha, `${S}/plan/sprints/1/quiz`, { answers: {} });
+    expect([shut.statusCode, shut.json().error]).toEqual([409, "contest_running"]);
+    await ok("PUT", owner, `/practice-admin/contests/${id}`, { ...contest, endsAt: new Date(clock - 1_000).toISOString() }, 200);
+    clock += 6_000;
+
     const failed = await ok("POST", asha, `${S}/plan/sprints/1/quiz`, { answers: { [problems.arrays!.slug]: "1", [problems.search!.slug]: "0" } }, 200);
     expect(failed).toEqual({ score: 1, total: 3, passed: false, wrong: [problems.search!.slug, problems.graphs!.slug], revise: 2, reward: { coins: 0, reasons: [] } });
     // Due today, and back as tasks on the next study day.

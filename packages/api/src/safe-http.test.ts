@@ -1,4 +1,6 @@
 import { createHmac } from "node:crypto";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { describe, expect, it, vi } from "vitest";
 import { IntegrationSecrets, signWebhook } from "./integration-secrets.js";
 import { checkUrl, isPublicAddress, safeRequest, UnsafeUrl } from "./safe-http.js";
@@ -109,5 +111,20 @@ describe("integration secrets", () => {
     expect(secrets.verifyGreenhouseKey(key.replace(".3.", ".4."))).toBeNull();
     expect(new IntegrationSecrets("t".repeat(40)).verifyGreenhouseKey(key)).toBeNull();
     expect(secrets.verifyGreenhouseKey("ghk.org-a.1")).toBeNull();
+  });
+});
+
+describe("an answer that never ends", () => {
+  it("is given up on, though a byte comes in time each time", async () => {
+    const server = createServer((_req, res) => {
+      res.writeHead(200);
+      const drip = setInterval(() => res.write("."), 20);
+      res.on("close", () => clearInterval(drip));
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const began = Date.now();
+    await expect(safeRequest(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`, { method: "GET" }, { allowPrivate: true, timeoutMs: 100 })).rejects.toThrow(/did not finish/);
+    expect(Date.now() - began).toBeLessThan(3_000);
+    await new Promise((resolve) => server.close(resolve));
   });
 });

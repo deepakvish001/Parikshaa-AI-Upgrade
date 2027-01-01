@@ -1,7 +1,7 @@
 import { createServer, type Server, type Socket } from "node:net";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import { connect } from "./sql.js";
+import { connect, tlsFor } from "./sql.js";
 
 /**
  * A connection the database ends at the very moment the pool hands it out.
@@ -57,5 +57,12 @@ describe("a connection that ends as it is handed out", () => {
     expect(transaction.status).toBe("rejected");
     expect(heard.filter((e) => /administrator command/.test(e.message))).toHaveLength(1);
     await db.end();
+  });
+});
+
+describe("how a database is reached", () => {
+  it("over TLS across the internet, and as its address says when it says", () => {
+    for (const url of ["postgresql://app.ref:pw@aws-0-ap-south-1.pooler.supabase.com:6543/postgres", "postgres://u:p@203.0.113.9/db"]) expect(tlsFor(url), url).toEqual({ rejectUnauthorized: false });
+    for (const url of ["postgres://u:p@db:5432/x", "postgres://u:p@localhost/x", "postgres://u:p@127.0.0.1/x", "postgres://u:p@10.0.3.4/x", "postgres://u:p@[::1]/x", "postgres://u:p@h.example.com/x?sslmode=disable", "not a url"]) expect(tlsFor(url), url).toBeUndefined();
   });
 });

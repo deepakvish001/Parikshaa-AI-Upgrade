@@ -108,6 +108,7 @@ async function main(): Promise<void> {
           // docker-compose passes an unset variable as "": the default then, not NaN.
           trialCredits: Number.parseInt(process.env["SIGNUP_TRIAL_CREDITS"] || "25", 10),
           notify: process.env["SIGNUP_NOTIFY_EMAIL"] || null,
+          monthlySpendCapMicroUsd: Math.round(Number(process.env["SIGNUP_SPEND_CAP_USD"] || "10") * 1_000_000),
         }
       : null;
   // A new owner confirms their address before inviting anyone: without email
@@ -118,6 +119,7 @@ async function main(): Promise<void> {
   if (signup !== null && !(signup.pricePaise > 0 && Number.isInteger(signup.trialCredits) && signup.trialCredits >= 0)) {
     throw new Error("SIGNUP_PRICE_RUPEES must be a positive amount and SIGNUP_TRIAL_CREDITS a whole number");
   }
+  if (signup !== null && !(signup.monthlySpendCapMicroUsd >= 0)) throw new Error("SIGNUP_SPEND_CAP_USD must be an amount in US dollars");
 
   // The pilot report each morning goes where new sign-ups are announced; PILOT_REPORT=off keeps it quiet.
   const pilotReportTo = process.env["PILOT_REPORT"] === "off" ? null : process.env["SIGNUP_NOTIFY_EMAIL"] || null;

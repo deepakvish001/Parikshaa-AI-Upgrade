@@ -68,7 +68,7 @@ from_env_text() {
     [[ "$value" == \'*\' ]] && value="${value:1:${#value}-2}"
     case "$name" in
       # The pilot machine's own: Postgres on the machine, Caddy, its backup, its address.
-      POSTGRES_PASSWORD | PARIKSHAA_APP_PASSWORD | API_ADDRESS | TRUST_PROXY | PUBLIC_URL | DOMAIN | ADMIN_EMAIL | BACKUP_UPLOAD | AWS_DEFAULT_REGION) continue ;;
+      POSTGRES_PASSWORD | PARIKSHAA_APP_PASSWORD | API_ADDRESS | TRUST_PROXY | TRUST_PROXY_HOPS | PUBLIC_URL | DOMAIN | ADMIN_EMAIL | BACKUP_UPLOAD | AWS_DEFAULT_REGION) continue ;;
     esac
     [[ -n "$value" ]] && printf '%s=%s\n' "$name" "$value"
   done
@@ -109,7 +109,7 @@ for pair in ${incoming[@]+"${incoming[@]}"}; do
   [[ "$name" =~ ^[A-Z][A-Z0-9_]*$ ]] || die "$name is not a setting's name (CAPITALS_AND_UNDERSCORES)"
   [[ "$value" != *$'\n'* ]] || die "$name has a line break"
   case "$name" in
-    DATABASE_URL | PUBLIC_URL | RUNNER_URL | TRUST_PROXY | PORT | DATABASE_POOL_MAX)
+    DATABASE_URL | PUBLIC_URL | RUNNER_URL | TRUST_PROXY | TRUST_PROXY_HOPS | PORT | DATABASE_POOL_MAX)
       die "$name is the stack's to set (Terraform writes it on every machine), not a secret" ;;
     PARIKSHAA_DATA_KEY | ATTEMPT_TOKEN_SECRET)
       existing="$(jq -r --arg n "$name" '.[$n] // empty' <<<"$app")"

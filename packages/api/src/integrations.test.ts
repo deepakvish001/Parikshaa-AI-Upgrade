@@ -305,6 +305,15 @@ describe("Greenhouse", () => {
     expect((await gh("GET", "list_tests")).statusCode).toBe(401);
   });
 
+  it("stops with a suspended organisation, and goes on when it is let back", async () => {
+    expect((await gh("GET", "list_tests")).statusCode).toBe(200);
+    const suspended = (on: boolean) => db.exec(`RESET ROLE; UPDATE organisations SET suspended_at = ${on ? "now()" : "NULL"}, suspended_reason = ${on ? "'misuse'" : "NULL"} WHERE id = 'org-a'; SET ROLE parikshaa_app`);
+    await suspended(true);
+    expect((await gh("GET", "list_tests")).statusCode).toBe(401);
+    await suspended(false);
+    expect((await gh("GET", "list_tests")).statusCode).toBe(200);
+  });
+
   it("invites the candidate from send_test, once however often it is sent", async () => {
     const first = await sendTest(4000027002);
     expect(first.statusCode, first.payload).toBe(200);
