@@ -27,6 +27,8 @@ export interface OpsCheck {
   readonly first: string;
   /** Null when all is well, else what is wrong. Throwing counts as wrong. */
   look(): Promise<string | null>;
+  /** Another server's, watched from here: told by mail, and no reason to call this one not ready. */
+  readonly elsewhere?: boolean;
 }
 
 /** Failing or passing this many looks in a row is what counts. */
@@ -91,7 +93,7 @@ export class OpsWatch {
 
   /** What is down now, for `/health/ready`: ids only. "watch" when no look has finished lately. */
   down(): readonly string[] {
-    const down = this.#checks.filter((c) => this.#states.get(c.id)?.down === true).map((c) => c.id);
+    const down = this.#checks.filter((c) => c.elsewhere !== true && this.#states.get(c.id)?.down === true).map((c) => c.id);
     return this.#now() - this.#lastLook > STALE_MS ? [...down, "watch"] : down;
   }
 
@@ -276,6 +278,30 @@ export function judgeCheck(id: string, name: string, url: string, fetchIt: typeo
       });
       if (typeof answer === "string") return `It could not be reached (${answer})`;
       return answer.ok ? null : `It answered ${answer.status}: no slot of it can be used`;
+    },
+  };
+}
+
+/**
+ * Another site, asked as its visitors reach it: its name, its pages' host and its server. A server that is down
+ * altogether can tell nobody, so one on another machine does (`OPS_WATCH_SITE`; staging watches the live site).
+ */
+export function siteCheck(site: string, fetchIt: typeof fetch = fetch): OpsCheck {
+  const host = new URL(site).host;
+  return {
+    id: "site",
+    name: host,
+    first: `Open https://${host} yourself. Does not open at all: Vercel's status, and the domain's DNS. Opens, and nothing loads: the production machine (is it on?), then its API's log.`,
+    elsewhere: true,
+    look: async () => {
+      const answer = await fetchIt(`${site}/api/health/ready`, { headers: { "user-agent": "Parikshaa-Watch/1" }, redirect: "manual", signal: AbortSignal.timeout(LOOK_TIMEOUT_MS - 1000) }).catch((error: unknown) => {
+        const code = (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+        return typeof code === "string" ? code : "no answer";
+      });
+      if (typeof answer === "string") return `It could not be reached (${answer})`;
+      if (answer.status === 200) return null;
+      const said = answer.status === 503 ? ((await answer.json().catch(() => null)) as { down?: unknown } | null)?.down : undefined;
+      return `It answered ${answer.status}${Array.isArray(said) && said.length > 0 ? `: down there: ${said.filter((d): d is string => typeof d === "string" && /^[\w-]{1,40}$/.test(d)).join(", ")}` : ""}`;
     },
   };
 }

@@ -113,6 +113,8 @@ jobs:
           # Who hears when the server is unwell, and the hidden tests' second copy (docs/OPERATIONS.md, "Alerts").
           OPS_ALERTS: ${{ vars.OPS_ALERTS }}
           OPS_ALERT_EMAIL: ${{ secrets.OPS_ALERT_EMAIL }}
+          # The site this machine watches from outside: staging's, the live one. Production watches nobody else.
+          OPS_WATCH_SITE: ${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'https://www.parikshaa.org' || '' }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           SENTRY_TRACES: ${{ vars.SENTRY_TRACES }}
           # Learn's pages keep the minute before a fault, all covered (docs/OPERATIONS.md, "Sentry"): on staging; on
@@ -148,7 +150,7 @@ jobs:
           [[ "$EMAIL_FROM" =~ ^([^\']*[^[:space:]\'@]+@[A-Za-z0-9.-]+\>?)?$ ]] || { echo "::error::EMAIL_FROM must be an address, such as Parikshaa <name@example.in>."; exit 1; }
           one="[^[:space:],\'<>@]+@[A-Za-z0-9.-]+\.[A-Za-z]+"
           [[ "$PARIKSHAA_OPERATORS" =~ ^($one(, ?$one)*)?$ ]] || { echo "::error::PARIKSHAA_OPERATORS must be email addresses alone, with a comma between them."; exit 1; }
-          for name in SMTP_URL EMAIL_FROM PARIKSHAA_OPERATORS ANTHROPIC_API_KEY OPS_ALERTS OPS_ALERT_EMAIL SENTRY_DSN SENTRY_TRACES SENTRY_REPLAY TESTS_COPY_S3_ENDPOINT TESTS_COPY_S3_REGION TESTS_COPY_S3_BUCKET TESTS_COPY_S3_ACCESS_KEY TESTS_COPY_S3_SECRET HIRE_GRIEVANCE_NAME HIRE_GRIEVANCE_EMAIL LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET LIVE_RECORDING_S3_ENDPOINT LIVE_RECORDING_S3_REGION LIVE_RECORDING_S3_BUCKET LIVE_RECORDING_S3_ACCESS_KEY LIVE_RECORDING_S3_SECRET HIRE_LEARN_SITE; do
+          for name in SMTP_URL EMAIL_FROM PARIKSHAA_OPERATORS ANTHROPIC_API_KEY OPS_ALERTS OPS_ALERT_EMAIL OPS_WATCH_SITE SENTRY_DSN SENTRY_TRACES SENTRY_REPLAY TESTS_COPY_S3_ENDPOINT TESTS_COPY_S3_REGION TESTS_COPY_S3_BUCKET TESTS_COPY_S3_ACCESS_KEY TESTS_COPY_S3_SECRET HIRE_GRIEVANCE_NAME HIRE_GRIEVANCE_EMAIL LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET LIVE_RECORDING_S3_ENDPOINT LIVE_RECORDING_S3_REGION LIVE_RECORDING_S3_BUCKET LIVE_RECORDING_S3_ACCESS_KEY LIVE_RECORDING_S3_SECRET HIRE_LEARN_SITE; do
             [[ "${!name}" != *$'\n'* ]] || { echo "::error::$name has a line break in it."; exit 1; }
             [[ -z "${!name}" ]] || settings+="$name=${!name}"$'\n'
           done

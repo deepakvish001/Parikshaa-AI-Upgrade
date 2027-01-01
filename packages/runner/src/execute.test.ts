@@ -867,3 +867,33 @@ describe("hostile code", () => {
     expect(result.tests[0]!.stdout).not.toMatch(/^read/m);
   });
 });
+
+describe("a Python answer that calls itself", () => {
+  const py = async (source: string, limits?: RunRequest["limits"]) => {
+    const r = await execute({ language: "python", source, tests: [{ id: "t", input: "", expected: "" }], ...(limits === undefined ? {} : { limits }) }, options);
+    if (!r.compiled) throw new Error(r.compileOutput);
+    return r.tests[0]!;
+  };
+
+  // That its calls then ask the kernel for nothing was measured on the production judge (languages.ts, PYTHON_START): an
+  // ordinary kernel answers too fast to show it here.
+  it("has room for its calls from the start, in a thread of its own too", async () => {
+    const claims = "import sys, threading\nprint(sys._getframe().f_code.co_stacksize > 1_000_000)\nprint(threading.Thread._bootstrap_inner.__code__.co_stacksize > 100_000)";
+    expect((await py(claims)).stdout).toBe("True\nTrue\n");
+  });
+
+  it("is run as by itself: its names, its tracebacks, its threads, and its depth", async () => {
+    expect((await py("print(__name__, __file__, sorted(k for k in globals() if not k.startswith('__')))\nimport sys\nprint(sys.argv)")).stdout).toBe("__main__ main.py []\n['main.py']\n");
+    const wrong = await py("def f():\n    return 1 // 0\n\nf()\n");
+    expect([wrong.status, wrong.stderr]).toEqual(["runtime_error", expect.stringMatching(/^Traceback \(most recent call last\):\n {2}File "[^"]*main\.py", line 4, in <module>\n {4}f\(\)\n(?: +\^+\n)?(?: {4}.*\n)? {2}File "[^"]*main\.py", line 2, in f\n/)]);
+    expect((await py("x = (1,\n")).stderr).toMatch(/^ {2}File "[^"]*main\.py", line 1\n[\s\S]*SyntaxError/);
+    expect((await py("import sys\nsys.exit(3)")).status).toBe("runtime_error");
+    const deep = "import sys, threading\nsys.setrecursionlimit(60000)\nthreading.stack_size(1 << 26)\ndef d(k): return 0 if k == 0 else 1 + d(k - 1)\nt = threading.Thread(target=lambda: print(d(50000)))\nt.start(); t.join()\nprint(d(5000))";
+    expect((await py(deep)).stdout).toBe("50000\n5000\n");
+  });
+
+  it("keeps its memory limit, and as many threads as before", async () => {
+    expect((await py("x = bytearray(200 * 1024 * 1024)", { memoryMb: 64 })).status).toBe("memory_limit");
+    expect((await py("import threading\nt = [threading.Thread(target=lambda: None) for _ in range(4)]\nfor x in t: x.start()\nfor x in t: x.join()\nprint('ok')", { memoryMb: 256 })).stdout).toBe("ok\n");
+  });
+});

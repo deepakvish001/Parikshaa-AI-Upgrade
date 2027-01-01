@@ -9,7 +9,7 @@ import { advisoryExclusive, CONTEST_SWEEP_MS } from "./contest-sweep.js";
 import { CloudWhatsApp, Msg91Sender, SmtpMailer } from "./delivery.js";
 import { bankFromEnv, supplierFromEnv } from "./gst.js";
 import { judgeSettingsFromEnv } from "./judge-queue.js";
-import { databaseCheck, diskCheck, judgeCheck, judgeQueueCheck, LOOK_EVERY_MS, messagesCheck, opsAlertsFromEnv, OpsWatch, RequestMeter, requestsCheck, storageCheck, testsCopyCheck } from "./ops-watch.js";
+import { databaseCheck, diskCheck, judgeCheck, judgeQueueCheck, LOOK_EVERY_MS, messagesCheck, opsAlertsFromEnv, OpsWatch, RequestMeter, requestsCheck, siteCheck, storageCheck, testsCopyCheck } from "./ops-watch.js";
 import { copyPlaceFromEnv, DailyTestsCopy } from "./tests-copy.js";
 import { mediaPurgeFromEnv } from "./media-routes.js";
 import { webPushSender } from "./push.js";
@@ -179,6 +179,7 @@ async function main(): Promise<void> {
       ...(testBlobs === null ? [] : [storageCheck(testBlobs)]),
       ...(testsCopy === null ? [] : [testsCopyCheck(testsCopy)]),
       diskCheck(),
+      ...((process.env["OPS_WATCH_SITE"] ?? "") === "" ? [] : [siteCheck(process.env["OPS_WATCH_SITE"]!)]),
     ],
     mailer,
     ...alerts,

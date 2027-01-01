@@ -35,6 +35,8 @@ export interface LanguageSpec {
   readonly run: (memoryMb: number) => readonly string[];
   /** Whether a hard address-space limit can be applied to the run. */
   readonly addressSpaceLimit: boolean;
+  /** Address space the way it is started claims and does not touch, in MB: given on top of the limit. */
+  readonly reservedMb?: number;
   /**
    * The native program the build makes. Its fixed-size data (its code and its
    * global and static arrays) is mapped before main runs, under the
@@ -83,13 +85,50 @@ show = lambda v: "NULL" if v is None else v.hex() if isinstance(v, bytes) else s
 sys.stdout.write("".join("\\t".join(show(v) for v in row) + "\\n" for row in rows))
 `;
 
+/** How much of a Python program's address space its own stack of frames may hold before the interpreter asks for more, in MB. */
+const PYTHON_FRAMES_MB = 16;
+
+/**
+ * Starts a Python answer with room for its calls.
+ *
+ * CPython keeps its frames in chunks of 16 KB, and asks the kernel for the next chunk, or gives it back, each time a call
+ * crosses from one to another. A right answer whose recursion turns at just that depth does so at every call, and in the
+ * sandbox that is a slow thing to ask: 70 microseconds a call in place of 0.03 (production, 1 January 2027), so a memoised
+ * search that takes half a second ran past three. A chunk is made as large as the frame it is for, so the answer's own
+ * module runs in a frame that claims half of PYTHON_FRAMES_MB and never touches it, and its calls have the other half. A
+ * thread has frames of its own, and a smaller chunk: there may be many.
+ *
+ * The answer runs as it would by itself: as `__main__`, from main.py, with none of this in its tracebacks or its names.
+ */
+export const PYTHON_START = `def start(words):
+    import sys
+    def hook(kind, error, tb):
+        while tb is not None and tb.tb_frame.f_code.co_filename == "<string>":
+            tb = tb.tb_next
+        sys.__excepthook__(kind, error.with_traceback(tb), tb)
+    sys.excepthook = hook
+    sys.argv[:] = ["main.py"]
+    with open("main.py", "rb") as f:
+        source = f.read()
+    code = compile(source, "main.py", "exec", dont_inherit=True)
+    if b"threading" in source:
+        import threading
+        run = threading.Thread._bootstrap_inner
+        run.__code__ = run.__code__.replace(co_stacksize=words // 8 + 64)
+    return code.replace(co_stacksize=words + 64)
+start = start(${(PYTHON_FRAMES_MB / 2) * 1024 * 128})
+__file__ = "main.py"
+exec(globals().pop("start"))
+`;
+
 export const SPECS: Readonly<Record<Language, LanguageSpec>> = {
   python: {
     file: "main.py",
     // -I: isolated mode — ignores PYTHON* environment variables and the user
     // site directory. -B: writes no bytecode.
-    run: () => ["python3", "-I", "-B", "main.py"],
+    run: () => ["python3", "-I", "-B", "-c", PYTHON_START],
     addressSpaceLimit: true,
+    reservedMb: PYTHON_FRAMES_MB,
   },
   javascript: {
     file: "main.js",
