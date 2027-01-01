@@ -76,10 +76,11 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # The pushes alone are staging's: a deploy of the same commit to production may wait for its approval for hours.
           for _ in $(seq 1 60); do
             pending=0
             for wf in deploy-api.yml deploy-web.yml; do
-              state="$(gh api "repos/$REPO/actions/workflows/$wf/runs?head_sha=$SHA&per_page=1" --jq '.workflow_runs[0] | if . == null then "none" else "\(.status) \(.conclusion)" end' 2>/dev/null || true)"
+              state="$(gh api "repos/$REPO/actions/workflows/$wf/runs?head_sha=$SHA&event=push&per_page=1" --jq '.workflow_runs[0] | if . == null then "none" else "\(.status) \(.conclusion)" end' 2>/dev/null || true)"
               case "$state" in
                 "completed success") ;;
                 none) echo "::notice::$wf has no run for $SHA (its paths filter left it out): staging is not one commit, not testing it."; echo "skip=true" >>"$GITHUB_ENV"; exit 0 ;;

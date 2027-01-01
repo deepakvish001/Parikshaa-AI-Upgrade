@@ -177,6 +177,73 @@ export function interleave<T extends { readonly minutes: number }>(subjects: rea
   return out;
 }
 
+/** What choosing some of a plan's work asks of each piece. */
+export interface Choosable {
+  readonly minutes: number;
+  readonly kind: string;
+  readonly difficulty: string | null;
+  readonly module: string;
+}
+
+/** `count` of `items`, evenly over all of them, the first always: a topic begins with what the rest stands on. */
+const evenly = <T>(items: readonly T[], count: number): readonly T[] => (count >= items.length ? items : Array.from({ length: count }, (_, k) => items[Math.floor((k * items.length) / count)]!));
+
+/** This share of a subject's work: of every module its lessons first, then problems from its start to its end, hard ones last. */
+function shareOf<T extends Choosable>(items: readonly T[], share: number): readonly T[] {
+  const modules = new Map<string, T[]>();
+  for (const i of items) {
+    const had = modules.get(i.module);
+    if (had === undefined) modules.set(i.module, [i]);
+    else had.push(i);
+  }
+  const chosen = new Set<T>();
+  for (const all of modules.values()) {
+    const lessons = all.filter((i) => i.kind === "lesson");
+    const hard = all.filter((i) => i.kind !== "lesson" && i.difficulty === "hard");
+    const rest = all.filter((i) => i.kind !== "lesson" && i.difficulty !== "hard");
+    for (const i of evenly(lessons, Math.ceil(lessons.length * Math.min(1, share * 3)))) chosen.add(i);
+    for (const i of evenly(rest, Math.ceil(rest.length * share))) chosen.add(i);
+    // A module of hard problems alone still has one.
+    for (const i of evenly(hard, Math.max(rest.length === 0 ? 1 : 0, Math.round(hard.length * share * share)))) chosen.add(i);
+  }
+  return items.filter((i) => chosen.has(i));
+}
+
+const SHARES = 400;
+
+/**
+ * When all of the work does not end by `deadline`: some of every module of every subject, as much as does, in its own
+ * order. Cutting the plan at the date instead would leave out the whole of what comes late in it (trees, graphs and DP
+ * of a placement plan). A small subject beside a big one keeps more of itself, or a handful of problems would be left.
+ * Too little time even for one of each: what comes first of those.
+ */
+export function someOfEach<T extends Choosable>(subjects: readonly (readonly T[])[], endsOn: (items: readonly T[]) => string | null, deadline: string): readonly T[] {
+  const totals = subjects.map((s) => s.reduce((n, i) => n + i.minutes, 0));
+  const most = Math.max(1, ...totals);
+  const at = (step: number) => interleave(subjects.map((s, n) => shareOf(s, Math.min(1, (step / SHARES) * Math.sqrt(most / Math.max(1, totals[n]!))))));
+  const inTime = (list: readonly T[]) => (endsOn(list) ?? "") <= deadline;
+  let best = at(1);
+  if (!inTime(best)) {
+    let low = 0;
+    let high = best.length - 1;
+    while (low < high) {
+      const n = Math.ceil((low + high) / 2);
+      if (inTime(best.slice(0, n))) low = n;
+      else high = n - 1;
+    }
+    return best.slice(0, low);
+  }
+  let low = 1;
+  let high = SHARES;
+  while (low < high) {
+    const step = Math.ceil((low + high) / 2);
+    const some = at(step);
+    if (inTime(some)) [low, best] = [step, some];
+    else high = step - 1;
+  }
+  return best;
+}
+
 /** Where a plan's last part begins: with this share of its minutes behind. */
 const LAST_PART = 0.7;
 

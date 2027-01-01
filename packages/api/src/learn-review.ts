@@ -20,7 +20,7 @@ export const REVIEW_SCREENS = [
   "potd", "sql", "ai-track",
 ] as const satisfies readonly LearnScreenId[];
 export const REVIEW_FEATURES = [
-  "streakPanel", "rewards", "whatsNew", "leaderboard", "discussion", "planWizard", "taskBar", "publicProfile", "profilePage", "smartLists", "reportProblem", "outageCard", "loginHistory",
+  "streakPanel", "rewards", "whatsNew", "firstSteps", "leaderboard", "discussion", "planWizard", "taskBar", "publicProfile", "profilePage", "smartLists", "reportProblem", "outageCard", "loginHistory",
   "contestRating", "contestVirtual", "contestOneList", "contestShell", "moduleQuizzes", "courseOrder", "planPage", "stageTests", "landing",
 ] as const satisfies readonly LearnFeatureId[];
 

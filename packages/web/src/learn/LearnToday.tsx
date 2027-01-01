@@ -11,7 +11,7 @@ import { deviceStore } from "./flag.ts";
 import { screenOn, useShownConfig } from "./dash.ts";
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight } from "./icons.tsx";
-import { HomeGoOnSlot, HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
+import { HomeGoOnSlot, HomeMainSlot, HomeSideSlot, HomeStartSlot } from "./lane-slots.tsx";
 import { PageHead } from "./page-head.tsx";
 import { Level } from "./page-kit.tsx";
 import { PinnedCards } from "./pinned-cards.tsx";
@@ -76,6 +76,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
       {signedIn ? null : <SignedOutLine next="aaj" />}
       <div className="vk-two">
         <div className="vk-stack">
+          <HomeStartSlot />
           {laid.total === 0 ? (
             <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(C.emptyBody)} headingLevel={2} />
           ) : next === null ? (

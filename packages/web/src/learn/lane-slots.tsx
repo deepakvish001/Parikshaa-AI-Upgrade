@@ -5,6 +5,7 @@ import type { ProblemRun } from "../practice/client.ts";
 import { optional } from "./optional.ts";
 import { useLearnData, useSettings } from "./data.tsx";
 import { hideKeptTags } from "./hidden-tags.ts";
+import { stepsWanted, tourSeen } from "./first-kept.ts";
 import { screenOn } from "./screen-on.ts";
 import { keptTest } from "./test-work.ts";
 
@@ -16,6 +17,8 @@ import { keptTest } from "./test-work.ts";
 
 // ---- Lane A ----
 const MilestoneCard = optional(() => import("./milestone-card.tsx").then((m) => ({ default: m.MilestoneCard })));
+const Tour = optional(() => import("./first-tour.tsx").then((m) => ({ default: m.Tour })));
+const FirstSteps = optional(() => import("./first-steps.tsx").then((m) => ({ default: m.FirstSteps })));
 const WhatsNew = optional(() => import("./whats-new.tsx").then((m) => ({ default: m.WhatsNew })));
 // ---- Lane B ----
 const discussion = () => import("./discussion.tsx").then((m) => ({ default: m.Discussion }));
@@ -62,13 +65,21 @@ function Preferences(): ReactNode {
 /** Above every page of the shell, before the announcement. */
 export function ShellSlot(): ReactNode {
   const c = useSettings();
-  const { site } = useLearnData();
+  const { site, signedIn } = useLearnData();
   return slot(
     c.features.stageTests && keptTest(site) !== null ? <TestRunning key="t" /> : null, // Stage tests: one this device saw running
     c.features.outageCard ? <OutageCard key="e" /> : null, // Lane E
     screenOn(c, "account") ? <Preferences key="ep" /> : null, // Lane E
+    c.features.firstSteps && signedIn && !tourSeen(site) ? <Tour key="at" /> : null, // Lane A: once on a device
     c.features.whatsNew ? <WhatsNew key="a" /> : null, // Lane A
   );
+}
+
+/** Home's main column, before everything: what a new learner has left to set up. */
+export function HomeStartSlot(): ReactNode {
+  const c = useSettings();
+  const { site, signedIn } = useLearnData();
+  return slot(c.features.firstSteps && signedIn && stepsWanted(site) ? <FirstSteps key="a" /> : null); // Lane A
 }
 
 /** Home's main column, after what is to do today: something else the learner began. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesFor, minutesToFinish, placeOf, sprintDays, stretched, stretchToFit, weekMinutes, weekOf } from "./learn-planner-days.js";
+import { someOfEach, addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesFor, minutesToFinish, placeOf, sprintDays, stretched, stretchToFit, weekMinutes, weekOf } from "./learn-planner-days.js";
 import { addDays, daysBetween } from "./prep-plan.js";
 
 const start = "2027-01-04"; // a Monday
@@ -156,5 +156,43 @@ describe("a week with its own time for each day", () => {
     const percent = stretchToFit(ends, "2027-01-08")!;
     expect(ends(percent) <= "2027-01-08" && ends(percent - 5) > "2027-01-08").toBe(true);
     expect(stretchToFit(ends, "2027-01-04")).toBeNull();
+  });
+});
+
+describe("more work than there is time for", () => {
+  const work = (module: string, n: number, kind = "problem", difficulty: string | null = "easy", minutes = 20) => Array.from({ length: n }, (_, i) => ({ id: `${module}:${kind}:${difficulty}:${i}`, module, kind, difficulty, minutes }));
+  const dsa = ["arrays", "trees", "graphs", "dp"].flatMap((m) => [...work(m, 4, "lesson", null, 30), ...work(m, 40), ...work(m, 40, "problem", "medium", 40), ...work(m, 10, "problem", "hard", 60)]);
+  const sql = ["select", "joins"].flatMap((m) => work(m, 4));
+  const ends = (list: readonly { readonly minutes: number }[]) => layOut({ items: list, start, from: start, week: { offDays: [0], dailyMinutes: 120, weekendMinutes: null }, breaks: [] }).finishOn;
+  const byModule = (list: typeof dsa) => {
+    const parts = new Map<string, typeof dsa>();
+    for (const i of list) parts.set(i.module, [...(parts.get(i.module) ?? []), i]);
+    return parts;
+  };
+
+  it("plans some of every part, the first of each among it, in order and in time", () => {
+    const some = someOfEach([dsa, sql], ends, "2027-02-28");
+    expect(ends(some)! <= "2027-02-28").toBe(true);
+    const parts = byModule([...some]);
+    expect([...parts.keys()].sort()).toEqual(["arrays", "dp", "graphs", "joins", "select", "trees"]);
+    for (const m of ["arrays", "trees", "graphs", "dp"]) expect(parts.get(m)!.map((i) => i.id)).toEqual(expect.arrayContaining([`${m}:lesson:null:0`, `${m}:problem:easy:0`]));
+    expect(some.filter((i) => i.module !== "select" && i.module !== "joins")).toEqual(dsa.filter((i) => some.includes(i)));
+    // The small subject keeps more of itself than the big one.
+    expect(some.filter((i) => sql.includes(i)).length / sql.length).toBeGreaterThan(some.filter((i) => dsa.includes(i)).length / dsa.length);
+    // Most of the time is used.
+    expect(ends(some)! >= "2027-02-20").toBe(true);
+  });
+
+  it("takes more with more time, and all of it when there is time for all", () => {
+    const sizes = ["2027-01-20", "2027-02-28", "2027-04-30", "2030-01-01"].map((d) => someOfEach([dsa, sql], ends, d).length);
+    expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
+    expect(sizes.at(-1)).toBe(dsa.length + sql.length);
+  });
+
+  it("plans what comes first when there is no time even for one of each", () => {
+    const some = someOfEach([dsa, sql], ends, "2027-01-05");
+    expect(some.length).toBeGreaterThan(0);
+    expect(ends(some)! <= "2027-01-05").toBe(true);
+    expect(someOfEach([dsa], () => "2031-01-01", "2027-01-05")).toEqual([]);
   });
 });

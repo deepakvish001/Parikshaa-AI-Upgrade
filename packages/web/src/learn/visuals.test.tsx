@@ -302,6 +302,22 @@ describe("pictures in Learn's content (P25b)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("an option's words between backticks are code; an escaped one and one alone stay as they are", () => {
+    const { container } = draw(
+      <>
+        <p data-testid="code">
+          <OptionText text="The primary key tree and `(city, phone)`" />
+        </p>
+        <p data-testid="plain">
+          <OptionText text={"A tick \\` and \\` another, or one ` alone"} />
+        </p>
+      </>,
+    );
+    expect(screen.getByTestId("code")).toHaveTextContent("The primary key tree and (city, phone)");
+    expect(screen.getByTestId("plain")).toHaveTextContent("A tick ` and ` another, or one ` alone");
+    expect([...container.querySelectorAll("code")].map((c) => c.textContent)).toEqual(["(city, phone)"]);
+  });
+
   it("an option's picture is a small picture named by its alt; one not listed is the alt the API put there, as words; a missing key is nothing", async () => {
     // As the API serves options with embeds=1 (content-view.ts `servedQuestion`): a listed picture's marker kept, one
     // staff hid (or behind a shut lock) its alt escaped as Markdown is, `withMarkerAlt`.

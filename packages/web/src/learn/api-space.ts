@@ -267,7 +267,7 @@ export const useExperiences = (f: ExperienceFilter, enabled = true): UseQueryRes
 export const useExperience = (id: string): UseQueryResult<ExperienceView> => useLearnQuery(["space", "experience", id], (c) => new SpaceApi(c).experience(id), { session: false });
 export const useExperiencesCard = (): UseQueryResult<ExperiencesCardView> => useLearnQuery(["space", "experiences-card"], (c) => new SpaceApi(c).card(), { session: false, staleTime: 5 * 60_000 });
 export const usePosts = (kind: PostKind | null, page: number): UseQueryResult<PostsPage> => useLearnQuery(["space", "posts", kind, page], (c) => new SpaceApi(c).posts(kind, page, 20), { keepAt: 2 });
-export const useMyProfile = (): UseQueryResult<MyProfile> => useLearnQuery(["space", "profile"], (c) => new SpaceApi(c).profile());
+export const useMyProfile = (enabled = true): UseQueryResult<MyProfile> => useLearnQuery(["space", "profile"], (c) => new SpaceApi(c).profile(), { enabled });
 /** One calendar year of activity: the learner's own, or an open profile's. Kept while the page is open: a past year does not change. */
 export const useYear = (username: string | null, year: number | null): UseQueryResult<{ readonly year: number; readonly days: readonly ActivityDay[] }> =>
   useLearnQuery(["space", "year", username, year], (c) => new SpaceApi(c).year(username, year!), { session: username === null, enabled: year !== null, staleTime: 5 * 60_000 });
