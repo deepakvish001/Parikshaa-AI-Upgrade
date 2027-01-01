@@ -344,7 +344,7 @@ Hum TUF ka content kabhi nahi likhenge ya copy karenge.
 9. **AI ki pehchaan:** violet aur Sparkles rahe ya apna Sahayak mark? Learn top bar ka blur rahe ya hate? (DESIGN-SYSTEM/mock edit.) LV-F1 ka "glow, glass" wording bhi isi ke saath badlega.
 10. **Production:** `vars.VITE_LEARN_V2` kab on hoga? Tab tak production purana UI dikhata hai.
 11. **Video hosting, aur 1,662 pending editorials.**
-12. **Old practice app kab retire hoga.**
+12. **Old practice app kab retire hoga.** Hua, 1 Jan 2027: Learn wale build me wo kahin se nahi khulti (tracker 226).
 13. **Bahar ki coding sites (#91):** sirf Codeforces/GitHub API, aur LeetCode/CodeChef link + self-report. Kab?
 
 ## 7. Is hafte kitna (Mangal 15 – Ravi 20 Dec)

@@ -566,8 +566,8 @@ lazy pages load karte). Learn ke hisse `.la-…` (`learn-badges.css`), console k
    `Ctrl+K` search, `Ctrl+J` Sahayak, `Ctrl+\` chhota side bar, skip link, landmarks); screens ki list `screens.ts`
    (mock registry ke 24 `nav` screens), shabd `text.ts` (en/hg/hi, Learn ke chunk me), Aaj A sample data par `Aaj.tsx`,
    CSS `learn.css` (learn.css, ui.css, kit.css isi chunk me). Flag `src/learn/flag.ts`: `?learn_v2=1` se chalu, `=0` se
-   band, device par yaad; build `VITE_LEARN_V2=on` sabke liye. Flag band par purani practice site wahi
-   (`src/PracticeRoot.tsx`). **Kadam 2 (27 Oct se):** data `src/learn/data.tsx` (practice site ka hi client + session,
+   band, device par yaad; build `VITE_LEARN_V2=on` sabke liye, aur us build me `=0` ka koi asar nahi (1 Jan 2027). Sirf bina is build ke
+   flag band par purani practice site (`src/PracticeRoot.tsx`). **Kadam 2 (27 Oct se):** data `src/learn/data.tsx` (practice site ka hi client + session,
    react-query hooks, kit ki haalatein `Loading`/`Failed`/`Offline`/`SignedOut`); Aaj asli data par (K2-1), jinka backend
    nahi wo chhupe (sample nahi dikhate). K2-2: sign-in/sign-up aur onboarding "bare" pages (side bar nahi, upar logo + ⋯;
    `LearnAccount.tsx`, mock ka `.auth`) aur Mera plan (`LearnPlan.tsx`, mock ka `PlanBody`), dono apne chunk aur CSS
