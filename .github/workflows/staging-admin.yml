@@ -7,7 +7,8 @@ name: Staging admin
 # Learn page on for the owner's review and back again (learn-review-cli), work out
 # the streaks of learners from before the streak ledger (learn-streak-cli), or give
 # the days ahead a problem of the day (learn-potd-cli), open the profile page at /u/<username> (learn-profile-page-cli), or open Projects
-# (learn-projects-cli, once the stage PROJECTS is imported), or open Battles (learn-battles-cli). Three more run on the machine
+# (learn-projects-cli, once the stage PROJECTS is imported), or open Battles (learn-battles-cli), or take a problem, a lesson, a project or a lab
+# down, put it back, or list what is down (content-takedown-cli; docs/OPERATIONS.md "Taking content down"). Three more run on the machine
 # itself: Code Studio's web judge and the learners' servers in it on, off, or how they stand (scripts/web-judge-vm.sh,
 # which refuses any machine but staging's; on and off restart the API, as a deploy does). Nothing
 # else can be run from here: every input is checked against a strict pattern.
@@ -20,7 +21,7 @@ on:
       command:
         description: What to run
         type: choice
-        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-status, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, fde-page-on, fde-page-off, lld-page-on, lld-page-off, hld-page-on, hld-page-off, profile-page-on, profile-page-off, verified-on, verified-off, contest-checks-on, contest-checks-off, projects-on, projects-off, battles-on, battles-off]
+        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-status, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, fde-page-on, fde-page-off, lld-page-on, lld-page-off, hld-page-on, hld-page-off, profile-page-on, profile-page-off, verified-on, verified-off, contest-checks-on, contest-checks-off, projects-on, projects-off, battles-on, battles-off, takedown-list, takedown-down, takedown-back]
       site:
         description: Practice site
         default: demo
@@ -31,7 +32,7 @@ on:
         description: "contest-seed: a staff email of the site's organisation (owner or content role)"
         default: ""
       slug:
-        description: "contest-seed: contest slug, e.g. dsa-cup-1"
+        description: "contest-seed: contest slug, e.g. dsa-cup-1. takedown-down / takedown-back: the content's address, e.g. two-sum"
         default: ""
       title:
         description: "contest-seed: title"
@@ -58,8 +59,25 @@ on:
       learner_email:
         description: "confirm-email: the learner's sign-in email on the site (they sign up first)"
         default: ""
+      kind:
+        description: "takedown-down / takedown-back: what it is"
+        type: choice
+        options: [problem, lesson, project, lab]
+        default: problem
+      reason:
+        description: "takedown-down: why"
+        type: choice
+        options: [copyright, wrong, unlawful, other]
+        default: other
+      reference:
+        description: "takedown-down: which complaint it answers, e.g. report 42 (never a person's name or address)"
+        default: ""
+      even_running:
+        description: "takedown-down: also from a contest that is running now"
+        type: boolean
+        default: false
       dry_run:
-        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, profile-page-on, profile-page-off, verified-on, verified-off, contest-checks-on, contest-checks-off, projects-on, projects-off, battles-on and battles-off (web-judge-status changes nothing either way); any other command has no dry run and refuses to start while this is ticked"
+        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, profile-page-on, profile-page-off, verified-on, verified-off, contest-checks-on, contest-checks-off, projects-on, projects-off, battles-on, battles-off, takedown-down and takedown-back (web-judge-status and takedown-list change nothing either way); any other command has no dry run and refuses to start while this is ticked"
         type: boolean
         default: true
 
@@ -94,6 +112,10 @@ jobs:
       PRESET: ${{ inputs.preset }}
       MCQS: ${{ inputs.mcqs }}
       LEARNER_EMAIL: ${{ inputs.learner_email }}
+      KIND: ${{ inputs.kind }}
+      REASON: ${{ inputs.reason }}
+      REFERENCE: ${{ inputs.reference }}
+      EVEN_RUNNING: ${{ inputs.even_running }}
       DRY_RUN: ${{ inputs.dry_run }}
     steps:
       - name: From main only
@@ -112,7 +134,7 @@ jobs:
           [[ "$DRY_RUN" =~ ^(true|false)$ ]] || die "dry_run: true or false."
           mode="--dry-run"; [[ "$DRY_RUN" == false ]] && mode="--confirm"
           case "$COMMAND" in
-            landing-on|landing-off|open-for-review|close-for-review|streak-backfill|potd-fill|web-judge-status|web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off|ml-page-on|ml-page-off|web-page-on|web-page-off|fde-page-on|fde-page-off|lld-page-on|lld-page-off|hld-page-on|hld-page-off|profile-page-on|profile-page-off|verified-on|verified-off|contest-checks-on|contest-checks-off|projects-on|projects-off|battles-on|battles-off) ;;
+            landing-on|landing-off|open-for-review|close-for-review|streak-backfill|potd-fill|web-judge-status|web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off|ml-page-on|ml-page-off|web-page-on|web-page-off|fde-page-on|fde-page-off|lld-page-on|lld-page-off|hld-page-on|hld-page-off|profile-page-on|profile-page-off|verified-on|verified-off|contest-checks-on|contest-checks-off|projects-on|projects-off|battles-on|battles-off|takedown-list|takedown-down|takedown-back) ;;
             *) [[ "$DRY_RUN" == false ]] || die "$COMMAND has no dry run, so it did nothing: untick dry_run to run it." ;;
           esac
           # What runs: a command inside the API's container (cli), or a script on the machine itself (script).
@@ -178,6 +200,22 @@ jobs:
               ;;
             verified-on|verified-off)
               cli="learn-proof-cli.js --site '$SITE' --${COMMAND##*-} $mode"
+              ;;
+            takedown-list)
+              cli="content-takedown-cli.js --site '$SITE' --list"
+              ;;
+            takedown-down|takedown-back)
+              [[ "$KIND" =~ ^(problem|lesson|project|lab)$ ]] || die "kind: problem, lesson, project or lab."
+              [[ "$SLUG" =~ ^[a-z0-9-]{1,200}$ ]] || die "slug: the content's address: letters, digits, dashes."
+              cli="content-takedown-cli.js --site '$SITE' --${COMMAND#takedown-} --kind '$KIND' --slug '$SLUG'"
+              if [[ "$COMMAND" == takedown-down ]]; then
+                [[ "$REASON" =~ ^(copyright|wrong|unlawful|other)$ ]] || die "reason: copyright, wrong, unlawful or other."
+                [[ "$REFERENCE" =~ ^[A-Za-z0-9\ .,:#/-]{0,200}$ ]] || die "reference: letters, digits, spaces and . , : # / -"
+                cli="$cli --reason '$REASON'"
+                [[ -n "$REFERENCE" ]] && cli="$cli --reference '$REFERENCE'"
+                [[ "$EVEN_RUNNING" == true ]] && cli="$cli --even-running"
+              fi
+              cli="$cli $mode"
               ;;
             *) die "Unknown command." ;;
           esac

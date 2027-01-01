@@ -890,8 +890,19 @@ describe("staging-admin.yml: Learn's commands", () => {
     expect(admin.jobs["run"]).toMatchObject({ environment: "staging" });
   });
 
+  it("takes content down, puts it back and lists it, with nothing but plain words let through", () => {
+    for (const DRY_RUN of ["true", "false"]) expect(made({ COMMAND: "takedown-list", DRY_RUN }).stdout.trim()).toBe("content-takedown-cli.js --site 'demo' --list");
+    const down = { COMMAND: "takedown-down", KIND: "problem", SLUG: "two-sum", REASON: "copyright", REFERENCE: "", EVEN_RUNNING: "false" };
+    expect(made(down).stdout.trim()).toBe("content-takedown-cli.js --site 'demo' --down --kind 'problem' --slug 'two-sum' --reason 'copyright' --dry-run");
+    expect(made({ ...down, REFERENCE: "report 42, 31 Dec", EVEN_RUNNING: "true", DRY_RUN: "false" }).stdout.trim()).toBe(
+      "content-takedown-cli.js --site 'demo' --down --kind 'problem' --slug 'two-sum' --reason 'copyright' --reference 'report 42, 31 Dec' --even-running --confirm",
+    );
+    expect(made({ ...down, COMMAND: "takedown-back", DRY_RUN: "false" }).stdout.trim()).toBe("content-takedown-cli.js --site 'demo' --back --kind 'problem' --slug 'two-sum' --confirm");
+    for (const wrong of [{ KIND: "site" }, { SLUG: "" }, { SLUG: "a'; id; '" }, { REASON: "bored" }, { REFERENCE: "x' --confirm '" }]) expect(made({ ...down, ...wrong }).status, JSON.stringify(wrong)).toBe(1);
+  });
+
   it("refuses a command that has no dry run while the box is ticked, and says why", () => {
-    const others = inputs["command"]!.options!.filter((c) => !(c in COMMANDS) && c !== "web-judge-status");
+    const others = inputs["command"]!.options!.filter((c) => !(c in COMMANDS) && c !== "web-judge-status" && !c.startsWith("takedown-"));
     expect(others).toEqual(["pack-hide", "pack-show", "contest-seed", "confirm-email"]);
     for (const COMMAND of others) {
       const ticked = made({ COMMAND, PACK: "cs-fundamentals", LEARNER_EMAIL: "asha@example.com" });

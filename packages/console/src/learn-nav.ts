@@ -72,6 +72,8 @@ export const LANE_TABS = {
   projects: { needs: "content", built: true },
   // ---- Labs ----
   labs: { needs: "content", built: true },
+  // ---- Taking content down ----
+  takedowns: { needs: "content", built: true },
   // ---- end lanes ----
 } as const satisfies Readonly<Record<string, { readonly needs: LaneNeed; readonly built: boolean }>>;
 export type LaneTab = keyof typeof LANE_TABS;
@@ -96,6 +98,7 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
       ["solutions", "Peer solutions"],
       ["projects", "Projects"],
       ["labs", "Labs"],
+      ["takedowns", "Takedowns"],
       ["planner", "Plan templates"], // Lane C
       ["aptitude-sets", "Aptitude and quizzes"], // Lane G
       ["pages", "Landing and blog"], // Lane H
