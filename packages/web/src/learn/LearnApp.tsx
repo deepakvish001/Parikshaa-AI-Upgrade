@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useR
 import { lazy } from "../lazy-chunk.ts";
 import { optional } from "./optional.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarCheck, Ellipsis, Focus, FolderTree, GraduationCap, House, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Trophy, Undo2, X } from "lucide-react";
+import { ArrowLeft, CalendarCheck, Ellipsis, Focus, FolderTree, GraduationCap, House, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Trophy, X } from "lucide-react";
 import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -293,7 +293,9 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
     client
       .verify(arrived.verify)
       .then(() => {
-        setNotice({ tone: "ok", text: t(D.verified) });
+        // Opened where they are not signed in (the mail on a phone): to signing in, and on to Learn from there.
+        if (!signedIn) go("signin", true);
+        setNotice({ tone: "ok", text: t(signedIn ? D.verified : D.verifiedSignIn) });
         // The learner's address is confirmed now: what this page read of them before is not true any more.
         return queryClient.invalidateQueries({ queryKey: learnKey(site, "me") });
       })
@@ -537,7 +539,6 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
             <span className="ln-grow" />
             {route === "signin" || route === "signup" ? <OtherWay to={route === "signin" ? "signup" : "signin"} /> : null}
             <ThemeButton />
-            <MoreMenu />
           </header>
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-bare-main">
             {noticeLine}
@@ -907,11 +908,11 @@ const initials = (name: string) => {
 };
 
 /**
- * One menu for what is not needed every minute: the profile, settings and help, the theme, the way back to the current
- * site, and signing out. In the top bar (`me`) its button is the learner's initials; anywhere else, and signed out, ⋯.
+ * One menu for what is not needed every minute: the profile, settings and help, the theme, and signing out. The older
+ * practice site opens by `?learn_v2=0` alone: a learner has no use for it (owner, 1 Jan 2027). In the top bar (`me`) its button is the learner's initials; anywhere else, and signed out, ⋯.
  */
 function MoreMenu({ me: own = false }: { readonly me?: boolean }) {
-  const { t, theme, setTheme, site, go } = useLearn();
+  const { t, theme, setTheme, go } = useLearn();
   const { signedIn } = useLearnData();
   const me = useMe();
   const face = own && signedIn && me.data ? initials(me.data.name) : null;
@@ -1020,10 +1021,6 @@ function MoreMenu({ me: own = false }: { readonly me?: boolean }) {
               <span className="ln-grow">{t(screen.title)}</span>
             </button>
           ))}
-          <a role="menuitem" tabIndex={-1} className="ln-menu-item" href={`/practice/${site}?learn_v2=0`}>
-            <Undo2 aria-hidden="true" />
-            <span className="ln-grow">{t(T.oldSite)}</span>
-          </a>
           {signedIn ? (
             <button
               type="button"

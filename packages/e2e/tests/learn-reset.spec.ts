@@ -96,8 +96,7 @@ test("a learner who forgot the password gets a link by mail, sets a new one, and
   expect(page.url()).toBe(`${baseURL}/practice/${site}/reset-password`);
   expect(await fits(page)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("menuitem", { name: "Paper (light)" }).click();
+  await page.getByRole("button", { name: "Paper (light)" }).click();
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
   expect(await seriousOrCritical(page)).toEqual([]);
 

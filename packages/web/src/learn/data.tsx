@@ -59,6 +59,7 @@ import {
   type VisualDoc,
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
+import { forgetFirst } from "./first-kept.ts";
 import { leaveDevice } from "./ide-desk.ts";
 import { LANE_ROUTE, screenById, TEST_WORK_ROUTE } from "./screens.ts";
 import { useTestWork } from "./test-work.ts";
@@ -215,6 +216,7 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
     const learner = knownLearner(queryClient, site, token);
     await client.signOut().catch(() => undefined);
     forget();
+    forgetFirst(site);
     leaveDevice(site, learner);
     // Everything the learner read goes, but not the site's Learn settings, which are the same for everyone.
     queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey[2] !== "learn-config" });

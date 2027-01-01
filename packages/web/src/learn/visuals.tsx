@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { onlineManager, useQuery } from "@tanstack/react-query";
 import { ErrorState, Skeleton } from "@parikshaa/brand/kit";
 import { Markdown, type Embeds, type MarkdownProps } from "@parikshaa/brand/markdown";
@@ -441,15 +441,19 @@ const ESCAPED = /\\([`*_[\]()<>#!|])/g;
  */
 export const optionWords = (text: string): string => (text.includes("\\") ? text.replace(ESCAPED, "$1") : text);
 
+/** One line of it, with what stands between two backticks as code. An escaped backtick is a backtick. */
+const optionRun = (text: string): ReactNode =>
+  text.includes("`") ? text.split(/((?<!\\)`[^`\n]*[^`\\\n]`)/).map((part, i) => (i % 2 === 1 ? <code key={i} className="ln-code">{part.slice(1, -1)}</code> : optionWords(part))) : optionWords(text);
+
 /**
  * An option's words with its pictures (F3 §3.8 "Options"): plain text, as an option always was (never read as
- * Markdown, but for its escapes: `optionWords`), each `[[img:<key>]]` a small picture, any other marker its alt or
+ * Markdown, but for its escapes, `optionWords`, and what stands between two backticks, drawn as code), each `[[img:<key>]]` a small picture, any other marker its alt or
  * nothing.
  */
 export function OptionText({ text }: { readonly text: string }) {
   const sources = useRichSources();
-  if (!text.includes("[[")) return <>{optionWords(text)}</>;
-  if (sources === null) return <>{optionWords(withMarkerAlt(text, { visuals: [] }, "en"))}</>;
+  if (!text.includes("[[")) return <>{optionRun(text)}</>;
+  if (sources === null) return <>{optionRun(withMarkerAlt(text, { visuals: [] }, "en"))}</>;
   return (
     <>
       {splitMarkers(text).map((part, i) => {
@@ -461,7 +465,7 @@ export function OptionText({ text }: { readonly text: string }) {
           const visual = sources.visuals.find((v) => v.key === part.id);
           return visual === undefined ? null : altIn(visual.alt, sources.lang);
         }
-        return optionWords(part.text);
+        return <Fragment key={i}>{optionRun(part.text)}</Fragment>;
       })}
     </>
   );

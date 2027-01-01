@@ -31,7 +31,7 @@ const STEPS: readonly { readonly id: PlanStep; readonly title: string; readonly 
   { id: "ready", title: "Your plan", line: "" },
 ];
 
-const EMPTY: PlanDraft = { answers: {}, template: null, codeLang: null, deadline: null, subjects: [], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: false };
+const EMPTY: PlanDraft = { answers: {}, template: null, codeLang: null, deadline: null, subjects: [], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: true };
 const LANG_WORD = { c: "C", cpp: "C++", java: "Java", python: "Python", javascript: "JavaScript" } as const;
 const SPANS = [30, 60, 90, 180] as const;
 /** The draft's saves and its deletion go one at a time, in the order they were asked: an earlier save never lands last. */
@@ -551,10 +551,10 @@ function Roadmap({ step, draft, now, change, companies = false }: { readonly ste
         ) : null}
       </section>
       {estimate.isError && minutes > 0 ? <p className="ln-notice ln-notice-error">{saidBy(estimate.error)}</p> : null}
-      {step !== "review" || e === undefined || minutes === 0 || (e.fits && !draft.onlyFits) ? null : (
+      {step !== "review" || e === undefined || minutes === 0 || (e.minutesToFit === null && e.tasksThatFit === null) ? null : (
         <section className="ln-card lc-late" aria-labelledby="lc-late-h">
           <h2 className="ln-h3" id="lc-late-h">
-            {draft.onlyFits ? `Planned only what fits by ${fullDay(e.deadline)}` : `This ends after your date, ${fullDay(e.deadline)}`}
+            {draft.onlyFits ? `Planned what fits by ${fullDay(e.deadline)}: the best part of every topic` : `This ends after your date, ${fullDay(e.deadline)}`}
           </h2>
           <div className="lc-late-ways">
             {draft.onlyFits ? (

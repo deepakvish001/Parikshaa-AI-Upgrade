@@ -39,6 +39,11 @@ export const FR = {
   example: "Example {n}",
   gone: "This problem is not here any more.",
   readLesson: "Read the lesson",
+  soon: "Content coming soon",
+  soonRest: "The reading for this chapter is on its way. {n} can be done now.",
+  soonTopic: "The reading for this topic is on its way. Its questions are below.",
+  practise: "Practise {n}",
+  chapter: "Chapter",
   lessonOf: "A lesson of {n} minutes, then its problems from easy to hard.",
   copy: "Copy code",
   copied: "Copied",
@@ -176,6 +181,43 @@ export function LessonAsk({ spot, folder, tone, foot }: { readonly spot: Spot; r
       }
     >
       <p>{lesson?.minutes === undefined ? (folder.note ?? sizeWords(folder.rows)) : fill(FR.lessonOf, { n: lesson.minutes })}</p>
+    </ReadBox>
+  );
+}
+
+/** Said where a chapter or a topic has nothing to read yet (owner, 1 Jan 2027). It goes by itself once a lesson is published. */
+export const ReadingSoon = ({ text }: { readonly text: string }) => (
+  <div className="fo-soon">
+    <BookOpen aria-hidden="true" />
+    <div>
+      <b>{FR.soon}</b>
+      <p>{text}</p>
+    </div>
+  </div>
+);
+
+/** A folder opened to read that has problems and no lesson: that the reading is to come, and the way to its problems. */
+export function FolderSoon({ spot, folder, tone, next, practise }: { readonly spot: Spot; readonly folder: Folder; readonly tone: Tone; readonly next?: ReactNode; readonly practise: () => void }) {
+  const size = sizeWords(folder.rows);
+  return (
+    <ReadBox
+      tone={tone}
+      from={folder.name === null ? FR.chapter : spot.group.name}
+      fromLang={folder.name === null ? undefined : spot.group.lang}
+      title={folder.name ?? spot.group.name}
+      lang={spot.group.lang}
+      foot={
+        <>
+          {next}
+          <span className="ln-grow" />
+          <button type="button" className="ln-btn ln-btn-pri" onClick={practise}>
+            <CodeXml aria-hidden="true" />
+            {fill(FR.practise, { n: size })}
+          </button>
+        </>
+      }
+    >
+      <ReadingSoon text={fill(FR.soonRest, { n: size })} />
     </ReadBox>
   );
 }

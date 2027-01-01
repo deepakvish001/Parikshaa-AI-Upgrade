@@ -97,6 +97,8 @@ export const LEARN_FEATURE_IDS = [
   "streakPanel",
   "rewards",
   "whatsNew",
+  // A new learner is shown round once, and Today lists what is left to set up (owner, 1 Jan 2027).
+  "firstSteps",
   // ---- Lane B ----
   "leaderboard",
   "discussion",

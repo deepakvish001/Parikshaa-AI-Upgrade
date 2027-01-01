@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { useAddress, withQuery } from "./address.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Crumb, doneWords, FolderTree, FP, ModeSwitch, type CrumbPart } from "./folder-parts.tsx";
-import { cardsOf, FolderCards, GroupHeading, LessonAsk, NextFolder, ProblemRead, sizeWords, type FolderCard } from "./folder-read.tsx";
+import { cardsOf, FolderCards, FolderSoon, GroupHeading, LessonAsk, NextFolder, ProblemRead, sizeWords, type FolderCard } from "./folder-read.tsx";
 import { FolderSheet, type FolderSheetProps } from "./folder-sheet.tsx";
 import { allRows, folderTone, hasFolders, spotOf, spotOfRow, tally, toggled, type Folder, type FolderRow, type LearnMode, type Spot } from "./folders.ts";
 import { SideFolders } from "./side-folders.tsx";
@@ -139,6 +139,8 @@ function View({
   const rows = spot.folder.rows.filter((r) => r.kind !== "lesson");
   const now = row ?? rows[0];
   if (now === undefined) return <LessonAskOrNothing spot={spot} folder={spot.folder} next={next} />;
+  // Opened as a folder, with nothing written to read in it: a problem's statement is read only when it is asked for.
+  if (row === undefined && !spot.folder.rows.some((r) => r.kind === "lesson")) return <FolderSoon spot={spot} folder={spot.folder} tone={tone} next={next} practise={practise} />;
   const after = rows[rows.indexOf(now) + 1];
   return (
     <ProblemRead

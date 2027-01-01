@@ -8,7 +8,7 @@ import { Failed, Loading, Offline, SignedOut, SoonTag, useHome, useLearnData, us
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { ArrowRight, Sparkles } from "./icons.tsx";
 import { screenOn, useShownConfig } from "./dash.ts";
-import { HomeGoOnSlot, HomeMainSlot, HomeSideSlot } from "./lane-slots.tsx";
+import { HomeGoOnSlot, HomeMainSlot, HomeSideSlot, HomeStartSlot } from "./lane-slots.tsx";
 import { PageHead } from "./page-head.tsx";
 import { Check, Level } from "./page-kit.tsx";
 import { PinnedCards } from "./pinned-cards.tsx";
@@ -136,6 +136,7 @@ function Day({ home, offline }: { readonly home: Home; readonly offline: boolean
       </PageHead>
       <div className="vk-two">
         <div className="vk-stack">
+          <HomeStartSlot />
           <Now home={home} task={left[0] ?? null} />
           {plan === null ? <NoPlan /> : <ToDo tasks={tasks} />}
           <HomeGoOnSlot />

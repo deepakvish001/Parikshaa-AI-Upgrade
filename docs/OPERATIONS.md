@@ -265,7 +265,11 @@ your provider's tools, then run `verify-all` against it:
 DATABASE_URL=postgres://parikshaa_owner:…@restored/parikshaa npm run verify-all -w @parikshaa/api
 ```
 
-Last run here, after the 1,000-candidate load run: a 1.7 MB dump restored in
+Last run on staging, 1 January 2027 ([run](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/53107829319)):
+a 224 MB dump taken in 161 s and restored in 31 s, every table's row count
+matching, 19 ledger entries verified, no migration left to run.
+
+An earlier run by hand, after the 1,000-candidate load run: a 1.7 MB dump restored in
 under a second, 1,000 chains and 10,196 entries verified in 0.9 s, every
 table's row count matching. The first attempt at it is also how the backup-
 role requirement above was found.

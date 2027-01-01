@@ -67,7 +67,8 @@ export function draftOf(reading: PlanReading, picks: PlanPicks, o: { readonly se
       // Only how many days a week was said: that many, the last days of the week free.
       offDays: [...(days ?? (o.perWeek === null ? (like?.offDays ?? []) : [0, 6, 5, 4, 3, 2].slice(0, 7 - o.perWeek)))].sort(),
       removed: [],
-      onlyFits: false,
+      // A plan that ends after its date is made only when the learner asks for all of it.
+      onlyFits: true,
       ...(picks.name === undefined ? {} : { name: picks.name }),
       ...(picks.dayMinutes === undefined ? {} : { dayMinutes: picks.dayMinutes }),
       ...(picks.spans === undefined ? {} : { spans: picks.spans }),

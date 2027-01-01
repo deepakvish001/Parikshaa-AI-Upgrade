@@ -181,11 +181,22 @@ describe("signing in", () => {
 
   it("follows a confirmation link once and says how it went", async () => {
     api.routes["POST /practice/demo/verify"] = () => ({ body: { ok: true } });
+    localStorage.setItem(SESSION, "pl_good");
     at("?verify=l1.aaaaaaaaaaaa");
     renderLearn();
     expect(await screen.findByText(en(D.verified))).toBeInTheDocument();
     expect(await bodyOf("POST", "/practice/demo/verify")).toEqual({ token: "l1.aaaaaaaaaaaa" });
     expect(window.location.search).toBe("");
+  });
+
+  it("goes from a confirmation link to signing in where nobody is signed in", async () => {
+    api.routes["POST /practice/demo/verify"] = () => ({ body: { ok: true } });
+    at("?verify=l1.aaaaaaaaaaaa");
+    renderLearn();
+    expect(await screen.findByText(en(D.verifiedSignIn))).toBeInTheDocument();
+    expect(window.location.pathname).toBe(`/practice/${SITE}/signin`);
+    // No menu outside the shell: the theme and the other way in are all there is.
+    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
   });
 
   it("signs out from the ⋯ menu: the server ends the session, this device forgets it", async () => {

@@ -101,7 +101,13 @@ describe("the plan page", () => {
     const preview = await ok<PlanPreview>("POST", null, `${S}/planner/ask/preview`, { draft });
     expect(preview.subjects).toEqual([{ id: "dsa", name: dsa.name, level: expect.any(String), minutes: 600, done: 0, sections: [{ title: "Arrays", minutes: 300, tasks: 5 }, { title: "Trees", minutes: 300, tasks: 5 }] }]);
     expect(preview.estimate).toMatchObject({ fits: true, tasks: 10, minutes: 600 });
-    const short = await ok<PlanPreview>("POST", null, `${S}/planner/ask/preview`, { draft: { ...draft, deadline: "2027-01-10", dailyMinutes: 30 } });
+    const soon = { ...draft, deadline: "2027-01-10", dailyMinutes: 30 };
+    // Too short for all of it: what fits, with some of each part, unless all of it is asked for.
+    const some = await ok<PlanPreview>("POST", null, `${S}/planner/ask/preview`, { draft: soon });
+    expect(some.estimate).toMatchObject({ fits: true, tasksThatFit: some.estimate.tasks });
+    expect(some.estimate.finishOn <= "2027-01-10").toBe(true);
+    expect(some.subjects[0]!.sections.map((s) => s.title)).toEqual(["Arrays", "Trees"]);
+    const short = await ok<PlanPreview>("POST", null, `${S}/planner/ask/preview`, { draft: { ...soon, onlyFits: false } });
     expect(short.estimate.fits).toBe(false);
     expect(short.estimate.finishOn > "2027-01-10").toBe(true);
 

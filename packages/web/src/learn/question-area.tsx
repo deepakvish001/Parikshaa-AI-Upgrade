@@ -9,7 +9,7 @@ import { LEVEL_WORD } from "./course-parts.tsx";
 import { Failed, Loading, useProblem, waitingForNetwork } from "./data.tsx";
 import { FolderPage } from "./folder-page.tsx";
 import { useMode } from "./folder-parts.tsx";
-import { FR, ReadBox, Statement, type FolderCard } from "./folder-read.tsx";
+import { FR, ReadBox, ReadingSoon, Statement, type FolderCard } from "./folder-read.tsx";
 import { folderTone, type FolderRow } from "./folders.ts";
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { MathText } from "./maths.tsx";
@@ -190,7 +190,7 @@ export function AreaPage({ area, section, written, listIn, base, here }: { reado
             }
           >
             {of === undefined ? null : <Papers card={of} />}
-            {of?.theory === true ? <Theory slug={of.slug} /> : null}
+            {of?.theory === true ? <Theory slug={of.slug} /> : <ReadingSoon text={FR.soonTopic} />}
             {folder.rows.map((row, i) => (
               <Worked key={row.slug} row={row} n={i + 1} />
             ))}

@@ -47,7 +47,7 @@ import { LearnCatalog } from "./learn-catalog.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import { PlanAsk } from "./plan-ask.js";
 import { checkPlannerConfig, readPlanDraft, readPlannerConfig } from "./learn-planner-config.js";
-import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesToFinish, onBreak, placeOf, REVISION_MINUTES, sprintDays, stretched, stretchToFit, weekMinutes, weekOf, type Span, type Week } from "./learn-planner-days.js";
+import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesToFinish, onBreak, placeOf, REVISION_MINUTES, someOfEach, sprintDays, stretched, stretchToFit, weekMinutes, weekOf, type Span, type Week } from "./learn-planner-days.js";
 import { addDays } from "./prep-plan.js";
 import { PracticeError } from "./practice.js";
 import { taskTitle } from "./prep.js";
@@ -420,13 +420,15 @@ export class LearnPlanner implements LaneService {
     const alone = lay(items);
     const fits = alone.finishOn === null || alone.finishOn <= deadline;
     const within = <T extends { readonly day: string }>(list: readonly T[]) => (draft.onlyFits ? list.filter((x) => x.day <= deadline) : list);
-    const own = within(alone.laid).map((l) => l.item);
+    // What there is time for: some of every part, not all of the first parts and none of the last.
+    const some = fits ? items : someOfEach(queues, (list) => lay(list).finishOn, deadline);
+    const own = draft.onlyFits ? some : items;
     const has = new Set(own.map((w) => w.key));
     const codeLang = draft.codeLang ?? config.codeLangs[0]!;
     const extras: readonly Work[] = companies.filter((w) => !removed.has(w.key) && !has.has(w.key) && inCode(w.languages, codeLang)).slice(0, config.companies.max);
     // A plan cut at its finish date has no free room: there they take the place of its last work, half of the last part at most.
     const all = fits || !draft.onlyFits ? addWhatFits(items, extras, (list) => lay(list).finishOn, deadline) : intoLastPart(own, halfOfLastPart(own, extras));
-    const { laid, revisions } = all.length === items.length ? alone : lay(all);
+    const { laid, revisions } = all === items ? alone : lay(all);
     const planned = within(laid);
     const last = planned.at(-1)?.day ?? today;
     const estimate: PlanEstimate = {
@@ -438,7 +440,7 @@ export class LearnPlanner implements LaneService {
       fits: fits || draft.onlyFits,
       sprints: planned.at(-1)?.sprint ?? 0,
       minutesToFit: fits ? null : minutesToFinish(items, today, deadline, week, []),
-      tasksThatFit: fits ? null : alone.laid.filter((l) => l.day <= deadline).length,
+      tasksThatFit: fits ? null : some.length,
       companies: planned.flatMap((l) => (l.item.askedBy.length > 0 ? [l.item.key] : [])),
     };
     return { today, deadline, week, laid: planned, revisions: within(revisions).filter((r) => planned.some((l) => l.sprint === r.sprint)), estimate };

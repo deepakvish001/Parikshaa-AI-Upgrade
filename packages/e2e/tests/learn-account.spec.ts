@@ -121,7 +121,9 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   await page.goto(`/practice/${site}/signin?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Welcome back." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
-  await paper(page);
+  // Outside the shell the theme has a button of its own.
+  await page.getByRole("button", { name: "Paper (light)" }).click();
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Google's way back: the session in the fragment, kept and taken out of the address.

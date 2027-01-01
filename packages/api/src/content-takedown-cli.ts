@@ -12,6 +12,8 @@ import { mediaPurgeFromEnv } from "./media-routes.js";
  *   … the same with --confirm       takes it down; --even-running, from a contest that is running too
  *   … --site demo --back --kind problem --slug two-sum --confirm
  *
+ * --slug may name several, commas between them: each is done by itself, and one that is so already is passed over.
+ *
  * On the API's machine inside the running API's container, as learn-landing-cli.ts says; or run the Staging admin
  * workflow's takedown-down, takedown-back and takedown-list. --dry-run says what is there and where else it is used.
  */
@@ -45,7 +47,8 @@ const slug = values.site ?? fail("--site is required (the practice site's addres
 if ([values.list, values.down, values.back].filter(Boolean).length !== 1) fail("Give exactly one of --list, --down or --back");
 if (!values.list && values["dry-run"] === values.confirm) fail("Give exactly one of --dry-run (writes nothing) or --confirm");
 const kind = (values.list || (TAKEDOWN_KINDS as readonly string[]).includes(values.kind ?? "") ? values.kind : fail(`--kind is one of ${TAKEDOWN_KINDS.join(", ")}`)) as TakedownKind;
-const address = values.list ? "" : (values.slug ?? fail("--slug is required: the address of what it is about"));
+const addresses = values.list ? [] : [...new Set((values.slug ?? fail("--slug is required: the address of what it is about")).split(",").map((s) => s.trim()).filter((s) => s !== ""))];
+if (!values.list && addresses.length === 0) fail("--slug is required: the address of what it is about");
 
 function tell(t: TakedownTarget): void {
   say(`${t.kind} ${t.slug}: ${t.title} (${t.takenDownAt !== null ? `taken down ${t.takenDownAt}` : t.published ? "learners see it" : "a draft, learners do not see it"})`);
@@ -72,17 +75,25 @@ try {
     say(`${down.length} taken down on ${site.slug}`);
   } else {
     if (values["dry-run"]) say("DRY RUN: nothing is written");
+    for (const address of addresses) await one(address);
+    if (addresses.length > 1) say(`${addresses.length} named`);
+  }
+
+  async function one(address: string): Promise<void> {
     tell(await takedowns.look(site.orgId, kind, address));
     const now = down.find((t) => t.kind === kind && t.slug === address);
+    const many = addresses.length > 1;
     if (values.down) {
       const reason = ((TAKEDOWN_REASONS as readonly string[]).includes(values.reason ?? "") ? values.reason : fail(`--reason is one of ${TAKEDOWN_REASONS.join(", ")}`)) as TakedownReason;
       if (values["dry-run"]) say(now === undefined ? "It would be taken down" : "It is taken down already");
+      else if (many && now !== undefined) say("It is taken down already");
       else {
         const done = await takedowns.takeDown(site.orgId, BY, { kind, slug: address, reason, note: values.note, reference: values.reference, evenRunning: values["even-running"] }, audit);
         say(`Taken down at ${done.takedown.takenDownAt}`);
         if (!done.picturesPurged) say("The CDN could not be told to drop its copies of the pictures: it keeps one at most a day");
       }
-    } else if (now === undefined) fail("It is not taken down by itself: a lesson's own problem comes back with its lesson");
+    } else if (now === undefined && many) say("It is not taken down by itself: nothing to put back");
+    else if (now === undefined) fail("It is not taken down by itself: a lesson's own problem comes back with its lesson");
     else if (values["dry-run"]) say("It would be put back");
     else say(`Put back at ${(await takedowns.putBack(site.orgId, BY, now.id, values.note, audit)).putBackAt}`);
   }

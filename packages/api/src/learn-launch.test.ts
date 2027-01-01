@@ -25,7 +25,7 @@ beforeEach(async () => {
   live = ["two-sum"];
   deps = {
     practice: { siteBySlug: (slug) => practice.siteBySlug(slug), problemBriefs: async () => live.map((slug) => ({ slug, published: !slug.endsWith("-draft") })) as never },
-    settings, contests: new LearnContestsStore(sql), ledger: new LedgerStore(sql), labs: new LearnLabsStore(sql), projects: new LearnProjectsStore(sql), wait: async () => undefined,
+    settings, contests: new LearnContestsStore(sql), ledger: new LedgerStore(sql), labs: new LearnLabsStore(sql), projects: new LearnProjectsStore(sql), wait: async () => undefined, webJudge: true,
   };
 });
 afterEach(() => db.close());
@@ -64,6 +64,18 @@ describe("opening Learn for the launch", () => {
     open = await on();
     expect(open.has("web") && open.has("webStudio")).toBe(true);
     expect((await run(true)).changes).toEqual([]);
+  });
+
+  it("leaves what the web judge judges closed while there is none", async () => {
+    live.push("web-first-page", "ml-nearest-shop");
+    deps = { ...deps, webJudge: false, projects: { projects: async () => [{}] as never } };
+    const done = await run(true);
+    expect(done.unjudged).toEqual(["Web Problems", "Projects"]);
+    expect(done.empty).not.toContain("Web Problems");
+    const open = await on();
+    expect([open.has("ml"), open.has("web"), open.has("webStudio"), open.has("projects")]).toEqual([true, false, false, false]);
+    deps = { ...deps, webJudge: true };
+    expect((await run(true)).changes).toEqual(["screens.web: off → on", "features.webStudio: off → on", "features.projects: off → on"]);
   });
 
   it("gives every switch back as it was, after two openings too", async () => {
