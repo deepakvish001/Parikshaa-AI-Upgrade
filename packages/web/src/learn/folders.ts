@@ -90,6 +90,9 @@ export function byLevel(rows: readonly FolderRow[]): readonly (Tally & { readonl
  */
 export const toRead = (groups: readonly FolderGroup[]): readonly FolderGroup[] => groups.map((g) => ({ ...g, subs: g.subs.map((s) => ({ ...s, rows: s.rows.filter((r) => r.kind === "lesson") })) }));
 
+/** The next lesson to read: the first not done and not locked; null when none is left. */
+export const nextLesson = (groups: readonly FolderGroup[]): FolderRow | null => allRows(groups).find((r) => r.kind === "lesson" && r.status !== "done" && r.locked !== true) ?? null;
+
 /* ---------------- the folder on show ---------------- */
 
 export interface Spot {
@@ -105,15 +108,6 @@ export function spotOf(groups: readonly FolderGroup[], key: string | null): Spot
   for (const [groupAt, group] of groups.entries()) {
     if (group.key === key) return { group, groupAt, folder: hasFolders(group) ? null : (group.subs[0] ?? null) };
     const folder = group.subs.find((s) => s.key === key);
-    if (folder !== undefined) return { group, groupAt, folder };
-  }
-  return null;
-}
-
-/** The folder a row is in. */
-export function spotOfRow(groups: readonly FolderGroup[], has: (row: FolderRow) => boolean): Spot | null {
-  for (const [groupAt, group] of groups.entries()) {
-    const folder = group.subs.find((s) => s.rows.some(has));
     if (folder !== undefined) return { group, groupAt, folder };
   }
   return null;

@@ -384,9 +384,8 @@ describe("a course's page", () => {
     expect(screen.getByText("4 of 12 done", { selector: "b" })).toBeInTheDocument();
     // The track's own description speaks of both languages: not shown in a course of one.
     expect(screen.queryByText("ICPC", { selector: "strong" })).not.toBeInTheDocument();
-    // Next: S0's tried problem, opened in its workspace with the course.
-    expect(next()).toHaveTextContent("Next: Two lines of hello");
-    expect(next()).toHaveAttribute("href", `/practice/${SITE}/problems/hello-two-lines?course=track-cpp`);
+    // Next in Read: a lesson, though a problem before it is not done.
+    expect(next()).toHaveAttribute("href", expect.stringMatching(/\/lessons\/.*course=track-cpp$/));
     // Its modules, in the stages' order, and the one that is no curriculum chapter after them.
     expect(names(side)).toEqual(["How to learn2/2, 2 of 2 done", "First program and first mistakes1/3, 1 of 3 done", "Storing, reading and calculating data0/1, 0 of 1 done", "Warm-up"]);
     const main = within(screen.getByRole("main"));
@@ -645,8 +644,9 @@ describe("a language track's page (a course of a track of its own, with no stage
     expect(within(side).queryByRole("link")).toBeNull();
     expect(screen.getByText("Content coming soon")).toBeInTheDocument();
     expect(within(side).queryByText("The bus pass")).toBeNull();
-    expect(screen.getByRole("link", { name: /^Next: / })).toHaveAttribute("href", `/practice/${SITE}/problems/py-bus-pass?course=learn-python`);
+    expect(screen.queryByRole("link", { name: /^Next: / })).toBeNull();
     await userEvent.click(screen.getByRole("radio", { name: "Practise" }));
+    expect(screen.getByRole("link", { name: /^Next: / })).toHaveAttribute("href", `/practice/${SITE}/problems/py-bus-pass?course=learn-python`);
     expect(within(screen.getByRole("table")).getAllByRole("rowheader").map((r) => r.textContent)).toEqual(["The bus pass", "The film reel"]);
     expect((await axe.run(container, { rules: { "color-contrast": { enabled: false } } })).violations).toEqual([]);
   });

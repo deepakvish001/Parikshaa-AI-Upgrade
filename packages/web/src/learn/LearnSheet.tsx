@@ -11,7 +11,7 @@ import { sheetGroups } from "./course-folders.ts";
 import { Failed, Loading, Offline, useCatalog, useLearnConfig, useLearnData, useOnline, usePlan, useSettings, useSheet, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { FolderPage } from "./folder-page.tsx";
 import { FolderHead, useMode } from "./folder-parts.tsx";
-import { allRows } from "./folders.ts";
+import { allRows, nextLesson } from "./folders.ts";
 import { ArrowRight, ListChecks } from "./icons.tsx";
 import { screenSetting } from "./launch.ts";
 import { PageHead } from "./page-head.tsx";
@@ -273,6 +273,8 @@ function SheetPage({
     />
   );
   const [before = "", after = ""] = SH.next.split("{title}");
+  // Read says the next lesson, never a problem.
+  const ahead = mode === "read" ? nextLesson(groups) : next === null ? null : { to: openPath(next), title: next.title };
   const hasAbout = model.body.trim() !== "" || model.faq.length > 0;
   return (
     <div className="fo-page">
@@ -294,12 +296,12 @@ function SheetPage({
             <p className="fo-under">
               {next === null ? (
                 <span>{SH.allDone}</span>
-              ) : (
-                <ScreenLink to={openPath(next)}>
+              ) : ahead === null ? null : (
+                <ScreenLink to={ahead.to}>
                   <span>
                     {before}
                     <span data-content lang={lang}>
-                      {next.title}
+                      {ahead.title}
                     </span>
                     {after}
                   </span>

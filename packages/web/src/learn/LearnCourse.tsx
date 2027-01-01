@@ -16,7 +16,7 @@ import { isNotFound, Offline, useLearnData, useOnline, useSettings, useSite, use
 import { deviceStore } from "./flag.ts";
 import { FolderPage } from "./folder-page.tsx";
 import { FolderHead, useMode } from "./folder-parts.tsx";
-import { allRows, spotOf, spotOfRow } from "./folders.ts";
+import { allRows, nextLesson, spotOf } from "./folders.ts";
 import { ArrowRight } from "./icons.tsx";
 import { optional } from "./optional.ts";
 import { art, PageHead } from "./page-head.tsx";
@@ -299,9 +299,11 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
   const groups = useMemo(() => courseGroups(laid, course, course.track), [laid, course]);
   const here = `course/${course.id}`;
   const { next } = laid;
+  // Read says the next lesson, never a problem.
+  const lesson = nextLesson(groups);
   const soon = laid.stages.filter((s) => s.state === "soon").map((s) => twoParts(t(s.stage.title))[0]);
   // The stage tests of the module that is open; of every stage while none is.
-  const open = spotOf(groups, query.get("at")) ?? spotOfRow(groups, (r) => r.slug === query.get("read"));
+  const open = spotOf(groups, query.get("at"));
   const stage = open === null ? null : (modulesOf(laid)[open.groupAt]?.stage ?? null);
   const stages = open === null ? laid.stages : stage === null ? [] : [stage];
   return (
@@ -317,7 +319,7 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
         }
         picture={lookOf(detail).picture}
         rows={allRows(groups)}
-        under={next === null ? (laid.total > 0 ? <p className="fo-under">{t(C.allDone)}</p> : null) : <NextLine next={next} course={course} />}
+        under={next === null ? (laid.total > 0 ? <p className="fo-under">{t(C.allDone)}</p> : null) : mode === "practise" ? <NextLine to={itemPath(next.item, course.id, course.track)} title={next.item.title} /> : lesson === null ? null : <NextLine to={lesson.to} title={lesson.title} />}
         side={(detail.textLanguages?.length ?? 0) < 2 ? undefined : <TextLangSwitch languages={detail.textLanguages} served={detail.textLanguage} compact />}
       />
       <PathLine slug={course.id} />
@@ -372,15 +374,15 @@ function PathLine({ slug }: { readonly slug: string }) {
 }
 
 /** The next lesson or problem of the course, one press away, under its name. */
-export function NextLine({ next, course }: { readonly next: CourseNext; readonly course: Pick<CourseDef, "id" | "track"> }) {
+export function NextLine({ to, title }: { readonly to: string; readonly title: string }) {
   const { t } = useLearn();
   const [before = "", after = ""] = t(CS.next).split("{title}");
   return (
     <p className="fo-under">
-      <ScreenLink to={itemPath(next.item, course.id, course.track)}>
+      <ScreenLink to={to}>
         <span>
           {before}
-          <span data-content>{next.item.title}</span>
+          <span data-content>{title}</span>
           {after}
         </span>
         <ArrowRight aria-hidden="true" />
