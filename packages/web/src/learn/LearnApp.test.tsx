@@ -384,11 +384,10 @@ describe("Learn v2's shell", () => {
     button.focus();
     await userEvent.keyboard("{ArrowDown}");
     const items = menuItems();
-    expect(items.map((i) => i.textContent)).toEqual([en(T.toLight), "Profile", "Settings", "Help", en(T.oldSite), en(D.signOut)]);
+    expect(items.map((i) => i.textContent)).toEqual([en(T.toLight), "Profile", "Settings", "Help", en(D.signOut)]);
     expect(items[0]).toHaveFocus();
     await userEvent.keyboard("{ArrowUp}");
     expect(items.at(-1)).toHaveFocus();
-    expect(items.at(-2)).toHaveAttribute("href", `/practice/${SITE}?learn_v2=0`);
     await userEvent.keyboard("{Home}");
     expect(items[0]).toHaveFocus();
     await userEvent.keyboard("{End}{ArrowDown}");

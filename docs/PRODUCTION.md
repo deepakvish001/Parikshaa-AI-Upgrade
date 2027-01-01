@@ -52,8 +52,9 @@ liye alag user aur SSH key, aur "Parikshaa" organisation jiske owner aap. Aakhir
 1. Jis team me staging hai usi me naya project `parikshaa-production`. Git se **mat** jodein. (Kamaai wali site ke liye Vercel ka Pro plan chahiye, Hobby nahi.)
 2. Settings → Environment Variables: `PARIKSHAA_EDGE_SECRET`, script ki list se.
 3. Settings → Domains: `www.parikshaa.org`, aur `parikshaa.org` jo `www` par redirect kare. Vercel jo DNS record dikhaye, wo Hostinger ke DNS me.
-   **Sabse aakhir me:** 31 Dec 2026 tak ye dono pate Lovable ki ek site par jaate hain (A record `185.158.133.1`, `@` aur `www`). Nayi site poori jaanch lene ke
-   baad hi badlein; wapas jaana ho to yahi value. `api` aur `staging` ke records na chhedein.
+   **Ho gaya (1 Jan 2027, 12:11 UTC).** Hostinger par: `www` CNAME `330b10710f31f7ca.vercel-dns-016.com.`, aur `@` par A `216.150.1.1` aur `216.150.16.1`, TTL 300.
+   Pehle dono Lovable ki site par the (A `185.158.133.1`); wapas jaana ho to yahi value. `api`, `staging` aur mail ke records na chhedein.
+   Badalne ke pehle 2-3 minute me kuch logon ko certificate ki chetavni dikh sakti hai, phir apne aap theek.
 4. Firewall: `/api/*` par bot challenge nahi. Battle har 2 second me poochti hai, wahan challenge aaya to khel ruk jaata hai.
 5. Account → Tokens: ek naya token.
 
@@ -98,3 +99,6 @@ Upar ka sab ho jaane par bhi site "chal rahi" hogi, public launch ke liye ye cha
 Deploy kharab nikle: Actions me production ke pichhle hare *Deploy API (VM)* aur *Deploy pages (Vercel)* run par **Re-run all jobs**: wahi
 purana commit wapas lagta hai. Database ke migrations sirf jodte hain, isliye purana code naye tables par chalta hai.
 Battles band karna: console → Learn settings, turant.
+- **Google se sign in** (chahiye to): Google Cloud Console → APIs & Services → Credentials → OAuth client ID → Web application. Authorised redirect URI:
+  `https://www.parikshaa.org/api/practice/learn/auth/google/callback`. Consent screen ko **Publish** karein, warna sirf test users aa paate hain. Phir `www.parikshaa.org/console/` →
+  Practice → "Offer Continue with Google", client ID aur secret wahi. Chat ya repo me nahi.

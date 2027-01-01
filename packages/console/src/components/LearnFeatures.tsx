@@ -31,6 +31,7 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   streakPanel: { name: "Streak panel", what: "The flame in the top bar opens this week, days off left and the next milestone." },
   rewards: { name: "Rewards", what: "The Rewards tab of Achievements: milestones and what learners may claim for them." },
   whatsNew: { name: "What's new", what: "A window of up to three pages about a new part of Learn, once per learner." },
+  firstSteps: { name: "First steps", what: "A new learner is shown round Learn once, and Today lists what is left to set up: the email, the prep and the profile." },
   // ---- Lane B ----
   leaderboard: { name: "Leaderboard", what: "The Leaderboard tab of Achievements. Only learners who join are on it, under a name they choose.", first: "Shows learners to each other. Some are under 18: have the privacy review done first.", ask: "Learners will see each other's board names. Turn this on only after the review for learners under 18." },
   discussion: { name: "Discussion", what: "Threads and replies on problems and lessons.", first: "Learners write to each other here: have a moderator in place first.", ask: "Learners will read what others write, and some of them are under 18. Turn this on only after the review for learners under 18, and with a moderator who reads the reports." },

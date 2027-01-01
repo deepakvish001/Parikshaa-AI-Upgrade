@@ -37,6 +37,9 @@ export function Profile({ sub }: LanePageProps) {
 
 export type Editing = "about" | "open" | "projects" | "skills" | "work" | "education" | "coding" | "social" | "other";
 
+/** What an address may open for writing. */
+const EDITS: readonly Editing[] = ["about", "education", "skills"];
+
 function Mine() {
   const { signedIn } = useLearnData();
   const query = useMyProfile();
@@ -55,7 +58,11 @@ function Mine() {
 function Own({ p }: { readonly p: MyProfile }) {
   const online = useOnline();
   const { href } = useLearn();
-  const [editing, setEditing] = useState<Editing | null>(null);
+  // `?edit=about`: from what Today says is left to set up (first-steps.tsx), straight to writing it.
+  const [editing, setEditing] = useState<Editing | null>(() => {
+    const asked = new URLSearchParams(window.location.search).get("edit");
+    return online ? (EDITS.find((e) => e === asked) ?? null) : null;
+  });
   const { open } = p;
   const [sharing, setSharing] = useState(false);
   const page = open.on ? (open.page ?? null) : null;

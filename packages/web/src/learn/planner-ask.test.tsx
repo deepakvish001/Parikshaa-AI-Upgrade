@@ -20,7 +20,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const DRAFT: PlanDraft = { answers: {}, template: "campus", codeLang: "cpp", deadline: "2027-01-27", subjects: [{ subject: "dsa", level: "basics" }], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: false };
+const DRAFT: PlanDraft = { answers: {}, template: "campus", codeLang: "cpp", deadline: "2027-01-27", subjects: [{ subject: "dsa", level: "basics" }], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: true };
 const GOT: PlanUnderstanding = { readBy: "rules", credits: 0, aiMissed: false, draft: DRAFT, missing: ["days", "language"], notes: [], companies: [{ slug: "infosys", name: "Infosys" }], understood: true };
 const FITS: PlanPreview = { estimate: { ...ESTIMATE, startOn: "2026-10-27", finishOn: "2027-01-15", deadline: "2027-01-27", fits: true, minutesToFit: null, tasksThatFit: null, tasks: 100, minutes: 3000 }, subjects: [{ id: "dsa", name: "Data structures and algorithms", level: "I know a language", minutes: 3000, done: 2, sections: [{ title: "Array techniques", minutes: 1200, tasks: 2 }, { title: "Trees", minutes: 1800, tasks: 30 }] }] };
 
@@ -262,8 +262,13 @@ describe("the conversation", () => {
     api.routes[`POST ${S}/planner/ask/preview`] = () => ({ body: { ...FITS, estimate: { ...FITS.estimate, finishOn: "2027-02-26", fits: false, minutesToFit: 180, tasksThatFit: 40 } } });
     await say();
     await answer();
+    // What fits is planned, some of every topic; all of it only when asked for, and that it ends late is said.
+    expect(await screen.findByText(/takes the best part of every topic, lessons first/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Study 3h a day and do it all" })).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Plan all of it instead" }));
     expect(await screen.findByText("The time is too short.")).toBeInTheDocument();
     expect(screen.getByText(/it ends 30 days after your date/)).toBeInTheDocument();
+    await waitFor(() => expect(sent<{ draft: PlanDraft }>("POST", "/planner/ask/preview").at(-1)!.draft.onlyFits).toBe(false));
     await userEvent.click(screen.getByRole("button", { name: "Study 3h a day" }));
     expect(screen.getByRole("button", { name: "Time: 3 hr a day" })).toBeVisible();
     await waitFor(() => expect(sent<{ draft: PlanDraft }>("POST", "/planner/ask/preview").at(-1)!.draft.dailyMinutes).toBe(180));

@@ -158,7 +158,7 @@ function NewPrep({ setup }: { readonly setup: PlannerSetup }) {
         const more = got.companies.filter((c) => !talk.companies.some((x) => x.slug === c.slug));
         const read = [tell(setup, { ...talk.draft, ...change }, fields, { notes: got.notes }), more.length === 0 ? "" : `${more.map((c) => c.name).join(", ")} noted.`].filter((x) => x !== "").join(" ");
         const open = talk.open.filter((f) => !fields.includes(f));
-        setTalk({ ...talk, draft: { ...talk.draft, ...change, onlyFits: false }, open, companies: [...talk.companies, ...more], turns: [...talk.turns, { me, it: read === "" ? `I did not catch that. ${nextOf(open) === null ? "You can change the goal, date, time, days, language or topics." : ask(open)}` : `${read} ${ask(open)}`, by }] });
+        setTalk({ ...talk, draft: { ...talk.draft, ...change, onlyFits: true }, open, companies: [...talk.companies, ...more], turns: [...talk.turns, { me, it: read === "" ? `I did not catch that. ${nextOf(open) === null ? "You can change the goal, date, time, days, language or topics." : ask(open)}` : `${read} ${ask(open)}`, by }] });
       }
       setText("");
       setPicks({});
@@ -172,7 +172,7 @@ function NewPrep({ setup }: { readonly setup: PlannerSetup }) {
   /** A chip or a quick answer in the thread: it is said as the learner's own words, and nobody has to read it. */
   const set = (me: string, change: Change, fields: readonly PlanField[]) => {
     if (talk === null) return;
-    const draft = { ...talk.draft, ...change, onlyFits: change.onlyFits ?? false };
+    const draft = { ...talk.draft, ...change, onlyFits: change.onlyFits ?? true };
     const open = talk.open.filter((f) => !fields.includes(f));
     setTalk({ ...talk, draft, open, turns: [...talk.turns, { me, it: `${tell(setup, draft, fields, { spans: change.spans !== undefined })} ${ask(open)}`.trim(), by: null }] });
   };
@@ -734,7 +734,7 @@ function Ready({ setup, talk, now, set, setTalk }: { readonly setup: PlannerSetu
   const mine = usePlannerDraft(signedIn);
   const { draft } = talk;
   const aims = setup.companies ? talk.companies.filter((c) => !talk.leftOut.includes(c.slug)) : [];
-  const change = (part: Change) => setTalk({ ...talk, draft: { ...draft, ...part, onlyFits: part.onlyFits ?? false } });
+  const change = (part: Change) => setTalk({ ...talk, draft: { ...draft, ...part, onlyFits: part.onlyFits ?? true } });
 
   const settled = useDebounced(draft, 400);
   const slugs = aims.map((c) => c.slug);
@@ -843,32 +843,30 @@ function Ready({ setup, talk, now, set, setTalk }: { readonly setup: PlannerSetu
                   It fits: the last task is on <span className="ln-dated">{fullDay(e!.finishOn)}</span>.
                 </p>
               ) : draft.onlyFits ? (
-                <p className="pa-short">Only what fits before {fullDay(e!.deadline)} is in this prep. The rest is left out.</p>
+                <p className="pa-short">There is more than fits before {fullDay(e!.deadline)}, so this prep takes the best part of every topic, lessons first. The rest is left out.</p>
               ) : (
                 <p className="pa-short">
                   <b>The time is too short.</b> With this week it ends {plural(daysFrom(e!.deadline, e!.finishOn), "day")} after your date.
                 </p>
               )}
             </div>
-            {!late || draft.onlyFits ? (
-              draft.onlyFits ? (
-                <button type="button" className="ln-btn ln-btn-sm" onClick={() => change({ onlyFits: false })}>
-                  Plan all of it instead
-                </button>
-              ) : null
-            ) : (
+            {!late ? null : (
               <div className="pa-options" role="group" aria-label="Ways to make it fit">
                 {e!.minutesToFit === null || e!.minutesToFit > 720 ? null : (
                   <button type="button" className="ln-btn ln-btn-sm" onClick={() => set(`${duration(e!.minutesToFit!)} a day`, { dailyMinutes: e!.minutesToFit!, weekendMinutes: null, dayMinutes: undefined }, ["minutes"])}>
-                    Study {duration(e!.minutesToFit)} a day
+                    Study {duration(e!.minutesToFit)} a day{draft.onlyFits ? " and do it all" : ""}
                   </button>
                 )}
-                {e!.finishOn > plusDays(now, LAST) ? null : (
+                {draft.onlyFits || e!.finishOn > plusDays(now, LAST) ? null : (
                   <button type="button" className="ln-btn ln-btn-sm" onClick={() => set(`Move the date to ${shortDay(e!.finishOn)}`, { deadline: e!.finishOn }, ["date"])}>
                     Move the date to {shortDay(e!.finishOn)}
                   </button>
                 )}
-                {e!.tasksThatFit === null || e!.tasksThatFit === 0 ? null : (
+                {draft.onlyFits ? (
+                  <button type="button" className="ln-btn ln-btn-sm" onClick={() => change({ onlyFits: false })}>
+                    Plan all of it instead
+                  </button>
+                ) : e!.tasksThatFit === null || e!.tasksThatFit === 0 ? null : (
                   <button type="button" className="ln-btn ln-btn-sm" onClick={() => change({ onlyFits: true })}>
                     Plan only the {plural(e!.tasksThatFit, "task")} that fit
                   </button>

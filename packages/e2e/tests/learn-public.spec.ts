@@ -117,7 +117,7 @@ test("the landing page and a post: drafted, previewed and published in the conso
     await visitor.getByText("I have never written code. Where do I begin?").click();
     await expect(visitor.getByText("The first problem only asks you to print a line", { exact: false })).toBeVisible();
     await expect(visitor.getByRole("link", { name: /Hinglish/ })).toHaveCount(0);
-    await visitor.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Articles" }).click();
+    await visitor.getByRole("contentinfo").getByRole("link", { name: "Articles" }).click();
     await visitor.getByRole("link", { name: "Two pointers" }).click();
     await expect(visitor.getByRole("cell", { name: "10" }).first()).toBeVisible();
     // The kinds of feature on the pricing page, from the keyboard: the chosen kind's rows take the place of all.
@@ -238,7 +238,7 @@ test("the operator's command puts the starter landing up and takes it off, and l
   // All parts of Learn on, so every word of the starter is drawn.
   const read = (await (await request.get("/api/practice-admin/learn-config", { headers: site.headers })).json()) as { config: { screens: { id: string; state: string }[]; features: Record<string, boolean> }; version: number };
   expect(read.config.features["landing"]).toBe(true);
-  const parts = ["courses", "practice", "study-plans", "sheet", "roadmap", "revision", "contests", "plan"];
+  const parts = ["courses", "practice", "ml", "study-plans", "aptitude", "sheet", "roadmap", "revision", "contests", "plan", "blog"];
   const config = { ...read.config, screens: read.config.screens.map((s) => (parts.includes(s.id) ? { ...s, state: "on" } : s)) };
   expect((await request.put("/api/practice-admin/learn-config", { headers: site.headers, data: { config, version: read.version } })).status()).toBe(200);
   await expect.poll(async () => (await (await request.get(at)).text()).includes("Plan it"), { timeout: 45_000 }).toBe(true);
@@ -253,6 +253,11 @@ test("the operator's command puts the starter landing up and takes it off, and l
       await page.setViewportSize({ width, height: 900 });
       await clean(page, `the starter, ${width}, ${colorScheme}`);
     }
+    // Four doors in the bar at the top, on one line, whatever else is open; the rest is at the foot.
+    const bar = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+    await expect(bar).toHaveText(["DSA Problems", "Courses", "Study Plans", "Contests"]);
+    expect(new Set(await bar.evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().top)))).size).toBe(1);
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Articles" })).toBeVisible();
     await context.close();
   }
   await moves(browser, at);

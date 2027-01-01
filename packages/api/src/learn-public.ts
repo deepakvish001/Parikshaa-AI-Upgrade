@@ -81,7 +81,8 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => `INV-${Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")}`;
 
 /** The links at the top of the outside pages, each while its screen is on. */
-const NAV: readonly (readonly [LearnScreenId, string])[] = [["practice", "DSA Problems"], ["ml", "ML Problems"], ["web", "Web Problems"], ["fde", "FDE Problems"], ["lld", "LLD Problems"], ["hld", "HLD Problems"], ["courses", "Courses"], ["study-plans", "Study Plans"], ["aptitude", "Aptitude"], ["contests", "Contests"]];
+/** The bar at the top: four doors (owner, 1 Jan 2027: "important 3-4 bas"); every other page is at the foot and in Learn's own menu. */
+const NAV: readonly (readonly [LearnScreenId, string])[] = [["practice", "DSA Problems"], ["courses", "Courses"], ["study-plans", "Study Plans"], ["contests", "Contests"]];
 /** The links at the foot, by column: Learn's screens, each while it is on. */
 const FOOT: readonly (readonly [string, readonly (readonly [LearnScreenId, string])[]])[] = [
   ["Practise", [["practice", "DSA Problems"], ["ml", "ML Problems"], ["web", "Web Problems"], ["fde", "FDE Problems"], ["lld", "LLD Problems"], ["hld", "HLD Problems"], ["study-plans", "Study Plans"], ["sql", "SQL"], ["interview", "Mock Interview"], ["contests", "Contests"], ["leaderboard", "Leaderboard"]]],
@@ -156,20 +157,16 @@ export class LearnPublic implements LaneService {
     const onLanding = path === this.#path(site.slug, "");
     const nav = [
       ...NAV.filter(([id]) => screenIsOn(config, id)).map(([id, label]) => ({ label, href: learnHref(site.slug, id) })),
-      ...(screenIsOn(config, "blog") ? [{ label: "Articles", href: this.#path(site.slug, "/blog") }] : []),
-      ...(!onLanding && screenIsOn(config, "pricing") ? [{ label: "Pricing", href: this.#path(site.slug, "/pricing") }] : []),
-      ...(!onLanding && screenIsOn(config, "hall-of-fame") ? [{ label: "Hall of fame", href: this.#path(site.slug, "/hall-of-fame") }] : []),
     ];
     const examHref = landing && site.slug === this.rootSite ? "/exam" : null;
-    const known = (href: string) => nav.filter((n) => n.href === href);
     const foot = [
       ...FOOT.map(([title, links]) => ({ title, links: links.filter(([id]) => screenIsOn(config, id)).map(([id, label]) => ({ label, href: learnHref(site.slug, id) })) })),
       {
         title: "Parikshaa",
         links: [
-          ...known(this.#path(site.slug, "/blog")),
-          ...known(this.#path(site.slug, "/pricing")),
-          ...known(this.#path(site.slug, "/hall-of-fame")),
+          ...(screenIsOn(config, "blog") ? [{ label: "Articles", href: this.#path(site.slug, "/blog") }] : []),
+          ...(!onLanding && screenIsOn(config, "pricing") ? [{ label: "Pricing", href: this.#path(site.slug, "/pricing") }] : []),
+          ...(!onLanding && screenIsOn(config, "hall-of-fame") ? [{ label: "Hall of fame", href: this.#path(site.slug, "/hall-of-fame") }] : []),
           ...(screenIsOn(config, "help") ? [{ label: "Help", href: learnHref(site.slug, "help") }] : []),
           { label: "Open Learn", href: `/practice/${site.slug}` },
           // The bar at the top has no room for it on a phone.

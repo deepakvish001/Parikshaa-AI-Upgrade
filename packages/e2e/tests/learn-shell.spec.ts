@@ -103,14 +103,12 @@ for (const [name, viewport] of [
   });
 }
 
-test("the flag stays on through a reload, and the ⋯ menu turns it off", async ({ page }) => {
+test("the flag stays on through a reload, and its own address turns it off", async ({ page }) => {
   await page.goto(`/practice/${SITE}/sql?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "SQL" })).toBeVisible();
   await page.goto(`/practice/${SITE}/potd`);
   await expect(page.getByRole("heading", { level: 1, name: "Problem of the day" })).toBeVisible();
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByRole("menuitem", { name: "Current practice site" }).click();
-  await expect(page).toHaveURL(new RegExp(`/practice/${SITE}\\?learn_v2=0$`));
+  await page.goto(`/practice/${SITE}?learn_v2=0`);
   await olderSite(page);
   await expect(page.locator(".ln-app")).toHaveCount(0);
   await page.goto(`/practice/${SITE}`);
