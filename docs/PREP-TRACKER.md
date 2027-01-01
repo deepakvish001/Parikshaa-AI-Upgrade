@@ -1381,6 +1381,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 1 Jan 2027 | [#277](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/277) | **Production aur Battles live** (rows 200, 212): tracker ka haal; do Core CS sawaalon ki jaanch bina network ke, taaki naye sandbox me bhi chale |
 | 1 Jan 2027 | [#273](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/273) | **Takedown console se, aur security ki doosri khep** (row 220; PLAN R3, R12): Content → Takedowns page, *Staging admin* ke teen command, `OPERATIONS.md` ka tareeka, asli browser par poora chakkar; upload hone wali file (content, Word, CSV) ki naap ki seema (`content-limits.ts`); operator, staff code aur Google/SSO login ke niyam kade |
 | 1 Jan 2027 | [#272](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/272) | **Takedown ki neev aur security ki pehli khep** (row 220; PLAN R3, R12): hataya sawaal, lesson, project ya lab har jagah se turant hate aur wapas waisa hi aaye (migration `0168`, API, command); ek request kitna samay aur memory le sakti hai uski seema, contest ka result shuru hone se pehle band, login ki ginti ek account par ek. CI private repo ki 2 CPU machine ke hisaab se, aur naye saal par na gire |
 | 31 Dec 2026 | [#269](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/269) | **Staging ki apni jaanch: wahi files baar-baar nahi** (row 218): har deploy ki jaanch ~41,000 requests bhejti thi, ~27,600 wahi script aur style; ab ye 2,354, kyunki ek worker ek baar maangta hai |
