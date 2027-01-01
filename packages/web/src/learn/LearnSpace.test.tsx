@@ -4,6 +4,7 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHECK, fakeApi, LISTS, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { SPACE_COMPANIES, SPACE_COMPANY, SPACE_EXPERIENCE, SPACE_EXPERIENCES, SPACE_LIST, SPACE_LIST_ROUTES, SPACE_LISTS, SPACE_OPEN, SPACE_POSTS, SPACE_PROFILE } from "./fixtures-space.ts";
+import { PROFILE_SECTION_IDS } from "@parikshaa/core";
 import { ruleWords } from "./LearnLists.tsx";
 import { plain } from "./space-parts.tsx";
 import { doneOn, heatTotals, shade } from "./profile-heat.tsx";
@@ -405,6 +406,18 @@ describe("My posts", () => {
 });
 
 describe("the profile", () => {
+  it("opens with every part a server may list, those it adds of its own too", async () => {
+    api.routes[`GET ${S}/profile`] = () => ({ body: { ...SPACE_PROFILE, sections: PROFILE_SECTION_IDS } });
+    at("/profile");
+    const { unmount } = renderLearn();
+    await heading(SPACE_PROFILE.name);
+    unmount();
+    // From what Today says is left to set up: straight to writing it.
+    at("/profile?edit=about");
+    renderLearn();
+    expect(await screen.findByRole("dialog", { name: "Edit profile" }, wait)).toBeInTheDocument();
+  });
+
   it("shows the badges Achievements gave, and no such section to others when there is none", async () => {
     at("/profile");
     const { unmount } = renderLearn();

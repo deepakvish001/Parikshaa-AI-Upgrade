@@ -320,7 +320,6 @@ function FillIn({ empty, of, edit }: { readonly empty: readonly Written[]; reado
 }
 
 type Written = "projects" | "skills" | "work" | "education" | "coding" | "social" | "other";
-const isWritten = (id: ProfileSectionId): id is Written => !["proof", "contests", "consistency", "badges", "progress", "topics"].includes(id);
 const FILL: Readonly<Record<Written, string>> = {
   projects: "Add a project",
   skills: "Add your skills",
@@ -330,6 +329,8 @@ const FILL: Readonly<Record<Written, string>> = {
   social: "Add a social link",
   other: "Add a link",
 };
+/** The parts the learner writes, named one by one: a part the server adds of its own (`built`) is none of them. */
+const isWritten = (id: ProfileSectionId): id is Written => Object.hasOwn(FILL, id);
 function Section({ id, p, edit }: { readonly id: Written; readonly p: ProfileView; readonly edit: Edit }) {
   const name = TITLES[id];
   return (
