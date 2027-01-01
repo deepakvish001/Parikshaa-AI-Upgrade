@@ -165,8 +165,8 @@ function Scoreboard({ contest: c }: { readonly contest: Contest }) {
                 <tr key={`${row.rank}-${r}`} className={row.you ? "lf-you" : undefined}>
                   <td>{row.rank}</td>
                   <th scope="row" data-content>
+                    {/* The learner's own row comes from the server as "You". */}
                     {row.name}
-                    {row.you ? <span lang="en"> (you)</span> : null}
                   </th>
                   <td>{row.solved}</td>
                   <td>{row.penalty}</td>

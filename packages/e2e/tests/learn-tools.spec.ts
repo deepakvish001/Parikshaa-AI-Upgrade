@@ -43,11 +43,14 @@ test("aptitude: a topic's theory and cheat sheet, a set taken up again after a r
   await open(page, tools, "aptitude");
   await expect(page.getByRole("heading", { level: 1, name: "Aptitude, topic by topic" })).toBeVisible();
   await fits(page, "hub");
-  // A topic read: its theory, then its papers a press away.
+  // A topic read: its theory and its cheat sheet; its sets and mocks are Practise's.
   await page.getByRole("main").getByRole("button", { name: /^Percentages/ }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Two changes, one after the other" })).toBeVisible();
   await fits(page, "topic");
-  await page.getByRole("navigation", { name: "More on Percentages" }).getByRole("link", { name: "Theory" }).click();
+  const papers = page.getByRole("navigation", { name: "More on Percentages" });
+  await expect(papers.getByRole("link")).toHaveText(["Cheat sheet"]);
+  await page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: "Practise" }).click();
+  await papers.getByRole("link", { name: "Theory" }).click();
   await expect(page).toHaveURL(/\/aptitude\/percentages$/);
   await expect(page.getByRole("heading", { level: 2, name: "Two changes, one after the other" })).toBeVisible();
   await expect(page.locator("math").first()).toBeVisible();
@@ -196,6 +199,7 @@ test("staff change a cheat sheet and build a mock in the console, and Learn foll
 
   await open(page, tools, "aptitude");
   await page.getByRole("main").getByRole("button", { name: /^Percentages and change/ }).click();
+  await page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: "Practise" }).click();
   const papers = page.getByRole("navigation", { name: "More on Percentages and change" });
   await expect(papers.getByRole("link", { name: "Mock 2" })).toBeVisible();
   await papers.getByRole("link", { name: "Cheat sheet" }).click();

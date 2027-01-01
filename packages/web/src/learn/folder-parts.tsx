@@ -204,7 +204,8 @@ export function FolderTree({
   readonly onOpen: (key: string) => void;
   readonly label?: string;
 }) {
-  const files = (folder: Folder) => (
+  // Nothing under a folder whose reading is still to come: its page says so.
+  const files = (folder: Folder) => folder.rows.length === 0 ? null : (
     <ul className="sf-in">
       {folder.rows.map((row) => (
         <li key={`${row.kind}-${row.slug}`}>

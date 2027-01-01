@@ -204,7 +204,7 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 
 ## 5. Abhi chal raha / agla kadam
 
-- **1 Jan 2027, ~16:00 UTC: SABSE NAYA** (wahi session aur branch, PR [#277](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/277), tracker 226). [#276](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/276) (Profile page) owner ki haan se merge; uska *Deploy pages* → `production` owner ki Approve par.
+- **1 Jan 2027, ~16:00 UTC: SABSE NAYA** (wahi session aur branch, PR [#278](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/278), tracker 226). [#276](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/276) (Profile page) owner ki haan se merge aur production par live: profile naye, purane account aur bina login teeno se saaf.
   **Is PR me:** purani safed practice site Learn wale build me kahin se nahi khulti (practice contest, mail band karne ka link, purane pate Learn me), aur Read mode me koi coding sawaal nahi. Sirf web badla, API aur migration nahi.
   **Agla:** merge owner ki haan se, *Deploy pages* → `production`; `www` par `?learn_v2=0`, Read wale course, aur profile dekhna; production ke test account (`…+test1` se `+test4`) hatana; security ki bachi jaanch; Google sign-in owner ki key ke baad.
 - **1 Jan 2027, ~15:20 UTC** (wahi session aur branch, PR [#276](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/276)). [#275](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/275) owner ki haan se merge, production par `f3c53e7`; *Deploy API* ab poora hara. `learn-open` se `firstSteps` chalu, 80 Next.js sawaal chhupe. `www` par dekha: menu, login, confirm, plan (bana kar), "Content coming soon", tour, card.

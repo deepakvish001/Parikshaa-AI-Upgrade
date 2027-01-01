@@ -90,6 +90,9 @@ test("SQL on a phone, on paper, from the sheet: the query first, the tables in t
   const { site, sql } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
+  // Read shows lessons alone; the sheet's problems are in Practise.
+  await expect(page.getByText(sql.problem.title)).toHaveCount(0);
+  await page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: "Practise" }).click();
   await page.getByRole("link", { name: sql.problem.title }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: sql.problem.title })).toBeVisible();
   const tabs = page.getByRole("tablist", { name: "Workspace panes" });

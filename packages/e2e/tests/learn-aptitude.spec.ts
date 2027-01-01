@@ -45,11 +45,11 @@ test("aptitude on a laptop: a topic read and practised, a wrong answer that name
   const folders = page.getByRole("navigation", { name: "Folders" });
   await expect(folders.getByRole("button", { name: /^Percent and money/ })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
-  // A topic read: its questions, how each is worked out still shut, and the way to answer.
+  // A topic read: nothing is written for it yet, so it says so; its questions are Practise's alone.
   await page.getByRole("main").getByRole("button", { name: /^Percentages/ }).click();
   await expect(page).toHaveURL(/[?&]at=percentages/);
-  await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
-  await expect(page.getByText("How it is worked out opens once you get it right, or after three tries.").first()).toBeVisible();
+  await expect(page.getByText("Content coming soon")).toBeVisible();
+  await expect(page.getByText(apt.miss.title)).toHaveCount(0);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Practised: the sheet, on the same folder, and all of the topic one question at a time.

@@ -59,7 +59,7 @@ test("a practice contest that runs: its page, a problem solved in its workspace,
   // Counted in the contest, not only on the problem's own page.
   await bar.getByRole("link", { name: "All problems" }).click();
   const board = page.getByRole("region", { name: "Scoreboard" }).getByRole("table");
-  await expect(board.getByRole("row", { name: /Asha Verma/ })).toContainText("+");
+  await expect(board.getByRole("row", { name: /^1 You 1 \d+ First to solve it, at \d+ minutes$/ })).toBeVisible();
   await expect(page.getByText("Solved", { exact: true }).first()).toBeVisible();
 
   for (const width of [390, 320]) {

@@ -21,7 +21,7 @@ const RUNNING: Contest = {
   ],
   scoreboard: [
     { rank: 1, name: "Asha", title: null, username: null, solved: 2, penalty: 54, problems: [{ minutes: 10, wrong: 0 }, { minutes: 24, wrong: 1 }], you: false },
-    { rank: 2, name: "Ravi", title: null, username: null, solved: 1, penalty: 12, problems: [{ minutes: 12, wrong: 0 }, { minutes: null, wrong: 2 }], you: true },
+    { rank: 2, name: "You", title: null, username: null, solved: 1, penalty: 12, problems: [{ minutes: 12, wrong: 0 }, { minutes: null, wrong: 2 }], you: true },
   ],
 } as Contest;
 const PAIR = { slug: "pair-sum", title: "Pair with target sum", difficulty: "easy", tags: [], editorial: null, editorialLocked: true, acceptance: null, solvedBy: 0, status: null, contest: { slug: "weekly-12", title: "Weekly Round 12", endsAt: RUNNING.endsAt }, question: { kind: "code", id: "q", maxScore: 1, stem: "Find the pair.", passage: null, images: [], translations: {}, inputFormat: "", outputFormat: "", constraints: "", samples: [], languages: ["cpp"], language: "cpp", starter: "int main() {}", limits: { seconds: 1, mb: 256 } } };
@@ -53,7 +53,7 @@ describe("a practice contest's page", () => {
     expect(screen.getByRole("link", { name: /Pair with target sum/ })).toHaveAttribute("href", "/practice/demo/contests/weekly-12/pair-sum");
     const board = within(screen.getByRole("table"));
     expect(board.getByRole("row", { name: /Asha/ })).toHaveTextContent("First to solve it, at 24 minutes, after 1 wrong try");
-    expect(board.getByRole("row", { name: /Ravi\s*\(you\)/ })).toHaveTextContent("Not solved, 2 wrong tries");
+    expect(board.getByRole("row", { name: /^2 You 1/ })).toHaveTextContent("Not solved, 2 wrong tries");
     await clean(container);
   });
 

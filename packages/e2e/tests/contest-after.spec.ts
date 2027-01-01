@@ -175,7 +175,7 @@ test("a past contest: released, found in the one list, taken again against its c
   await expect(page.getByRole("link", { name: "Go on" })).toBeVisible();
 });
 
-test("with the other switches off: a past contest's page leads back to Learn, and a practice contest's never leaves it for good", async ({ page, context, baseURL }) => {
+test("with the other switches off: a past contest's page leads back to Learn, and a practice contest's is Learn's own", async ({ page, context, baseURL }) => {
   const contest = await seedContest(`${baseURL ?? "http://localhost:4173"}/api`, hashPassword, { preset: "standard" });
   await finished(contest);
   await switchOn(contest, { contestShell: false, contestOneList: false, contestRating: false });
@@ -192,7 +192,7 @@ test("with the other switches off: a past contest's page leads back to Learn, an
   await expect(page).toHaveURL(new RegExp(`${S}/contests$`));
   await expect(page.getByRole("heading", { name: "Contests", level: 1 })).toBeVisible();
 
-  // A practice contest's page is the older site's: open for as long as the learner is on it.
+  // A practice contest's page: in Learn since 1 Jan 2027.
   const problems = await contest.owner.json<{ problems: { id: string }[] }>("GET", "/practice-admin/problems");
   const weekly = await contest.owner.json<{ slug: string; title: string }>("POST", "/practice-admin/contests", {
     title: `Weekly ${contest.slug.slice(-6)}`,
@@ -202,8 +202,10 @@ test("with the other switches off: a past contest's page leads back to Learn, an
     problemIds: [problems.problems[0]!.id],
   });
   await page.goto(`${S}/contests/${weekly.slug}`);
-  await expect(page.getByRole("heading", { name: weekly.title })).toBeVisible();
-  await page.getByRole("link", { name: "← Contests" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: weekly.title })).toBeVisible();
+  await expect(page.getByText("The problems open when the contest starts.")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Learn menu" })).toBeVisible();
+  await page.getByRole("navigation", { name: "You are here" }).getByRole("link", { name: "Contests" }).click();
+  await expect(page).toHaveURL(new RegExp(`${S}/contests$`));
   expect(await page.evaluate(() => localStorage.getItem("parikshaa.flag.learn_v2"))).toBe("1");
 });

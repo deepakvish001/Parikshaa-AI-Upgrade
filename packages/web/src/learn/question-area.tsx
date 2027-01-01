@@ -19,8 +19,9 @@ import "./question-area.css";
 
 /**
  * Aptitude and core CS as the approved mock has them (docs/learn/mock-v7, `ap-quant`, `cs-dbms`): a card for each section
- * or subject, then the one on show as folders of topics (folder-page.tsx), read (a topic's theory, no question) or practised (every question in a sheet, with what was right and wrong). What staff wrote for a
- * topic (theory, a cheat sheet, timed sets and mocks) is in its folder.
+ * or subject, then the one on show as folders of topics (folder-page.tsx), read (a topic's theory, no question) or
+ * practised (every question in a sheet, with what was right and wrong). What staff wrote for a topic (theory, a cheat
+ * sheet, timed sets and mocks) is in its folder.
  */
 
 export const QA = {
@@ -82,8 +83,7 @@ export function Besides({ areas, base }: { readonly areas: readonly Area[]; read
 
 const partOf = (s: SetCard) => `${s.kind === "mock" ? "mock" : "set"}-${s.number}`;
 
-/** A topic's theory, cheat sheet, sets and mocks, as one line of buttons. */
-/** `reading`: what is read alone, the cheat sheet, where the theory is on the page itself. */
+/** A topic's theory, cheat sheet, sets and mocks, as one line of buttons. `reading`: the cheat sheet alone, as the theory is on the page itself. */
 function Papers({ card, reading = false }: { readonly card: TopicCard; readonly reading?: boolean }) {
   const links: readonly (readonly [to: string, name: string, icon: ReactNode, done: boolean])[] = [
     ...(card.theory && !reading ? [[`aptitude/${card.slug}`, QA.theory, <FileText key="t" aria-hidden="true" />, false] as const] : []),
