@@ -407,7 +407,7 @@ describe("a course's page", () => {
     expect(screen.queryByText(en(C.signedOut))).not.toBeInTheDocument();
   });
 
-  it("a module of problems alone is read one statement at a time, each at its own address", async () => {
+  it("a module of problems alone says its reading is coming, and each problem is read at its own address", async () => {
     api.routes["GET /practice/demo/problems/warm-up-sum"] = () => ({
       body: { slug: "warm-up-sum", title: "Warm-up sum", difficulty: "easy", tags: [], editorial: null, editorialLocked: true, acceptance: null, solvedBy: 0, status: null, contest: null, question: { kind: "code", id: "q", maxScore: 1, stem: "Add the two numbers.", passage: null, images: [], translations: {}, inputFormat: "Two numbers.", outputFormat: "Their sum.", constraints: "Up to 100.", samples: [{ input: "1 2", output: "3", explanation: null }], languages: ["cpp"], language: "cpp", starter: "", limits: { seconds: 1, mb: 256 } } },
     });
@@ -415,6 +415,13 @@ describe("a course's page", () => {
     const { container } = renderLearn(SITE, { launch: true });
     const side = await tree();
     await userEvent.click(within(side).getByRole("button", { name: /^Warm-up/ }));
+    // Opened, the folder has no lesson to read yet, and says so, with the way to its problems.
+    const soon = (await screen.findByText("Content coming soon")).closest("article")!;
+    expect(soon).toHaveTextContent("The reading for this chapter is on its way. 1 problem can be done now.");
+    expect(within(soon).getByRole("button", { name: "Practise 1 problem" })).toBeInTheDocument();
+    expect(screen.queryByText("Add the two numbers.")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(within(side).getByRole("link", { name: "Problem: Warm-up sum" }));
     const read = await screen.findByText("Add the two numbers.");
     const box = within(read.closest("article")!);
     expect(box.getByRole("heading", { level: 2, name: "Warm-up sum" })).toBeInTheDocument();
