@@ -185,6 +185,8 @@ Per API instance, token buckets:
 |---|---|---|
 | An organisation (staff sessions and API keys together) | 100/s | 400 |
 | One candidate's attempt | 10/s | 60 |
+| Staff sign-ins from one address | 2/s | 120 |
+| Learner sign-ins from one address | 5/s | 300 |
 
 Over the limit is `429` with `Retry-After`. Sign-in, invitation links and
 Greenhouse's key are throttled separately, by failed attempts. Behind N

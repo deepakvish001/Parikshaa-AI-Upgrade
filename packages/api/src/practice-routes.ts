@@ -13,7 +13,7 @@ import * as S from "./schemas.js";
 import { notModified, sendTagged } from "./tagged-reply.js";
 import { socialRefusals } from "./learn-social-error.js";
 import type { ExamService } from "./service.js";
-import { RateLimiter } from "./rate-limit.js";
+import { LEARNER_SIGN_INS, RateLimiter } from "./rate-limit.js";
 import { KEYS_UPLOAD_INSTEAD, refusalOf, type Actor, type LoginThrottle, type Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
@@ -324,6 +324,7 @@ const idParams = z.object({ id: z.string().min(1) });
 export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps): void {
   const { practice, service, staff, bearer, throttle, identity, prep } = deps;
   const signups = new RateLimiter(SIGNUPS);
+  const signIns = new RateLimiter(LEARNER_SIGN_INS);
   /** The editorials' dry-run docs, per address (F2-A5). */
   const visualDocs = new RateLimiter(VISUAL_DOC_LIMIT);
   const tooMany = (reply: FastifyReply) => reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
@@ -381,8 +382,10 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
         body: z.object({ email: z.string().max(200), password: z.string().max(200) }),
         response: { 200: session, ...refusals },
       },
+      config: { rateLimit: signIns },
     },
     async (request, reply) => {
+      if (!signIns.take(request.ip).ok) return tooMany(reply);
       await siteOf(request);
       // As the look-up reads it (PracticeStore.learnerByEmail), so one account has one count.
       const account = `practice:${request.params.site}:${request.body.email.trim().toLowerCase()}`;

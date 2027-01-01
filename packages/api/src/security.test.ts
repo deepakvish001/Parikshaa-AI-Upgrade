@@ -127,6 +127,19 @@ describe("password reset", () => {
   });
 });
 
+describe("signing in", () => {
+  it("is held to a rate for an address that tries a new account every time, and for no other address", async () => {
+    const from = (ip: string, n: number) => app.inject({ method: "POST", url: "/auth/login", remoteAddress: ip, payload: { email: `nobody${n}@acme.test`, password: "" } });
+    // An empty password is refused before any hash, so the test is quick; the rate is asked first either way.
+    for (let n = 0; n < 120; n++) expect((await from("10.9.0.1", n)).statusCode).not.toBe(429);
+    let refused = await from("10.9.0.1", 120);
+    for (let n = 121; n < 200 && refused.statusCode !== 429; n++) refused = await from("10.9.0.1", n);
+    expect([refused.statusCode, refused.json().error]).toEqual([429, "too_many_attempts"]);
+    expect(Number(refused.headers["retry-after"])).toBeGreaterThan(0);
+    expect((await from("10.9.0.2", 1)).statusCode).not.toBe(429);
+  });
+});
+
 describe("a second factor", () => {
   async function enrol(email: string): Promise<{ token: string; secret: string; recovery: readonly string[] }> {
     const token = await signIn(app, email);

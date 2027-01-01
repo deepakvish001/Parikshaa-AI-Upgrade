@@ -12,6 +12,7 @@ import type { IdentityStore } from "@parikshaa/store";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import type { Operators } from "./operator.js";
+import { RateLimiter, STAFF_SIGN_INS } from "./rate-limit.js";
 import { hashPassword, permissionsOf, waitingOnEmail, waitingOnTwoFactor, type Actor, LoginThrottle, type Permission, type StaffAuth } from "./staff-auth.js";
 
 type Routes = FastifyInstance<
@@ -57,6 +58,7 @@ const refusals = {
  */
 export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): void {
   const codes = new LoginThrottle();
+  const signIns = new RateLimiter(STAFF_SIGN_INS);
   const { service, auth, identity, throttle, bearer, staff } = deps;
 
   routes.post(
@@ -69,6 +71,11 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
           "Returns a session token valid for twelve hours. Any failure answers the same way, so the response does not reveal which addresses have accounts. Repeated failures from one address for one account are refused for fifteen minutes. An account with a second factor answers `second_factor_required` to the right password alone; send it again with `code` — the authenticator's six digits or a recovery code. Where the organisation signs staff in through its own provider, anyone but an owner is answered `sso_required`.",
         body: S.loginBody,
         response: { 200: S.loginResponse, ...refusals },
+      },
+      config: { rateLimit: signIns },
+      onRequest: async (request, reply) => {
+        const verdict = signIns.take(request.ip);
+        if (!verdict.ok) return reply.code(429).header("retry-after", String(verdict.retryAfterSeconds)).send({ error: "too_many_attempts", message: "Too many sign-ins from this network. Try again in a minute" });
       },
     },
     async (request, reply) => {
