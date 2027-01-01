@@ -267,20 +267,30 @@ function decodeAnswer(answer: string, fallbackLanguage: string): { readonly lang
  * program is only ever the one that was judged: an answer with another hash is never taken for it, even at the same
  * time. Null when none is there: erased (the ledger keeps "[erased]" in its place), or never committed.
  */
-export function codeOfSubmission(
-  ledger: readonly LedgerEntry[],
-  submission: Pick<ContestSubmissionRecord, "questionId" | "codeSha256" | "at" | "language">,
-): string | null {
-  const at = Date.parse(submission.at);
-  let found: string | null = null;
+export function codeOfSubmission(ledger: readonly LedgerEntry[], submission: SubmissionFacts): string | null {
+  return codesOf(ledger)(submission);
+}
+
+type SubmissionFacts = Pick<ContestSubmissionRecord, "questionId" | "codeSha256" | "at" | "language">;
+
+/** {@link codeOfSubmission} for all of an attempt's: each answer is read and hashed once, however many submissions ask. */
+export function codesOf(ledger: readonly LedgerEntry[]): (submission: SubmissionFacts) => string | null {
+  const answers = new Map<string, { readonly source: string; readonly at: number }[]>();
   for (const { event } of ledger) {
-    if (event.type !== "answer_submitted" || event.response.questionId !== submission.questionId || event.response.answer === ERASED) continue;
-    const { source } = decodeAnswer(event.response.answer, submission.language);
-    if (sha256(source) !== submission.codeSha256 && sha256(event.response.answer) !== submission.codeSha256) continue;
-    if (event.response.submittedAt === at) return source;
-    found ??= source;
+    if (event.type !== "answer_submitted" || event.response.answer === ERASED) continue;
+    const { questionId, answer, submittedAt } = event.response;
+    const { source } = decodeAnswer(answer, "");
+    for (const hash of new Set([sha256(source), sha256(answer)])) {
+      const key = `${questionId}\n${hash}`;
+      const list = answers.get(key);
+      if (list === undefined) answers.set(key, [{ source, at: submittedAt }]);
+      else list.push({ source, at: submittedAt });
+    }
   }
-  return found;
+  return ({ questionId, codeSha256, at }) => {
+    const found = answers.get(`${questionId}\n${codeSha256}`);
+    return found === undefined ? null : (found.find((a) => a.at === Date.parse(at)) ?? found[0]!).source;
+  };
 }
 
 /** Each question's editor changes, in the order they came. */
@@ -507,10 +517,11 @@ export async function codeFiles(
   const files: ZipEntry[] = [];
   const paths = new UniquePaths();
   const count = new Map<string, number>();
+  const codeOf = codesOf(ledger);
   for (const s of [...own].sort((a, b) => a.seq - b.seq)) {
     const n = (count.get(s.letter) ?? 0) + 1;
     count.set(s.letter, n);
-    const code = codeOfSubmission(ledger, s);
+    const code = codeOf(s);
     if (code === null) missing.push(`${attemptId} ${s.letter} #${n} (${s.id}): the program is not in the record`);
     else files.push(textEntry(paths.take(codeFile(s.letter, n, s.verdict, s.at, s.language)), code));
   }

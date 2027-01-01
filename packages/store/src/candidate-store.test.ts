@@ -96,6 +96,9 @@ describe("sign-in codes (S5)", () => {
     await store.issueCode(burnt);
     for (let i = 0; i < MAX_CODE_ATTEMPTS; i++) await store.spendAttempt("e1", "sign_in", at(-3 * MIN));
     expect(await store.codeCounts("e1", "ip1", T0)).toEqual({ emailHour: 3, emailDay: 4, failedDay: 1, ipHour: 3, allHour: 4 });
+    // What anyone asked for to sign in with does not count against a step the person confirms signed in.
+    expect(await store.codeCounts("e1", "ip1", T0, "sign_in")).toMatchObject({ emailDay: 4, failedDay: 1 });
+    expect(await store.codeCounts("e1", "ip1", T0, "step_up")).toMatchObject({ emailHour: 0, emailDay: 0, failedDay: 0 });
   });
 });
 

@@ -480,6 +480,7 @@ export class HirePipeline {
     const out = await this.#o.pipeline.message(actor.orgId, applicationId, text(body, "message"), actor.id, new Date(this.#now()));
     if (out.outcome === "not_found") throw new HireRefused("not_found", "There is no such application");
     if (out.outcome === "withdrawn") throw new HireRefused("conflict", "The candidate withdrew this application", ["withdrawn"]);
+    if (out.outcome === "too_many") throw new HireRefused("limit", "That is as many messages as can be sent today. Try again tomorrow", ["too_many_today"]);
     await this.#o.recordAudit(actor, "hire.messaged", applicationId, {});
     return this.application(actor, applicationId);
   }

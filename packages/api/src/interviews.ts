@@ -4,7 +4,7 @@ import { PanelBusy, type Interview, type InterviewStore, type OutboxDraft, type 
 import type { Mailer } from "./delivery.js";
 import { managesNone, reached, type Managed } from "./interview-reach.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
-import { can, type Actor } from "./staff-auth.js";
+import { can, refuseUnconfirmed, type Actor } from "./staff-auth.js";
 
 /**
  * The interview room (docs/PREP-TRACKER.md, V2-12: CO26, CO27, CO28). Staff
@@ -242,6 +242,7 @@ export class InterviewService {
   /** One that is no job's: only for who reaches them all. A job's is arranged from its application. */
   async schedule(actor: Actor, request: ScheduleRequest) {
     if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
+    refuseUnconfirmed(actor);
     const interview = await this.arrange(actor.orgId, { id: actor.kind === "user" ? actor.id : null, name: actor.name }, request);
     await this.#exams.recordAudit(actor, "interview.scheduled", interview.id, { candidate: interview.candidateRef || interview.candidateName, at: interview.scheduledAt, panel: interview.panel.length });
     return (await this.#view(actor.orgId, [interview]))[0]!;
@@ -301,6 +302,7 @@ export class InterviewService {
   /** Hold it at another time (P10): the invite is replaced in every calendar it is in. */
   async reschedule(actor: Actor, id: string, to: { readonly scheduledAt: string; readonly minutes?: number | undefined; readonly unlessBusy?: boolean | undefined }) {
     await this.#change(actor, id);
+    refuseUnconfirmed(actor);
     const interview = await this.move(actor.orgId, id, to, actor.id);
     await this.#exams.recordAudit(actor, "interview.rescheduled", id, { at: interview.scheduledAt });
     return (await this.#view(actor.orgId, [interview]))[0]!;

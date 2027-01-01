@@ -40,6 +40,9 @@ async function ok(method: "GET" | "POST" | "PUT", token: string | null, url: str
 const signUp = async (email: string, name: string) => (await ok("POST", null, `${S}/signup`, { name, email, password: PASSWORD })).token as string;
 const reminders = () => mail.sent.filter((m): m is EmailMessage => "subject" in m && !m.subject.startsWith("Confirm"));
 
+/** Every learner so far has opened the link mailed to them. */
+const confirmAll = () => db.exec("RESET ROLE; UPDATE learners SET email_verified_at = now(); SET ROLE parikshaa_app");
+
 beforeEach(async () => {
   clock = Date.parse("2026-10-05T04:00:00Z");
   db = await freshDatabase();
@@ -111,6 +114,7 @@ describe("the daily reminder", () => {
     await ok("POST", kiran, `${S}/plan`, plan);
 
     clock = at("2026-10-05T18:59:00");
+    await confirmAll();
     expect(await engage.queueDue(["org-a"])).toBe(0);
     clock = at("2026-10-05T19:05:00");
     expect(await engage.queueDue(["org-a"])).toBe(1);
@@ -130,12 +134,24 @@ describe("the daily reminder", () => {
     expect(await engage.queueDue(["org-a"])).toBe(0);
   });
 
+  it("mails nothing to an address nobody has confirmed: the name and the tasks are the account's own words", async () => {
+    const asha = await signUp("victim@example.com", "Pay at evil.example");
+    await ok("POST", asha, `${S}/plan`, plan);
+    await ok("PUT", asha, `${S}/reminders`, { enabled: true, hour: 19 });
+    clock = at("2026-10-05T19:05:00");
+    await engage.queueDue(["org-a"]);
+    await worker.tick();
+    expect(reminders()).toEqual([]);
+  });
+
   it("tells a learner who asked for email when their plan slips past its deadline, once a week at most", async () => {
     const asha = await signUp("asha@example.com", "Asha");
     const ravi = await signUp("ravi@example.com", "Ravi");
     for (const t of [asha, ravi]) await ok("POST", t, `${S}/plan`, { ...plan, deadline: "2026-10-11" });
     await ok("PUT", asha, `${S}/reminders`, { enabled: true, hour: 19 });
     const late = () => mail.sent.filter((m): m is EmailMessage => "subject" in m && m.subject.includes("after your deadline"));
+
+    await confirmAll();
 
     // Nothing done for a week: the work moves past Sunday the 11th.
     clock = at("2026-10-12T10:00:00");

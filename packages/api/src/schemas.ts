@@ -766,7 +766,7 @@ export const staffUser = z.object({
 });
 
 export const loginBody = z.object({
-  email: z.string().min(3),
+  email: z.string().min(3).max(320),
   password: z.string().min(1),
   code: z.string().max(32).optional().describe("The second factor, when the account has one: six digits from the authenticator app, or a recovery code."),
 });

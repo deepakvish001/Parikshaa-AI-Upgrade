@@ -2,7 +2,7 @@ import type { LedgerEntry, OrgId } from "@parikshaa/core";
 import type { ContestRecord, ContestSubmissionRecord, PairRecord, StaffRegistrationRecord, WarningRecord } from "@parikshaa/store";
 import { contestLine, flat, istTime, type AttemptDevices, type CaseWithAppeal, type ExportEvent, type Names } from "./contest-csv.js";
 import type { ContestExportSource, ExportPhoto } from "./contest-downloads.js";
-import { codeOfSubmission } from "./contest-downloads.js";
+import { codesOf } from "./contest-downloads.js";
 import { A4, fit, monoColumns, monoWrap, Page, pdf, wrap, type Rgb } from "./pdf.js";
 
 /**
@@ -283,6 +283,7 @@ export async function gatherReport(
   const photoCounts: Record<string, number> = {};
   for (const p of photos) photoCounts[p.kind] = (photoCounts[p.kind] ?? 0) + 1;
 
+  const codeOf = codesOf(ledger);
   return {
     organisation: await source.organisation(orgId),
     contest,
@@ -298,7 +299,7 @@ export async function gatherReport(
     photosLeftOut: photos.filter((p) => p.kind !== "selfie" && p.kind !== "id").length - strip.length,
     events,
     warnings,
-    submissions: own.map((record) => ({ record, code: codeOfSubmission(ledger, record) })),
+    submissions: own.map((record) => ({ record, code: codeOf(record) })),
     pairs: pairs
       .filter((p) => ownIds.has(p.a) || ownIds.has(p.b))
       .map((p) => {

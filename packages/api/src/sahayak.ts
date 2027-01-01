@@ -1,5 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { sampleTests, type Question, type TextLanguage } from "@parikshaa/core";
+import { sampleTests, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
 import { practiceLearner, practiceStaff, type Learner, type PracticeProblem, type PracticeSite, type PracticeStore, type PrepStore, type TutorEntry } from "@parikshaa/store";
 import { measure } from "@parikshaa/viva";
 import { z } from "zod";
@@ -207,6 +207,7 @@ export class Sahayak {
   readonly #runningPaper: (site: PracticeSite, learner: Learner) => Promise<ReadonlySet<string> | null>;
   /** The AI is coming soon (TUTOR_COMING_SOON): every ask that would call the model is refused. */
   readonly soon: boolean;
+  readonly #contestLocked: (orgId: OrgId, problemId: string) => Promise<boolean>;
 
   constructor(options: {
     client: Anthropic | null;
@@ -219,6 +220,8 @@ export class Sahayak {
     lessonOpen?: (site: PracticeSite, learner: Learner, slug: string) => Promise<boolean>;
     /** The problems on the learner's timed set running now, or null when none is. */
     runningPaper?: (site: PracticeSite, learner: Learner) => Promise<ReadonlySet<string> | null>;
+    /** Whether a contest with the problem runs now, practice or proctored: PracticeService.contestLocked. Without it, the practice contests alone. */
+    contestLocked?: (orgId: OrgId, problemId: string) => Promise<boolean>;
     /** The AI is coming soon; TUTOR_COMING_SOON when absent. False only for a server that opens it on purpose, and for tests of the AI itself. */
     soon?: boolean;
   }) {
@@ -231,6 +234,12 @@ export class Sahayak {
     this.#now = options.now ?? (() => Date.now());
     this.#lessonOpen = options.lessonOpen ?? (async () => true);
     this.#runningPaper = options.runningPaper ?? (async () => null);
+    this.#contestLocked =
+      options.contestLocked ??
+      (async (orgId, problemId) => {
+        const now = this.#now();
+        return (await this.#practice.contests(practiceStaff(orgId))).some((c) => c.problemIds.includes(problemId) && Date.parse(c.startsAt) <= now && now < Date.parse(c.endsAt));
+      });
   }
 
   async #lesson(site: PracticeSite, learner: Learner, slug: string) {
@@ -266,11 +275,7 @@ export class Sahayak {
     const problem = await this.#practice.problemBySlug(practiceLearner(site.orgId, learner.id), slug, { withTranslations });
     if (problem === null) throw new PracticeError("not_found", "No such problem");
     // While a contest that includes it runs, the tutor is closed for it: help would be an unfair start.
-    const now = this.#now();
-    const running = (await this.#practice.contests(practiceStaff(site.orgId))).some(
-      (c) => c.problemIds.includes(problem.id) && Date.parse(c.startsAt) <= now && now < Date.parse(c.endsAt),
-    );
-    if (running) throw new PracticeError("tutor_closed", "The tutor is closed for this problem while a contest that includes it runs");
+    if (await this.#contestLocked(site.orgId, problem.id)) throw new PracticeError("tutor_closed", "The tutor is closed for this problem while a contest that includes it runs");
     return problem;
   }
 

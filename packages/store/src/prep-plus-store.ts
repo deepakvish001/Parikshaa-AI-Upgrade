@@ -288,6 +288,14 @@ export class CouponTaken extends Error {
   }
 }
 
+/** The coupon is on an order that is still open. */
+export class CouponHeld extends Error {
+  constructor() {
+    super("The coupon is on another open order");
+    this.name = "CouponHeld";
+  }
+}
+
 export class PrepPlusStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -354,8 +362,28 @@ export class PrepPlusStore {
 
   // --- orders ---------------------------------------------------------------------------------
 
-  async createOrder(orgId: OrgId, order: Omit<PrepOrder, "id" | "paymentId" | "status" | "createdAt" | "paidAt" | "refundedAt" | "refundReason">): Promise<PrepOrder> {
+  /**
+   * A coupon's limits are held from the order on, not from its payment: orders opened one after another before any is
+   * paid would each have the discount. `hold`: an order another learner opened since `othersSince` counts as a use, and
+   * one the same learner opened since `mineSince` is in the way of a second. Throws CouponHeld.
+   */
+  async createOrder(
+    orgId: OrgId,
+    order: Omit<PrepOrder, "id" | "paymentId" | "status" | "createdAt" | "paidAt" | "refundedAt" | "refundReason">,
+    hold?: { readonly maxUses: number | null; readonly othersSince: Date; readonly mineSince: Date },
+  ): Promise<PrepOrder> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      if (order.couponCode !== null && hold !== undefined) {
+        // One order at a time on one coupon, so that two at once do not both see it free.
+        await tx.query(`SELECT code FROM prep_coupons WHERE org_id = $1 AND code = $2 FOR UPDATE`, [orgId, order.couponCode]);
+        const uses = await tx.query<{ total: number; mine: number }>(
+          `SELECT count(*) FILTER (WHERE status = 'paid' OR (status = 'created' AND created_at > $4))::int AS total,
+                  count(*) FILTER (WHERE learner_id = $3 AND (status = 'paid' OR (status = 'created' AND created_at > $5)))::int AS mine
+             FROM prep_orders WHERE org_id = $1 AND coupon_code = $2`,
+          [orgId, order.couponCode, order.learnerId, hold.othersSince, hold.mineSince],
+        );
+        if (uses[0]!.mine > 0 || (hold.maxUses !== null && uses[0]!.total >= hold.maxUses)) throw new CouponHeld();
+      }
       const rows = await tx.query<OrderRow>(
         `INSERT INTO prep_orders (org_id, id, learner_id, product_id, title, days, credits, amount_paise, tax_paise, gateway_order_id,
                                   list_paise, coupon_code, discount_paise, buyer_name, buyer_state, buyer_gstin, pass)
@@ -382,6 +410,13 @@ export class PrepPlusStore {
       );
       return toOrder(rows[0]!);
     });
+  }
+
+  /** An order not paid yet, made out to someone else. */
+  async rename(orgId: OrgId, id: string, buyer: Pick<PrepOrder, "buyerName" | "buyerState" | "buyerGstin">): Promise<void> {
+    await scoped(this.#sql, practiceStaff(orgId), (tx) =>
+      tx.query(`UPDATE prep_orders SET buyer_name = $3, buyer_state = $4, buyer_gstin = $5 WHERE org_id = $1 AND id = $2 AND status = 'created'`, [orgId, id, buyer.buyerName, buyer.buyerState, buyer.buyerGstin]),
+    );
   }
 
   async orders(scope: PracticeScope): Promise<readonly PrepOrder[]> {

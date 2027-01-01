@@ -285,8 +285,8 @@ export const KEYS_UPLOAD_INSTEAD: Refusal = { error: "forbidden", message: "An A
 export function refusalOf(actor: Actor, permission: Permission): Refusal | null {
   if (PERSON_ONLY.has(permission) && actor.kind !== "user") return { error: "forbidden", message: `This account does not have ${permission}` };
   if (!roleGrants(actor, permission)) return { error: "forbidden", message: `This account does not have ${permission}` };
-  if (actor.kind === "user" && actor.emailUnverified === true && UNTIL_VERIFIED.has(permission)) {
-    return { error: "email_unverified", message: "Confirm your email address first: open the link we sent to it" };
+  if (UNTIL_VERIFIED.has(permission) && addressUnconfirmed(actor)) {
+    return { error: "email_unverified", message: CONFIRM_ADDRESS };
   }
   if (actor.kind === "user" && NEEDS_TWO_FACTOR.has(permission) && actor.twoStep !== true) {
     const desk = LEARN_DESK.includes(permission);
@@ -294,6 +294,23 @@ export function refusalOf(actor: Actor, permission: Permission): Refusal | null 
   }
   return null;
 }
+
+const CONFIRM_ADDRESS = "Confirm your email address first: open the link we sent to it";
+
+export const addressUnconfirmed = (actor: Actor): boolean => actor.kind === "user" && actor.emailUnverified === true;
+
+/** Raised for an act whose permission others need too, when it would reach other people or spend, and the address is not shown to be theirs yet. */
+export class AddressUnconfirmed extends Error {
+  constructor() {
+    super(CONFIRM_ADDRESS);
+    this.name = "AddressUnconfirmed";
+  }
+}
+
+/** For such an act: mail to someone else, a key another system acts with, a paid call to a model. */
+export const refuseUnconfirmed = (actor: Actor): void => {
+  if (addressUnconfirmed(actor)) throw new AddressUnconfirmed();
+};
 
 /**
  * What waits for a new owner's address to be shown to be theirs: everything
@@ -543,7 +560,8 @@ export class LoginThrottle {
     this.#now = options.now ?? (() => Date.now());
   }
 
-  #key = (address: string, email: string): string => `${address}|${email.trim().toLowerCase()}`;
+  /** A digest: what was typed as an address may be a megabyte, and is kept here for a quarter of an hour. */
+  #key = (address: string, email: string): string => createHash("sha256").update(`${address}|${email.trim().toLowerCase()}`).digest("base64url");
 
   blocked(address: string, email: string): boolean {
     const entry = this.#failures.get(this.#key(address, email));
@@ -559,6 +577,11 @@ export class LoginThrottle {
     const now = this.#now();
     if (this.#failures.size > 10_000) {
       for (const [key, entry] of this.#failures) if (entry.resetAt <= now) this.#failures.delete(key);
+      // Still full of running counts: the oldest go, so the memory has an end.
+      for (const key of this.#failures.keys()) {
+        if (this.#failures.size <= 100_000) break;
+        this.#failures.delete(key);
+      }
     }
     const key = this.#key(address, email);
     const entry = this.#failures.get(key);
@@ -567,6 +590,21 @@ export class LoginThrottle {
     } else {
       entry.count += 1;
     }
+  }
+
+  /**
+   * Counts a try before it is checked, and false when there have been too many: tries sent together would otherwise all
+   * be let in before the first of them had failed. {@link giveBack} when it turned out not to be a wrong one.
+   */
+  take(address: string, email: string): boolean {
+    if (this.blocked(address, email)) return false;
+    this.failed(address, email);
+    return true;
+  }
+
+  giveBack(address: string, email: string): void {
+    const entry = this.#failures.get(this.#key(address, email));
+    if (entry !== undefined) entry.count -= 1;
   }
 
   succeeded(address: string, email: string): void {

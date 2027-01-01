@@ -191,6 +191,8 @@ export class PrepEngage {
       tag: `reminder:${site.slug}`,
     });
     if (this.#mailer === null) return pushed > 0 ? "sent" : { skip: "No browser to notify" };
+    // The address may be anyone's until it is confirmed, and the name and the tasks are the account's own words.
+    if (!learner.emailVerified) return pushed > 0 ? "sent" : { skip: "The address is not confirmed" };
     await this.#mailer.send({
       to: learner.email,
       subject,
@@ -220,6 +222,7 @@ export class PrepEngage {
     if (this.#mailer === null) return { skip: "Email is not configured" };
     const learner = await this.#practiceStore.learnerById(item.orgId as OrgId, String(item.subject["learnerId"] ?? ""));
     if (learner === null) return { skip: "The account is gone" };
+    if (!learner.emailVerified) return { skip: "The address is not confirmed" };
     if (!(await this.#store.reminder(practiceStaff(learner.orgId), learner.id)).enabled) return { skip: "Turned off" };
     const site = await this.#practice.siteFor(learner.orgId);
     if (site === null) return { skip: "The site is gone" };

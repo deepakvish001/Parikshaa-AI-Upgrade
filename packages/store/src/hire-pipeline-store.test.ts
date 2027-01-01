@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { MemoryBlobs } from "./blobs.js";
 import { HireApplicationStore, type NewApplication } from "./hire-application-store.js";
-import { HirePipelineStore, REJECTION_MAIL_DELAY_MS } from "./hire-pipeline-store.js";
+import { HirePipelineStore, STAFF_MESSAGES_A_DAY, REJECTION_MAIL_DELAY_MS } from "./hire-pipeline-store.js";
 import { HireStore, type Job, type JobFields } from "./hire-store.js";
 import { migrate } from "./migrate.js";
 import { DataKeys } from "./sealing.js";
@@ -301,6 +301,14 @@ describe("rejecting and restoring", () => {
 });
 
 describe("notes and messages", () => {
+  it("sends one applicant so many in a day and no more", async () => {
+    await openJob();
+    const asha = await apply("c1");
+    for (let i = 0; i < STAFF_MESSAGES_A_DAY.application; i++) expect(await store.message(A, asha, `Message ${i}`, "staff-1", T1)).toMatchObject({ outcome: "sent" });
+    expect(await store.message(A, asha, "One more", "staff-1", T1)).toEqual({ outcome: "too_many" });
+    expect(await store.message(A, asha, "The day after", "staff-1", new Date(T1.getTime() + 86_400_001))).toMatchObject({ outcome: "sent" });
+  });
+
   it("keeps notes for the company and messages for the candidate too, sealed, with the message mailed", async () => {
     await openJob();
     const asha = await apply("c1");

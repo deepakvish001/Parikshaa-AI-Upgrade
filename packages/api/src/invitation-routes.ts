@@ -132,6 +132,16 @@ export function redeemRefusal(error: unknown): { readonly status: 403 | 404 | 41
  */
 export function registerInvitationRoutes(routes: Routes, deps: InvitationRouteDeps): void {
   const { invitations, throttle, staff } = deps;
+  /**
+   * Counts a wrong code from an address; true once there have been too many. Asked only about a code that is wrong: a
+   * whole lab shares one address, and one person's junk must not keep the others out of their test. A right code carries
+   * a 128-bit mark, so letting it through tells a guesser nothing.
+   */
+  const wrongCodes = (address: string): boolean => {
+    if (throttle.blocked(address, "invitation")) return true;
+    throttle.failed(address, "invitation");
+    return false;
+  };
 
   routes.put(
     "/exams/:examId/window",
@@ -358,14 +368,11 @@ export function registerInvitationRoutes(routes: Routes, deps: InvitationRouteDe
       },
     },
     async (request, reply) => {
-      if (throttle.blocked(request.ip, "invitation")) {
-        return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
-      }
       try {
         return reply.send(await invitations.briefing(request.body.code));
       } catch (error) {
         if (error instanceof InvalidInvitation) {
-          throttle.failed(request.ip, "invitation");
+          if (wrongCodes(request.ip)) return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
           return reply.code(404).send({ error: "invalid_invitation", message: error.message });
         }
         throw error;
@@ -409,14 +416,13 @@ export function registerInvitationRoutes(routes: Routes, deps: InvitationRouteDe
       },
     },
     async (request, reply) => {
-      if (throttle.blocked(request.ip, "invitation")) {
-        return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
-      }
       try {
         const opened = await invitations.redeem(request.body.code, request.body.consent, request.body.camera, request.ip, request.headers["user-agent"] ?? "");
         return reply.send(opened);
       } catch (error) {
-        if (error instanceof InvalidInvitation) throttle.failed(request.ip, "invitation");
+        if (error instanceof InvalidInvitation && wrongCodes(request.ip)) {
+          return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
+        }
         const refusal = redeemRefusal(error);
         // Each body is one of the responses above, by its status.
         if (refusal !== null) return reply.code(refusal.status).send(refusal.body as never);

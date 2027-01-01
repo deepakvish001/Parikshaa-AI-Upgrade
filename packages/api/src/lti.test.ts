@@ -200,7 +200,29 @@ describe("launching from Moodle", () => {
     expect(again.headers.location).toBe(first.headers.location);
 
     const [invitation] = (await call("GET", owner, "/exams/quiz-1/invitations")).json().invitations;
-    expect(invitation).toMatchObject({ candidateRef: "LTI-42", name: "Priya Sharma", email: "priya@iith.test" });
+    expect(invitation).toMatchObject({ candidateRef: expect.stringMatching(/^LTI-[\w-]{16}-42$/), name: "Priya Sharma", email: "priya@iith.test" });
+  });
+
+  it("keeps to an invitation made before the platform was in its reference, for the same platform's person alone", async () => {
+    const first = await launch(asLearner());
+    await db.exec("RESET ROLE");
+    await db.query(`UPDATE invitations SET candidate_ref = 'LTI-42'`);
+    await db.exec("SET ROLE parikshaa_app");
+    expect((await launch(asLearner())).headers.location).toBe(first.headers.location);
+    // The same number on another LMS is another person.
+    await db.exec("RESET ROLE");
+    await db.query(`INSERT INTO lti_platforms (id, org_id, name, issuer, client_id, deployment_ids, auth_login_url, auth_token_url, jwks_url, tool_kid, tool_private_key)
+                    SELECT 'other', org_id, name, issuer, 'client-2', deployment_ids, auth_login_url, auth_token_url, jwks_url, tool_kid, tool_private_key FROM lti_platforms`);
+    await db.query(`UPDATE lti_launches SET platform_id = 'other'`);
+    await db.exec("SET ROLE parikshaa_app");
+    expect((await launch(asLearner())).headers.location).not.toBe(first.headers.location);
+  });
+
+  it("opens nothing for a suspended organisation", async () => {
+    await db.exec("RESET ROLE");
+    await db.query(`UPDATE organisations SET suspended_at = now(), suspended_reason = 'misuse'`);
+    await db.exec("SET ROLE parikshaa_app");
+    expect((await app.inject({ method: "GET", url: `/lti/login?iss=${encodeURIComponent(site)}&login_hint=x` })).statusCode).toBe(400);
   });
 
   it("shows a teacher what the activity does, not a test", async () => {

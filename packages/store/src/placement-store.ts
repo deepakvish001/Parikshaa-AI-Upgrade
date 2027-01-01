@@ -230,6 +230,17 @@ export class PlacementStore {
     });
   }
 
+  /** One student by roll number, in whatever case it was typed: no one else's record is opened to find them. */
+  async student(orgId: OrgId, ref: string): Promise<Student | null> {
+    return withScope(this.#sql, staffScope(orgId), async (tx) => {
+      const rows = await tx.query<StudentDb>(
+        `SELECT ref, name, email, phone, branch, batch, cgpa, backlogs, college FROM students WHERE org_id = $1 AND lower(ref) = lower($2) ORDER BY (ref = $2) DESC, ref LIMIT 1`,
+        [orgId, ref],
+      );
+      return rows[0] === undefined ? null : this.#student(orgId, rows[0]);
+    });
+  }
+
   async refs(orgId: OrgId): Promise<ReadonlySet<string>> {
     return withScope(this.#sql, staffScope(orgId), async (tx) => {
       const rows = await tx.query<{ ref: string }>(`SELECT ref FROM students WHERE org_id = $1`, [orgId]);
@@ -424,15 +435,15 @@ export class PlacementStore {
     );
   }
 
-  async applications(orgId: OrgId, driveId: string): Promise<readonly Application[]> {
+  async applications(orgId: OrgId, driveId: string, ref: string | null = null): Promise<readonly Application[]> {
     return withScope(this.#sql, staffScope(orgId), async (tx) => {
       const rows = await tx.query<StudentDb & { stage: Stage; offer_lpa: string | number | null; updated_at: string | Date } & OfferDb>(
         `SELECT s.ref, s.name, s.email, s.phone, s.branch, s.batch, s.cgpa, s.backlogs, s.college, a.stage, a.offer_lpa, a.updated_at,
                 a.offer_code, a.offer_sent_at, a.offer_response, a.offer_responded_at, a.joining_date, a.offer_note
            FROM drive_applications a JOIN students s ON s.org_id = a.org_id AND s.ref = a.student_ref
-          WHERE a.org_id = $1 AND a.drive_id = $2
+          WHERE a.org_id = $1 AND a.drive_id = $2 AND ($3::text IS NULL OR a.student_ref = $3)
           ORDER BY s.ref`,
-        [orgId, driveId],
+        [orgId, driveId, ref],
       );
       return rows.map((r) => ({ ...this.#student(orgId, r), stage: r.stage, offerLpa: num(r.offer_lpa), updatedAt: iso(r.updated_at), ...(toOffer(r) === null ? {} : { offer: toOffer(r)! }) }));
     });

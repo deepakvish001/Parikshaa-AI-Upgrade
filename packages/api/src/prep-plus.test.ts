@@ -293,6 +293,21 @@ describe("coupons and invoices", () => {
     expect(report.find((c) => c.code === "DIWALI")).toMatchObject({ uses: 0, revenuePaise: 0 });
   });
 
+  it("holds a coupon from the order on: orders opened before any is paid do not each have it", async () => {
+    const { plan, pack } = await plans();
+    await ok("POST", owner, "/practice-admin/plus/coupons", { code: "ONCE", kind: "percent", value: 50, maxUses: 1 });
+    const asha = await signUp();
+    const first = await ok("POST", asha, `${S}/plus/checkout`, { productId: plan.id, coupon: "ONCE" });
+    // The same plan again is the same order; another plan waits for it.
+    expect((await ok("POST", asha, `${S}/plus/checkout`, { productId: plan.id, coupon: "ONCE", name: "Asha R" })).orderId).toBe(first.orderId);
+    expect((await call("POST", asha, `${S}/plus/checkout`, { productId: pack.id, coupon: "ONCE" })).json().error).toBe("coupon_invalid");
+    // Its one place is taken while that order may still be paid, and free again when it was left.
+    const ravi = await signUp("ravi@example.com", "Ravi");
+    expect((await call("POST", ravi, `${S}/plus/checkout`, { productId: plan.id, coupon: "ONCE" })).json().error).toBe("coupon_invalid");
+    await db.exec(`RESET ROLE; UPDATE prep_orders SET created_at = '${new Date(clock - 31 * 60_000).toISOString()}'; SET ROLE parikshaa_app`);
+    expect((await ok("POST", ravi, `${S}/plus/checkout`, { productId: plan.id, coupon: "ONCE" })).amountPaise).toBe(49_950);
+  });
+
   it("invoices every paid order once, in its own series, with the learner's state deciding the tax", async () => {
     const { plan, pack } = await plans();
     const asha = await signUp();

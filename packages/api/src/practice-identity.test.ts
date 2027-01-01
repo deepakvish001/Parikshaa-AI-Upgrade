@@ -289,7 +289,12 @@ describe("signing in with Google", () => {
     const to = new URL(start.headers.location as string);
     expect(to.searchParams.get("redirect_uri")).toBe("https://exam.test/api/practice/nit-practice/auth/google/callback");
     nonce = to.searchParams.get("nonce")!;
-    const back = await call("GET", null, `/practice/nit-practice/auth/google/callback?code=c&state=${encodeURIComponent(to.searchParams.get("state")!)}`);
+    const url = `/practice/nit-practice/auth/google/callback?code=c&state=${encodeURIComponent(to.searchParams.get("state")!)}`;
+    const cookie = String(start.headers["set-cookie"]);
+    expect(cookie).toMatch(/^pk_google=[\w-]+; Path=\/; Max-Age=600; HttpOnly; SameSite=Lax; Secure$/);
+    // The link alone signs nobody in: another browser did not set out.
+    for (const headers of [{}, { cookie: "pk_google=somebody-elses-value-entirely" }]) expect((await app.inject({ method: "GET", url, headers })).headers.location).toBe("/practice/nit-practice?signin_error=sign_in_failed");
+    const back = await app.inject({ method: "GET", url, headers: { cookie: `a=b; ${cookie.split(";")[0]}` } });
     expect(back.statusCode).toBe(302);
     return back.headers.location as string;
   }

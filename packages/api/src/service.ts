@@ -64,7 +64,7 @@ import { AppendRefused, LedgerStore, candidateScope, staffScope } from "@pariksh
 import { MAX_TESTS, MAX_WALL_MS, RunnerUnavailable, stopApplied, type CodeRunner, type RunResult, type StopRule, type TestResult } from "@parikshaa/runner";
 import { assessReply, DEFAULT_MODEL, generateProbe, gradeWithRubric, measure, type EngineOptions, type ReportedUsage } from "@parikshaa/viva";
 import { contestReadRule } from "./contest-access.js";
-import { can, refusalOf, type Actor, type Permission } from "./staff-auth.js";
+import { can, refusalOf, refuseUnconfirmed, type Actor, type Permission } from "./staff-auth.js";
 import { JudgeQueue, type JudgeOptions } from "./judge-queue.js";
 import type { TestSets } from "./test-sets.js";
 
@@ -453,6 +453,7 @@ export class ExamService {
     options: { readonly permission?: Permission; readonly route?: "author" | "grade" | "assess" | "drafts" } = {},
   ): Promise<T> {
     const scope = this.#require(actor, options.permission ?? "exam:write");
+    refuseUnconfirmed(actor);
     if (!(await this.#withinBudget(scope))) throw new SpendCapReached();
     const model = this.#engine.model ?? DEFAULT_MODEL;
     const { result, usage } = await run(this.#engine.client, model);
@@ -494,7 +495,10 @@ export class ExamService {
     const { projection } = context;
     // A contest's problems are nobody's before its start: not even their number (§5.7).
     const hidden = !(await this.#started(access.orgId, context.definition));
-    const exam = hidden ? { ...context.exam, questions: [], sections: [] } : context.exam;
+    const parts = this.#partsFor(context);
+    // Nor is a section's before its turn: the page gets how many questions it has, and the questions once it starts.
+    const ahead = new Set(projection.attempt.state === "in_progress" ? (parts ?? []).flatMap((p) => (p.state === "upcoming" ? p.questionIds : [])) : []);
+    const exam = hidden ? { ...context.exam, questions: [], sections: [] } : ahead.size === 0 ? context.exam : { ...context.exam, questions: context.exam.questions.filter((q) => !ahead.has(q.id)) };
     const open = projection.vivas.find((v) => v.exchange === null);
     const committed = new Map(projection.attempt.responses.map((r) => [r.questionId, r.answer]));
 
@@ -516,7 +520,7 @@ export class ExamService {
       answeredProbeCount: projection.vivas.filter((v) => v.exchange !== null).length,
       identityCaptured: projection.identity !== null,
       assists: projection.assists.map((a) => ({ questionId: a.questionId, prompt: a.prompt, reply: a.reply, at: a.at })),
-      parts: this.#partsFor(context),
+      parts,
       // Only drafts that say something the ledger does not: resuming on another
       // device restores unsent work, not a stale copy of what was committed.
       drafts:
@@ -627,18 +631,24 @@ export class ExamService {
    */
   async contestRuleFor(actor: Actor, ids: { readonly examId?: unknown; readonly attemptId?: unknown }): Promise<void> {
     if (actor.kind === "user" && refusalOf(actor, "contest:read") === null) return;
-    const scope = staffScope(actor.orgId);
+    const id = await this.examNamed(actor.orgId, ids);
+    if (id === null) return;
+    contestReadRule(actor, await this.#store.loadExam(staffScope(actor.orgId), id));
+  }
+
+  /** The exam a route's parameters name: its own, or its attempt's. Null when they name none, or there is no such attempt. */
+  async examNamed(orgId: OrgId, ids: { readonly examId?: unknown; readonly attemptId?: unknown }): Promise<ExamId | null> {
+    const scope = staffScope(orgId);
     let id: ExamId | null = typeof ids.examId === "string" && ids.examId !== "" ? (ids.examId as ExamId) : null;
     if (id === null && typeof ids.attemptId === "string" && ids.attemptId !== "" && ids.attemptId !== "me") {
-      const key = `${actor.orgId}/${ids.attemptId}`;
+      const key = `${orgId}/${ids.attemptId}`;
       id = this.#examOfAttempt.get(key) ?? (await this.#store.examOfAttempt(scope, ids.attemptId as AttemptId));
       if (id !== null) {
         if (this.#examOfAttempt.size > 50_000) this.#examOfAttempt.clear();
         this.#examOfAttempt.set(key, id);
       }
     }
-    if (id === null) return;
-    contestReadRule(actor, await this.#store.loadExam(scope, id));
+    return id;
   }
 
   /** The exam in full, answer key included; a contest's only to a person who may see contests (§5.1). */
@@ -805,16 +815,22 @@ export class ExamService {
       if (!questions.has(draft.questionId) || draft.savedAt > cutoff) continue;
       if (draft.answer.trim() === "" || draft.answer === committed.get(draft.questionId)) continue;
       if (!exam.policy.allowRevision && committed.has(draft.questionId)) continue;
-      await this.#store.append(
-        scope,
-        id,
-        {
-          type: "answer_submitted",
-          attemptId: id,
-          response: { questionId: draft.questionId, answer: draft.answer, submittedAt: draft.savedAt },
-        },
-        { guard: whileOpen },
-      );
+      const final = onceAnswered(exam, draft.questionId);
+      try {
+        await this.#store.append(
+          scope,
+          id,
+          {
+            type: "answer_submitted",
+            attemptId: id,
+            response: { questionId: draft.questionId, answer: draft.answer, submittedAt: draft.savedAt },
+          },
+          { guard: (events) => whileOpen(events) ?? final(events) },
+        );
+      } catch (error) {
+        // Another request that closes the same attempt committed it meanwhile: the answer is in. A closed attempt stops here.
+        if (!(error instanceof AppendRefused) || error.message !== ANSWER_IS_FINAL) throw error;
+      }
     }
   }
 
@@ -1084,7 +1100,21 @@ export class ExamService {
   async submitAnswer(access: CandidateAccess, questionId: QuestionId, answer: string): Promise<void> {
     const { scope, id, context } = await this.#commit(access, questionId, answer, { refuseContest: true });
     const question = context.exam.questions.find((q) => q.id === questionId);
-    if (question?.kind === "code") await this.#testOnCommit(scope, id, question, answer);
+    if (question?.kind !== "code") return;
+    // Tested against the same count as Submit, and not again for the same program. Past the count the answer stands untested
+    // until grading tests it: saving never fails for it.
+    const before = context.projection.attempt.responses.find((r) => r.questionId === questionId);
+    if (before?.answer === answer && context.projection.codeScores.has(questionId)) return;
+    if (this.#takeSubmit(id, questionId)) await this.#testOnCommit(scope, id, question, answer);
+  }
+
+  /** Count one testing of a question's answer, before it starts; false past the limit. */
+  #takeSubmit(id: AttemptId, questionId: QuestionId): boolean {
+    const key = `${id}\u0000${questionId}`;
+    const submits = (this.#submits.get(key) ?? 0) + 1;
+    if (submits > MAX_SUBMITS_PER_QUESTION) return false;
+    this.#submits.set(key, submits);
+    return true;
   }
 
   /** Record an answer, once every rule about when and where it may be given allows it. */
@@ -1118,12 +1148,24 @@ export class ExamService {
       if (work.notes.length > MAX_TAKE_HOME_NOTES) throw new AttemptError("invalid_state", "Your notes are too long");
     }
 
+    // Where an answer is final once given, the same one sent again is the page asking twice, and a second one is refused.
+    if (!context.exam.policy.allowRevision) {
+      const given = context.projection.attempt.responses.find((r) => r.questionId === questionId);
+      if (given?.answer === answer) return { scope, id, context };
+      if (given !== undefined) throw new AttemptError("invalid_state", ANSWER_IS_FINAL);
+    }
+
     const submittedAt = options.submittedAt ?? this.#now();
-    await this.#appendWhileOpen(scope, id, {
-      type: "answer_submitted",
-      attemptId: id,
-      response: { questionId, answer, submittedAt },
-    });
+    await this.#appendWhileOpen(
+      scope,
+      id,
+      {
+        type: "answer_submitted",
+        attemptId: id,
+        response: { questionId, answer, submittedAt },
+      },
+      onceAnswered(context.exam, questionId),
+    );
     // The committed text is now also the latest draft, so an older autosave
     // still in flight cannot resurface as "unsent" on another device.
     await this.#store.saveDraft(scope, id, questionId, answer, submittedAt);
@@ -1155,6 +1197,7 @@ export class ExamService {
     }
     const question = this.#codeQuestion(context.exam, questionId, answer.language);
     await this.#refuseIfExpired(scope, id, context);
+    await this.#refuseOutsidePart(scope, id, context, questionId);
 
     const key = `${id}\u0000${questionId}`;
     const runs = (this.#runs.get(key) ?? 0) + 1;
@@ -1207,15 +1250,12 @@ export class ExamService {
     this.#refuseContestRoute(context);
     const question = this.#codeQuestion(context.exam, questionId, answer.language);
 
-    const key = `${id}\u0000${questionId}`;
-    const submits = (this.#submits.get(key) ?? 0) + 1;
-    if (submits > MAX_SUBMITS_PER_QUESTION) {
+    if (!this.#takeSubmit(id, questionId)) {
       throw new AttemptError("too_many_runs", `At most ${MAX_SUBMITS_PER_QUESTION} submissions per question`);
     }
 
     const encoded = encodeCodeAnswer(answer);
     await this.#commit(access, questionId, encoded, { loaded: context });
-    this.#submits.set(key, submits);
 
     const tests = question.tests ?? [];
     if (tests.length === 0) return { tested: false, reason: "no_tests" };
@@ -1727,12 +1767,23 @@ export class ExamService {
     return { state: projection.attempt.state, expiresAt: deadlineOf(projection, exam) };
   }
 
-  /** Append, unless the attempt closed since it was read. */
-  async #appendWhileOpen(scope: Scope, id: AttemptId, event: ExamEvent): Promise<void> {
+  /** Append if the guard allows it under the attempt's lock: what was decided from an earlier reading may no longer hold. */
+  async #appendUnder(scope: Scope, id: AttemptId, event: ExamEvent, guard: (events: readonly ExamEvent[]) => string | null): Promise<void> {
     try {
-      await this.#store.append(scope, id, event, { guard: whileOpen });
+      await this.#store.append(scope, id, event, { guard });
+    } catch (error) {
+      if (error instanceof AppendRefused) throw new AttemptError("invalid_state", `Attempt ${id} changed while this was being recorded`);
+      throw error;
+    }
+  }
+
+  /** Append, unless the attempt closed since it was read. */
+  async #appendWhileOpen(scope: Scope, id: AttemptId, event: ExamEvent, also: (events: readonly ExamEvent[]) => string | null = () => null): Promise<void> {
+    try {
+      await this.#store.append(scope, id, event, { guard: (events) => whileOpen(events) ?? also(events) });
     } catch (error) {
       if (error instanceof AppendRefused) {
+        if (error.message === ANSWER_IS_FINAL) throw new AttemptError("invalid_state", ANSWER_IS_FINAL);
         throw new AttemptError("invalid_state", `Attempt ${id} closed while this was being recorded`);
       }
       throw error;
@@ -1776,6 +1827,7 @@ export class ExamService {
     this.#refuseContestRoute(context);
     const { projection, exam } = context;
     await this.#refuseIfExpired(scope, id, context);
+    if (projection.erasedAt !== null || (projection.attempt.state !== "in_progress" && projection.attempt.state !== "submitted")) return null;
 
     const targets = selectProbeTargets(projection, exam, this.scoresFor(projection, exam));
     const target = targets[0];
@@ -1802,9 +1854,10 @@ export class ExamService {
           // duplicate probe about the same answer — an interrogation, which
           // SPEC §4 rules out.
           guard: (events) =>
-            events.some((e) => e.type === "viva_probed" && e.probe.questionId === target.question.id)
+            notClosed(events) ??
+            (events.some((e) => e.type === "viva_probed" && e.probe.questionId === target.question.id)
               ? `A probe for ${target.question.id} was raised concurrently`
-              : null,
+              : null),
         },
       );
     } catch (error) {
@@ -1834,6 +1887,7 @@ export class ExamService {
     if (viva.exchange !== null) {
       throw new AttemptError("already_replied", `Probe ${probeId} already has a reply`);
     }
+    refuseIfClosed(id, context.projection);
     await this.#refuseIfExpired(scope, id, context);
 
     const repliedAt = this.#now();
@@ -1844,7 +1898,18 @@ export class ExamService {
       latencyMs: Math.max(0, repliedAt - viva.probe.askedAt),
     };
 
-    await this.#store.append(scope, id, { type: "viva_replied", attemptId: id, exchange });
+    try {
+      await this.#store.append(
+        scope,
+        id,
+        { type: "viva_replied", attemptId: id, exchange },
+        { guard: (events) => notClosed(events) ?? (events.some((e) => e.type === "viva_replied" && e.exchange.probeId === probeId) ? "replied" : null) },
+      );
+    } catch (error) {
+      if (!(error instanceof AppendRefused)) throw error;
+      if (error.message === "replied") throw new AttemptError("already_replied", `Probe ${probeId} already has a reply`);
+      throw new AttemptError("invalid_state", `Attempt ${id} closed while this was being recorded`);
+    }
     return exchange;
   }
 
@@ -1913,12 +1978,13 @@ export class ExamService {
     if (viva.exchange === null) {
       throw new AttemptError("invalid_state", `Probe ${probeId} has no reply to assess`);
     }
+    refuseIfClosed(id, projection);
     if (await this.#peopleOnly(actor.orgId, id)) throw new AttemptError("invalid_state", "This candidate asked for people instead of AI: read the reply yourself");
     if (!(await this.#withinBudget(scope))) throw new SpendCapReached();
 
     const target = this.#targetFor(projection, exam, viva.probe.questionId);
     const assessment = await assessReply(target, viva.probe, viva.exchange, this.#engineFor(scope, id));
-    await this.#store.append(scope, id, { type: "viva_assessed", attemptId: id, assessment });
+    await this.#appendUnder(scope, id, { type: "viva_assessed", attemptId: id, assessment }, notClosed);
     await this.#audit(actor, "attempt.assessed", id, { probeId, verdict: assessment.verdict });
     return assessment;
   }
@@ -1974,12 +2040,17 @@ export class ExamService {
       throw new AttemptError("invalid_state", `Attempt ${id} is already void`);
     }
 
-    await this.#store.append(scope, id, {
-      type: "attempt_voided",
-      attemptId: id,
-      reason: trimmed,
-      decidedBy: { userId: actor.id, name: actor.name },
-    });
+    await this.#appendUnder(
+      scope,
+      id,
+      {
+        type: "attempt_voided",
+        attemptId: id,
+        reason: trimmed,
+        decidedBy: { userId: actor.id, name: actor.name },
+      },
+      (events) => (events.some((e) => e.type === "attempt_voided") ? "Already void" : null),
+    );
     await this.#audit(actor, "attempt.voided", id, { reason: trimmed });
   }
 
@@ -2184,18 +2255,23 @@ export class ExamService {
       );
     }
 
-    for (const event of tested) await this.#store.append(scope, id, event);
+    for (const event of tested) await this.#appendUnder(scope, id, event, whileSubmitted);
     for (const score of scores) {
-      await this.#store.append(scope, id, {
-        type: "question_scored",
-        attemptId: id,
-        questionId: score.questionId,
-        score: score.score,
-      });
+      await this.#appendUnder(
+        scope,
+        id,
+        {
+          type: "question_scored",
+          attemptId: id,
+          questionId: score.questionId,
+          score: score.score,
+        },
+        whileSubmitted,
+      );
     }
 
     const total = totalScore(scores);
-    await this.#store.append(scope, id, { type: "attempt_graded", attemptId: id, total });
+    await this.#appendUnder(scope, id, { type: "attempt_graded", attemptId: id, total }, whileSubmitted);
     return total;
   }
 
@@ -2330,6 +2406,24 @@ const isOpen = (events: readonly ExamEvent[]): boolean => {
     else if (e.type === "attempt_reopened") open = true;
   }
   return open;
+};
+
+const ANSWER_IS_FINAL = "This exam takes one answer to each question, and this one is answered";
+
+/** An append guard: a second answer to a question whose first is final would make the whole record unreadable. */
+const onceAnswered =
+  (exam: Exam, questionId: QuestionId) =>
+  (events: readonly ExamEvent[]): string | null =>
+    !exam.policy.allowRevision && events.some((e) => e.type === "answer_submitted" && e.response.questionId === questionId) ? ANSWER_IS_FINAL : null;
+
+/** An append guard: nothing but a changed mark, a void or an erasure may follow grading, and nothing of the candidate's a void or an erasure. */
+const notClosed = (events: readonly ExamEvent[]): string | null =>
+  events.some((e) => e.type === "attempt_graded" || e.type === "attempt_voided" || e.type === "data_erased") ? "The attempt is graded, set aside or erased" : null;
+
+/** The same of an attempt already read: so that nothing is asked of a model for a record that takes no more. */
+const refuseIfClosed = (id: AttemptId, { attempt, erasedAt }: AttemptProjection): void => {
+  if (attempt.state === "in_progress" || (attempt.state === "submitted" && erasedAt === null)) return;
+  throw new AttemptError("invalid_state", `Attempt ${id} is ${erasedAt === null ? attempt.state : "erased"}`);
 };
 
 /** An append guard: refuse once the attempt has been submitted or set aside — unless it was reopened since. */

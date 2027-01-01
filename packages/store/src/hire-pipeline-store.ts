@@ -207,6 +207,9 @@ const UNREAD = "(a.candidate_wrote_at IS NOT NULL AND a.candidate_wrote_at > coa
 /** Kinds whose detail holds sealed free text. */
 const SEALED_TEXT = new Set(["note", "message", "candidate_message", "override", "interview_asked", "joining_question", "did_not_join"]);
 
+/** How many messages a company may send in a day: to one applicant, and in all. */
+export const STAFF_MESSAGES_A_DAY = { application: 10, organisation: 1_000 } as const;
+
 export class HirePipelineStore {
   readonly #sql: SqlExecutor;
   readonly #seal: RecordSeal;
@@ -877,7 +880,7 @@ export class HirePipelineStore {
    * A message to the candidate (P14): kept in the thread their portal shows,
    * and mailed. Not to someone who withdrew.
    */
-  async message(orgId: OrgId, applicationId: string, text: string, by: string, now: Date): Promise<{ readonly outcome: "sent"; readonly eventId: string } | { readonly outcome: "not_found" | "withdrawn" }> {
+  async message(orgId: OrgId, applicationId: string, text: string, by: string, now: Date): Promise<{ readonly outcome: "sent"; readonly eventId: string } | { readonly outcome: "not_found" | "withdrawn" | "too_many" }> {
     return hireScoped(this.#sql, hireStaff(orgId), async (tx) => {
       const rows = await tx.query<{ candidate_id: string | null; round_id: string | null; status: ApplicationStatus }>(
         `SELECT candidate_id, round_id, status FROM hire_applications WHERE org_id = $1 AND id = $2 AND erased_at IS NULL`,
@@ -886,6 +889,12 @@ export class HirePipelineStore {
       const a = rows[0];
       if (a === undefined) return { outcome: "not_found" } as const;
       if (a.status === "withdrawn") return { outcome: "withdrawn" } as const;
+      // Each is a mail to someone who may never have asked for one, in a queue every organisation shares.
+      const sent = await tx.query<{ here: number; all: number }>(
+        `SELECT count(*) FILTER (WHERE application_id = $2)::int AS here, count(*)::int AS "all" FROM hire_events WHERE org_id = $1 AND kind = 'message' AND at > $3`,
+        [orgId, applicationId, new Date(now.getTime() - 86_400_000)],
+      );
+      if (sent[0]!.here >= STAFF_MESSAGES_A_DAY.application || sent[0]!.all >= STAFF_MESSAGES_A_DAY.organisation) return { outcome: "too_many" } as const;
       const eventId = await this.#event(tx, orgId, { applicationId, candidateId: a.candidate_id, kind: "message", roundId: a.round_id, by, text, visible: true, at: now });
       await enqueue(tx, orgId, [{ kind: "hire", subject: { applicationId, eventId }, purpose: "mail_message", id: `hire:${applicationId}:message:${eventId}`, sendAfter: now }], this.#newId);
       return { outcome: "sent", eventId } as const;

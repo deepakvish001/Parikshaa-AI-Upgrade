@@ -15,7 +15,7 @@ import type { AttemptTokens } from "./auth.js";
 import { importCandidates, type CandidateProblem } from "./candidate-import.js";
 import type { InviteCodes } from "./invite-codes.js";
 import { AttemptError, Forbidden, isContestExam, type ExamService, type ExtraAtStart } from "./service.js";
-import { can, type Actor, type Permission } from "./staff-auth.js";
+import { can, refusalOf, type Actor, type Permission } from "./staff-auth.js";
 import { ConsentRequired, type Notice } from "./privacy.js";
 import { needsCamera } from "./proctoring.js";
 import type { LabService } from "./lab.js";
@@ -455,7 +455,7 @@ export class InvitationService {
   /** Candidates across the organisation's exams matching `text`, for the console's search. */
   search(actor: Actor, text: string): Promise<readonly CandidateHit[]> {
     const scope = this.#require(actor, "attempt:read");
-    return text.trim().length < 2 ? Promise.resolve([]) : this.#o.invitations.search(scope, text.trim());
+    return text.trim().length < 2 ? Promise.resolve([]) : this.#o.invitations.search(scope, text.trim(), 20, { contests: actor.kind === "user" && refusalOf(actor, "contest:read") === null });
   }
 
   async resend(actor: Actor, invitationId: string, channels: readonly Channel[]): Promise<void> {

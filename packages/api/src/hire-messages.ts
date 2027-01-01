@@ -47,6 +47,18 @@ export interface HireMessagesOptions {
   readonly now?: () => number;
 }
 
+/** A word with a dot in it that is a job's own, and no address: Node.js, ASP.NET. */
+const DOTTED = /^\(?(?:[a-z]+\.js|(?:asp|ado|vb)?\.net)\)?,?$/i;
+
+/** Words an unverified company typed, without anything a mail program would make a link of, and short. */
+export const plain = (words: string): string =>
+  words
+    .split(/\s+/)
+    .filter((word) => DOTTED.test(word) || !/[@/:]|[^.]\.[^.\s]/.test(word))
+    .join(" ")
+    .trim()
+    .slice(0, 80) || "a company";
+
 export class HireMessages {
   readonly #o: HireMessagesOptions;
   readonly #now: () => number;
@@ -79,14 +91,17 @@ export class HireMessages {
     switch (item.purpose) {
       case "mail_invited":
         if (facts.status !== "invited" || facts.job.publicCode === null) return { skip: "The invitation is over" };
-        subject = `${org.name} invites you to apply: ${job}`;
+        // The company typed the person's name, the job's and its own: until Parikshaa has verified it, no greeting of its
+        // making goes out, and no address to go to but ours (S18).
+        subject = verified ? `${org.name} invites you to apply: ${job}` : `${plain(org.name)} invites you to apply: ${plain(job)}`;
         lines = [
-          `Hello ${facts.name},`,
+          verified ? `Hello ${facts.name},` : "Hello,",
           "",
-          `${org.name} asks you to apply for ${job}. You have not applied yet: read about the job, add your resume and send your application at ${this.#o.publicUrl}/jobs/${org.publicId}.${facts.job.publicCode}.`,
+          ...(verified ? [] : ["Parikshaa has not verified this company yet. Do not pay anyone, and do not share a code or a password, to apply.", ""]),
+          `${verified ? org.name : plain(org.name)} asks you to apply for ${verified ? job : plain(job)}. You have not applied yet: read about the job, add your resume and send your application at ${this.#o.publicUrl}/jobs/${org.publicId}.${facts.job.publicCode}.`,
           "Sign in there with this email address. The invitation is open for 14 days.",
           "",
-          `If you do not want to, do nothing: ${org.name} gave us your name and address for this invitation, and they are erased within 30 days after it ends.`,
+          `If you do not want to, do nothing: ${verified ? org.name : plain(org.name)} gave us your name and address for this invitation, and they are erased within 30 days after it ends.`,
         ];
         break;
       case "mail_applied":

@@ -58,6 +58,10 @@ describe("code similarity", () => {
     expect(tokensOf("_a Zb 3.5 é ९ @", "go")).toEqual(["v", "v", "n", "é", "९", "@"]);
   });
 
+  it("reads a language that is no language as plain text, whatever it is called", () => {
+    for (const language of ["constructor", "__proto__", "toString", "klingon"]) expect(tokensOf("int s = 0;", language), language).toEqual(["v", "v", "=", "n", ";"]);
+  });
+
   it("finds a copy under new names, new comments and new layout", () => {
     const pairs = similarPairs([
       { key: "aarav", language: "python", source: ORIGINAL },
