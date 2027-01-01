@@ -48,12 +48,12 @@ locals {
   }
 
   # The API's settings that are not secret. They come after the secrets in
-  # the container's environment, so these win.
+  # the container's environment, so these win. One proxy hop: the load balancer
+  # adds the client's address after whatever the client wrote.
   api_settings = merge(var.settings, {
     PUBLIC_URL        = "https://${var.domain}"
     RUNNER_URL        = "http://${aws_lb.runner.dns_name}:4000"
     TRUST_PROXY       = "true"
-    # The load balancer adds the client's address after whatever the client wrote: one hop back is the one it saw.
     TRUST_PROXY_HOPS  = "1"
     PORT              = "3000"
     DATABASE_POOL_MAX = tostring(var.database_pool_max)
