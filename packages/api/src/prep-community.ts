@@ -499,6 +499,8 @@ export class PrepCommunity {
   async flag(site: PracticeSite, learner: Learner, id: string, reason: FlagReason, note: string) {
     const text = note.trim();
     if (text.length > 500) throw new PracticeError("invalid", "A note is at most 500 characters");
+    // Three flags take a write-up down until staff look: each is a person's, by an address shown to be theirs.
+    if (!learner.emailVerified) throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
     const result = await this.#store.flagExperience(site.orgId, id, learner.id, { reason, note: text }, new Date(this.#now()));
     if (!result.added) {
       if ((await this.#store.myFlags(practiceLearner(site.orgId, learner.id))).has(id)) throw new PracticeError("limit_reached", "You have flagged this already");

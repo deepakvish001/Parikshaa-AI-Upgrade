@@ -53,6 +53,8 @@ locals {
     PUBLIC_URL        = "https://${var.domain}"
     RUNNER_URL        = "http://${aws_lb.runner.dns_name}:4000"
     TRUST_PROXY       = "true"
+    # The load balancer adds the client's address after whatever the client wrote: one hop back is the one it saw.
+    TRUST_PROXY_HOPS  = "1"
     PORT              = "3000"
     DATABASE_POOL_MAX = tostring(var.database_pool_max)
   })

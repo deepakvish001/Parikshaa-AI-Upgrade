@@ -68,6 +68,10 @@ describe("sections with their own time", () => {
       ["code", "upcoming", null],
     ]);
     expect((await call("POST", token, "/attempts/me/answers", { questionId: "a1", answer: "early" })).statusCode).toBe(409);
+    // A later section's questions are not sent before it starts: only how many they are.
+    const ahead = (await call("GET", token, "/attempts/me")).json();
+    expect(ahead.exam.questions.map((q: { id: string }) => q.id)).toEqual(["f1"]);
+    expect(JSON.stringify(ahead)).not.toContain("Explain a1");
     expect((await call("POST", token, "/attempts/me/answers", { questionId: "f1", answer: "fixed" })).statusCode).toBe(202);
 
     expect((await call("POST", token, "/attempts/me/sections/next")).statusCode).toBe(200);
@@ -76,6 +80,7 @@ describe("sections with their own time", () => {
       ["apt", "current", clock + 10 * MINUTE],
       ["code", "upcoming", null],
     ]);
+    expect((await call("GET", token, "/attempts/me")).json().exam.questions.map((q: { id: string }) => q.id)).toEqual(["f1", "a1"]);
     expect((await call("POST", token, "/attempts/me/answers", { questionId: "f1", answer: "back again" })).statusCode).toBe(409);
     expect((await call("PUT", token, "/attempts/me/drafts/f1", { answer: "back again" })).statusCode).toBe(409);
     expect((await call("POST", token, "/attempts/me/answers", { questionId: "a1", answer: "in time" })).statusCode).toBe(202);

@@ -14,7 +14,7 @@ import {
   type SqlExecutor,
 } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
-import { HireMessages } from "./hire-messages.js";
+import { HireMessages, plain } from "./hire-messages.js";
 import { addOrganisation, freshDatabase } from "./testing/harness.js";
 
 /**
@@ -252,5 +252,13 @@ describe("a message", () => {
     expect(await messages.deliver({ id: "o", orgId: A, kind: "hire", subject: { applicationId: asha, eventId: "nope" }, purpose: "mail_message", attempts: 1 })).toEqual({
       skip: "The message is gone",
     });
+  });
+});
+
+describe("words an unverified company typed", () => {
+  it("lose every address, and keep a job's own dots", () => {
+    expect(plain("State Bank Careers: pay at https://evil.example/kyc or evil.example, mail a@b.test")).toBe("State Bank pay at or mail");
+    expect(plain("Node.js and ASP.NET developer (Java)")).toBe("Node.js and ASP.NET developer (Java)");
+    expect(plain("evil.example")).toBe("a company");
   });
 });

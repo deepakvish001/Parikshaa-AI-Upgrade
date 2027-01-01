@@ -1,7 +1,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { pgliteExecutor } from "@parikshaa/store";
+import { IdentityStore, pgliteExecutor } from "@parikshaa/store";
 import { OutboxLog } from "./delivery.js";
 import { fakeModel } from "./fake-model.js";
 import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
@@ -48,6 +48,18 @@ describe("staff from a sheet", () => {
     expect(JSON.stringify((await call(owner, "GET", "/audit")).json())).toContain("staff.imported");
   });
 
+  it("says of an address only what the organisation's own list does, and leaves another's out when it saves", async () => {
+    await db.exec("RESET ROLE");
+    const identity = new IdentityStore(pgliteExecutor(db));
+    await addStaff(identity, await addOrganisation(identity, "org-b", "Other College"), "theirs@other.test", "owner");
+    await db.exec("SET ROLE parikshaa_app");
+    const csv = "email,name,role\ntheirs@other.test,Someone,author\nnew@acme.test,New,author\nregistrar@acme.test,Us,author";
+    const check = (await call(owner, "POST", "/staff/import", { csv })).json();
+    expect(check).toMatchObject({ added: 2, skipped: 1 });
+    expect(check.preview.map((p: { email: string }) => p.email)).toEqual(["theirs@other.test", "new@acme.test"]);
+    expect((await call(owner, "POST", "/staff/import", { csv, dryRun: false })).json()).toMatchObject({ added: 1, skipped: 2 });
+  });
+
   it("names each row it cannot take, and takes none", async () => {
     const bad = (await call(owner, "POST", "/staff/import", { csv: "email,name,role\nnot-an-email,X,author\nok@acme.test,Y,owner\nok2@acme.test,,author", dryRun: false })).json();
     expect(bad.problems.map((p: { row: number }) => p.row)).toEqual([2, 3, 4]);
@@ -90,6 +102,16 @@ describe("departments", () => {
     // They cannot move an exam out of their department, nor reach one outside it.
     expect((await call(cse, "PUT", "/exams/english/department", { department: "ECE" })).json().message).toMatch(/only in CSE/);
     expect((await call(cse, "PUT", "/exams/circuits/department", { department: "CSE" })).statusCode).toBe(404);
+    // By its id it is not there either: its paper, its candidates, an attempt at it, nor a paper put in its place.
+    const { attemptId } = (await call(owner, "POST", "/exams/circuits/attempts", { candidateId: "c1" })).json();
+    for (const url of ["/exams/circuits", "/exams/circuits/invitations"]) expect((await call(cse, "GET", url)).statusCode, url).toBe(404);
+    expect((await call(cse, "POST", "/exams", exam("circuits"))).statusCode).toBe(404);
+    expect((await call(cse, "GET", "/exams/dsa")).statusCode).toBe(200);
+    expect((await call(cse, "GET", "/departments")).json().exams).toEqual([{ examId: "dsa", department: "CSE" }]);
+    expect((await call(owner, "GET", "/exams/circuits")).statusCode).toBe(200);
+    await db.exec(`RESET ROLE; UPDATE staff_users SET role = 'reviewer' WHERE id = '${cseUser.id}'; SET ROLE parikshaa_app`);
+    expect((await call(cse, "GET", `/attempts/${attemptId}/review`)).statusCode).toBe(404);
+    await db.exec(`RESET ROLE; UPDATE staff_users SET role = 'author' WHERE id = '${cseUser.id}'; SET ROLE parikshaa_app`);
     expect((await call(cse, "PUT", "/exams/english/department", { department: "CSE" })).statusCode).toBe(200);
   });
 });

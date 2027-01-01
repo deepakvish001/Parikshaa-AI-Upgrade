@@ -508,6 +508,7 @@ export async function wire(
     media: learnMedia,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  prepService.lockedProblems = (orgId) => practice.lockedProblems(orgId);
   prepService.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
   practice.usePotd((site) => prepService.potdToday(site));
   const starterPacks = new StarterPacks({ practice: new PracticeStore(sql), prep: new PrepStore(sql), service: prepService, pending: options.pendingPacks === true });
@@ -958,6 +959,7 @@ export async function wire(
         plus: prepPlus,
         lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked,
         runningPaper: (site, learner) => learnLanes.runningPaper(site, learner),
+        contestLocked: (org, problem) => practice.contestLocked(org, problem),
         ...(options.now === undefined ? {} : { now: options.now }),
         soon: options.tutorSoon ?? false,
       }),

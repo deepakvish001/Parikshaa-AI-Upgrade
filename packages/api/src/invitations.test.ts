@@ -204,6 +204,16 @@ describe("finding a candidate", () => {
     await addStaff(identity, other, "owner@other.test", "owner");
     expect(await find("rohan", await signIn(app, "owner@other.test"))).toEqual([]);
   });
+
+  it("leaves a contest's entrants out for who may not see contests, as every route about a contest does", async () => {
+    await inviteAll();
+    await addStaff(identity, "org-a" as never, "recruiter@acme.test", "recruiter");
+    const recruiter = await signIn(app, "recruiter@acme.test");
+    const found = async (token: string) => (await call("GET", token, "/candidates/search?q=rohan")).json().candidates.length as number;
+    expect([await found(owner), await found(recruiter)]).toEqual([1, 1]);
+    await db.exec(`RESET ROLE; UPDATE exams SET definition = jsonb_set(definition::jsonb, '{policy,mode}', '"contest"') WHERE id = 'drive-2026'; SET ROLE parikshaa_app`);
+    expect([await found(owner), await found(recruiter)]).toEqual([1, 0]);
+  });
 });
 
 describe("a candidate opening their link", () => {
@@ -328,6 +338,20 @@ describe("a candidate opening their link", () => {
       expect(res.statusCode).toBe(404);
       expect(res.json().error).toBe("invalid_invitation");
     }
+  });
+});
+
+describe("wrong codes", () => {
+  it("are held to a rate, and never keep a right one from opening: a whole lab shares one address", async () => {
+    await inviteAll();
+    const [first] = (await call("GET", owner, "/exams/drive-2026/invitations")).json().invitations as { id: string }[];
+    clock = OPENS + 60_000;
+    const codes: number[] = [];
+    for (let i = 0; i < 12; i++) codes.push((await redeem("x")).statusCode);
+    expect(codes.slice(0, 10)).toEqual(Array(10).fill(404));
+    expect(codes.slice(10)).toEqual([429, 429]);
+    expect((await call("POST", null, "/invitations/briefing", { code: codeFor(first!.id) })).statusCode).toBe(200);
+    expect((await redeem(codeFor(first!.id))).statusCode).toBe(200);
   });
 });
 

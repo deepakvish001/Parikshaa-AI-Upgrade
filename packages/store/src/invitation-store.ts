@@ -328,7 +328,7 @@ export class InvitationStore {
    * Candidates across every exam whose reference, name or email contains
    * `text`, most recently invited first: what the console's search finds.
    */
-  async search(scope: Scope, text: string, limit = 20): Promise<readonly CandidateHit[]> {
+  async search(scope: Scope, text: string, limit = 20, options: { readonly contests?: boolean } = {}): Promise<readonly CandidateHit[]> {
     const needle = `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
     return withScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<{
@@ -346,10 +346,11 @@ export class InvitationStore {
            FROM invitations i
            LEFT JOIN exams e ON e.org_id = i.org_id AND e.id = i.exam_id
           WHERE i.org_id = $1 AND i.revoked_at IS NULL
+            AND ($4 OR e.definition -> 'policy' ->> 'mode' IS DISTINCT FROM 'contest')
             AND (i.candidate_ref ILIKE $2 OR i.name ILIKE $2 OR coalesce(i.email, '') ILIKE $2)
           ORDER BY i.created_at DESC, i.candidate_ref
           LIMIT $3`,
-        [scope.orgId, needle, limit],
+        [scope.orgId, needle, limit, options.contests ?? true],
       );
       return rows.map((row) => ({
         invitationId: row.id,

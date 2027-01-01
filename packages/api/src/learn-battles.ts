@@ -539,16 +539,20 @@ export class LearnBattles implements LaneService {
     return { battle, mySide: side(battle, learner.id)!, problem };
   }
 
+  /** Whether the editorial is open: once the battle is over, unless a contest with the problem runs now, as on the problem's own page. */
+  #opened = async (site: PracticeSite, battle: Battle, problem: PracticeProblem): Promise<boolean> =>
+    battle.status === "over" && !(await this.base.practice.contestLocked(site.orgId, problem.id));
+
   /** The problem's page: the workspace's own view, with no help while the battle runs and the editorial once it is over. */
   async problem(site: PracticeSite, learner: Learner, id: string, reading: ReadingOptions = {}): Promise<ProblemView> {
     const { battle, mySide, problem } = await this.#problem(site, learner, id, { withTranslations: reading.textLang !== undefined, withExtras: true });
     const mine = await this.store.codes(site.orgId, id, mySide);
-    return this.base.practice.testProblem(site, learner, problem, { over: battle.status === "over", mine: judgedOnly(mine).map((s) => asSubmission(learner, problem.id, s)) }, reading);
+    return this.base.practice.testProblem(site, learner, problem, { over: await this.#opened(site, battle, problem), mine: judgedOnly(mine).map((s) => asSubmission(learner, problem.id, s)) }, reading);
   }
 
   async visual(site: PracticeSite, learner: Learner, id: string, key: string, ifNoneMatch?: string): Promise<VisualAnswer> {
     const { battle, problem } = await this.#problem(site, learner, id);
-    return this.base.practice.visualOf(site.orgId, problem.id, key, battle.status === "over", ifNoneMatch);
+    return this.base.practice.visualOf(site.orgId, problem.id, key, await this.#opened(site, battle, problem), ifNoneMatch);
   }
 
   /** My judged tries, newest first, with their code. */
@@ -561,6 +565,7 @@ export class LearnBattles implements LaneService {
   async run(site: PracticeSite, learner: Learner, id: string, answer: CodeAnswer, input?: string) {
     const { battle, problem } = await this.#problem(site, learner, id);
     if (battle.status !== "running" || this.#at().getTime() >= Date.parse(battle.endsAt!)) throw over();
+    await this.base.practice.refuseInLiveContest(site.orgId, problem.id);
     return this.base.practice.runOn(learner, problem, answer, input, "practice");
   }
 
@@ -573,6 +578,7 @@ export class LearnBattles implements LaneService {
     const { battle, mySide, problem } = await this.#problem(site, learner, id);
     const { orgId } = site;
     if (battle.status !== "running") throw over();
+    await this.base.practice.refuseInLiveContest(orgId, problem.id);
     let refusal: PracticeError | null = null;
     const row = await this.store.receive(orgId, id, mySide, { language, answer }, at, (now, mine) => {
       const me = now.players.find((p) => p.side === mySide)!;

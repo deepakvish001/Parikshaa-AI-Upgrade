@@ -80,7 +80,7 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
     },
     async (request, reply) => {
       const { email, password, code } = request.body;
-      if (throttle.blocked(request.ip, email)) {
+      if (!throttle.take(request.ip, email)) {
         return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
       }
 
@@ -88,6 +88,7 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
       // a network of addresses would otherwise have ten guesses each. Only the right password gets this far.
       const outcome = await auth.login(email, password, codes.blocked("", email) ? undefined : code);
       if (!outcome.ok && outcome.reason === "second_factor_required" && code !== undefined && code.trim() !== "") {
+        throttle.giveBack(request.ip, email);
         return reply.code(429).send({ error: "too_many_attempts", message: "Too many wrong codes for this account. Try again in fifteen minutes" });
       }
       if (!outcome.ok && outcome.reason === "wrong_code") codes.failed("", email);
@@ -95,9 +96,9 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
       if (!outcome.ok) {
         // Asking for the second factor is not a failure; a wrong code is.
         if (outcome.reason === "second_factor_required") {
+          throttle.giveBack(request.ip, email);
           return reply.code(401).send({ error: "second_factor_required", message: "Enter the code from your authenticator app" });
         }
-        throttle.failed(request.ip, email);
         if (outcome.reason === "sso_required") {
           return reply.code(403).send({ error: "sso_required", message: "Your organisation signs its staff in through its own provider" });
         }

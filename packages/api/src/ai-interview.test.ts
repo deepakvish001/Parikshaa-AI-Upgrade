@@ -11,6 +11,7 @@ let db: PGlite;
 let app: FastifyInstance;
 let script: FakeModelScript;
 let failNext: boolean;
+let asks: number;
 let owner: string;
 let author: string;
 let viewer: string;
@@ -27,9 +28,11 @@ beforeEach(async () => {
   const model = fakeModel({ latencyMs: 0 });
   script = model.script;
   failNext = false;
+  asks = 0;
   const parse = model.client.messages.parse.bind(model.client.messages);
   // Stands in for a model that is busy once.
   (model.client.messages as { parse: unknown }).parse = async (...args: Parameters<typeof parse>) => {
+    asks++;
     if (failNext) {
       failNext = false;
       throw new Error("overloaded");
@@ -123,6 +126,17 @@ describe("an AI interview", () => {
     expect(late.json()).toMatchObject({ status: "done" });
     expect(late.json().turns.some((t: { body: string }) => t.body === "Too late")).toBe(false);
     expect((await call("GET", `/ai-interviews/${interview.id}`, owner)).json().assessment).not.toBeNull();
+  });
+
+  it("asks the model once, however many requests want the next question together", async () => {
+    const code = codeOf((await setUp()).link);
+    const started = await Promise.all(Array.from({ length: 8 }, () => open("POST", `/ai-interviews/room/${code}/start`)));
+    expect(asks).toBe(1);
+    for (const r of started) expect(r.json().turns ?? []).not.toHaveLength(2);
+    const answered = open("POST", `/ai-interviews/room/${code}/answer`, { text: "With a set" });
+    await Promise.all([answered, ...Array.from({ length: 8 }, () => open("POST", `/ai-interviews/room/${code}/start`))]);
+    expect(asks).toBe(2);
+    expect((await open("GET", `/ai-interviews/room/${code}`)).json().turns).toHaveLength(3);
   });
 
   it("asks again when the model was busy, rather than leaving the candidate waiting", async () => {

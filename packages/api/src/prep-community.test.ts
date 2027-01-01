@@ -40,6 +40,9 @@ async function ok(method: "GET" | "POST" | "PUT" | "DELETE", token: string | nul
 }
 const signUp = async (email: string, name: string) => (await ok("POST", null, `${S}/signup`, { name, email, password: PASSWORD })).token as string;
 
+/** Every learner so far has opened the link mailed to them. */
+const confirmAll = () => db.exec("RESET ROLE; UPDATE learners SET email_verified_at = now(); SET ROLE parikshaa_app");
+
 beforeEach(async () => {
   clock = Date.now();
   problems.length = 0;
@@ -532,8 +535,11 @@ describe("community v2", () => {
   it("holds an experience three learners flag, once each, until staff keep it", async () => {
     const author = await signUp("author@example.com", "Author");
     const id = await published(author);
-    expect((await call("POST", author, `${S}/experiences/${id}/flag`, { reason: "fake" })).statusCode).toBe(404);
     const [a, b, c, d] = await Promise.all(["a@x.com", "b@x.com", "c@x.com", "d@x.com"].map((m) => signUp(m, m[0]!.toUpperCase())));
+    // A flag is a person's: not one from an address nobody has confirmed.
+    expect((await call("POST", a!, `${S}/experiences/${id}/flag`, { reason: "fake" })).json().error).toBe("email_not_verified");
+    await confirmAll();
+    expect((await call("POST", author, `${S}/experiences/${id}/flag`, { reason: "fake" })).statusCode).toBe(404);
     expect(await ok("POST", a!, `${S}/experiences/${id}/flag`, { reason: "fake", note: "This company never came to campus." }, 200)).toEqual({ flagged: true, held: false });
     const again = await call("POST", a!, `${S}/experiences/${id}/flag`, { reason: "offensive" });
     expect(again.statusCode).toBe(409);

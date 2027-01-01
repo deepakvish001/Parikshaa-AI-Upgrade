@@ -199,7 +199,7 @@ import { AttemptTokens, type AttemptClaims } from "./auth.js";
 import { DEFAULT_LIMITS, RateLimiter, type RateLimit } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import { AttemptError, ExamInvalidError, ExamService, Forbidden, SpendCapReached } from "./service.js";
-import { LoginThrottle, WeakPassword, refusalOf, type Actor, type Permission, type StaffAuth } from "./staff-auth.js";
+import { AddressUnconfirmed, LoginThrottle, WeakPassword, refusalOf, type Actor, type Permission, type StaffAuth } from "./staff-auth.js";
 
 /** The commit a server was built from, from its environment (`GIT_SHA`): 7 to 64 hex digits, lower case; null for none or anything else. */
 export function shaFromEnv(env: Readonly<Record<string, string | undefined>>): string | null {
@@ -211,7 +211,8 @@ export function shaFromEnv(env: Readonly<Record<string, string | undefined>>): s
  * Whom to take the client's address from, from a server's environment. `TRUST_PROXY_HOPS`, the number of proxies in
  * front of the API that you run (behind Vercel and then Caddy: 2), takes the address that many hops back from the
  * socket, so a forged X-Forwarded-For the client sent itself is passed over; `TRUST_PROXY=true` alone takes the first
- * address in the header, which the client can write. Empty is unset; anything but a whole number from 1 to 9 refuses
+ * address in the header, which is the client's own word unless the one proxy in front replaces the header, as Caddy does
+ * and a cloud load balancer does not: give the hops there. Empty is unset; anything but a whole number from 1 to 9 refuses
  * to start, rather than fall back to a guess at a security setting.
  */
 export function trustProxyFromEnv(env: Readonly<Record<string, string | undefined>>): boolean | number {
@@ -725,7 +726,12 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     // A route that names an exam or an attempt reaches a proctored contest's only for a person who may see contests
     // (CONTEST.md §5.1): never a key, never a recruiter. ContestError 403 through the error handler.
     const params = request.params as { readonly examId?: unknown; readonly attemptId?: unknown } | undefined;
-    if (params !== undefined && params !== null && (params.examId !== undefined || params.attemptId !== undefined)) await service.contestRuleFor(actor, params);
+    if (params !== undefined && params !== null && (params.examId !== undefined || params.attemptId !== undefined)) {
+      await service.contestRuleFor(actor, params);
+      // And another department's exam, or an attempt at it, is not there for a member who has a department of their own.
+      const named = options.departments === undefined ? null : await service.examNamed(actor.orgId, params);
+      if (named !== null) await options.departments!.mayOpen(actor, named);
+    }
     return actor;
   };
 
@@ -878,6 +884,9 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       request.log.error({ err: error }, "A problem's stored tests could not be read");
       return reply.code(503).header("retry-after", "60").send({ error: "tests_unavailable", message: "This problem's tests cannot be read just now, so the answer was not judged or recorded. Try again in a minute." });
     }
+    if (error instanceof AddressUnconfirmed) {
+      return reply.code(403).send({ error: "email_unverified", message: error.message });
+    }
     if (error instanceof Forbidden) {
       return reply.code(403).send({ error: "forbidden", message: error.message });
     }
@@ -993,6 +1002,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         const actor = await staff(request, reply, "exam:write");
         if (actor === null) return;
         const exam = request.body as unknown as Exam;
+        // The id may be an exam's that is there already, which this replaces.
+        await options.departments?.mayOpen(actor, exam.id);
         await service.createExam(actor, exam);
         return reply.code(201).send({ id: exam.id });
       },
@@ -1016,6 +1027,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         const actor = await staff(request, reply, "exam:write");
         if (actor === null) return;
         const { id, title } = request.body;
+        await options.departments?.mayOpen(actor, id);
         await service.cloneExam(actor, examId(request.params.examId), examId(id), title);
         return reply.code(201).send({ id });
       },

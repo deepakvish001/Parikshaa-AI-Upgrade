@@ -154,7 +154,11 @@ export function safeRequest(
   };
   const send = url.protocol === "https:" ? httpsRequest : httpRequest;
 
+  const idle = options.timeoutMs ?? 10_000;
   return new Promise((resolve, reject) => {
+    // `timeout` starts again with every byte that comes: an answer sent a byte at a time would hold the one worker that
+    // sends everyone's messages for as long as its sender likes. The whole of it has an end too.
+    const whole = setTimeout(() => req.destroy(new Error(`${url.host} did not finish its answer within ${(idle * 3) / 1000}s`)), idle * 3);
     const req = send(url, requestOptions, (res) => {
       const chunks: Buffer[] = [];
       let size = 0;
@@ -163,11 +167,18 @@ export function safeRequest(
         if (size <= MAX_BODY) chunks.push(chunk);
         else res.destroy();
       });
-      const done = () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8").slice(0, MAX_BODY) });
+      res.on("error", reject);
+      const done = () => {
+        clearTimeout(whole);
+        // Cut off by the time allowed, not by its end or its size.
+        if (!res.complete && size <= MAX_BODY) return reject(new Error(`${url.host} did not finish its answer`));
+        resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8").slice(0, MAX_BODY) });
+      };
       res.on("end", done);
       res.on("close", done);
     });
-    req.on("timeout", () => req.destroy(new Error(`No answer from ${url.host} within ${(options.timeoutMs ?? 10_000) / 1000}s`)));
+    req.on("timeout", () => req.destroy(new Error(`No answer from ${url.host} within ${idle / 1000}s`)));
+    req.on("close", () => clearTimeout(whole));
     req.on("error", (error) => reject(error instanceof UnsafeUrl || (error as { code?: string }).code === "EPRIVATE" ? new UnsafeUrl(error.message) : error));
     if (init.body !== undefined) req.write(init.body);
     req.end();

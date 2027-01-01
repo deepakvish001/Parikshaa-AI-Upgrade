@@ -141,17 +141,17 @@ export class CandidateStore {
 
   // --- codes ------------------------------------------------------------------
 
-  async codeCounts(emailHash: string, ipHash: string, now: Date): Promise<CodeCounts> {
+  async codeCounts(emailHash: string, ipHash: string, now: Date, purpose: CodePurpose | null = null): Promise<CodeCounts> {
     const hour = new Date(now.getTime() - HOUR);
     const day = new Date(now.getTime() - DAY);
     const rows = await this.#sql.query<{ email_hour: number; email_day: number; failed_day: number; ip_hour: number; all_hour: number }>(
-      `SELECT count(*) FILTER (WHERE email_hash = $1 AND created_at > $3)::int AS email_hour,
-              count(*) FILTER (WHERE email_hash = $1 AND created_at > $4)::int AS email_day,
-              count(*) FILTER (WHERE email_hash = $1 AND created_at > $4 AND used_at IS NULL AND attempts >= $5)::int AS failed_day,
+      `SELECT count(*) FILTER (WHERE email_hash = $1 AND created_at > $3 AND ($6::text IS NULL OR purpose = $6))::int AS email_hour,
+              count(*) FILTER (WHERE email_hash = $1 AND created_at > $4 AND ($6::text IS NULL OR purpose = $6))::int AS email_day,
+              count(*) FILTER (WHERE email_hash = $1 AND created_at > $4 AND used_at IS NULL AND attempts >= $5 AND ($6::text IS NULL OR purpose = $6))::int AS failed_day,
               count(*) FILTER (WHERE ip_hash = $2 AND created_at > $3)::int AS ip_hour,
               count(*) FILTER (WHERE created_at > $3)::int AS all_hour
          FROM candidate_codes WHERE created_at > $4`,
-      [emailHash, ipHash, hour, day, MAX_CODE_ATTEMPTS],
+      [emailHash, ipHash, hour, day, MAX_CODE_ATTEMPTS, purpose],
     );
     const r = rows[0]!;
     return { emailHour: r.email_hour, emailDay: r.email_day, failedDay: r.failed_day, ipHour: r.ip_hour, allHour: r.all_hour };

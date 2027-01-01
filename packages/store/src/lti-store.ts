@@ -66,6 +66,9 @@ const toPlatform = (r: PlatformRow): LtiPlatform => ({
   enabled: r.enabled,
 });
 
+/** An organisation an operator suspended has no launches, as it has no sign-ins and no keys. */
+const NOT_SUSPENDED = "NOT EXISTS (SELECT 1 FROM organisations o WHERE o.id = lti_platforms.org_id AND o.suspended_at IS NOT NULL)";
+
 export class LtiStore {
   readonly #sql: SqlExecutor;
 
@@ -112,7 +115,7 @@ export class LtiStore {
   }
 
   async platform(id: string): Promise<LtiPlatform | null> {
-    const rows = await this.#sql.query<PlatformRow>(`SELECT ${COLUMNS} FROM lti_platforms WHERE id = $1`, [id]);
+    const rows = await this.#sql.query<PlatformRow>(`SELECT ${COLUMNS} FROM lti_platforms WHERE id = $1 AND ${NOT_SUSPENDED}`, [id]);
     return rows[0] === undefined ? null : toPlatform(rows[0]);
   }
 
@@ -120,7 +123,7 @@ export class LtiStore {
   async platformFor(issuer: string, clientId: string | null): Promise<LtiPlatform | null> {
     const rows = await this.#sql.query<PlatformRow>(
       `SELECT ${COLUMNS} FROM lti_platforms
-        WHERE rtrim(issuer, '/') = rtrim($1, '/') AND ($2::text IS NULL OR client_id = $2) AND enabled
+        WHERE rtrim(issuer, '/') = rtrim($1, '/') AND ($2::text IS NULL OR client_id = $2) AND enabled AND ${NOT_SUSPENDED}
         ORDER BY created_at LIMIT 2`,
       [issuer, clientId],
     );
@@ -132,7 +135,8 @@ export class LtiStore {
     await withScope(this.#sql, scope, (tx) =>
       tx.query(
         `INSERT INTO lti_launches (org_id, invitation_id, platform_id, subject, resource_link, lineitem) VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (org_id, invitation_id) DO UPDATE SET lineitem = coalesce(EXCLUDED.lineitem, lti_launches.lineitem), updated_at = now()`,
+         ON CONFLICT (org_id, invitation_id) DO UPDATE SET lineitem = coalesce(EXCLUDED.lineitem, lti_launches.lineitem), updated_at = now()
+           WHERE lti_launches.platform_id = EXCLUDED.platform_id AND lti_launches.subject = EXCLUDED.subject`,
         [scope.orgId, launch.invitationId, launch.platformId, launch.subject, launch.resourceLink, launch.lineitem],
       ),
     );

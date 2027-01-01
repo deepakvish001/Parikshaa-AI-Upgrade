@@ -1,4 +1,4 @@
-import { createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import { SignJWT, createLocalJWKSet, exportJWK, jwtVerify, type JSONWebKeySet, type JWK } from "jose";
 import { attemptId as toAttemptId, orgId as toOrgId, resultOf, type OrgId } from "@parikshaa/core";
 import { staffScope, type IntegrationStore, type InvitationStore, type LedgerStore, type LtiPlatform, type LtiStore, type OutboxItem } from "@parikshaa/store";
@@ -7,7 +7,7 @@ import type { InvitationService } from "./invitation-service.js";
 import { withoutTrailingSlashes } from "./linear-text.js";
 import { checkUrl, safeRequest, UnsafeUrl, type SafeHttpOptions } from "./safe-http.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
-import { can, type Actor } from "./staff-auth.js";
+import { can, refuseUnconfirmed, type Actor } from "./staff-auth.js";
 import type { StaffSecrets } from "./staff-secrets.js";
 import type { EventListener } from "./webhooks.js";
 
@@ -140,6 +140,7 @@ export class LtiService {
   /** Register an LMS. The tool's key pair is made here; its private half is sealed and never leaves. */
   async register(actor: Actor, input: PlatformInput): Promise<PlatformView> {
     this.#require(actor);
+    refuseUnconfirmed(actor);
     this.#checkUrls(input);
     const id = randomUUID();
     const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
@@ -275,10 +276,19 @@ export class LtiService {
     const name = typeof claims["name"] === "string" ? claims["name"] : [claims["given_name"], claims["family_name"]].filter((x) => typeof x === "string").join(" ");
     const email = typeof claims["email"] === "string" ? claims["email"] : null;
 
-    // One invitation per person per platform per exam, however often they launch.
-    const ref = `LTI-${subject}`.slice(0, 120);
+    // One invitation per person per platform per exam, however often they launch. An LMS numbers its own people: 42 on one
+    // is not 42 on another, so the platform is in the reference. Before 1 Jan 2027 it was not: such an invitation is this
+    // person's only when this platform made it for them.
+    const ref = `LTI-${createHash("sha256").update(`${platform.id}\n${subject}`).digest("base64url").slice(0, 16)}-${subject}`.slice(0, 120);
+    const older = `LTI-${subject}`.slice(0, 120);
     const actor: Actor = { kind: "api_key", id: `lti:${platform.id}`, orgId, role: "author", name: platform.name };
-    const existing = (await this.#o.invitations.list(scope, examId)).find((i) => i.candidateRef === ref);
+    const invited = await this.#o.invitations.list(scope, examId);
+    let existing = invited.find((i) => i.candidateRef === ref);
+    if (existing === undefined) {
+      const before = invited.find((i) => i.candidateRef === older);
+      const launched = before === undefined ? null : await this.#o.lti.launch(scope, before.id);
+      if (launched?.platformId === platform.id && launched.subject === subject) existing = before;
+    }
     if (existing?.revoked === true) throw new LtiError("invalid_launch", "This test was withdrawn for you. Ask your teacher.");
     // Launched from the LMS, the learner is here now: nothing needs emailing.
     const invitation = existing ?? (await this.#o.invitationService.inviteOne(actor, examId, { candidateRef: ref, name, email, phone: null, source: { lti: { platformId: platform.id, subject } } }, []));

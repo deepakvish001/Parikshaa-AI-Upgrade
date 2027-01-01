@@ -289,6 +289,15 @@ describe("a battle", () => {
     await refused(409, "test_over", "POST", `${B}/${id}/run`, token[b]!, { language: "python", source: "print(1)" });
     // The editorial is open to both now, here.
     expect((await ok("GET", `${B}/${id}/problem`, token[b]!)).editorial).toBe(`How ${slug} is solved.`);
+    // Not while a contest with the problem runs: it is shut here as on the problem's own page.
+    const { practice } = lanes.base;
+    const kept = practice.contestLocked;
+    practice.contestLocked = async () => true;
+    try {
+      expect((await ok("GET", `${B}/${id}/problem`, token[b]!)).editorial).toBeNull();
+    } finally {
+      practice.contestLocked = kept;
+    }
     expect((await ok("GET", `${S}/problems/${slug}/submissions`, token[a]!)).submissions).toHaveLength(1);
     expect((await ok("GET", `${S}/problems/${slug}/submissions`, token[b]!)).submissions).toHaveLength(0);
 

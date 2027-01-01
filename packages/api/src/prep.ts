@@ -631,6 +631,7 @@ export class PrepService {
     if (whole.length === 0) throw new PracticeError("invalid", "This lesson has no quiz");
     const quiz = asked === undefined ? whole : whole.filter((p) => asked.includes(p.slug));
     if (quiz.length === 0) throw new PracticeError("invalid", "None of these questions is in this lesson's quiz");
+    await this.#refuseInContest(site, quiz);
     const today = this.#today();
     const cards = new Map((await this.#store.cards(scope)).map((c) => [c.problemId, c]));
     const results = [];
@@ -649,6 +650,15 @@ export class PrepService {
     await this.#store.answersShown(scope, quiz.map((p) => p.id), new Date(this.#now()));
     return { score: results.filter((r) => r.right).length, total: results.length, results, revise };
   }
+
+  /** A quiz says which answer is right: not while a contest with one of its questions runs (PracticeService.lockedProblems). */
+  async #refuseInContest(site: PracticeSite, quiz: readonly { readonly id: string }[]): Promise<void> {
+    const locked = await this.lockedProblems?.(site.orgId);
+    if (locked !== undefined && quiz.some((p) => locked.has(p.id))) throw new PracticeError("contest_running", "A contest with one of these questions is running. The quiz opens again when it ends");
+  }
+
+  /** The problems of the contests running now, practice and proctored, set where the practice service is made. Null: none are looked for. */
+  lockedProblems: ((orgId: OrgId) => Promise<ReadonlySet<string>>) | null = null;
 
   /** A checked question's right answer and why, in the reading language where it has it. Shown once answered, so a wrong answer teaches something. */
   async #checked(site: PracticeSite, own: PracticeProblem, want: TextLanguage | undefined): Promise<{ readonly answer: string; readonly explanation: string }> {
@@ -973,6 +983,7 @@ export class PrepService {
     const sprints = plan.mode === "sprints";
     if (!open) throw new PracticeError("invalid", "The quiz opens when the sprint's work is done, or its days are over");
     if (asked.length === 0) throw new PracticeError("invalid", "This sprint has no questions that can be checked at once");
+    await this.#refuseInContest(site, asked);
     const results: Record<string, boolean> = {};
     for (const p of asked) {
       const score = scoreDeterministic(p.question, answers[p.slug] ?? "");
@@ -1000,7 +1011,8 @@ export class PrepService {
         revise++;
       }
     }
-    const key = sprints ? `quiz:set:${createHash("sha256").update(asked.map((p) => p.id).sort().join("|")).digest("hex").slice(0, 32)}` : `quiz:${plan.id}:${sprint}`;
+    // The same questions pay once, whatever plan they come in: a plan can be made again, and its answers are known by then.
+    const key = `quiz:set:${createHash("sha256").update(asked.map((p) => p.id).sort().join("|")).digest("hex").slice(0, 32)}`;
     const reward = passed && first ? await this.#pay(site, learner, "quiz", (await this.#rules(site)).coins.quiz, key) : NONE;
     const shown = await Promise.all(asked.map(async (own) => ({ slug: own.slug, right: results[own.id]!, ...(await this.#checked(site, own, want)) })));
     return { score, total: asked.length, passed, wrong: wrong.map((p) => p.slug), revise, reward, results: shown };

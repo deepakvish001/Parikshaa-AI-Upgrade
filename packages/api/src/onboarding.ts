@@ -34,9 +34,14 @@ export interface SignupPolicy {
   readonly trialCredits: number;
   /** The price per attempt after the trial, in paise before GST. */
   readonly pricePaise: number;
+  /** What a new organisation may spend on the model in a month, in millionths of a US dollar, until an operator changes it. */
+  readonly monthlySpendCapMicroUsd?: number;
   /** Where to tell the operator that an institution has signed up. None: nobody is told. */
   readonly notify?: string | null;
 }
+
+/** Ten dollars a month, unless the server's SIGNUP_SPEND_CAP_USD says otherwise. */
+export const SIGNUP_SPEND_CAP_MICRO_USD = 10_000_000;
 
 /** An email link that did not verify anything. */
 export class InvalidEmailLink extends Error {
@@ -150,6 +155,8 @@ export class Onboarding {
     }
     const id = organisationId(organisation);
     await this.#o.identity.createOrganisation(id, organisation, request.kind ?? "institution");
+    // Anyone may sign up: what it may cost has an end from its first minute.
+    await this.#o.identity.setSpendCap(id, policy.monthlySpendCapMicroUsd ?? SIGNUP_SPEND_CAP_MICRO_USD);
     const scope = staffScope(id);
     await this.#o.billing.setPlan(scope, "prepaid", policy.pricePaise);
     if (policy.trialCredits > 0) await this.#o.billing.grant(scope, policy.trialCredits, "Trial credits on signing up");
