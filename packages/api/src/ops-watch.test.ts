@@ -3,6 +3,7 @@ import { pgliteExecutor } from "@parikshaa/store";
 import { describe, expect, it } from "vitest";
 import type { EmailMessage } from "./delivery.js";
 import {
+  LOOKS,
   databaseCheck,
   diskCheck,
   judgeCheck,
@@ -12,6 +13,7 @@ import {
   OpsWatch,
   RequestMeter,
   requestsCheck,
+  siteCheck,
   storageCheck,
   type OpsCheck,
 } from "./ops-watch.js";
@@ -194,6 +196,20 @@ describe("what it looks at", () => {
     expect(await check.look()).toBe('5 programs were turned away as "judge busy" in the last 5 minutes; 3 are waiting now');
     now += 6 * MINUTE;
     expect(await check.look()).toBeNull();
+  });
+
+  it("another site: answered by its name, and never a reason to call this server unwell", async () => {
+    const answering = (status: number, body: unknown = {}) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+    const site = (f: typeof fetch) => siteCheck("https://www.example.in", f);
+    expect(await site(answering(200)).look()).toBeNull();
+    expect(await site(answering(503, { ok: false, down: ["database", "<b>"] })).look()).toBe("It answered 503: down there: database");
+    expect(await site(answering(403)).look()).toBe("It answered 403");
+    expect(await siteCheck("http://127.0.0.1:9").look()).toMatch(/^It could not be reached/);
+    const mail: EmailMessage[] = [];
+    const watch = new OpsWatch({ checks: [site(answering(502))], mailer: { send: async (m) => void mail.push(m) }, to: "ops@example.in", place: "staging.example.in" });
+    for (let i = 0; i < LOOKS; i++) await watch.tick();
+    expect(mail.map((m) => m.subject)).toEqual(["[staging.example.in] Down: www.example.in"]);
+    expect(watch.down()).toEqual([]);
   });
 
   it("the storage and the disk", async () => {

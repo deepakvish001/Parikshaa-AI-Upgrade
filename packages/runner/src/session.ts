@@ -268,6 +268,7 @@ export interface SessionOptions {
   readonly limits: Limits;
   /** As `contained`'s: limit the program's address space, and read a native program's own peak memory. */
   readonly addressSpace: boolean;
+  readonly reservedMb?: number | undefined;
   readonly peak: boolean;
   readonly slot: Slot | null;
 }
@@ -305,7 +306,7 @@ export class Session {
       this.#size += chunk.length;
       this.#heard();
     });
-    const job = { argv, timeMs: limits.timeMs, cap: OUTPUT_CAP, cpuSeconds: cpuSeconds(limits), spaceBytes: options.addressSpace ? limits.memoryMb * 1024 * 1024 : 0, peak: options.peak };
+    const job = { argv, timeMs: limits.timeMs, cap: OUTPUT_CAP, cpuSeconds: cpuSeconds(limits), spaceBytes: options.addressSpace ? (limits.memoryMb + (options.reservedMb ?? 0)) * 1024 * 1024 : 0, peak: options.peak };
     this.#child.stdin!.write(`${JSON.stringify(job)}\n`);
   }
 

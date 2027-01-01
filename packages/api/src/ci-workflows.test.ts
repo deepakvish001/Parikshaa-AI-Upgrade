@@ -455,7 +455,7 @@ describe("deploy-api.yml: the machine is told its commit", () => {
   const MAIL = ["SMTP_URL", "EMAIL_FROM", "PARIKSHAA_OPERATORS", "ANTHROPIC_API_KEY"];
   /** Who hears of trouble, and where the hidden tests' second copy goes. */
   const OPS = ["OPS_ALERT_EMAIL", "SENTRY_DSN", "TESTS_COPY_S3_ENDPOINT", "TESTS_COPY_S3_REGION", "TESTS_COPY_S3_BUCKET", "TESTS_COPY_S3_ACCESS_KEY", "TESTS_COPY_S3_SECRET"];
-  const NONE = Object.fromEntries([...MAIL, ...OPS, "OPS_ALERTS", "SENTRY_TRACES", "SENTRY_REPLAY", ...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
+  const NONE = Object.fromEntries([...MAIL, ...OPS, "OPS_ALERTS", "OPS_WATCH_SITE", "SENTRY_TRACES", "SENTRY_REPLAY", ...SECRETS, "HIRE_LEARN_SITE"].map((name) => [name, ""]));
 
   /** The step run with an ssh that reads what it is sent, as the real one does (else the sender may be cut off: 141), and prints the last line it was given. */
   const told = (env: Record<string, string>): readonly [number | null, string] => {
@@ -499,6 +499,8 @@ describe("deploy-api.yml: the machine is told its commit", () => {
   it("hands the alerts' address and the tests' second copy over the same way", () => {
     for (const name of OPS) expect(update?.env?.[name], name).toBe(`\${{ secrets.${name} }}`);
     expect(update?.env?.["OPS_ALERTS"]).toBe("${{ vars.OPS_ALERTS }}");
+    // Staging watches the live site from its own machine; production has none to watch.
+    expect(update?.env?.["OPS_WATCH_SITE"]).toBe("${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'https://www.parikshaa.org' || '' }}");
     const given = sent({ OPS_ALERT_EMAIL: "ops@example.in", TESTS_COPY_S3_SECRET: "s/e+c" });
     expect(given.input).toBe("t\nOPS_ALERT_EMAIL=ops@example.in\nTESTS_COPY_S3_SECRET=s/e+c\n");
     expect(given.line).not.toMatch(/ops@|s\/e/);

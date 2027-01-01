@@ -732,6 +732,7 @@ export interface WrapOptions {
   readonly limits: Limits;
   /** Limit the address space too; not for a JVM, which reserves far more than it uses. */
   readonly addressSpace: boolean;
+  readonly reservedMb?: number | undefined;
   readonly slot: Slot | null;
   /** Start the program under the meter. */
   readonly measure?: boolean;
@@ -775,7 +776,7 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
     `--nofile=${own.files}`,
     "--core=0",
     ...(slot === null ? [] : [`--nproc=${own.processes}`]),
-    ...(options.addressSpace ? [`--as=${limits.memoryMb * 1024 * 1024}`] : []),
+    ...(options.addressSpace ? [`--as=${(limits.memoryMb + (options.reservedMb ?? 0)) * 1024 * 1024}`] : []),
     "--",
     ...(slot === null
       ? []
@@ -847,6 +848,7 @@ function contained(
     readonly stdin: string;
     readonly limits: Limits;
     readonly addressSpace: boolean;
+    readonly reservedMb?: number | undefined;
     readonly slot: Slot | null;
     /** Report peak memory and run time through the meter. */
     readonly measure?: boolean;
@@ -854,7 +856,7 @@ function contained(
 ): Promise<Outcome> {
   const { limits, slot } = options;
   const measure = options.measure === true && canMeasure();
-  const wrapper = sandboxed(measure ? argv : argv.filter((arg, i) => i > 0 || arg !== PEAK), { limits, addressSpace: options.addressSpace, slot, measure });
+  const wrapper = sandboxed(measure ? argv : argv.filter((arg, i) => i > 0 || arg !== PEAK), { limits, addressSpace: options.addressSpace, reservedMb: options.reservedMb, slot, measure });
 
   return new Promise((resolve, reject) => {
     const started = process.hrtime.bigint();
@@ -1279,7 +1281,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
     const stop = request.stop === undefined ? null : new StopTracker(request.stop, ms, { started: Number(began / 1_000_000n), testMs: limits.timeMs });
     const argv = spec.run(limits.memoryMb);
     const peak = spec.binary !== undefined || request.language === "bash";
-    const ordinary = { cwd: dir, limits, addressSpace: spec.addressSpaceLimit, slot: options.slot };
+    const ordinary = { cwd: dir, limits, addressSpace: spec.addressSpaceLimit, reservedMb: spec.reservedMb, slot: options.slot };
     // A checker program runs between two tests, and what it leaves is swept away with all that is the slot's.
     let shared = options.apart !== true && request.tests.length > 1 && checker.kind !== "custom" && canMeasure();
     const onOne = async (input: string): Promise<Outcome> => {

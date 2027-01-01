@@ -123,7 +123,11 @@ and `/api/health/ready` still say. It needs `SMTP_URL`.
 | The hidden tests' second copy | The day's copy failed, or a set in the bucket is damaged | The copy's keys and its room; then run it by hand (below) |
 | The disk | Under a tenth is free | `docker system prune`, then what grew |
 
-**From outside.** A server that is down altogether mails nobody. Point an
+**From outside.** A server that is down altogether mails nobody, so staging,
+on a machine of its own, asks the live site every minute as a visitor reaches
+it (`OPS_WATCH_SITE`, set by `deploy-api.yml`) and mails the same way:
+`[staging.parikshaa.org] Down: www.parikshaa.org`. It costs nothing and needs no
+account. It says nothing while staging itself is down: for that too, point an
 uptime monitor (UptimeRobot, Better Stack) at `https://<site>/api/health/ready`
 every five minutes: it answers 200 with `{"ok":true}`, or 503 with what is down
 (`{"ok":false,"down":["database"]}`), also when mail is what is broken.
