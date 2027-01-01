@@ -285,6 +285,7 @@ function Stage({ stage, running }: { readonly stage: StageTestStage; readonly ru
 function refusedStart(error: unknown, it: StageTestKind): string | null {
   if (!(error instanceof ApiError)) return null;
   if (error.code === "email_not_verified") return `Confirm your email address first: the link is in your inbox. Then start the ${it}.`;
+  if (error.code === "adult_needed") return `This site is for people who are 18 or older. Say that you are, at the top of this page, then start the ${it}.`;
   if (error.status === 429) return "You have started and ended tests or contests many times in a few minutes. Wait ten minutes, then try again.";
   if (error.status === 404) return `This ${it} cannot be started just now. It may have been taken down.`;
   return null;

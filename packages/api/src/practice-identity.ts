@@ -4,7 +4,7 @@ import type { Learner, OutboxItem, PracticeSite, PracticeStore } from "@pariksha
 import type { ItemHandler, Mailer } from "./delivery.js";
 import { withoutTrailingSlashes } from "./linear-text.js";
 import { OidcClient, OidcError, randomToken } from "./oidc.js";
-import { PracticeError, type LearnerSession, type PracticeService, type SessionHow, type SignInFrom } from "./practice.js";
+import { assertMayContribute, PracticeError, type LearnerSession, type PracticeService, type SessionHow, type SignInFrom } from "./practice.js";
 import { RateLimiter } from "./rate-limit.js";
 import type { SafeHttpOptions } from "./safe-http.js";
 import type { StaffSecrets } from "./staff-secrets.js";
@@ -25,6 +25,7 @@ const STATE_TTL_MS = 10 * 60 * 1000;
 
 export interface SignInSettingsView {
   readonly requireVerified: boolean;
+  readonly adultsOnly: boolean;
   readonly google: { readonly enabled: boolean; readonly clientId: string | null; readonly secretSet: boolean };
   /** Register this with Google as an authorised redirect URI; null until the site has an address. */
   readonly redirectUri: string | null;
@@ -108,13 +109,9 @@ export class PracticeIdentity {
     await this.#onVerified(site.orgId, learner);
   }
 
-  /** Refuse what a site keeps for verified learners — submitting and discussing — to one who is not. */
+  /** Refuse what a site keeps for learners who confirmed their address, or said they are adults, to one who has not. */
   async assertMayContribute(site: PracticeSite, learner: Learner): Promise<void> {
-    if (learner.emailVerified) return;
-    const settings = await this.#store.signInSettings(site.orgId);
-    if (settings.requireVerified) {
-      throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
-    }
+    await assertMayContribute(this.#store, site.orgId, learner);
   }
 
   /** Sends the verification email the outbox names. */
@@ -142,6 +139,7 @@ export class PracticeIdentity {
     const [s, site] = await Promise.all([this.#store.signInSettings(orgId), this.#practice.siteFor(orgId)]);
     return {
       requireVerified: s.requireVerified,
+      adultsOnly: s.adultsOnly,
       google: { enabled: s.googleEnabled, clientId: s.googleClientId, secretSet: s.googleClientSecret !== null },
       redirectUri: site === null ? null : this.redirectUri(site.slug),
       mail: this.#mailer !== null,
@@ -150,7 +148,7 @@ export class PracticeIdentity {
 
   async saveSettings(
     orgId: OrgId,
-    input: { readonly requireVerified: boolean; readonly google: { readonly enabled: boolean; readonly clientId: string | null; readonly clientSecret?: string | undefined } },
+    input: { readonly requireVerified: boolean; readonly adultsOnly?: boolean | undefined; readonly google: { readonly enabled: boolean; readonly clientId: string | null; readonly clientSecret?: string | undefined } },
   ): Promise<SignInSettingsView> {
     const existing = await this.#store.signInSettings(orgId);
     const secret =
@@ -163,6 +161,8 @@ export class PracticeIdentity {
     }
     await this.#store.saveSignInSettings(orgId, {
       requireVerified: input.requireVerified,
+      // Not said by a console from before it could be: as it was.
+      adultsOnly: input.adultsOnly ?? existing.adultsOnly,
       googleEnabled: input.google.enabled,
       googleClientId: clientId,
       googleClientSecret: secret,
@@ -171,9 +171,9 @@ export class PracticeIdentity {
   }
 
   /** What a visitor's sign-in page offers. */
-  async options(site: PracticeSite): Promise<{ google: boolean; requireVerified: boolean }> {
+  async options(site: PracticeSite): Promise<{ google: boolean; requireVerified: boolean; adultsOnly: boolean }> {
     const s = await this.#store.signInSettings(site.orgId);
-    return { google: s.googleEnabled && s.googleClientId !== null, requireVerified: s.requireVerified };
+    return { google: s.googleEnabled && s.googleClientId !== null, requireVerified: s.requireVerified, adultsOnly: s.adultsOnly };
   }
 
   // --- signing in with Google ----------------------------------------------------------------

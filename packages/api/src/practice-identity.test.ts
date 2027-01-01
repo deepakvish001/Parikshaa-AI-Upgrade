@@ -235,6 +235,35 @@ describe("verifying a learner's email", () => {
     expect(accepted.json().status).toBe("passed");
   }, 30_000);
 
+  it("a site for adults makes an account only for who says they are one, and asks those already here before they submit", async () => {
+    const { slug } = await publishSum();
+    const before = await signUp("meera@example.com", "Meera");
+    expect((await call("GET", before, "/practice/nit-practice/me")).json()).toMatchObject({ adult: false });
+    const settings = { requireVerified: false, google: { enabled: false, clientId: null } };
+    const put = await call("PUT", owner, "/practice-admin/sign-in", { ...settings, adultsOnly: true });
+    expect(put.json()).toMatchObject({ adultsOnly: true });
+    // A console from before the setting does not say it: it stays.
+    expect((await call("PUT", owner, "/practice-admin/sign-in", settings)).json()).toMatchObject({ adultsOnly: true });
+    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toMatchObject({ adultsOnly: true });
+
+    const form = { name: "Dev", email: "dev@example.com", password: "a long enough password" };
+    for (const body of [form, { ...form, adult: false }]) {
+      const no = await call("POST", null, "/practice/nit-practice/signup", body);
+      expect([no.statusCode, no.json().error]).toEqual([403, "adult_needed"]);
+    }
+    const made = await call("POST", null, "/practice/nit-practice/signup", { ...form, adult: true });
+    expect(made.statusCode, made.payload).toBe(201);
+    expect((await call("GET", made.json().token, "/practice/nit-practice/me")).json()).toMatchObject({ adult: true });
+
+    const submit = () => call("POST", before, `/practice/nit-practice/problems/${slug}/submit`, { answer: DIFFERENT, language: "python" });
+    expect((await call("GET", before, `/practice/nit-practice/problems/${slug}`)).statusCode).toBe(200);
+    expect((await submit()).json().error).toBe("adult_needed");
+    expect((await call("POST", before, "/practice/nit-practice/me/adult", { adult: false })).statusCode).toBe(400);
+    expect((await call("POST", before, "/practice/nit-practice/me/adult", { adult: true })).statusCode).toBe(200);
+    expect((await call("GET", before, "/practice/nit-practice/me")).json()).toMatchObject({ adult: true });
+    expect((await submit()).statusCode).toBe(200);
+  }, 30_000);
+
   it("sends at most three links an hour", async () => {
     const token = await signUp("kiran@example.com", "Kiran");
     for (let i = 0; i < 5; i++) await call("POST", token, "/practice/nit-practice/verify/resend");
@@ -271,10 +300,10 @@ describe("signing in with Google", () => {
   }
 
   it("is offered only once the site sets it up", async () => {
-    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toEqual({ google: false, requireVerified: false, passwordReset: true, helpEmail: null });
+    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toEqual({ google: false, requireVerified: false, adultsOnly: false, passwordReset: true, helpEmail: null });
     expect((await call("GET", null, "/practice/nit-practice/auth/google")).headers.location).toBe("/practice/nit-practice?signin_error=not_found");
     await enableGoogle();
-    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toEqual({ google: true, requireVerified: false, passwordReset: true, helpEmail: null });
+    expect((await call("GET", null, "/practice/nit-practice/sign-in-options")).json()).toEqual({ google: true, requireVerified: false, adultsOnly: false, passwordReset: true, helpEmail: null });
   });
 
   it("makes a verified account the first time, and signs the same one in after", async () => {

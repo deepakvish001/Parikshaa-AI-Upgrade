@@ -113,6 +113,43 @@ describe("signing in", () => {
     expect(refusal(new TypeError("offline"))).toBe(W.failed);
   });
 
+  it("on a site for adults, makes an account only once “I am 18 or older” is ticked, and asks nobody elsewhere", async () => {
+    at("/signup");
+    const { unmount } = renderLearn();
+    await screen.findByLabelText(en(W.name));
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    unmount();
+    api.routes["GET /practice/demo/sign-in-options"] = () => ({ body: { google: false, requireVerified: false, adultsOnly: true } });
+    api.routes["POST /practice/demo/signup"] = () => ({ status: 403, body: { error: "adult_needed" } });
+    at("/signup");
+    const { container } = renderLearn();
+    const tick = await screen.findByRole("checkbox", { name: /I am 18 or older/ });
+    expect(tick).toBeRequired();
+    await userEvent.type(screen.getByLabelText(en(W.name)), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(tick);
+    await userEvent.click(screen.getByRole("button", { name: en(W.signUp) }));
+    await waitFor(() => expect(api.calls.find((c) => c.method === "POST" && c.path === "/practice/demo/signup")?.body).toMatchObject({ adult: true }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(en(W.adultNeeded));
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("asks a learner already here once, and not where the site asks nobody", async () => {
+    localStorage.setItem(SESSION, "pl_here");
+    let adult = false;
+    const me = { id: "l1", name: "Aarav Sharma", email: "aarav@example.com", emailVerified: true };
+    api.routes["GET /practice/demo/me"] = () => ({ body: { ...me, adult } });
+    api.routes["GET /practice/demo/sign-in-options"] = () => ({ body: { google: false, requireVerified: false, adultsOnly: true } });
+    api.routes["POST /practice/demo/me/adult"] = () => ((adult = true), { body: { ok: true } });
+    at("/aaj");
+    renderLearn();
+    const say = await screen.findByRole("button", { name: "I am 18 or older" });
+    expect(screen.getByRole("link", { name: "delete your account" })).toHaveAttribute("href", `/practice/${SITE}/account`);
+    await userEvent.click(say);
+    await waitFor(() => expect(screen.queryByRole("button", { name: "I am 18 or older" })).toBeNull());
+  });
+
   it("says plainly when the site is closed or missing, not 'try again' (owner, staging)", async () => {
     // The API answers not_found for a closed or missing site's every address.
     api.routes["GET /practice/demo/sign-in-options"] = () => ({ status: 404, body: { error: "not_found" } });

@@ -45,7 +45,7 @@ import {
 } from "@parikshaa/store";
 import type { VisualAnswer } from "./content-view.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
-import { PracticeError, type JudgedAnswer, type ProblemView, type ReadingOptions, type Verdict } from "./practice.js";
+import { assertMayContribute, PracticeError, type JudgedAnswer, type ProblemView, type ReadingOptions, type Verdict } from "./practice.js";
 import type { Reward } from "./prep.js";
 
 /**
@@ -177,9 +177,7 @@ export class LearnBattles implements LaneService {
   }
 
   async #mayPlay(site: PracticeSite, learner: Learner): Promise<void> {
-    if (!learner.emailVerified && (await this.#practice.signInSettings(site.orgId)).requireVerified) {
-      throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
-    }
+    await assertMayContribute(this.#practice, site.orgId, learner);
     if (await this.#closed(site.orgId)) throw new PracticeError("battles_closed", "Battles are closed while a contest runs. They open again when it is over.");
   }
 

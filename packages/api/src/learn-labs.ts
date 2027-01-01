@@ -29,7 +29,7 @@ import { localizeItem } from "./content-text.js";
 import type { LabItem } from "./content/types.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import type { StreakEngine } from "./learn-streak.js";
-import { istDay, PracticeError } from "./practice.js";
+import { assertMayContribute, istDay, PracticeError } from "./practice.js";
 
 /**
  * Labs (docs/learn/DATA-LABS.md DL2): a real table and activities on it, done in a notebook in the learner's browser.
@@ -196,9 +196,7 @@ export class LearnLabs implements LaneService {
     const { row, item, built } = await this.#find(site, slug);
     const activity = item.activities.find((a) => a.id === id);
     if (activity === undefined) throw noActivity();
-    if (!learner.emailVerified && (await this.#practice.signInSettings(site.orgId)).requireVerified) {
-      throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
-    }
+    await assertMayContribute(this.#practice, site.orgId, learner);
     const shown = localized(item, want);
     const own = shown.activities.find((a) => a.id === id)!;
     const cells = given.cells === undefined ? labFirstCells(item) : laid(item, given.cells);

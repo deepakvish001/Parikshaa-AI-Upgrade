@@ -54,6 +54,7 @@ const pageQuery = readingQuery.extend({ embeds: embedsQuery });
 
 const learnerView = z.object({ id: z.string(), name: z.string(), email: z.string(), emailVerified: z.boolean() });
 const meView = learnerView.extend({
+  adult: z.boolean().describe("They said they are 18 or older. A site for adults alone (`adultsOnly` in its sign-in options) asks those who have not."),
   news: z
     .object({ reports: z.number().describe("My reports with a reply or a new status not opened yet."), posts: z.number().describe("Discussions I wrote in, with replies by others I have not read.") })
     .nullable()
@@ -358,7 +359,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
         summary: "Create a learner account on this site",
         security: OPEN,
         params: siteParams,
-        body: z.object({ name: z.string().max(80), email: z.string().max(200), password: z.string().max(200) }),
+        body: z.object({ name: z.string().max(80), email: z.string().max(200), password: z.string().max(200), adult: z.boolean().optional().describe("\"I am 18 or older\". A site for adults alone answers 403 `adult_needed` without it.") }),
         response: { 201: session, ...refusals },
       },
     },
@@ -407,8 +408,30 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     const site = await siteOf(request);
     const learner = await learnerOf(site, request, reply);
     if (learner === null) return;
-    return reply.send({ id: learner.id, name: learner.name, email: learner.email, emailVerified: learner.emailVerified, news: await practice.news(learner) });
+    return reply.send({ id: learner.id, name: learner.name, email: learner.email, emailVerified: learner.emailVerified, adult: learner.adult === true, news: await practice.news(learner) });
   });
+
+  routes.post(
+    "/practice/:site/me/adult",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Say that I am 18 or older",
+        description: "For an account made before the site asked, or with Google. Kept as the time it was first said; nothing else of an age is.",
+        security: LEARNER,
+        params: siteParams,
+        body: z.object({ adult: z.literal(true) }),
+        response: { 200: S.okResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const site = await siteOf(request);
+      const learner = await learnerOf(site, request, reply);
+      if (learner === null) return;
+      await practice.sayAdult(learner);
+      return reply.send({ ok: true });
+    },
+  );
 
   routes.delete(
     "/practice/:site/me",
