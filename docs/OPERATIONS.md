@@ -403,7 +403,8 @@ What to know before pressing it:
 
 Without the console (nobody can sign in, or staging): Actions → **Staging
 admin**, `takedown-down`, with `kind`, `slug`, `reason` and `reference`, first
-with the dry run ticked. On the API's machine, production's too:
+with the dry run ticked; for production, Actions → **Production admin**, the
+same. On the API's machine:
 
 ```bash
 docker compose … exec api node packages/api/dist/content-takedown-cli.js --site demo --down --kind problem --slug two-sum --reason copyright --reference "report 42" --dry-run
@@ -429,7 +430,8 @@ and `--back` do the same.
 
 **The drill**, before a launch and after a change to any of this: on staging
 take one problem down, see its page, its search and a set it is in without it,
-put it back, and see all three again. Note the date in the tracker.
+put it back, and see all three again. Note the date in the tracker. Last done on
+1 January 2027: 404 within five seconds of the command, and back the same way.
 
 ## The data key and retention (DPDP)
 

@@ -21,7 +21,7 @@ on:
       command:
         description: What to run
         type: choice
-        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-status, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, fde-page-on, fde-page-off, lld-page-on, lld-page-off, hld-page-on, hld-page-off, profile-page-on, profile-page-off, verified-on, verified-off, contest-checks-on, contest-checks-off, projects-on, projects-off, battles-on, battles-off, takedown-list, takedown-down, takedown-back]
+        options: [pack-hide, pack-show, contest-seed, confirm-email, landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-status, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, fde-page-on, fde-page-off, lld-page-on, lld-page-off, hld-page-on, hld-page-off, profile-page-on, profile-page-off, verified-on, verified-off, contest-checks-on, contest-checks-off, projects-on, projects-off, battles-on, battles-off, learn-open, learn-close, takedown-list, takedown-down, takedown-back]
       site:
         description: Practice site
         default: demo
@@ -77,7 +77,7 @@ on:
         type: boolean
         default: false
       dry_run:
-        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, profile-page-on, profile-page-off, verified-on, verified-off, contest-checks-on, contest-checks-off, projects-on, projects-off, battles-on, battles-off, takedown-down and takedown-back (web-judge-status and takedown-list change nothing either way); any other command has no dry run and refuses to start while this is ticked"
+        description: "Only say what would change; untick to change it. For landing-on, landing-off, open-for-review, close-for-review, streak-backfill, potd-fill, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, ml-page-on, ml-page-off, web-page-on, web-page-off, profile-page-on, profile-page-off, verified-on, verified-off, contest-checks-on, contest-checks-off, projects-on, projects-off, battles-on, battles-off, learn-open, learn-close, takedown-down and takedown-back (web-judge-status and takedown-list change nothing either way); any other command has no dry run and refuses to start while this is ticked"
         type: boolean
         default: true
 
@@ -134,7 +134,7 @@ jobs:
           [[ "$DRY_RUN" =~ ^(true|false)$ ]] || die "dry_run: true or false."
           mode="--dry-run"; [[ "$DRY_RUN" == false ]] && mode="--confirm"
           case "$COMMAND" in
-            landing-on|landing-off|open-for-review|close-for-review|streak-backfill|potd-fill|web-judge-status|web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off|ml-page-on|ml-page-off|web-page-on|web-page-off|fde-page-on|fde-page-off|lld-page-on|lld-page-off|hld-page-on|hld-page-off|profile-page-on|profile-page-off|verified-on|verified-off|contest-checks-on|contest-checks-off|projects-on|projects-off|battles-on|battles-off|takedown-list|takedown-down|takedown-back) ;;
+            landing-on|landing-off|open-for-review|close-for-review|streak-backfill|potd-fill|web-judge-status|web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off|ml-page-on|ml-page-off|web-page-on|web-page-off|fde-page-on|fde-page-off|lld-page-on|lld-page-off|hld-page-on|hld-page-off|profile-page-on|profile-page-off|verified-on|verified-off|contest-checks-on|contest-checks-off|projects-on|projects-off|battles-on|battles-off|learn-open|learn-close|takedown-list|takedown-down|takedown-back) ;;
             *) [[ "$DRY_RUN" == false ]] || die "$COMMAND has no dry run, so it did nothing: untick dry_run to run it." ;;
           esac
           # What runs: a command inside the API's container (cli), or a script on the machine itself (script).
@@ -200,6 +200,9 @@ jobs:
               ;;
             verified-on|verified-off)
               cli="learn-proof-cli.js --site '$SITE' --${COMMAND##*-} $mode"
+              ;;
+            learn-open|learn-close)
+              cli="learn-launch-cli.js --site '$SITE' --${COMMAND#learn-} $mode"
               ;;
             takedown-list)
               cli="content-takedown-cli.js --site '$SITE' --list"

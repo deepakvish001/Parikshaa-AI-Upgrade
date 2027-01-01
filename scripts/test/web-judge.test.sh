@@ -123,6 +123,16 @@ touch "$work/broken"
 judge on --confirm
 check "on: a judge that does not come up fails, with its log and the way back" '[[ $code == 1 && "$out" == *"did not come up"* && "$out" == *"web-judge-off"* ]]'
 
+clean
+address https://www.parikshaa.example
+judge on --confirm --production
+check "production, said: the setup runs there" '[[ $code == 0 && "$(cat "$work/setups")" == "WEB_JUDGE=on" ]]'
+judge status --production
+check "production, said: its status" '[[ $code == 0 && "$out" == *"up, and the API reaches it"* ]]'
+clean
+judge on --confirm --production
+check "production, said on staging's machine: refused" '[[ $code == 1 && "$out" == *"not production"* && ! -e "$work/setups" ]]'
+
 for url in https://parikshaa.org https://notstaging.example.in https://staging-old.example.in ""; do
   clean
   address "$url"

@@ -43,8 +43,6 @@ export const REVIEW_LEFT_OUT: Readonly<Partial<Record<LearnScreenId | LearnFeatu
   oneDevice: "it would sign the reviewers' other devices out",
 };
 
-const BY = "learn-review-cli";
-const TARGET = "learn_review";
 const TRIES = 4;
 
 /**
@@ -52,7 +50,7 @@ const TRIES = 4;
  * the contests' own setting (learn_contest_settings): the rating opens with it off, so that no past contest is rated,
  * and pays coins, by itself.
  */
-type Was = Readonly<Record<string, ScreenState | boolean>>;
+export type Was = Readonly<Record<string, ScreenState | boolean>>;
 
 export type ReviewOutcome =
   | { readonly kind: "not_staging" }
@@ -82,7 +80,17 @@ export function isReviewPlace(publicUrl: string): boolean {
 }
 
 const show = (v: ScreenState | boolean) => (v === true ? "on" : v === false ? "off" : v);
-const AUTO_RATE = "contests.autoRate";
+export const AUTO_RATE = "contests.autoRate";
+
+/** What an opening turns on, and the name it goes by in the settings and the audit log: what finds it again to close it. */
+export interface Opening {
+  readonly switches: Was;
+  readonly by: string;
+  readonly target: string;
+  /** `learn.review`: its entries are `<action>_opened`, `<action>_open_done` and `<action>_closed`. */
+  readonly action: string;
+}
+const REVIEW = { by: "learn-review-cli", target: "learn_review", action: "learn.review" } as const;
 const read = (config: LearnConfig, autoRate: boolean, key: string): ScreenState | boolean | undefined => {
   if (key === AUTO_RATE) return autoRate;
   const [part, id] = key.split(".") as [string, string];
@@ -101,6 +109,11 @@ const OPEN: Was = Object.fromEntries([...REVIEW_SCREENS.map((id) => [`screens.${
 
 export async function setReview(deps: ReviewDeps, input: { readonly site: string; readonly open: boolean; readonly dryRun: boolean }): Promise<ReviewOutcome> {
   if (!isReviewPlace(deps.publicUrl)) return { kind: "not_staging" };
+  return setOpening(deps, input, { ...REVIEW, switches: OPEN });
+}
+
+/** Turns an opening's switches on, or gives each back as it was before. Where it may run is the caller's to say. */
+export async function setOpening(deps: Omit<ReviewDeps, "publicUrl">, input: { readonly site: string; readonly open: boolean; readonly dryRun: boolean }, opening: Opening): Promise<Exclude<ReviewOutcome, { kind: "not_staging" }>> {
   const site = await deps.practice.siteBySlug(input.site.trim());
   if (site === null) return { kind: "no_site" };
   const { orgId } = site;
@@ -108,32 +121,32 @@ export async function setReview(deps: ReviewDeps, input: { readonly site: string
     const { config, version } = await deps.settings.view(orgId);
     const contests = await deps.contests.settings(orgId);
     const valueOf = (key: string) => read(config, contests.autoRate, key);
-    const before = input.open ? null : await wasBefore(deps, orgId);
+    const before = input.open ? null : await wasBefore(deps, orgId, opening);
     const wanted: Record<string, ScreenState | boolean> = {};
     const kept: string[] = [];
-    for (const [key, value] of Object.entries(before ?? OPEN)) {
+    for (const [key, value] of Object.entries(before ?? opening.switches)) {
       const now = valueOf(key);
       if (now === undefined || now === value) continue;
-      if (before !== null && now !== OPEN[key]) kept.push(`${key}: ${show(now)}`);
+      if (before !== null && now !== opening.switches[key]) kept.push(`${key}: ${show(now)}`);
       else wanted[key] = value;
     }
     const changed = Object.keys(wanted);
-    const outcome: ReviewOutcome = { kind: "done", changes: changed.map((key) => `${key}: ${show(valueOf(key)!)} → ${show(wanted[key]!)}`), kept, dryRun: input.dryRun, siteOpen: site.open };
+    const outcome = { kind: "done", changes: changed.map((key) => `${key}: ${show(valueOf(key)!)} → ${show(wanted[key]!)}`), kept, dryRun: input.dryRun, siteOpen: site.open } as const;
     if (input.dryRun) return outcome;
     const audit = (action: string, detail: Record<string, unknown>) =>
-      deps.ledger.appendAudit(staffScope(orgId), { actorKind: "system", actorId: null, action, target: TARGET, detail: { by: "operator", via: BY, site: site.slug, changed: outcome.changes, ...detail } });
+      deps.ledger.appendAudit(staffScope(orgId), { actorKind: "system", actorId: null, action: `${opening.action}_${action}`, target: opening.target, detail: { by: "operator", via: opening.by, site: site.slug, changed: outcome.changes, ...detail } });
     // The opening's entry goes first: it holds what the switches were, and a save that then fails leaves nothing to undo.
-    if (input.open && changed.length > 0) await audit("learn.review_opened", { was: Object.fromEntries(changed.map((key) => [key, valueOf(key)!])) });
+    if (input.open && changed.length > 0) await audit("opened", { was: Object.fromEntries(changed.map((key) => [key, valueOf(key)!])) });
     try {
       const autoRate = wanted[AUTO_RATE];
       const setAutoRate = async () => {
         if (typeof autoRate !== "boolean") return;
         const { title, lede, minField, rankCoins } = contests;
-        await deps.contests.saveSettings(orgId, { title, lede, minField, rankCoins, autoRate }, contests.version, BY, new Date());
+        await deps.contests.saveSettings(orgId, { title, lede, minField, rankCoins, autoRate }, contests.version, opening.by, new Date());
       };
       // Off before the rating opens, and on again only once it is closed.
       if (input.open) await setAutoRate();
-      if (changed.some((key) => key !== AUTO_RATE)) await deps.settings.save(orgId, withSwitches(config, wanted), version, BY);
+      if (changed.some((key) => key !== AUTO_RATE)) await deps.settings.save(orgId, withSwitches(config, wanted), version, opening.by);
       if (!input.open && typeof autoRate === "boolean") {
         // The server keeps the settings for a while and still sees the rating as open: on again now, it would rate the past contests it held back.
         if (changed.length > 1) await (deps.wait ?? ((ms: number) => new Promise((done) => setTimeout(done, ms))))(LEARN_CONFIG_CACHE_MS + 5_000);
@@ -145,9 +158,9 @@ export async function setReview(deps: ReviewDeps, input: { readonly site: string
       throw error;
     }
     // Says that the entry before it was carried out (wasBefore).
-    if (input.open && changed.length > 0) await audit("learn.review_open_done", {});
+    if (input.open && changed.length > 0) await audit("open_done", {});
     // Closed even when there was nothing left to change: what was before is not to be given back twice.
-    if (!input.open && Object.keys(before!).length > 0) await audit("learn.review_closed", { kept });
+    if (!input.open && Object.keys(before!).length > 0) await audit("closed", { kept });
     return outcome;
   }
 }
@@ -157,16 +170,16 @@ export async function setReview(deps: ReviewDeps, input: { readonly site: string
  * (or never finished) changed no switch, so what it wrote down is not what stood when a later one did; only
  * `contests.autoRate`, which is saved first, may have been changed by it.
  */
-async function wasBefore(deps: ReviewDeps, orgId: OrgId): Promise<Was> {
+async function wasBefore(deps: Pick<ReviewDeps, "ledger">, orgId: OrgId, { target, action }: Opening): Promise<Was> {
   const since = [];
-  for (const entry of await deps.ledger.listAudit(staffScope(orgId), 200, TARGET)) {
-    if (entry.action === "learn.review_closed") break;
+  for (const entry of await deps.ledger.listAudit(staffScope(orgId), 200, target)) {
+    if (entry.action === `${action}_closed`) break;
     since.unshift(entry);
   }
   const was: Record<string, ScreenState | boolean> = {};
   for (const [i, entry] of since.entries()) {
-    if (entry.action !== "learn.review_opened") continue;
-    const superseded = since[i + 1]?.action === "learn.review_opened";
+    if (entry.action !== `${action}_opened`) continue;
+    const superseded = since[i + 1]?.action === `${action}_opened`;
     for (const [key, value] of Object.entries(entry.detail["was"] as Was)) if (!(key in was) && (!superseded || key === AUTO_RATE)) was[key] = value;
   }
   return was;
