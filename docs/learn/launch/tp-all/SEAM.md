@@ -30,8 +30,8 @@ Common shape, per lane: core `learn-<core>.ts` (types and pure rules; the web ge
   in `cc/LearnFeatures.tsx`. Lists, texts and numbers staff edit row by row go in your own table, not in the config.
 - **Off means refused.** In the API: `laneGuards(deps).feature(orgId, id, reply)` or `.screen(…)` (403 `off`). In the web: `useSettings()` (data.tsx) and `screenOn()`. `?learn_full=1` shows every screen on
   any device, with features off.
-- **Addresses** below a screen, one or two parts (`LANE_ROUTE`, screens.ts): the page gets them as `sub` (`lane-pages.tsx`). While the screen is off such an address stays the older site's. `contests/<x>` is not
-  among them: it is the older site's contest page (lane F asks before changing that).
+- **Addresses** below a screen, one or two parts (`LANE_ROUTE`, screens.ts): the page gets them as `sub` (`lane-pages.tsx`). While the screen is off such an address opens Learn's "not here" page.
+  `contests/<slug>` is among them since 1 Jan 2027: a practice contest's own page (`LearnRound.tsx`), once the older site's.
 
 ## 3. Slots: shared pages you never edit
 

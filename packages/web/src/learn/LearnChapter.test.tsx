@@ -83,14 +83,14 @@ describe("a stage whose lessons are not written yet, on the course's page", () =
     at("/course/dsa-cpp");
     const { container } = renderLearn(SITE, { launch: true });
     const side = await screen.findByRole("navigation", { name: "Folders" });
-    expect(within(side).getAllByRole("button", { expanded: false }).map((b) => b.textContent)).toEqual(["Binary trees1/2, 1 of 2 done", "Graph basics"]);
+    expect(within(side).getAllByRole("button", { expanded: false }).map((b) => b.textContent)).toEqual(["Binary trees", "Graph basics"]);
     // Read: a module's chapters, each opening on what its lesson will teach.
     await userEvent.click(within(side).getByRole("button", { name: /^Binary trees/ }));
     const main = within(screen.getByRole("main"));
     const heap = main.getByRole("link", { name: /^Inside a binary heap/ });
     expect(heap).toHaveTextContent(SOON);
     expect(heap).toHaveAttribute("href", `/practice/${SITE}/lessons/heap-internals?track=dsa-cp&course=dsa-cpp`);
-    expect(main.getByRole("link", { name: /^Binary trees/ })).toHaveTextContent(`2 problems · ${SOON}`);
+    expect(main.getByRole("link", { name: /^Binary trees/ })).toHaveTextContent(SOON);
     expect(await violations(container)).toEqual([]);
     // Practised: the chapter's problems in its folder.
     await userEvent.click(main.getByRole("radio", { name: "Practise" }));
@@ -106,8 +106,8 @@ describe("a stage whose lessons are not written yet, on the course's page", () =
     at("/course/dsa-cpp");
     const page = renderLearn(SITE, { launch: true });
     expect(await screen.findByText(en(C.outlinedBody))).toBeInTheDocument();
-    expect(within(screen.getByRole("main")).getByRole("button", { name: /^Binary trees/ })).toHaveTextContent("Binary trees 2 chapters");
-    expect(within(screen.getByRole("main")).getByRole("button", { name: /^Graph basics/ })).toHaveTextContent("Graph basics 1 chapter");
+    expect(within(screen.getByRole("main")).getByRole("button", { name: /^Binary trees/ })).toHaveTextContent("Binary trees Content coming soon");
+    expect(within(screen.getByRole("main")).getByRole("button", { name: /^Graph basics/ })).toHaveTextContent("Graph basics Content coming soon");
     page.unmount();
 
     const hub = launchHub(empty);
@@ -137,10 +137,10 @@ describe("a chapter's page while its lesson is not written", () => {
     expect(screen.getByText(en(CH.soonPractice))).toBeInTheDocument();
     expect(screen.getByText("1 of 2 problems solved")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^Solve the next one ?: Count the leaf rooms$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/leaves?course=dsa-cpp`);
-    // Its folder open in the side bar, its problems in it; the module's other chapters beside it.
+    // Its folder open in the side bar, without its problems; the module's other chapters beside it.
     const side = await screen.findByRole("navigation", { name: "Folders" });
-    expect(within(side).getAllByRole("button", { expanded: true }).map((b) => b.textContent)).toEqual(["Binary trees1/2, 1 of 2 done", "Binary trees1/2, 1 of 2 done"]);
-    expect(within(side).getByRole("link", { name: "Problem: Mirror a family chart (done)" })).toHaveAttribute("href", `/practice/${SITE}/course/dsa-cpp?read=mirror`);
+    expect(within(side).getAllByRole("button", { expanded: true }).map((b) => b.textContent)).toEqual(["Binary trees", "Binary trees"]);
+    expect(within(side).queryByRole("link", { name: /^Problem: / })).toBeNull();
     expect(within(side).getByRole("link", { name: /^Inside a binary heap/ })).toBeInTheDocument();
     for (const h of [CH.learn, CH.outline, CH.examples, CH.mistakes]) expect(screen.getByRole("heading", { level: 2, name: en(h) })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: "What a tree is" }).closest("li")).toHaveTextContent("A tree with n nodes has n-1 edges.Root, leaf, parent");

@@ -86,7 +86,9 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await expect(page.locator(".ll-body pre code")).toContainText("int mid = lo + (hi - lo) / 2;");
   // Like and dislike under it.
   await expect(page.getByRole("group", { name: "Was this useful?" }).getByRole("button", { name: /^Like/ })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("link", { name: /Next: Binary search/ })).toHaveAttribute("href", /\/problems\//);
+  // The last lesson of the sheet: no problem is offered as the next thing to read, and the lesson before it is a press away.
+  await expect(page.getByRole("link", { name: /^Next: / })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: new RegExp(`: ${sorting!.title}$`) }).first()).toHaveAttribute("href", new RegExp(`/lessons/${sorting!.slug}`));
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Done, with the lesson's coins.
@@ -211,6 +213,7 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   // (staging T2, 4 Dec 2026: "Next: <title>" pushed lesson pages up to 97 px wider than the screen).
   const long = ", with a title long enough that it cannot sit on one line of a small phone";
   await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(`/practice/${site}/lessons/${day.lessons[0]!.slug}?learn_v2=1&learn_full=1`);
   const before = page.getByRole("link", { name: /^Next: / });
   await expect(before).toBeVisible();
   // The title is lengthened in place: the track comes through the service worker, which page.route does not see.
@@ -223,6 +226,8 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/practice/${site}/lessons/${day.lessons[1]!.slug}?learn_v2=1&learn_full=1`);
+  await expect(article).toBeVisible();
 
   await page.evaluate((key) => localStorage.removeItem(key), `parikshaa.practice.${site}.session`);
   await page.addInitScript((key) => localStorage.removeItem(key), `parikshaa.practice.${site}.session`);

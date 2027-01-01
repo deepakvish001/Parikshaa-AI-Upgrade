@@ -8,7 +8,7 @@ import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { Broken } from "../Broken.tsx";
 import { useLook } from "../look.ts";
-import { isPracticeContestPage } from "../practice/contest-path.ts";
+import { roundProblemOf } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, FAMILY_SCREEN, familyOf, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
 import { ForcedConfig, LearnDataProvider, learnKey, Loading, safeNext, SignedOut, SoonTag, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
@@ -23,14 +23,14 @@ import { FoldersContext, FoldersPane, type FoldersHead } from "./side-folders.ts
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
-import { BattleStage, lanePage, LabWork, ProjectWork, TestWorkspace } from "./lane-pages.tsx";
+import { BattleStage, lanePage, LabWork, ProjectWork, RoundWorkspace, TestWorkspace } from "./lane-pages.tsx";
 import { ShellSlot } from "./lane-slots.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, routeSetting } from "./launch.ts";
 import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { NewCount, useNews } from "./news.tsx";
-import { BATTLE_ROUTE, EDITORIAL_ROUTE, LAB_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, opensAt, PROJECT_WORK_ROUTE, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
+import { BATTLE_ROUTE, EDITORIAL_ROUTE, LAB_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, opensAt, PROJECT_WORK_ROUTE, ROUND_WORK_ROUTE, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
 import "./learn.css";
@@ -69,6 +69,7 @@ const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ defa
 // Roadmaps (TP1): the hub, the timeline of a roadmap's steps and their cards (LearnHub.tsx; lane L2a).
 const Hub = fromChunk(CHUNKS.hub, (m) => m.Hub);
 // Search (Ctrl+K; lane L5b): its own chunk, loaded when it first opens.
+const MailOff = lazy(() => import("./LearnMailOff.tsx").then((m) => ({ default: m.MailOff })));
 const SearchDialog = lazy(() => import("./search.tsx").then((m) => ({ default: m.SearchDialog })));
 // ---- TP1 L2a ----
 // ---- end L2a ----
@@ -192,6 +193,8 @@ const testWorkOf = (route: string | null): RegExpExecArray | null => {
   const work = route === null ? null : TEST_WORK_ROUTE.exec(route);
   return work === null || work[3] !== undefined ? null : work;
 };
+/** Where a mail's "stop these" link lands (LearnMailOff.tsx). */
+const MAIL_OFF = "reminders";
 const isBare = (route: string | null): route is BareRoute => BARE.some((id) => id === route);
 /** A problem's workspace is a focus screen (DESIGN-SYSTEM §7): its own bar and panes, no side bar (K2-5). */
 const FOCUS = /^problems\/([a-z0-9][a-z0-9-]{0,120})$/;
@@ -199,9 +202,14 @@ const FOCUS = /^problems\/([a-z0-9][a-z0-9-]{0,120})$/;
 /** A page's box is new with its address, but not between Achievements' tabs: the arrow keys that move there keep their place. */
 const pageOf = (route: string | null): string => (route === null ? "none" : /^achievements(\/|$)/.test(route) ? "achievements" : route);
 
-/** What coins buy, and the leaderboard: also where the older site's coin store and coins pages were, and the tab of Achievements the board was. */
+/**
+ * Addresses Learn had elsewhere before, and those of the site before it (gone 1 Jan 2027), so an old link or mail still
+ * opens what it was for: what coins buy, the leaderboard, and the pages with another name then.
+ */
 const SPEND = "achievements/rewards/coins";
-const NEW_PLACE: Readonly<Partial<Record<string, string>>> = { store: SPEND, coins: SPEND, "achievements/leaderboard": "leaderboard" };
+const NEW_PLACE: Readonly<Partial<Record<string, string>>> = { store: SPEND, coins: SPEND, "achievements/leaderboard": "leaderboard", home: "aaj", problems: "practice", tracks: "courses", revise: "revision", rating: "leaderboard", plus: "pricing" };
+/** A profile's address then: `u/<username>`. */
+const OLD_PROFILE = /^u\/([a-z0-9][a-z0-9-]{0,120})$/;
 /** The screen an address shows: "aaj" for the site's root, null for one Learn does not have. */
 export function routeOf(site: string, pathname: string): string | null {
   const base = `/practice/${site}`;
@@ -210,8 +218,10 @@ export function routeOf(site: string, pathname: string): string | null {
   if (rest === "") return "aaj";
   const moved = NEW_PLACE[rest];
   if (moved !== undefined) return moved;
+  const person = OLD_PROFILE.exec(rest);
+  if (person !== null) return `profile/${person[1]}`;
   if (SUB_ROUTE.test(rest) || EDITORIAL_ROUTE.test(rest) || LANE_ROUTE.test(rest) || TEST_WORK_ROUTE.test(rest)) return rest;
-  return screenById(rest) === undefined && !isBare(rest) ? null : rest;
+  return screenById(rest) === undefined && !isBare(rest) && rest !== MAIL_OFF ? null : rest;
 }
 
 /**
@@ -243,7 +253,9 @@ export function LearnApp({ site, launch, features = [], older = false }: { reado
 function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arrived"], signedIn: boolean): string {
   const { pathname } = window.location;
   const here = routeOf(site, pathname);
-  const moved = here === "leaderboard" || here === SPEND ? here : null;
+  // A problem of a practice contest, at the address it had on the older site.
+  const round = roundProblemOf(site, pathname, window.location.search);
+  const moved = round ?? (here !== null && here !== "aaj" && pathname.replace(/\/+$/, "") !== `/practice/${site}/${here}` ? here : null);
   const to = arrived.signinError !== null && !signedIn ? "signin" : (arrived.next ?? moved);
   if (to !== null) window.history.replaceState(null, "", `/practice/${site}/${to}${window.location.search}`);
   return window.location.pathname;
@@ -471,15 +483,16 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   const work = testWorkOf(route);
   const project = route === null || !config.features.projects ? null : PROJECT_WORK_ROUTE.exec(route);
   const lab = route === null ? null : LAB_ROUTE.exec(route);
+  const round = route === null ? null : ROUND_WORK_ROUTE.exec(route);
   const battle = route !== null && screenOn(config, "battles") && BATTLE_ROUTE.test(route);
   // A friend's challenge comes over any page but a battle, a timed test and a project's run.
   const bell =
     signedIn && screenOn(config, "battles") ? (
       <Suspense fallback={null}>
-        <BattleBell quiet={work !== null || project !== null || battle} />
+        <BattleBell quiet={work !== null || project !== null || round !== null || battle} />
       </Suspense>
     ) : null;
-  if (focus !== null || work !== null || project !== null || lab !== null || battle) {
+  if (focus !== null || work !== null || project !== null || lab !== null || round !== null || battle) {
     return (
       <LearnProvider value={state}>
         <div className="ln-app ln-focus" lang="en">
@@ -501,6 +514,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
                   <BattleStage key={route} at={route.slice("battles/".length)} more={<FocusMore />} />
                 ) : project !== null ? (
                   <ProjectWork key={project[1]} id={project[1]!} more={<FocusMore />} />
+                ) : round !== null ? (
+                  <RoundWorkspace key={`${round[1]} ${round[2]}`} contest={round[1]!} problem={round[2]!} more={<FocusMore />} />
                 ) : lab !== null ? (
                   <LabWork key={lab[1]} slug={lab[1]!} more={<FocusMore />} />
                 ) : work !== null ? (
@@ -1126,26 +1141,22 @@ function Page({ route, path, config }: { readonly route: string | null; readonly
       </Suspense>
     );
   }
+  if (route === MAIL_OFF) return <Suspense fallback={<Loading />}><MailOff /></Suspense>;
   const lane = route === null ? null : lanePage(route);
   if (lane !== null) return <Suspense fallback={<Loading />}>{lane}</Suspense>;
   const page = route !== null && Object.hasOwn(LAZY, route) ? LAZY[route] : undefined;
   if (page !== undefined) return <Suspense fallback={<Loading />}>{page()}</Suspense>;
   const screen = route === null ? undefined : screenById(route);
   if (screen === undefined) {
-    // The address's query goes along: an unsubscribe link's token (`?off=`) is what that page needs.
-    const query = new URLSearchParams(window.location.search);
-    // A practice contest's page opens on the older site by itself (PracticeRoot); any other needs the device to change shell.
-    if (!isPracticeContestPage(site, path, "")) query.set("learn_v2", "0");
-    const asked = query.toString();
     return (
       <div className="ln-placeholder">
         <h1 className="ln-page-h1">{t(T.notHereTitle)}</h1>
         <Empty
           title={t(T.notHereBody)}
           action={
-            <a className="ln-btn ln-btn-pri" href={asked === "" ? path : `${path}?${asked}`}>
-              {t(T.openOld)}
-            </a>
+            <ScreenLink to="aaj" className="ln-btn ln-btn-pri">
+              {t(T.toToday)}
+            </ScreenLink>
           }
         />
       </div>

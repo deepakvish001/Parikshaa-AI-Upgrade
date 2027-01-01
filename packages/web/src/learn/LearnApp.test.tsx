@@ -89,9 +89,10 @@ describe("addresses", () => {
     expect(routeOf(SITE, "/practice/demo/")).toBe("aaj");
     expect(routeOf(SITE, "/practice/demo/sql")).toBe("sql");
     expect(routeOf(SITE, "/practice/demo/sql/")).toBe("sql");
-    // A problem opens its workspace (K2-5); a contest's own page is not in Learn yet.
+    // A problem opens its workspace (K2-5), and a practice contest its page (LearnRound.tsx).
     expect(routeOf(SITE, "/practice/demo/problems/two-sum")).toBe("problems/two-sum");
-    expect(routeOf(SITE, "/practice/demo/contests/weekly-12")).toBeNull();
+    expect(routeOf(SITE, "/practice/demo/contests/weekly-12")).toBe("contests/weekly-12");
+    expect(routeOf(SITE, "/practice/demo/no-such-page")).toBeNull();
     expect(routeOf(SITE, "/practice/demo-2/sql")).toBeNull();
     // A hub of the catalog (TP1): `roadmap/<hub>`, under Roadmaps.
     expect(routeOf(SITE, "/practice/demo/roadmap/learn")).toBe("roadmap/learn");
@@ -190,11 +191,20 @@ describe("Learn v2's shell", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("says when an address is not in Learn yet, and links to it on the current site", () => {
-    at(`/practice/${SITE}/contests/weekly-12`);
+  it("says when an address is not here, with the way to Today", () => {
+    at(`/practice/${SITE}/no-such-page`);
     renderLearn();
     expect(screen.getByRole("heading", { level: 1, name: en(T.notHereTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12`);
+    expect(screen.getByRole("link", { name: en(T.toToday) })).toHaveAttribute("href", `/practice/${SITE}/aaj`);
+  });
+
+  it("opens what an address of the older site was for, at its own address", async () => {
+    for (const [old, now] of [["/problems", "/practice"], ["/tracks", "/courses"], ["/revise", "/revision"], ["/u/asha", "/profile/asha"], ["/problems/lift?contest=weekly-12", "/contests/weekly-12/lift"]] as const) {
+      at(`/practice/${SITE}${old}`);
+      const { unmount } = renderLearn();
+      expect(window.location.pathname, old).toBe(`/practice/${SITE}${now}`);
+      unmount();
+    }
   });
 
   it("narrows the side bar at 1180 px and below; every link keeps its name", async () => {

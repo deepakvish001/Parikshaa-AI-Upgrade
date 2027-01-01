@@ -3,7 +3,7 @@ import { lazy } from "./lazy-chunk.ts";
 import { handOffPending, isContestPath } from "./contest/routes.ts";
 import { CHUNKS, fromChunk } from "./learn/screen-chunks.tsx";
 import { isRecoverPath } from "./learn/reset-link.ts";
-import { isLearnPage, isPracticeContestPage } from "./practice/contest-path.ts";
+import { isLearnPage } from "./practice/contest-path.ts";
 
 /**
  * A practice site (ROADMAP §15) lives at /practice/<site>. It is loaded only
@@ -19,9 +19,9 @@ import { isLearnPage, isPracticeContestPage } from "./practice/contest-path.ts";
  * keeps the session and returns to the contest's page before Learn's shell,
  * which would land on Aaj, ever mounts.
  *
- * A practice contest's pages are still the older site's (practice/contest-path.ts): it opens for them with Learn on too,
- * for as long as the learner is on them, and nothing about the device's choice of shell changes. The other way round,
- * what coins buy is Learn's page alone, so Learn opens for it and for the coin store's old addresses.
+ * With Learn on nothing opens the older site (owner, 1 Jan 2027): a practice contest's pages, the last it had, are
+ * Learn's too (learn/LearnRound.tsx). The other way round, what coins buy is Learn's page alone, so Learn opens for it and
+ * for the coin store's old addresses.
  *
  * A forgotten password's two pages (learn/LearnReset.tsx) are Learn's on every site: the older pages and a contest's
  * link to them, and what follows them is a load back into the site's own shell.
@@ -33,12 +33,11 @@ const ContestApp = lazy(() => import("./contest/ContestApp.tsx").then((m) => ({ 
 export function PracticeRoot({ site, learnV2 }: { readonly site: string; readonly learnV2: boolean }) {
   // Chosen once, at load: the contest app moves between its own pages by itself.
   const [contest] = useState(() => isContestPath(site, window.location.pathname) || handOffPending(site));
-  const [older] = useState(() => isPracticeContestPage(site, window.location.pathname, window.location.search));
   const [recover] = useState(() => isRecoverPath(site, window.location.pathname));
   const [coins] = useState(() => isLearnPage(site, window.location.pathname));
   return (
     <Suspense fallback={null}>
-      {contest ? <ContestApp site={site} learn={learnV2} /> : coins || (learnV2 && !older) ? <LearnApp site={site} /> : recover ? <LearnApp site={site} older /> : <PracticeApp site={site} learn={learnV2} />}
+      {contest ? <ContestApp site={site} learn={learnV2} /> : coins || learnV2 ? <LearnApp site={site} /> : recover ? <LearnApp site={site} older /> : <PracticeApp site={site} learn={learnV2} />}
     </Suspense>
   );
 }

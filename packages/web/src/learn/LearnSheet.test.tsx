@@ -161,7 +161,7 @@ describe("a track as a sheet (no live catalog sheet)", () => {
     const side = await screen.findByRole("navigation", { name: "Folders" });
     expect(side).toHaveTextContent("2 of 5 done");
     const main = within(screen.getByRole("main"));
-    expect(main.getByRole("button", { name: /^Searching/ })).toHaveTextContent("1 lesson, 1 problem");
+    expect(main.getByRole("button", { name: /^Searching/ })).toHaveTextContent("1 lesson");
     expect(await violations(container)).toEqual([]);
     await userEvent.click(main.getByRole("button", { name: /^Searching/ }));
     expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/lessons/binary-search?track=dsa`);

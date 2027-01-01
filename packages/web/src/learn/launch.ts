@@ -59,7 +59,7 @@ export const LAUNCH_HOME = "courses";
  */
 const LAUNCH_SUB = /^(lessons|problems|course)\/[a-z0-9][a-z0-9-]{0,120}(\/editorial)?$/;
 /** Shown, but not offered in the side bar, the tabs or Ctrl+K. */
-const LAUNCH_ALSO: readonly string[] = ["signin", "signup", FORGOT, RESET, "course"];
+const LAUNCH_ALSO: readonly string[] = ["signin", "signup", FORGOT, RESET, "course", "reminders"];
 /** The stage tests are the launch course's own; their switch is `features.stageTests`, which their pages answer for. */
 const STAGE_TESTS = /^stage-tests(\/|$)/;
 

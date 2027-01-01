@@ -58,7 +58,7 @@ describe("the lanes' screens", () => {
     // The leaderboard's old address, a tab of Achievements, is its own page's; that page is shut on a site without the board.
     expect(routeOf("demo", "/practice/demo/achievements/leaderboard")).toBe("leaderboard");
     expect(launchRoute("leaderboard")).toBe("courses");
-    for (const route of ["achievements/", "achievements/a/b/c", "achievements/A", "contests/weekly-12", "help/../courses"]) {
+    for (const route of ["achievements/", "achievements/a/b/c", "achievements/A", "contests/a/b/c", "help/../courses"]) {
       expect(routeOf("demo", `/practice/demo/${route}`.replace(/\/$/, "//x")), route).toBeNull();
     }
     // A topic was the shell's own before the lanes: hidden, it goes home as it did.

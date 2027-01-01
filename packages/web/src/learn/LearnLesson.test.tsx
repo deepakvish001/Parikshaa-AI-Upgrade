@@ -111,8 +111,10 @@ describe("the lesson reader", () => {
     // Its place: the module's folder open beside it, itself marked; before and after.
     const folders = await tree();
     expect(within(folders).getByRole("link", { current: "page" })).toHaveTextContent(LESSON.title);
-    expect(screen.getByRole("link", { name: "Before: Sort colours" })).toHaveAttribute("href", `/practice/${SITE}/problems/sort-colours`);
-    expect(screen.getByRole("link", { name: /Next: Pair with target sum/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    expect(screen.getByRole("link", { name: "Before: Stable sorting" })).toHaveAttribute("href", `/practice/${SITE}/lessons/stable-sorting?track=dsa`);
+    // The last lesson there is: what is left is its problem, behind Practise.
+    expect(screen.queryByRole("link", { name: /^Next: / })).toBeNull();
+    expect(screen.getByRole("button", { name: "Practise 1 problem" })).toBeInTheDocument();
     // The way back: its sheet, then its module there.
     const line = await crumbs();
     expect(line).toHaveTextContent("DSA for placementsSearching");
@@ -426,19 +428,22 @@ describe("a lesson read in a course (?course=)", () => {
     expect(line.getByRole("link", { name: "C++ from zero" })).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
     // Its chapter as the course holds it: no Java hands-on; the neighbours keep the course.
     const toc = await tree();
-    expect(titles(toc)).toEqual(["Hello world in the Studio", "Hello with braces (C++)", "Say hello to a name"]);
-    expect(within(toc).getByRole("link", { name: /Hello with braces \(C\+\+\)/ })).toHaveAttribute("href", `/practice/${SITE}/course/cpp?read=hello-braces-cpp`);
-    expect(screen.getByRole("link", { name: /Next: Hello with braces \(C\+\+\)/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
+    expect(titles(toc)).toEqual(["Hello world in the Studio"]);
+    // Next is the next lesson; its problems are behind Practise, and named nowhere here.
+    expect(screen.getByRole("link", { name: /^Next: / })).toHaveAttribute("href", expect.stringMatching(/\/lessons\/.*course=cpp$/));
+    expect(screen.getByRole("button", { name: "Practise 2 problems" })).toBeInTheDocument();
+    expect(screen.queryByText(/Hello with braces/)).toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 
-  it("a problem opened from it goes back to it in its sheet and course, the staff flags left behind", async () => {
+  it("its problems are on the course's sheet, and one opened there goes back to it, the staff flags left behind", async () => {
     at("/lessons/hello-world-in-studio?track=dsa-cp&course=cpp&learn_full=1&learn_v2=1");
     renderLearn(SITE, { launch: true });
     await allParts();
-    await userEvent.click(await screen.findByRole("link", { name: /Next: Hello with braces \(C\+\+\)/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Practise 2 problems" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Hello with braces (C++)" }));
     expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/problems/hello-braces-cpp?course=cpp`);
-    expect(await screen.findByRole("link", { name: "Back" })).toHaveAttribute("href", `/practice/${SITE}/lessons/hello-world-in-studio?track=dsa-cp&course=cpp`);
+    expect(await screen.findByRole("link", { name: "Back" })).toHaveAttribute("href", expect.stringMatching(new RegExp(`^/practice/${SITE}/course/cpp\\?at=[a-z0-9-]+$`)));
   });
 
   it("in Java: the mirror", async () => {
@@ -450,7 +455,7 @@ describe("a lesson read in a course (?course=)", () => {
     expect(headings).toEqual(["The shape of a Java program", "Worked examples (C++ and Java)"]);
     expect(within(await crumbs()).getByRole("link", { name: "Java from zero" })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
     const toc = await tree();
-    expect(titles(toc)).toEqual(["Hello world in the Studio", "Hello with braces (Java)", "Say hello to a name"]);
+    expect(titles(toc)).toEqual(["Hello world in the Studio"]);
   });
 
   it("with no course: both languages, among the folders of the course this device follows on the same track", async () => {
@@ -505,7 +510,7 @@ describe("a lesson read in a course (?course=)", () => {
   it("stops at the course's last stage: no next item from a stage after it, which the whole track has", async () => {
     at("/lessons/ladder-800?track=dsa-cp&course=cpp");
     const first = renderLearn(SITE, { launch: true });
-    expect(await screen.findByRole("link", { name: /Before: Say hello to a name/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-name?course=cpp`);
+    expect(await screen.findByRole("link", { name: /^Before: / })).toHaveAttribute("href", expect.stringMatching(/\/lessons\/.*course=cpp$/));
     expect(screen.queryByRole("link", { name: /Next:/ })).not.toBeInTheDocument();
     first.unmount();
 
@@ -641,7 +646,7 @@ describe("the lesson as the mock lays it out (STAGING-FINISH 2E)", () => {
     expect(screen.getByRole("region", { name: en(LL.quiz) })).toBeInTheDocument();
     // Done, its folder's problems to practise, and on to the next.
     expect(within(article).getByRole("button", { name: en(LL.done) })).toBeInTheDocument();
-    expect(within(article).getByRole("link", { name: /Next: Pair with target sum/ })).toBeInTheDocument();
+    expect(within(article).getByRole("button", { name: "Practise 1 problem" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
     // The browser's Back: the part before.
     act(() => window.history.back());
@@ -750,10 +755,9 @@ describe("the lesson beside its folders, with its video and what stands under it
     expect(folders).toHaveTextContent("2 of 5 done");
     const names = () => within(folders).getAllByRole("button").filter((b) => b.classList.contains("sf-row")).map((b) => [b.textContent?.replace(/,.*$/, ""), b.getAttribute("aria-expanded")]);
     // The lesson's own is open; a module of quizzes alone has nothing to count.
-    expect(names()).toEqual([["Sorting2/2", "false"], ["Searching0/2", "true"], ["Graphs0/1", "false"], ["Checks", "false"]]);
+    expect(names()).toEqual([["Sorting1/1", "false"], ["Searching0/1", "true"], ["Graphs", "false"], ["Checks", "false"]]);
     expect(within(folders).getByRole("link", { current: "page" })).toHaveAccessibleName(`Lesson: ${LESSON.title}`);
-    expect(within(folders).getByRole("link", { name: "Problem: Pair with target sum (tried)" })).toHaveAttribute("href", `/practice/${SITE}/sheet/dsa?read=pair-sum`);
-    expect(within(folders).getByRole("link", { name: "Quiz: Which half next? (done)" })).toBeInTheDocument();
+    expect(within(folders).queryByRole("link", { name: /^(Problem|Quiz): / })).toBeNull();
     // The site's list of tracks is not read: the address said which track.
     expect(api.calls.some((c) => c.path === "/practice/demo/tracks")).toBe(false);
     // Another opens, this one shuts; the lesson stays.
@@ -765,20 +769,21 @@ describe("the lesson beside its folders, with its video and what stands under it
     // The way back in the side bar: the sheet, on this lesson's folder.
     await userEvent.click(within(folders).getByRole("button", { name: "Back to the menu" }));
     expect(window.location.pathname).toBe(`/practice/${SITE}/sheet/dsa`);
-    expect(screen.getByRole("radio", { name: "Practise" })).toBeChecked();
+    expect(await screen.findByRole("radio", { name: "Practise" })).toBeChecked();
   });
 
   it("on a phone the folders open from a button; a link in them closes the sheet and goes", async () => {
     window.matchMedia = vi.fn((query: string) => ({ matches: query === "(max-width: 860px)", media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
-    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ status: 404, body: { error: "not_found" } });
+    api.routes["GET /practice/demo/lessons/stable-sorting"] = () => ({ body: { ...LESSON, slug: "stable-sorting", title: "Stable sorting" } });
     at("/lessons/binary-search?track=dsa");
     renderLearn();
     await screen.findByRole("article", { name: LESSON.title });
     await userEvent.click(await screen.findByRole("button", { name: /^DSA for placements\s*2 of 5 done/ }));
     const sheet = await screen.findByRole("dialog", { name: "DSA for placements" });
-    await userEvent.click(within(sheet).getByRole("link", { name: /Pair with target sum/ }));
+    await userEvent.click(within(sheet).getByRole("button", { name: /^Sorting/ }));
+    await userEvent.click(within(sheet).getByRole("link", { name: /Stable sorting/ }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/sheet/dsa?read=pair-sum`);
+    expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/lessons/stable-sorting?track=dsa`);
   });
 
   it("plays a video from an allowed player inside the lesson, and opens any other as a link", async () => {
@@ -832,12 +837,12 @@ describe("the lesson beside its folders, with its video and what stands under it
     expect(decodeURIComponent(href)).toContain(`Lesson: ${LESSON.title}`);
   });
 
-  it("before and next in the course's order", async () => {
+  it("before and next are the lessons beside it, never a problem", async () => {
     at("/lessons/binary-search?track=dsa");
     renderLearn();
     await screen.findByRole("article", { name: LESSON.title });
-    expect(await screen.findByRole("link", { name: "Before: Sort colours" })).toHaveAttribute("href", `/practice/${SITE}/problems/sort-colours`);
-    expect(screen.getByRole("link", { name: /Next: Pair with target sum/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    expect(await screen.findByRole("link", { name: "Before: Stable sorting" })).toHaveAttribute("href", `/practice/${SITE}/lessons/stable-sorting?track=dsa`);
+    for (const title of [/Sort colours/, /Pair with target sum/]) expect(screen.queryByText(title)).toBeNull();
   });
 
   it("English only when the site turns Hinglish off: no switch, English asked for whatever was chosen", async () => {

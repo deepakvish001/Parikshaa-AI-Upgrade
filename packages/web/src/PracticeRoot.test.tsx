@@ -51,20 +51,13 @@ describe("a practice site's root", () => {
     expect(loaded.learn).toBe(learnBefore);
   });
 
-  it("is the older site at a practice contest's pages with the flag on, and the device's choice of shell stays", async () => {
-    for (const path of ["/practice/demo/contests/weekly-14", "/practice/demo/problems/lift?contest=weekly-14"]) {
-      window.history.replaceState(null, "", path);
-      const { unmount } = render(<PracticeRoot site="demo" learnV2 />);
-      expect(await screen.findByText("practice app for demo")).toBeInTheDocument();
-      unmount();
-    }
-    for (const path of ["/practice/demo/contests", "/practice/demo/problems/lift"]) {
+  it("is Learn everywhere with the flag on, a practice contest's pages and a mail's stop link too", async () => {
+    for (const path of ["/practice/demo/contests", "/practice/demo/contests/weekly-14", "/practice/demo/problems/lift", "/practice/demo/problems/lift?contest=weekly-14", "/practice/demo/reminders?off=tok"]) {
       window.history.replaceState(null, "", path);
       const { unmount } = render(<PracticeRoot site="demo" learnV2 />);
       expect(await screen.findByText("learn shell for demo")).toBeInTheDocument();
       unmount();
     }
-    expect(localStorage.getItem("parikshaa.flag.learn_v2")).toBeNull();
   });
 
   it("is Learn at a forgotten password's two pages, on a site that shows the older pages too", async () => {

@@ -1,8 +1,8 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { withQuery } from "./address.ts";
 import { useLearn } from "./context.tsx";
 import { FolderHead, FolderTree, FP, Crumb, ModeSwitch, useMode, doneWords, type CrumbPart } from "./folder-parts.tsx";
-import { allRows, hasFolders, spotOf, tally, toggled, type FolderGroup, type FolderRow, type Spot } from "./folders.ts";
+import { allRows, hasFolders, spotOf, tally, toggled, toRead, type FolderGroup, type FolderRow, type Spot } from "./folders.ts";
 import { SideFolders } from "./side-folders.tsx";
 
 /** What a lesson is read in: a course, a sheet or a whole track, with its folders and its own page. */
@@ -47,7 +47,8 @@ function Top({ of, at, current }: { readonly of: ReadIn; readonly at: string | n
   // Which folder is open: this one's, until the learner opens another.
   const [picked, setPicked] = useState<string | null | undefined>(undefined);
   const open = picked === undefined ? at : picked;
-  const { home, groups } = of;
+  const { groups } = of;
+  const lessons = useMemo(() => toRead(groups), [groups]);
   const practise = usePractise(of, at);
   const rows = allRows(groups);
   return (
@@ -56,7 +57,7 @@ function Top({ of, at, current }: { readonly of: ReadIn; readonly at: string | n
       <div className="fo-tools">
         <ModeSwitch mode="read" onMode={(mode) => (mode === "practise" ? practise() : undefined)} />
         <SideFolders title={of.name} sub={doneWords(tally(rows), false)} back={{ label: FP.toPractise, go: practise }}>
-          <FolderTree groups={groups} open={open} current={current} onOpen={(key) => setPicked(toggled(groups, open, key))} rowTo={(row) => (row.kind === "lesson" ? row.to : `${home}${withQuery("", { read: row.slug })}`)} />
+          <FolderTree groups={lessons} open={open} current={current} onOpen={(key) => setPicked(toggled(groups, open, key))} />
         </SideFolders>
         <Crumb parts={crumbOf(of, spotOf(groups, at))} />
       </div>
