@@ -231,6 +231,7 @@ test("the system check's first camera Test runs the face model on the preview an
   const contest = await seedContest(api(baseURL), hashPassword, { preset: "strict" });
   const { token } = (await seedLearners(contest.org, 1, `Face${contest.slug.slice(-6)}`, hashPassword))[0]!;
   await registerCandidate(contest, new ContestApi(api(baseURL), token), "Chitra F");
+  await page.addInitScript((key) => localStorage.setItem(key, String(Date.now())), `parikshaa.practice.${contest.site}.left`);
   await page.goto(`/practice/${contest.site}#session=${encodeURIComponent(token)}`);
   await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
   await page.goto(`/practice/${contest.site}/contest/${contest.slug}/check`);

@@ -4,7 +4,7 @@ import { parseCsv } from "./bank-import.js";
 import { indianMobile } from "./candidate-import.js";
 import { HireRefused, UNVERIFIED_LIMITS } from "./hire.js";
 import { applyByEnds, canonicalEmail, hireRef, phoneKey } from "./hire-apply.js";
-import { isEmailAddress } from "./linear-text.js";
+import { isPlainEmailAddress } from "./linear-text.js";
 import { Forbidden } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
 
@@ -77,7 +77,7 @@ function person(input: InviteInput): Person | string {
   if (name === "") return "Every person needs a name.";
   if (name.length > 200) return "The name is too long.";
   if (email === "") return "Every person needs an email address.";
-  if (email.length > MAX_EMAIL || !isEmailAddress(email)) return `"${email.slice(0, 60)}" is not an email address.`;
+  if (email.length > MAX_EMAIL || !isPlainEmailAddress(email)) return `"${email.slice(0, 60)}" is not an email address.`;
   if (phone !== "" && indianMobile(phone) === null) return `"${phone.slice(0, 30)}" is not an Indian mobile number.`;
   return { name, email, phone: phone === "" ? null : `+${indianMobile(phone)!}` };
 }

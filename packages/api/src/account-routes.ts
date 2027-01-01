@@ -12,7 +12,8 @@ import type { IdentityStore } from "@parikshaa/store";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import type { Operators } from "./operator.js";
-import { hashPassword, permissionsOf, waitingOnEmail, waitingOnTwoFactor, type Actor, type LoginThrottle, type Permission, type StaffAuth } from "./staff-auth.js";
+import { RateLimiter, STAFF_SIGN_INS } from "./rate-limit.js";
+import { hashPassword, permissionsOf, waitingOnEmail, waitingOnTwoFactor, type Actor, LoginThrottle, type Permission, type StaffAuth } from "./staff-auth.js";
 
 type Routes = FastifyInstance<
   RawServerDefault,
@@ -56,6 +57,8 @@ const refusals = {
  * found.
  */
 export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): void {
+  const codes = new LoginThrottle();
+  const signIns = new RateLimiter(STAFF_SIGN_INS);
   const { service, auth, identity, throttle, bearer, staff } = deps;
 
   routes.post(
@@ -69,6 +72,11 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
         body: S.loginBody,
         response: { 200: S.loginResponse, ...refusals },
       },
+      config: { rateLimit: signIns },
+      onRequest: async (request, reply) => {
+        const verdict = signIns.take(request.ip);
+        if (!verdict.ok) return reply.code(429).header("retry-after", String(verdict.retryAfterSeconds)).send({ error: "too_many_attempts", message: "Too many sign-ins from this network. Try again in a minute" });
+      },
     },
     async (request, reply) => {
       const { email, password, code } = request.body;
@@ -76,7 +84,14 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
         return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
       }
 
-      const outcome = await auth.login(email, password, code);
+      // Wrong second-factor codes are counted for the account, from wherever they come: the password is known by then, so
+      // a network of addresses would otherwise have ten guesses each. Only the right password gets this far.
+      const outcome = await auth.login(email, password, codes.blocked("", email) ? undefined : code);
+      if (!outcome.ok && outcome.reason === "second_factor_required" && code !== undefined && code.trim() !== "") {
+        return reply.code(429).send({ error: "too_many_attempts", message: "Too many wrong codes for this account. Try again in fifteen minutes" });
+      }
+      if (!outcome.ok && outcome.reason === "wrong_code") codes.failed("", email);
+      if (outcome.ok) codes.succeeded("", email);
       if (!outcome.ok) {
         // Asking for the second factor is not a failure; a wrong code is.
         if (outcome.reason === "second_factor_required") {
@@ -211,7 +226,7 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
       if (actor === null) return;
       const { email, name, role, password } = request.body;
 
-      if ((await identity.findUserByEmail(email)) !== null) {
+      if (deps.operators?.has(email) === true || (await identity.findUserByEmail(email)) !== null) {
         return reply.code(409).send({ error: "email_taken", message: "An account already uses that address" });
       }
       const user = await identity.createUser({

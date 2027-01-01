@@ -38,6 +38,7 @@ for (const theme of ["dark", "light"] as const)
     await fakeScreenShare(page);
     await page.addInitScript((t) => localStorage.setItem("parikshaa.learn.theme", t), theme);
     const brief = `/practice/${contest.site}/contest/${contest.slug}`;
+    await page.addInitScript((key) => localStorage.setItem(key, String(Date.now())), `parikshaa.practice.${contest.site}.left`);
     await page.goto(`/practice/${contest.site}#session=${encodeURIComponent(token)}`);
     await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
 

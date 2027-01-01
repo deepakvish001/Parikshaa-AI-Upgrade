@@ -47,7 +47,7 @@ import { webSetup } from "./content-rules.js";
 import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
 import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
-import { newlinesAsSpaces } from "./linear-text.js";
+import { newlinesAsSpaces, withoutTrailing } from "./linear-text.js";
 import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LabItem, Level, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, Project2Item, SqlItem, Tags, Visual, WebItem } from "./content/types.js";
 import { isProject2 } from "./content/schema-file.js";
 import type { LabBuilt } from "./content-lab.js";
@@ -160,7 +160,7 @@ const problemTags = (item: { readonly slug: string; readonly tags: Tags }): stri
 
 const fenced = (lang: string, src: string) => {
   const ticks = src.includes("```") ? "````" : "```";
-  return `${ticks}${FENCE[lang] ?? lang}\n${src.replace(/\n+$/, "")}\n${ticks}`;
+  return `${ticks}${FENCE[lang] ?? lang}\n${withoutTrailing(src, "\n")}\n${ticks}`;
 };
 
 const FRAMES_SCHEMA = "parikshaa.visual/frames@1";
@@ -833,7 +833,7 @@ export const SECTION_CALLOUTS: Readonly<Partial<Record<LessonSection["kind"], st
  * A line that opens what a callout cannot hold (§3: paragraphs, lists, tables and inline code only): fenced code, a
  * heading, or a callout of the author's own (`> [!NOTE]`), which stays as it was written.
  */
-const OUTSIDE_CALLOUT = /^\s*(?:```|~~~|#{1,6}\s|>\s*\[!)/m;
+const OUTSIDE_CALLOUT = /^[^\S\n\r\u2028\u2029]*(?:```|~~~|#{1,6}\s|>\s*\[!)/m;
 
 /**
  * Text as a callout of `kind` (`> [!SUMMARY]` then the text, every line quoted), or null when it holds what a callout

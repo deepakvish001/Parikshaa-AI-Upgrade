@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { validateQuestion } from "@parikshaa/core";
 import { pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import { builtInLibrary } from "./library-content.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /** The Parikshaa Library (docs/F1-GO-LIVE-PLAN.md §4, G2): browse, take, pick, refresh; filed by operators. As `parikshaa_app`. */
 
@@ -29,7 +29,7 @@ async function ok(token: string, method: "GET" | "POST" | "PUT", url: string, pa
 beforeEach(async () => {
   db = await freshDatabase();
   ({ app, identity } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, operators: ["ops@parikshaa.test"] }));
-  const opsId = await addStaff(identity, await addOrganisation(identity, "parikshaa", "Parikshaa"), "ops@parikshaa.test", "owner", "Ops");
+  await addStaff(identity, await addOrganisation(identity, "parikshaa", "Parikshaa"), "ops@parikshaa.test", "owner", "Ops");
   const acme = await addOrganisation(identity, "acme", "Acme");
   await addStaff(identity, acme, "author@acme.test", "author", "Meena");
   await addStaff(identity, acme, "owner@acme.test", "owner", "Asha");
@@ -41,8 +41,8 @@ beforeEach(async () => {
   viewer = await signIn(app, "viewer@acme.test");
   other = await signIn(app, "author@zeta.test");
   owner = await signIn(app, "owner@acme.test");
-  await identity.setPendingTotp(opsId, "sealed");
-  await identity.enableTotp(opsId, 0, []);
+  // The operator's second factor, turned on as Account settings does: this session has shown it.
+  await enrolTotp(app, ops);
   await ok(ops, "POST", "/operator/library/seed");
 });
 

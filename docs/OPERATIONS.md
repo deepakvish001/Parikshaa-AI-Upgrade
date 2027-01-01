@@ -185,6 +185,8 @@ Per API instance, token buckets:
 |---|---|---|
 | An organisation (staff sessions and API keys together) | 100/s | 400 |
 | One candidate's attempt | 10/s | 60 |
+| Staff sign-ins from one address | 2/s | 120 |
+| Learner sign-ins from one address | 5/s | 300 |
 
 Over the limit is `429` with `Retry-After`. Sign-in, invitation links and
 Greenhouse's key are throttled separately, by failed attempts. Behind N
@@ -336,6 +338,81 @@ CREATE INDEX CONCURRENTLY audit_log_target_idx ON audit_log (org_id, target, at 
 Then deploy: the migration finds a valid index and moves on. Should it find
 an invalid one, it stops with a message saying the above, and nothing of 0076
 is applied.
+
+## Taking content down
+
+For a problem, a lesson, a project or a lab that is copied, wrong or unlawful.
+It goes at once from every page, list, set, battle and practice contest, and a
+new version imported later stays down with it (migration `0168`: the database
+itself keeps it from learners). Hiding is another thing: for something not ready
+yet, not for a complaint. A set or a contest can still hold a hidden problem.
+
+**Who asks, and where it arrives**
+
+| From | Arrives | Within |
+|---|---|---|
+| A learner who reports a mistake | Console → Learners → Reports | Look the same day; take it down only if it is harmful or plainly wrong, else fix it and import the new version |
+| Someone who says it is theirs | The site's support address (Learn settings), or the grievance officer's | Take it down first, the same day, then look into it |
+| A court or an authority | The grievance officer | At once, and tell the owner and the lawyer before answering |
+
+The grievance officer's name and the law's own time limits are the lawyer's to
+confirm (PLAN R7). Until then every such mail goes to the owner.
+
+Keep the mail. In the takedown write only which complaint it answers ("report
+42", "mail of 31 Dec"): that line is in the audit log, so never a person's name
+or address.
+
+**Take it down**
+
+1. Console → Content → Takedowns. Paste the page's link, press **Look**. It says
+   what is there and where learners meet it. It needs `content:publish` (the
+   owner, or who publishes content), signed in with two steps.
+2. Choose why, write which complaint, press **Take it down**.
+3. Open the page's link in a private window: it must say there is nothing there.
+   Where it was in a contest or a set, open that too.
+
+What to know before pressing it:
+
+- **A contest that is running** asks once more. Learners in it lose the problem
+  and its marks. For a mere mistake, wait for the end; for a complaint, do not.
+- **A proctored contest** (Contests, not Practice contests) keeps a copy of its
+  own, which a takedown does not reach. The page names each: change it there.
+- **Pictures** are not served again. The CDN keeps copies only where the server
+  can purge them (`VERCEL_PURGE_TOKEN`), and is told to drop them; if it could not
+  be told, the page says so, and they go by themselves within a day (sooner:
+  Vercel → the project → CDN → Purge). A browser that showed one may keep it an hour.
+- What learners wrote, solved and earned in it stays theirs.
+- A page a learner has open already stays on their screen until they load it again.
+
+Without the console (nobody can sign in, or staging): Actions → **Staging
+admin**, `takedown-down`, with `kind`, `slug`, `reason` and `reference`, first
+with the dry run ticked. On the API's machine, production's too:
+
+```bash
+docker compose … exec api node packages/api/dist/content-takedown-cli.js --site demo --down --kind problem --slug two-sum --reason copyright --reference "report 42" --dry-run
+```
+
+then the same with `--confirm` in place of `--dry-run`. `--list` says what is
+down; `--even-running` is the contest's second yes.
+
+**Afterwards**
+
+- Copied: take its file out of `content/` in a pull request too, so that a new
+  site never gets it. The repository's history still holds it; say so to the
+  lawyer if the complaint asks for every copy.
+- A search engine may show the page's title for some days: ask for its removal
+  in Google Search Console.
+- Answer whoever complained, with what was done and when. The page has the time.
+
+**Put it back**: Console → Content → Takedowns → **Put back**, and write why it
+may (ours after all; rewritten). It comes back as it was: shown if it was shown,
+with the version imported last, so for a rewritten one import first, then put
+back. A lesson brings its quiz and its problems back with it. `takedown-back`
+and `--back` do the same.
+
+**The drill**, before a launch and after a change to any of this: on staging
+take one problem down, see its page, its search and a set it is in without it,
+put it back, and see all three again. Note the date in the tracker.
 
 ## The data key and retention (DPDP)
 

@@ -41,6 +41,10 @@ export type ImportResult =
 
 /** Most a single import may carry; larger banks go in several files. */
 export const MAX_IMPORT_ROWS = 2000;
+/** Columns in the header row: far more than a file has something to say in. */
+const MAX_IMPORT_COLUMNS = 200;
+/** Options of one imported question: as many as there are letters to name them by. */
+const MAX_OPTIONS = 26;
 
 /**
  * Parse CSV (RFC 4180): quoted fields may contain commas, newlines and doubled
@@ -105,6 +109,7 @@ export function importQuestions(csv: string): ImportResult {
     };
   }
 
+  if (header.length > MAX_IMPORT_COLUMNS) return { ok: false, problems: [{ row: 1, message: `The header row has ${header.length} columns; at most ${MAX_IMPORT_COLUMNS}.` }] };
   const columns = header.map((h) => h.trim().toLowerCase());
   for (const required of ["kind", "question"]) {
     if (!columns.includes(required)) {
@@ -192,6 +197,7 @@ export function draftFrom(fields: QuestionFields, idHint: string): { readonly dr
   switch (kind) {
     case "mcq": {
       const options = fields.options.map((o) => o.trim()).filter((o) => o !== "");
+      if (options.length > MAX_OPTIONS) return fail(`The question has ${options.length} options; at most ${MAX_OPTIONS}.`);
       const right = mcqAnswers(answer, options);
       if (right === null) {
         return fail(
@@ -243,8 +249,9 @@ export function draftFrom(fields: QuestionFields, idHint: string): { readonly dr
 function mcqAnswers(answer: string, options: readonly string[]): number[] | null {
   const whole = mcqAnswer(answer, options);
   if (whole !== null) return [whole];
-  const parts = answer.split(/\s*(?:,|;|&|\band\b)\s*/i).filter((p) => p !== "");
-  if (parts.length < 2) return null;
+  const parts = split(answer, /[,;&]|\band\b/i);
+  // More answers than options cannot each be one of them.
+  if (parts.length < 2 || parts.length > options.length) return null;
   const found = parts.map((p) => mcqAnswer(p, options));
   if (found.some((f) => f === null)) return null;
   const unique = [...new Set(found as number[])];

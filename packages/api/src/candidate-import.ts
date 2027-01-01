@@ -1,6 +1,6 @@
 import type { ExamWindow, InvitationDraft } from "@parikshaa/store";
 import { parseCsv } from "./bank-import.js";
-import { isEmailAddress } from "./linear-text.js";
+import { isPlainEmailAddress } from "./linear-text.js";
 
 /**
  * Importing a cohort from a spreadsheet (ROADMAP §5).
@@ -87,7 +87,7 @@ export function importCandidates(csv: string, window: ExamWindow | null, already
 
     const email = cell("email");
     if (email.length > MAX_EMAIL) return fail(`"${email.slice(0, 40)}…" is too long for an email address.`);
-    if (email !== "" && !isEmailAddress(email)) return fail(`"${email}" is not an email address.`);
+    if (email !== "" && !isPlainEmailAddress(email)) return fail(`"${email}" is not an email address.`);
     const phoneRaw = cell("phone") || cell("mobile");
     const phone = phoneRaw === "" ? null : indianMobile(phoneRaw);
     if (phoneRaw !== "" && phone === null) return fail(`"${phoneRaw}" is not an Indian mobile number.`);

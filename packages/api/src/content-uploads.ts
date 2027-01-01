@@ -41,6 +41,7 @@ import {
   canonicalJson,
   checkpointSlugs,
   contentHash,
+  LIMITS_GATE,
   type Bundle,
   contentTypeOf,
   manifestLanguages,
@@ -49,6 +50,7 @@ import {
   schemaProblems,
   unknownCheckpointSlug,
 } from "./content-bundle.js";
+import { tooMuch } from "./content-limits.js";
 import { notEditable } from "./content-manager.js";
 import { MEDIA_PIPELINE, MediaRefused, type MediaEncoder } from "./content-media-encode.js";
 import { inspectPicture } from "./content-media-inspect.js";
@@ -786,6 +788,8 @@ export class ContentUploads {
     const namespace = namespaceOf(type);
     const slug = typeof input.slug === "string" ? input.slug : "";
     // Files and stored tests cannot come through the editor: say so now, not as a failed save (an untouched one too).
+    const over = tooMuch(input);
+    if (over !== null) throw new ContentEditRefused("invalid", over);
     const cannot = notEditable(type, input);
     if (cannot !== null) throw new ContentEditRefused("not_editable", cannot);
     if (mode.kind === "edit") {
@@ -942,6 +946,8 @@ export class ContentUploads {
       };
       const errors: GateProblem[] = [...b.problems];
       const warnings: string[] = [];
+      // Too large to read (content-limits.ts): what is here only names it, so nothing else is said of it.
+      if (b.problems.some((p) => p.gate === LIMITS_GATE)) return { ...base, status: "failed", problems: errors, warnings };
       if (type === null) errors.push({ gate: "schema", message: `${b.file}: "schema" must name a content type (parikshaa.content/dsa-problem@1, sql-problem, web-problem, mcq, lesson, project or system-design)` });
       else {
         for (const m of schemaProblems(type, b.item)) errors.push({ gate: "schema", message: m });

@@ -6,6 +6,7 @@ import { CONTENT_TYPES, type ContentType, type GateProblem } from "@parikshaa/st
 import { CURRICULA } from "./content/curricula.js";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
 import { isProject2, schemaFileOf } from "./content/schema-file.js";
+import { shortPath, tooMuch } from "./content-limits.js";
 import { pushInSteps } from "./unzip-steps.js";
 import { linkProblems } from "./content-text.js";
 import type { ManifestTrack } from "./content/types.js";
@@ -36,6 +37,8 @@ export const BUNDLE_LIMITS = {
   inflatedBytes: 60 * MIB,
   /** Files in a ZIP. */
   entries: 2000,
+  /** What `$file` fields put in the items, counted once for each field. */
+  filledChars: 60 * MIB,
   /** Items in one bundle uploaded in the console. The repository's import has a limit of its own (content-import.ts). */
   items: 600,
 } as const;
@@ -100,6 +103,8 @@ const UNSAFE_NAME = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu;
 /** A name for a report: every character `unsafeNameChar` refuses written as \uXXXX. */
 export const shownName = (name: string): string => name.slice(0, 120).replace(UNSAFE_NAME, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
+class FilledTooMuch extends Error {}
+
 const BUNDLE_SCHEMA = "parikshaa.content/bundle@1";
 const ITEM_SCHEMA = /^parikshaa\.content\/([a-z-]+)@1$/;
 
@@ -151,14 +156,40 @@ function jsonBundle(bytes: Uint8Array): Bundle {
     problems,
     assets: new Map(),
     items: items.map((item, i) => {
-      const local: GateProblem[] = [];
+      const over = tooMuch(item);
+      if (over !== null) return tooLargeItem(`items[${i}]`, item, over);
+      const local = new FileProblems();
       const resolved = resolveFiles(item, (path, where) => {
-        local.push({ gate: "file", message: `${where}: $file ${path} needs a folder or ZIP bundle; a single JSON file has everything inline` });
+        local.add(`${where}: $file ${shortPath(path)} needs a folder or ZIP bundle; a single JSON file has everything inline`);
         return "";
       });
-      return { file: `items[${i}]`, item: resolved, problems: local };
+      return { file: `items[${i}]`, item: resolved, problems: local.all() };
     }),
   };
+}
+
+/** An item's file problems, the first few and how many more: one wrong field may be named a hundred thousand times. */
+class FileProblems {
+  readonly #first: GateProblem[] = [];
+  #more = 0;
+
+  add(message: string): void {
+    if (this.#first.length < MAX_SCHEMA_MESSAGES) this.#first.push({ gate: "file", message });
+    else this.#more++;
+  }
+
+  all(): readonly GateProblem[] {
+    return this.#more === 0 ? this.#first : [...this.#first, { gate: "file", message: `… and ${this.#more} more` }];
+  }
+}
+
+/** The gate an item over the limits fails (content-limits.ts): nothing else reads it. */
+export const LIMITS_GATE = "limits";
+
+/** An item too large to read, as its report names it: what says which one it is, and why it was not read. */
+function tooLargeItem(file: string, item: unknown, why: string): BundleItem {
+  const named = isObject(item) ? Object.fromEntries(["schema", "slug", "version", "title"].flatMap((k) => (typeof item[k] === "number" || (typeof item[k] === "string" && item[k].length <= 300) ? [[k, item[k]]] : []))) : {};
+  return { file, item: named, problems: [{ gate: LIMITS_GATE, message: why }] };
 }
 
 /** Every file of a ZIP, inflated, by its path; refused past the limits. */
@@ -253,34 +284,49 @@ export function filesBundle(files: ReadonlyMap<string, Uint8Array>, maxItems: nu
   const manifestDoc = parse(top);
   if (manifestDoc !== undefined) problems.push(...manifestProblems(manifestDoc));
   const items: BundleItem[] = [];
+  // A file named by many `$file`s is read once, and what they put in the items together is counted: a small ZIP that
+  // names one large file a thousand times would be a thousand copies of it.
+  const read = new Map<string, string>();
+  let filled = 0;
   for (const path of [...files.keys()].sort()) {
     if (path === top || !path.startsWith(root) || hidden(path) || !path.endsWith(".json")) continue;
     const doc = parse(path);
     if (!isObject(doc) || typeof doc.schema !== "string" || !doc.schema.startsWith("parikshaa.content/") || doc.schema === BUNDLE_SCHEMA) continue;
     if (items.length >= maxItems) throw new BundleRefused("too_large", `The bundle has more than ${maxItems} items; at most ${maxItems} go in one upload`);
-    const local: GateProblem[] = [];
+    const over = tooMuch(doc);
+    if (over !== null) {
+      items.push(tooLargeItem(path.slice(root.length), doc, over));
+      continue;
+    }
+    const local = new FileProblems();
     const sources: FileSource[] = [];
     const dir = posix.dirname(path);
     const resolved = resolveFiles(doc, (relative, where) => {
       sources.push({ at: where, file: relative });
       const target = posix.normalize(posix.join(dir, relative));
       if (relative.startsWith("/") || target === ".." || target.startsWith("../") || !target.startsWith(root) || hidden(target)) {
-        local.push({ gate: "file", message: `${where}: $file ${relative} is outside the bundle` });
+        local.add(`${where}: $file ${shortPath(relative)} is outside the bundle`);
         return "";
       }
       const found = files.get(target);
       if (found === undefined) {
-        local.push({ gate: "file", message: `${where}: $file ${relative} not found` });
+        local.add(`${where}: $file ${shortPath(relative)} not found`);
         return "";
       }
       try {
-        return text(found, relative);
+        const words = read.get(target) ?? text(found, shortPath(relative));
+        read.set(target, words);
+        filled += words.length;
+        if (filled > BUNDLE_LIMITS.filledChars) throw new FilledTooMuch();
+        return words;
       } catch (error) {
-        local.push({ gate: "file", message: `${where}: ${(error as Error).message}` });
+        if (error instanceof FilledTooMuch) throw new BundleRefused("too_large", `The bundle's $file fields hold more than ${BUNDLE_LIMITS.filledChars / MIB} million characters together: split it into smaller bundles`);
+        local.add(`${where}: ${(error as Error).message}`);
         return "";
       }
     });
-    items.push({ file: path.slice(root.length), item: resolved, problems: local, sources });
+    const large = tooMuch(resolved);
+    items.push(large === null ? { file: path.slice(root.length), item: resolved, problems: local.all(), sources } : tooLargeItem(path.slice(root.length), doc, large));
   }
   const assets = new Map<string, Uint8Array>();
   for (const [path, data] of files) if (path.startsWith(root) && !hidden(path) && !path.endsWith(".json")) assets.set(path.slice(root.length), data);
@@ -296,7 +342,7 @@ function resolveFiles(value: unknown, read: (path: string, where: string) => str
       const path = value.$file;
       return typeof path === "string" ? read(path, where || "(item)") : value;
     }
-    return Object.fromEntries(keys.map((k) => [k, resolveFiles(value[k], read, where === "" ? k : `${where}.${k}`)]));
+    return Object.fromEntries(keys.map((k) => [k, resolveFiles(value[k], read, where === "" ? k : `${shortPath(where)}.${k}`)]));
   }
   return value;
 }
@@ -318,6 +364,14 @@ export function canonicalJson(value: unknown): string {
 
 const sha256 = (data: string | Uint8Array) => createHash("sha256").update(data).digest("hex");
 
+/** Each bundle file's SHA-256, worked out once however many pictures name it. */
+const hashes = new WeakMap<Uint8Array, string>();
+function fileHash(bytes: Uint8Array): string {
+  const known = hashes.get(bytes) ?? sha256(bytes);
+  hashes.set(bytes, known);
+  return known;
+}
+
 /** Where an item's picture `file` is in its bundle: relative to the item's JSON file, as `$file` is read. */
 export const pictureFilePath = (itemFile: string, file: string): string => posix.normalize(posix.join(posix.dirname(itemFile), file));
 
@@ -337,7 +391,7 @@ function withPictureHashes(item: unknown, pictures: { readonly assets: ReadonlyM
       ? list.map((e) => {
           if (!isObject(e) || typeof e.file !== "string") return e;
           const bytes = pictures?.assets.get(pictureFilePath(pictures.file, e.file));
-          return { ...e, source_sha256: bytes === undefined ? null : sha256(bytes) };
+          return { ...e, source_sha256: bytes === undefined ? null : fileHash(bytes) };
         })
       : list;
   return { ...item, ...(item.media === undefined ? {} : { media: fold(item.media) }), ...(item.images === undefined ? {} : { images: fold(item.images) }) };
@@ -371,10 +425,12 @@ function validators() {
 }
 
 const MAX_SCHEMA_MESSAGES = 15;
+/** What a manifest's own rules say of it, before the rest is only counted. */
+const MAX_MANIFEST_MESSAGES = 100;
 
 /** Ajv's errors in plain words, a path to each: `tags.topics: must have at least 1 item`. */
 function messages(errors: readonly ErrorObject[] | null | undefined): string[] {
-  const out: string[] = [];
+  const out = new Set<string>();
   for (const e of errors ?? []) {
     const at = e.instancePath === "" ? "(item)" : e.instancePath.slice(1).replace(/\/(\d+)(?=\/|$)/g, "[$1]").replace(/\//g, ".");
     const params = e.params as Record<string, unknown>;
@@ -389,27 +445,35 @@ function messages(errors: readonly ErrorObject[] | null | undefined): string[] {
               ? `must be ${JSON.stringify(params.allowedValue)}`
               : (e.message ?? e.keyword);
     const line = `${at}: ${message}`;
-    if (!out.includes(line)) out.push(line);
+    out.add(line);
   }
-  if (out.length > MAX_SCHEMA_MESSAGES) return [...out.slice(0, MAX_SCHEMA_MESSAGES), `… and ${out.length - MAX_SCHEMA_MESSAGES} more`];
-  return out;
+  if (out.size > MAX_SCHEMA_MESSAGES) return [...[...out].slice(0, MAX_SCHEMA_MESSAGES), `… and ${out.size - MAX_SCHEMA_MESSAGES} more`];
+  return [...out];
 }
 
 /** What the item's schema finds wrong with it; empty when it passes. */
 export function schemaProblems(type: ContentType, item: unknown): string[] {
+  const over = tooMuch(item);
+  if (over !== null) return [over];
   const validate = validators().of(schemaFileOf(type, item));
   return validate(item) ? [] : messages(validate.errors);
 }
 
 /** What the bundle schema finds wrong with a manifest document (`{schema, manifest, items?}`). */
 export function manifestProblems(doc: unknown): GateProblem[] {
+  const over = isObject(doc) ? tooMuch(doc.manifest) : null;
+  if (over !== null) return [{ gate: "manifest", message: `manifest: ${over}` }];
   const validate = validators().bundle;
   if (!validate(doc)) return messages(validate.errors).map((message) => ({ gate: "manifest", message: `manifest: ${message}` }));
   // v1.1: a track's translations mirror it, in the other language (F1 §3.2).
   const manifest = (doc as { manifest: { text_language?: string; tracks?: ManifestTrack[] } }).manifest;
   const base = manifest.text_language ?? "en";
   const out: GateProblem[] = [];
-  const problem = (t: ManifestTrack, message: string) => out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: ${message}` });
+  let more = 0;
+  const problem = (t: ManifestTrack, message: string) => {
+    if (out.length < MAX_MANIFEST_MESSAGES) out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: ${message}` });
+    else more++;
+  };
   const checkpointIds = new Map<string, string>();
   for (const t of manifest.tracks ?? []) {
     // L15: Learn's course page draws a track's description as Markdown, links and all.
@@ -474,6 +538,7 @@ export function manifestProblems(doc: unknown): GateProblem[] {
       }
     }
   }
+  if (more > 0) out.push({ gate: "manifest", message: `manifest: … and ${more} more` });
   return out;
 }
 

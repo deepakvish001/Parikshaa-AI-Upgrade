@@ -398,6 +398,12 @@ One bundle should hold one batch of one type (20–50 items): small enough to re
 worth an upload. The DSA + CP curriculum is the exception: one bundle per stage, lessons and problems together
 ([curriculum/FACTORY.md](curriculum/FACTORY.md) §2).
 
+**How large an item may be** (`packages/api/src/content-limits.ts`, asked before anything else reads it): 100,000 values,
+40 deep; 100,000 characters in one text and 1,000,000 in all its texts together; a table of 20,000 cells. An item over
+one fails with "limits" and is not read further. A bundle's `$file` fields together fill at most 60 million characters.
+Our largest item has 11,301 values and its longest text 21,000 characters (1 Jan 2027). `[[code-tabs]]` and each
+`[[visual:<id>]]` stand once in an editorial. Learn draws a table up to 40 columns and 1,000 rows.
+
 ## 4. DSA problem (`dsa-problem@1`)
 
 A whole program reads standard input and writes standard output (the owner's v1 format: a function stub plus an

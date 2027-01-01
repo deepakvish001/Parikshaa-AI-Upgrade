@@ -1,7 +1,7 @@
 import type { Student } from "@parikshaa/store";
 import { parseCsv } from "./bank-import.js";
 import { indianMobile } from "./candidate-import.js";
-import { isEmailAddress, withoutTrailing } from "./linear-text.js";
+import { isPlainEmailAddress, withoutTrailing } from "./linear-text.js";
 
 /**
  * A college's students from a spreadsheet (docs/PREP-TRACKER.md, V2-12 CL8),
@@ -67,7 +67,7 @@ export function importStudents(csv: string): { readonly students: readonly Stude
 
     const email = cell("email");
     if (email.length > MAX_EMAIL) return fail(`"${email.slice(0, 40)}…" is too long for an email address.`);
-    if (email !== "" && !isEmailAddress(email)) return fail(`"${email}" is not an email address.`);
+    if (email !== "" && !isPlainEmailAddress(email)) return fail(`"${email}" is not an email address.`);
     const phoneRaw = cell("phone");
     const phone = phoneRaw === "" ? null : indianMobile(phoneRaw);
     if (phoneRaw !== "" && phone === null) return fail(`"${phoneRaw}" is not an Indian mobile number.`);

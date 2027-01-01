@@ -244,7 +244,7 @@ describe("the practice panel", () => {
     const client = stub();
     show(client, editor);
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests", "Plan templates", "Rating and practice", "Aptitude and quizzes", "Landing and blog", "Projects", "Labs"]);
+    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests", "Plan templates", "Rating and practice", "Aptitude and quizzes", "Landing and blog", "Projects", "Labs", "Takedowns"]);
     expect(screen.getByRole("tab", { name: "Problems" })).toHaveAttribute("aria-selected", "true");
     // No bank to copy from, and no site settings asked for.
     expect(await screen.findByText("Stable sort")).toBeInTheDocument();
@@ -381,7 +381,7 @@ describe("TP1's content pages (S0c stubs)", () => {
     showGroup(client);
     const tabs = screen.getByRole("tablist", { name: "Content" });
     await waitFor(() => expect(client.learnSettings).toHaveBeenCalled());
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Projects", "Labs", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Projects", "Labs", "Takedowns", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
     await userEvent.click(within(tabs).getByRole("tab", { name: "Content" }));
     // Built by lane L6 (content-manager.test.tsx): its own page, whatever the stub client answers.
     expect(await screen.findByRole("region", { name: "Content" })).toBeInTheDocument();

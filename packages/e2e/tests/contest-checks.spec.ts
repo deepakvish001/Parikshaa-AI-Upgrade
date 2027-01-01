@@ -26,6 +26,8 @@ test("a candidate's own order and page code, two questions on their code, and th
   const mine = people[0]!;
 
   // --- the candidate: the notice says what is kept, and the lobby opens as ever -----------------------------------------
+  // As if the learner had just gone to Google from here: a session in a link is taken only then.
+  await page.addInitScript((key) => localStorage.setItem(key, String(Date.now())), `parikshaa.practice.${contest.site}.left`);
   await page.goto(`/practice/${contest.site}#session=${encodeURIComponent(mine.token)}`);
   await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
   await page.goto(`/practice/${contest.site}/contest/${contest.slug}`);

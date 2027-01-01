@@ -566,11 +566,21 @@ describe("signing in", () => {
   });
 
   it("signs in with the session the organisation's provider sent back, and forgets it from the address bar", async () => {
+    localStorage.setItem("parikshaa.console.ssoLeft", String(Date.now()));
     window.history.replaceState(null, "", "/console/#sso=pks_from_provider");
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "staff_auth_required" }), { status: 401 })));
     renderApp(<App />);
     expect(window.location.hash).toBe("");
     expect(sessionStorage.getItem("parikshaa.console.session")).toBe("pks_from_provider");
+  });
+
+  it("leaves a session in a link this browser did not ask for, and keeps its own", () => {
+    sessionStorage.setItem("parikshaa.console.session", "pks_mine");
+    window.history.replaceState(null, "", "/console/#sso=pks_theirs");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "staff_auth_required" }), { status: 401 })));
+    renderApp(<App />);
+    expect(window.location.hash).toBe("");
+    expect(sessionStorage.getItem("parikshaa.console.session")).not.toBe("pks_theirs");
   });
 
   it("says why the organisation's sign-in did not work", () => {
@@ -1091,7 +1101,7 @@ describe("administration", () => {
     await userEvent.click(within(nav).getByRole("button", { name: "Content" }));
     expect(within(nav).getByRole("button", { name: "Content" })).toHaveAttribute("aria-current", "page");
     const tabs = await screen.findByRole("tablist", { name: "Content" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Projects", "Labs", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Projects", "Labs", "Takedowns", "Plan templates", "Aptitude and quizzes", "Landing and blog"]);
       // Practice contests: the contests, and what follows one (TP6).
     await userEvent.click(within(nav).getByRole("button", { name: "Practice contests" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Practice contests" })).toBeInTheDocument();

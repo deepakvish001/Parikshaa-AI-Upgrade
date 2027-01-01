@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
 import type { ContentType } from "@parikshaa/store";
+import { bracketMarkers, imageInLine, withoutFences } from "./linear-text.js";
 import type { ManifestTrack, McqItem, MediaRef } from "./content/types.js";
 import { bundlePictureProblems, inspectPicture } from "./content-media-inspect.js";
 import { placementTierProblem } from "./content-publish-rules.js";
@@ -89,11 +90,10 @@ const NOT_MARKDOWN = new Set([
   "placement",
 ]);
 
-const IMG = /\[\[img:([^\]]*)\]\]/g;
 /** Markdown image syntax: never a picture here (it invites hotlinks and tracking pixels; F3 §3.1). */
-const MD_IMAGE = /!\[[^\]\n]*\]\([^)\n]*\)/;
+const hasMdImage = (md: string) => md.includes("](") && md.split("\n").some(imageInLine);
 /** Markdown with its code (fences, then inline spans) blanked out: a marker in code is literal text. */
-const withoutCode = (md: string) => md.replace(/(`{3,})[\s\S]*?\1/g, " ").replace(/`[^`\n]*`/g, " ");
+const withoutCode = (md: string) => withoutFences(md).replace(/`[^`\n]*`/g, " ");
 
 /** Every learner string of the item outside code, with where it is; the translations' too when asked. */
 function markdownStrings(item: unknown, withTranslations: boolean): { readonly text: string; readonly at: string }[] {
@@ -118,7 +118,7 @@ function markdownStrings(item: unknown, withTranslations: boolean): { readonly t
 /** Every `[[img:key]]` in the item's Markdown, with where it is (translations mirror the base's markers, content-text.ts). */
 export function imgMarkers(item: unknown): { readonly key: string; readonly at: string }[] {
   const out: { key: string; at: string }[] = [];
-  for (const { text, at } of markdownStrings(item, false)) for (const [, key] of text.matchAll(IMG)) out.push({ key: key!, at });
+  for (const { text, at } of markdownStrings(item, false)) for (const { inner } of bracketMarkers(text, "img:")) out.push({ key: inner, at });
   return out;
 }
 
@@ -233,10 +233,12 @@ export function collectMedia(type: ContentType, item: unknown, context: RuleCont
       option: isOption,
     });
   };
+  const marked = new Map<string, (typeof markers)[number][]>();
+  for (const m of markers) marked.set(m.key, [...(marked.get(m.key) ?? []), m]);
   for (const [i, e] of (Array.isArray(item.media) ? item.media : []).entries()) {
     if (!isObject(e) || typeof e.key !== "string") continue;
     const key = e.key;
-    const at = markers.filter((m) => m.key === key);
+    const at = marked.get(key) ?? [];
     const place = OPEN_FIRST.find((p) => at.some((m) => m.place === p)) ?? null;
     add("media", i, key, e, place, at.some((m) => option(m.at)), (t) => t.key === key);
   }
@@ -293,7 +295,7 @@ export function mediaRefProblems(type: ContentType, item: unknown, r: RuleReport
   }
   // M8: no Markdown image anywhere a learner reads, in any language.
   for (const { text, at } of markdownStrings(item, true)) {
-    if (MD_IMAGE.test(text)) r.errors.push(`${at}: ![…](…) is not how a picture is shown: put it in media and write [[img:<key>]]`);
+    if (hasMdImage(text)) r.errors.push(`${at}: ![…](…) is not how a picture is shown: put it in media and write [[img:<key>]]`);
   }
 
   const { entries } = collectMedia(type, item, context);

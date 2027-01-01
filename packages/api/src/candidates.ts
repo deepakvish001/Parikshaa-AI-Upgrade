@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import type { BlindIndex, CandidateAccount, CandidateProfile, CandidateStore, CodePurpose, DataKeys } from "@parikshaa/store";
 import type { Mailer } from "./delivery.js";
 import { readResume } from "./resume.js";
-import { isEmailAddress } from "./linear-text.js";
+import { isPlainEmailAddress } from "./linear-text.js";
 
 /**
  * Candidate accounts for Hire (docs/HIRE-V2.md §1, §10 S5, S19, F4, F22; H1a).
@@ -97,7 +97,7 @@ const sha256 = (value: string) => createHash("sha256").update(value).digest("hex
 /** An address as it is kept: trimmed and in lower case. Null if it is not one. */
 export function normaliseEmail(value: string): string | null {
   const email = value.trim().toLowerCase();
-  return email.length <= 200 && isEmailAddress(email) ? email : null;
+  return email.length <= 200 && isPlainEmailAddress(email) ? email : null;
 }
 
 /** A file's name as kept and sent back: no folders, no control characters, ending as its type does. */

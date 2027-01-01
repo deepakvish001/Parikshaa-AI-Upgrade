@@ -127,6 +127,19 @@ describe("password reset", () => {
   });
 });
 
+describe("signing in", () => {
+  it("is held to a rate for an address that tries a new account every time, and for no other address", async () => {
+    const from = (ip: string, n: number) => app.inject({ method: "POST", url: "/auth/login", remoteAddress: ip, payload: { email: `nobody${n}@acme.test`, password: "" } });
+    // An empty password is refused before any hash, so the test is quick; the rate is asked first either way.
+    for (let n = 0; n < 120; n++) expect((await from("10.9.0.1", n)).statusCode).not.toBe(429);
+    let refused = await from("10.9.0.1", 120);
+    for (let n = 121; n < 200 && refused.statusCode !== 429; n++) refused = await from("10.9.0.1", n);
+    expect([refused.statusCode, refused.json().error]).toEqual([429, "too_many_attempts"]);
+    expect(Number(refused.headers["retry-after"])).toBeGreaterThan(0);
+    expect((await from("10.9.0.2", 1)).statusCode).not.toBe(429);
+  });
+});
+
 describe("a second factor", () => {
   async function enrol(email: string): Promise<{ token: string; secret: string; recovery: readonly string[] }> {
     const token = await signIn(app, email);
@@ -162,6 +175,19 @@ describe("a second factor", () => {
     // A code from the step after still works.
     clock += 30_000;
     expect((await login("author@acme.test", PASSWORD, totpCode(secret, stepAt(clock)))).statusCode).toBe(200);
+  });
+
+  it("counts wrong codes for the account, from whatever address, and never tells a stranger without the password", async () => {
+    const { secret } = await enrol("author@acme.test");
+    clock += 30_000;
+    const right = totpCode(secret, stepAt(clock));
+    const wrong = right === "000000" ? "111111" : "000000";
+    const from = (n: number, code: string, password = PASSWORD) =>
+      app.inject({ method: "POST", url: "/auth/login", remoteAddress: `10.1.0.${n}`, payload: { email: "author@acme.test", password, code } });
+    for (let n = 1; n <= 10; n++) expect((await from(n, wrong)).statusCode, `try ${n}`).toBe(401);
+    // The eleventh address has no guess left, and the right code waits too.
+    expect((await from(11, right)).json()).toMatchObject({ error: "too_many_attempts" });
+    expect((await from(12, right, "wrong password entirely")).json()).toMatchObject({ error: "invalid_credentials" });
   });
 
   it("takes a recovery code in place of the app, once", async () => {

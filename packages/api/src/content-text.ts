@@ -1,5 +1,6 @@
 import { isTextLanguage, TEXT_LANGUAGES, type TextLanguage } from "@parikshaa/core";
 import type { ContentType } from "@parikshaa/store";
+import { bracketMarkers } from "./linear-text.js";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
 import { isProject2, schemaFileOf } from "./content/schema-file.js";
 import { inlineLinks, renderedMarkdown, type RenderedLink } from "./content-markdown.js";
@@ -443,7 +444,10 @@ const inlineCode = (md: string) => outsideCode(md).match(INLINE_CODE) ?? [];
 /** The text a learner reads as words: no fenced code, no inline code. */
 const proseOf = (md: string) => outsideCode(md).replace(INLINE_CODE, " ");
 const sorted = (xs: readonly string[]) => [...xs].sort().join("\u0000");
-const markers = (md: string) => [...(md.match(/\[\[(?:code-tabs|visual:[^\]]*|img:[^\]]*)\]\]/g) ?? []), ...(md.match(/\{\{[a-z][a-z0-9_]*\}\}/g) ?? [])];
+/** `[[code-tabs]]`, `[[visual:…]]` and `[[img:…]]`, in the order they stand. */
+const markersOf = (md: string) =>
+  [...bracketMarkers(md, "code-tabs").filter((m) => m.inner === ""), ...bracketMarkers(md, "visual:"), ...bracketMarkers(md, "img:")].sort((a, b) => a.index - b.index).map((m) => m.marker);
+const markers = (md: string) => [...markersOf(md), ...(md.match(/\{\{[a-z][a-z0-9_]*\}\}/g) ?? [])];
 const numbers = (md: string) => outsideCode(md).match(/\d+/g) ?? [];
 const urls = (md: string) => outsideCode(md).match(/\bhttps?:\/\/[^\s)\]>"'`]+/gi) ?? [];
 const STRUCTURE: readonly [string, RegExp][] = [
@@ -542,6 +546,13 @@ function compareText(base: string, text: string, at: string, top: string, w: Wal
   if (a.size >= COPY_MIN_SHINGLES && b.size >= COPY_MIN_SHINGLES && jaccard(a, b) >= COPY_AT) errors.push(`${at}: not translated: ${Math.round(jaccard(a, b) * 100)}% the same words as the item's text`);
 }
 
+/** A list's entries by what each has under `key`: the first with it, as a search from the start finds. */
+function firstBy(list: readonly unknown[], key: string): ReadonlyMap<unknown, unknown> {
+  const out = new Map<unknown, unknown>();
+  for (const entry of list) if (isObject(entry) && !out.has(entry[key])) out.set(entry[key], entry);
+  return out;
+}
+
 /**
  * A value under an open node (a visual's data outside `VISUAL_TEXT`), as it
  * comes: the same as the item's, text compared as text and read for links,
@@ -565,9 +576,10 @@ function compareFree(base: unknown, text: unknown, at: string, top: string, w: W
       else text.forEach((t, i) => compareFree(base[i], t, `${at}[${i}]`, top, w));
       return;
     }
+    const firsts = firstBy(base, by);
     for (const [i, t] of text.entries()) {
       const id = (t as Record<string, unknown>)[by];
-      const match = base.find((b) => isObject(b) && b[by] === id);
+      const match = firsts.get(id);
       if (match === undefined) w.report.errors.push(`${at}[${i}]: the item has no entry with ${by} ${String(id)}`);
       else compareFree(match, t, `${at}[${by}=${String(id)}]`, top, w);
     }
@@ -651,6 +663,7 @@ function walk(node: TextNode, base: unknown, text: unknown, at: string, top: str
   // By the matching key: the first of `by` an entry has (an MCQ's images by file or media).
   const keyOf = (v: unknown) => (isObject(v) ? by.find((k) => v[k] !== undefined) : undefined);
   const seen = new Set<string>();
+  const lists = new Map<string, ReadonlyMap<unknown, unknown>>();
   for (const [i, t] of text.entries()) {
     const k = keyOf(t);
     if (k === undefined) {
@@ -661,7 +674,9 @@ function walk(node: TextNode, base: unknown, text: unknown, at: string, top: str
     const seenKey = `${k}\u0000${String(id)}`;
     if (seen.has(seenKey)) errors.push(`${at}: ${k} ${String(id)} twice`);
     seen.add(seenKey);
-    const match = base.find((b) => isObject(b) && b[k] === id);
+    const firsts = lists.get(k) ?? firstBy(base, k);
+    lists.set(k, firsts);
+    const match = firsts.get(id);
     if (match === undefined) errors.push(`${at}[${i}]: the item has no entry with ${k} ${String(id)}`);
     else walk(node.items, match, t, `${at}[${k}=${String(id)}]`, top, w);
   }
@@ -794,6 +809,8 @@ export function textKept(before: string, after: string): number {
   const total = a.length + b.length;
   if (total === 0) return 1;
   const limit = Math.min(total, Math.ceil(total * (1 - CHANGED_BELOW)) + 1);
+  // One is longer by more than may change: that alone says it, and the diff would only count to it.
+  if (Math.abs(a.length - b.length) > limit) return 1 - (limit + 1) / total;
   const offset = limit + 1;
   const furthest = new Int32Array(2 * limit + 3);
   for (let d = 0; d <= limit; d++) {

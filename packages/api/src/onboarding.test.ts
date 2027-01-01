@@ -19,7 +19,7 @@ const POLICY: SignupPolicy = { trialCredits: 25, pricePaise: 4_900 };
 async function start(signup?: SignupPolicy, mailer?: OutboxLog): Promise<{ app: FastifyInstance; db: PGlite; worker: DeliveryWorker }> {
   const database = await freshDatabase();
   const sql = pgliteExecutor(database);
-  const wiring = await wire(sql, { client: {} as unknown as Anthropic, ...(signup === undefined ? {} : { signup }), ...(mailer === undefined ? {} : { mailer }) });
+  const wiring = await wire(sql, { client: {} as unknown as Anthropic, operators: ["ops@parikshaa.test"], ...(signup === undefined ? {} : { signup }), ...(mailer === undefined ? {} : { mailer }) });
   identity = wiring.identity;
   await database.exec(`SET ROLE parikshaa_app`);
   db = database;
@@ -52,6 +52,13 @@ describe("signing an institution up", () => {
     const { app } = await start();
     expect((await app.inject({ method: "GET", url: "/auth/signup" })).json()).toEqual({ open: false, trialCredits: 0 });
     expect((await signup(ASHA)).statusCode).toBe(404);
+  });
+
+  it("takes no operator's address: signing up proves none, and that account would reach every organisation", async () => {
+    await start(POLICY);
+    const res = await signup({ ...ASHA, email: " Ops@Parikshaa.test" });
+    expect([res.statusCode, res.json().error], res.payload).toEqual([409, "email_taken"]);
+    expect(await identity.findUserByEmail("ops@parikshaa.test")).toBeNull();
   });
 
   it("makes the organisation, its owner and a session, prepaid with the trial credits", async () => {

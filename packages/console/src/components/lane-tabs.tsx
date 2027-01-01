@@ -51,6 +51,8 @@ const PAGES: Readonly<Record<LaneTab, ComponentType<LaneTabProps>>> = {
   // ---- Projects ----
   labs: lazy(() => import("./LabsAdmin.tsx").then((m) => ({ default: m.LabsAdmin }))),
   projects: lazy(() => import("./ProjectsAdmin.tsx").then((m) => ({ default: m.ProjectsAdmin }))),
+  // ---- Taking content down ----
+  takedowns: lazy(() => import("./TakedownsAdmin.tsx").then((m) => ({ default: m.TakedownsAdmin }))),
   // ---- end lanes ----
 };
 

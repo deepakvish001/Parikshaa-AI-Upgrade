@@ -15,6 +15,14 @@ export interface RateLimit {
   readonly burst: number;
 }
 
+/**
+ * Sign-ins from one address, whoever they are for. The failed ones are counted for each account (`LoginThrottle`), which
+ * says nothing of an address that tries a new account every time, and each try costs the server a password's hash. Wide,
+ * as a whole college or office may sit behind one address.
+ */
+export const STAFF_SIGN_INS: RateLimit = { perSecond: 2, burst: 120 };
+export const LEARNER_SIGN_INS: RateLimit = { perSecond: 5, burst: 300 };
+
 export class RateLimiter {
   readonly #limit: RateLimit;
   readonly #now: () => number;

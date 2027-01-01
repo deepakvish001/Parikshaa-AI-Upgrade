@@ -462,7 +462,8 @@ export async function wire(
     ...(options.http === undefined ? {} : { http: options.http }),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  departments = new DepartmentService({ departments: new DepartmentStore(sql), identity, exams: service, invite: (email) => security.requestReset(email) });
+  const operatorsOf = new Operators(options.operators ?? []);
+  departments = new DepartmentService({ departments: new DepartmentStore(sql), identity, operators: operatorsOf, exams: service, invite: (email) => security.requestReset(email) });
   const testSets = new TestSets({
     blobs: options.testBlobs ?? null,
     requireStorage: options.requireTestStorage ?? false,
@@ -587,7 +588,7 @@ export async function wire(
     billing: new BillingStore(sql),
     reports: new ReportStore(sql),
     exams: service,
-    operators: new Operators(options.operators ?? []),
+    operators: operatorsOf,
     networks: options.operatorNetworks,
     now: options.now ?? (() => Date.now()),
   });
@@ -601,6 +602,7 @@ export async function wire(
     secrets,
     mailer: options.mailer ?? null,
     publicUrl: PUBLIC_URL,
+    operators: operatorsOf,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const hireStore = new HireStore(sql);

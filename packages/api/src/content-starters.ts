@@ -30,19 +30,25 @@ export function emptyPythonBlock(src: string): number | null {
   return null;
 }
 
+/** A line up to its `#`, without the spaces before it: what `line.replace(/\s*#.*$/, "")` gave. */
+function withoutComment(line: string): string {
+  const at = line.indexOf("#", Math.max(...["\n", "\r", "\u2028", "\u2029"].map((end) => line.lastIndexOf(end))) + 1);
+  return at === -1 ? line : line.slice(0, at).trimEnd();
+}
+
 /** The names a Python starter imports and never says again, in its code or its comments. `sys` is every starter's to offer. */
 export function unusedPythonImports(src: string): readonly string[] {
   const lines = src.split("\n");
-  const imports = lines.map((l) => /^(?:import\s+(.+)|from\s+(?!__future__)\S+\s+import\s+(.+))$/.exec(l.replace(/\s*#.*$/, "")));
-  const rest = lines.filter((_, i) => imports[i] === null).join("\n");
+  const imports = lines.map((l) => /^(?:import\s+(.+)|from\s+(?!__future__)\S+\s+import\s+(.+))$/.exec(withoutComment(l)));
+  const said = new Set(lines.flatMap((l, i) => (imports[i] === null ? (l.match(/\w+/g) ?? []) : [])));
   return imports.flatMap((m) =>
     m === null
       ? []
       : (m[1] ?? m[2])!
           .replace(/[()]/g, "")
           .split(",")
-          .map((x) => x.trim().split(/\s+as\s+/).at(-1)!.split(".")[0]!)
-          .filter((name) => /^\w+$/.test(name) && name !== "sys" && !new RegExp(`\\b${name}\\b`).test(rest)),
+          .map((x) => x.trim().replace(/\s+/g, " ").split(" as ").at(-1)!.split(".")[0]!)
+          .filter((name) => /^\w+$/.test(name) && name !== "sys" && !said.has(name)),
   );
 }
 
