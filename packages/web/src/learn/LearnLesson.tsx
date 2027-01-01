@@ -14,7 +14,7 @@ import { courseGroups, folderOf, sheetGroups } from "./course-folders.ts";
 import { courseOf, followedCard, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
 import { Failed, Loading, Offline, SoonTag, useChapter, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useSheet, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ReadBox } from "./folder-read.tsx";
-import { folderTone, spotOf } from "./folders.ts";
+import { allRows, folderTone, spotOf, toRead } from "./folders.ts";
 import { ArrowRight, Bookmark, BookOpen, icon, Lock, Sparkles } from "./icons.tsx";
 import { deviceStore } from "./flag.ts";
 import { courseFromAddress, LAUNCH_HOME } from "./launch.ts";
@@ -28,7 +28,7 @@ import { langOf, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch, useReadingGate } from "./TextLang.tsx";
 import { Reactions } from "./reactions.tsx";
 import { fromTrack, sheetItemPath } from "./sheet-model.ts";
-import { sequenceFromAddress, sheetStepPath, useSequence } from "./sequence.ts";
+import { sequenceFromAddress, sheetStepPath, useSequence, type SequenceStep } from "./sequence.ts";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
 import { scan } from "./toc.tsx";
 import { VideoEmbed } from "./video-embed.tsx";
@@ -393,6 +393,15 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   // line in the language the lesson is read in.
   const sources = useMemo(() => sourcesOf({ kind: "lesson", slug: lesson.slug }, lesson, { codeLang: own.lang, refetch: () => void refetch() }), [lesson, own.lang, refetch]);
   const report = config.supportEmail === null || lesson.locked ? null : reportHref(config.supportEmail, lesson, window.location.href, t);
+  // Before and next, in Read: the lessons beside this one. Its problems are Practise's, never the next thing to read; a sheet's Focus mode goes through all of it.
+  const beside = useMemo(() => {
+    const ahead = (step: SequenceStep | null) => (step === null || (seq === null && step.item.kind !== "lesson") ? null : { title: step.item.title, path: step.path });
+    const rows = of === null || seq !== null ? [] : allRows(toRead(of.groups));
+    const here = rows.findIndex((r) => r.slug === lesson.slug);
+    if (here < 0) return { prev: ahead(sequence.prev), next: ahead(sequence.next) };
+    const row = (n: number) => (rows[n] === undefined ? null : { title: rows[n].title, path: rows[n].to });
+    return { prev: row(here - 1), next: row(here + 1) };
+  }, [of, seq, sequence, lesson.slug]);
   const side = (
     <div className="ll-side">
       <span className="ll-eye">{fill(t(LL.minutes), { n: lesson.estMinutes })}</span>
@@ -413,12 +422,12 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
     </div>
   );
   const before =
-    sequence.prev === null ? null : (
-      <ScreenLink to={sequence.prev.path} className="ln-btn">
+    beside.prev === null ? null : (
+      <ScreenLink to={beside.prev.path} className="ln-btn">
         <ArrowLeft aria-hidden="true" />
         {t(LL.prev)}
         {/* The title in the name only: the foot keeps to one line beside "Next: <title>"; the folders list it. */}
-        <span className="ln-sr" data-content>{`: ${sequence.prev.item.title}`}</span>
+        <span className="ln-sr" data-content>{`: ${beside.prev.title}`}</span>
       </ScreenLink>
     );
   const foot = (
@@ -437,14 +446,14 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
         <>
           {signedIn && !lesson.locked ? <DoneButton lesson={lesson} offline={!online} /> : null}
           {problems === 0 ? null : (
-            <button type="button" className="ln-btn" onClick={practise}>
+            <button type="button" className={`ln-btn${beside.next === null ? " ln-btn-pri" : ""}`} onClick={practise}>
               <Table2 aria-hidden="true" />
               {problems === 1 ? t(LL.practiseOne) : fill(t(LL.practiseN), { n: problems })}
             </button>
           )}
-          {sequence.next === null ? null : (
-            <ScreenLink to={sequence.next.path} className="ln-btn ln-btn-pri ll-next">
-              <span>{fill(t(LL.next), { title: sequence.next.item.title })}</span>
+          {beside.next === null ? null : (
+            <ScreenLink to={beside.next.path} className="ln-btn ln-btn-pri ll-next">
+              <span>{fill(t(LL.next), { title: beside.next.title })}</span>
               <ArrowRight aria-hidden="true" />
             </ScreenLink>
           )}

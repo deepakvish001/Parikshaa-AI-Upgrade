@@ -195,7 +195,6 @@ export function FolderTree({
   open,
   current,
   onOpen,
-  rowTo,
   label = "Folders",
 }: {
   readonly groups: readonly FolderGroup[];
@@ -203,15 +202,13 @@ export function FolderTree({
   /** The row on show. */
   readonly current?: Pick<FolderRow, "kind" | "slug"> | null;
   readonly onOpen: (key: string) => void;
-  /** Where a row is read. */
-  readonly rowTo: (row: FolderRow) => string;
   readonly label?: string;
 }) {
   const files = (folder: Folder) => (
     <ul className="sf-in">
       {folder.rows.map((row) => (
         <li key={`${row.kind}-${row.slug}`}>
-          <ScreenLink to={rowTo(row)} className={`sf-row fo-file${row.kind === "lesson" ? " fo-lesson" : ""}${row.status === "done" ? " fo-is-done" : ""}`} current={current?.kind === row.kind && current.slug === row.slug}>
+          <ScreenLink to={row.to} className={`sf-row fo-file${row.kind === "lesson" ? " fo-lesson" : ""}${row.status === "done" ? " fo-is-done" : ""}`} current={current?.kind === row.kind && current.slug === row.slug}>
             <RowMark row={row} />
             <span className="ln-sr">{`${KIND[row.kind]}:`}</span>{" "}
             <span data-content lang={row.lang}>

@@ -83,6 +83,13 @@ export function byLevel(rows: readonly FolderRow[]): readonly (Tally & { readonl
   });
 }
 
+/**
+ * The same folders as they are read: their lessons alone (owner, 1 Jan 2027: "read me coding question kahi na dikhe"). A
+ * problem or a question has a page of its own, and is listed where it is practised. A folder with no lesson stays, and
+ * says that its reading is to come.
+ */
+export const toRead = (groups: readonly FolderGroup[]): readonly FolderGroup[] => groups.map((g) => ({ ...g, subs: g.subs.map((s) => ({ ...s, rows: s.rows.filter((r) => r.kind === "lesson") })) }));
+
 /* ---------------- the folder on show ---------------- */
 
 export interface Spot {

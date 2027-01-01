@@ -158,18 +158,16 @@ describe("the aptitude page", () => {
     expect(within(cards).getByRole("link", { name: /^Quantitative/ })).not.toHaveAttribute("aria-current");
   });
 
-  it("reads a topic: each question with its choices, and how it is worked out only where the site has opened it", async () => {
+  it("reads a topic without its questions: that its theory is coming, and the way to them", async () => {
     localStorage.setItem("parikshaa.learn.read-mode", "read");
     at("/aptitude/quant?at=percentages");
     const { container } = renderLearn();
-    const shut = (await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" })).closest("section")!;
-    const open = screen.getByRole("heading", { level: 2, name: "Two discounts" }).closest("section")!;
-    expect(await within(shut).findByText("4% decrease")).toBeInTheDocument();
-    expect(within(shut).getByText(QA.closed)).toBeInTheDocument();
-    expect(within(shut).queryByRole("heading", { name: QA.worked })).toBeNull();
-    expect(within(shut).getByRole("link", { name: `${QA.answer}: A price that rises, then falls` })).toHaveAttribute("href", `/practice/${SITE}/aptitude/aptitude-quant-percentages?q=chai-price`);
-    expect(await within(open).findByRole("heading", { name: QA.worked })).toBeInTheDocument();
-    expect(within(open).getByText("The second change is on the new price.")).toBeInTheDocument();
+    const soon = (await screen.findByText("Content coming soon")).closest("article")!;
+    expect(soon).toHaveTextContent(/The reading for this topic is on its way\. \d+ questions? can be done now\./);
+    expect(within(soon).getByRole("button", { name: /^Practise \d+ questions?$/ })).toBeInTheDocument();
+    // Neither on the page nor in the folders beside it.
+    for (const title of ["A price that rises, then falls", "Two discounts"]) expect(screen.queryByText(title)).toBeNull();
+    expect(screen.queryByText("4% decrease")).toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 

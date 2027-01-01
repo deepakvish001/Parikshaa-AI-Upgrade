@@ -1,32 +1,26 @@
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { Brain, Check, Database, FileText, Lightbulb, ListChecks, Lock, RotateCcw, Sigma, Table2, Timer, Zap } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
+import { Brain, Check, Database, FileText, Lightbulb, ListChecks, RotateCcw, Sigma, Table2, Timer, Zap } from "lucide-react";
 import type { AptitudeHub, SetCard, TopicCard } from "@parikshaa/core/browser";
-import { useAddress } from "./address.ts";
 import { useTopic } from "./api-tools.ts";
 import { Bar, toneClass } from "./box.tsx";
-import { ScreenLink, useLearn } from "./context.tsx";
-import { LEVEL_WORD } from "./course-parts.tsx";
-import { Failed, Loading, useProblem, waitingForNetwork } from "./data.tsx";
+import { ScreenLink } from "./context.tsx";
+import { Loading, waitingForNetwork } from "./data.tsx";
 import { FolderPage } from "./folder-page.tsx";
 import { useMode } from "./folder-parts.tsx";
-import { FR, ReadBox, ReadingSoon, Statement, type FolderCard } from "./folder-read.tsx";
+import { FR, ReadBox, ReadingSoon, type FolderCard } from "./folder-read.tsx";
 import { folderTone, type FolderRow } from "./folders.ts";
-import { useDifficultyHidden } from "./hidden-tags.ts";
 import { MathText } from "./maths.tsx";
 import { art } from "./page-head.tsx";
 import { areaFolders, type Area } from "./question-areas.ts";
 import { rightOf, type AptSection } from "./questions.ts";
 import { langOf, servedIn, type TextLang } from "./text-lang.ts";
 import { fill } from "./text.ts";
-import { RichSourcesProvider, RichText, sourcesOf, useNear } from "./visuals.tsx";
 import "./question-area.css";
 
 /**
  * Aptitude and core CS as the approved mock has them (docs/learn/mock-v7, `ap-quant`, `cs-dbms`): a card for each section
- * or subject, then the one on show as folders of topics (folder-page.tsx), read (a topic's theory, and its questions with
- * how each is worked out) or practised (every question in a sheet, with what was right and wrong). What staff wrote for a
- * topic (theory, a cheat sheet, timed sets and mocks) is in its folder. An explanation keeps the API's rule: it is here once
- * the learner got the question right, or tried it three times.
+ * or subject, then the one on show as folders of topics (folder-page.tsx), read (a topic's theory, no question) or practised (every question in a sheet, with what was right and wrong). What staff wrote for a
+ * topic (theory, a cheat sheet, timed sets and mocks) is in its folder.
  */
 
 export const QA = {
@@ -39,13 +33,11 @@ export const QA = {
   practiseOne: "Practise 1 question",
   also: "Also:",
   theory: "Theory",
+  theories: "Theory of {n} topics",
   cheat: "Cheat sheet",
   set: "Set {n}",
   mock: "Mock {n}",
   papers: "More on {topic}",
-  worked: "How it is worked out",
-  closed: "How it is worked out opens once you get it right, or after three tries.",
-  answer: "Answer it",
   none: "No questions here yet.",
   noneYet: "No questions yet",
   quick: "Quick 10",
@@ -91,11 +83,12 @@ export function Besides({ areas, base }: { readonly areas: readonly Area[]; read
 const partOf = (s: SetCard) => `${s.kind === "mock" ? "mock" : "set"}-${s.number}`;
 
 /** A topic's theory, cheat sheet, sets and mocks, as one line of buttons. */
-function Papers({ card }: { readonly card: TopicCard }) {
+/** `reading`: what is read alone, the cheat sheet, where the theory is on the page itself. */
+function Papers({ card, reading = false }: { readonly card: TopicCard; readonly reading?: boolean }) {
   const links: readonly (readonly [to: string, name: string, icon: ReactNode, done: boolean])[] = [
-    ...(card.theory ? [[`aptitude/${card.slug}`, QA.theory, <FileText key="t" aria-hidden="true" />, false] as const] : []),
+    ...(card.theory && !reading ? [[`aptitude/${card.slug}`, QA.theory, <FileText key="t" aria-hidden="true" />, false] as const] : []),
     ...(card.cheat ? [[`aptitude/${card.slug}/cheat-sheet`, QA.cheat, <ListChecks key="c" aria-hidden="true" />, false] as const] : []),
-    ...card.sets.map((s) => [`aptitude/${card.slug}/${partOf(s)}`, fill(s.kind === "mock" ? QA.mock : QA.set, { n: s.number ?? 0 }), (s.standing?.taken ?? 0) > 0 ? <Check key={s.id} aria-hidden="true" /> : <Timer key={s.id} aria-hidden="true" />, (s.standing?.taken ?? 0) > 0] as const),
+    ...(reading ? [] : card.sets).map((s) => [`aptitude/${card.slug}/${partOf(s)}`, fill(s.kind === "mock" ? QA.mock : QA.set, { n: s.number ?? 0 }), (s.standing?.taken ?? 0) > 0 ? <Check key={s.id} aria-hidden="true" /> : <Timer key={s.id} aria-hidden="true" />, (s.standing?.taken ?? 0) > 0] as const),
   ];
   if (links.length === 0) return null;
   return (
@@ -167,6 +160,10 @@ export function AreaPage({ area, section, written, listIn, base, here }: { reado
           </ScreenLink>
         );
       }}
+      words={(folders) => {
+        const theory = folders.filter((f) => card(f.key)?.theory === true).length;
+        return theory === 0 ? FR.soon : folders.length === 1 ? QA.theory : fill(QA.theories, { n: theory });
+      }}
       reader={(spot, folder, foot) => {
         const of = card(folder.key);
         const n = folder.rows.length;
@@ -189,11 +186,8 @@ export function AreaPage({ area, section, written, listIn, base, here }: { reado
               </>
             }
           >
-            {of === undefined ? null : <Papers card={of} />}
-            {of?.theory === true ? <Theory slug={of.slug} /> : <ReadingSoon text={FR.soonTopic} />}
-            {folder.rows.map((row, i) => (
-              <Worked key={row.slug} row={row} n={i + 1} />
-            ))}
+            {of === undefined ? null : <Papers card={of} reading />}
+            {of?.theory === true ? <Theory slug={of.slug} /> : <ReadingSoon text={n === 0 ? FR.soonAlone : fill(FR.soonTopic, { n: n === 1 ? QA.question : fill(QA.questions, { n }) })} />}
           </ReadBox>
         );
       }}
@@ -213,68 +207,6 @@ function Theory({ slug }: { readonly slug: string }) {
     <div className="ln-md" data-content lang={langOf(topic.data.textLanguage)}>
       <MathText source={topic.data.text.theory} headingBase={1} />
     </div>
-  );
-}
-
-/** A question read, not answered: asked for as it comes near the screen, so a long topic is not all fetched at once. */
-function Worked({ row, n }: { readonly row: FolderRow; readonly n: number }) {
-  const { t } = useLearn();
-  const box = useRef<HTMLElement>(null);
-  const near = useNear(box, true);
-  const noLevel = useDifficultyHidden();
-  const [query] = useAddress();
-  // Opened from the folders on this question: the browser is taken to it.
-  const asked = query.get("read") === row.slug;
-  useEffect(() => {
-    if (asked) box.current?.scrollIntoView?.({ block: "start" });
-  }, [asked]);
-  return (
-    <section
-      className="qa-q"
-      ref={box}
-      aria-labelledby={`qa-${row.slug}`}
-    >
-      <h2 id={`qa-${row.slug}`}>
-        <span aria-hidden="true">{n}</span>
-        <span data-content lang={row.lang}>
-          {row.title}
-        </span>
-      </h2>
-      {row.difficulty === null || noLevel ? null : <span className={`pk-lv pk-lv-${row.difficulty}`}>{t(LEVEL_WORD[row.difficulty])}</span>}
-      {near ? <WorkedText row={row} /> : <div className="qa-wait" aria-hidden="true" />}
-    </section>
-  );
-}
-
-function WorkedText({ row }: { readonly row: FolderRow }) {
-  const problem = useProblem(row.slug);
-  const sources = useMemo(() => (problem.data === undefined ? null : sourcesOf({ kind: "problem", slug: row.slug }, problem.data, { refetch: () => void problem.refetch() })), [problem.data, problem.refetch, row.slug]);
-  if (problem.data === undefined || sources === null) {
-    if (waitingForNetwork(problem) || problem.isPending) return <Loading shape="doc" />;
-    return <Failed error={problem.error} onRetry={() => void problem.refetch()} retrying={problem.isFetching} headingLevel={3} />;
-  }
-  const { data } = problem;
-  const lang = langOf(data.textLanguage);
-  return (
-    <RichSourcesProvider value={sources}>
-      <Statement question={data.question} title={data.title} lang={lang} />
-      {data.editorial !== null ? (
-        <div className="qa-why" data-content lang={lang}>
-          <h3 lang="en">{QA.worked}</h3>
-          <div className="ln-md">
-            <RichText source={data.editorial} copy={{ label: FR.copy, done: FR.copied }} />
-          </div>
-        </div>
-      ) : (
-        <p className="qa-shut">
-          <Lock aria-hidden="true" />
-          <span className="ln-grow">{data.editorialLocked ? QA.closed : ""}</span>
-          <ScreenLink to={row.to} className="ln-btn ln-btn-sm" label={`${QA.answer}: ${row.title}`}>
-            {QA.answer}
-          </ScreenLink>
-        </p>
-      )}
-    </RichSourcesProvider>
   );
 }
 
