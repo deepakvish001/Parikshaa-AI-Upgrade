@@ -85,11 +85,15 @@ export interface Learner {
   readonly erased: boolean;
   /** The learner proved the address is theirs: by the emailed link, or a provider that vouched for it. */
   readonly emailVerified: boolean;
+  /** They said they are 18 or older (0172). */
+  readonly adult?: boolean;
 }
 
 /** How a site's learners may sign in. The Google secret is sealed by the caller. */
 export interface PracticeSignIn {
   readonly requireVerified: boolean;
+  /** Nobody makes an account, submits or comments without having said they are 18 or older. */
+  readonly adultsOnly: boolean;
   readonly googleEnabled: boolean;
   readonly googleClientId: string | null;
   readonly googleClientSecret: string | null;
@@ -561,8 +565,9 @@ interface LearnerRow {
   created_at: string | Date;
   erased_at: string | Date | null;
   email_verified_at: string | Date | null;
+  adult_at: string | Date | null;
 }
-const LEARNER_COLUMNS = "id, org_id, email, name, password_hash, created_at, erased_at, email_verified_at";
+const LEARNER_COLUMNS = "id, org_id, email, name, password_hash, created_at, erased_at, email_verified_at, adult_at";
 const toLearner = (r: LearnerRow): LearnerWithSecret => ({
   id: r.id,
   orgId: r.org_id as OrgId,
@@ -572,6 +577,7 @@ const toLearner = (r: LearnerRow): LearnerWithSecret => ({
   createdAt: iso(r.created_at),
   erased: r.erased_at !== null,
   emailVerified: r.email_verified_at !== null && r.email_verified_at !== undefined,
+  adult: r.adult_at !== null && r.adult_at !== undefined,
 });
 const withoutSecret = ({ passwordHash: _, ...learner }: LearnerWithSecret): Learner => learner;
 
@@ -641,14 +647,14 @@ export class PracticeStore {
 
   // --- learners -------------------------------------------------------------------
 
-  /** `verified`: the address was vouched for already, by a provider it was signed in with. */
-  async createLearner(learner: { orgId: OrgId; email: string; name: string; passwordHash: string; verified?: boolean }): Promise<Learner> {
+  /** `verified`: the address was vouched for already, by a provider it was signed in with. `adult`: they said they are 18 or older. */
+  async createLearner(learner: { orgId: OrgId; email: string; name: string; passwordHash: string; verified?: boolean; adult?: boolean }): Promise<Learner> {
     try {
       const rows = await this.#sql.query<LearnerRow>(
-        `INSERT INTO learners (id, org_id, email, name, password_hash, email_verified_at)
-         VALUES ($1, $2, $3, $4, $5, CASE WHEN $6 THEN now() END)
+        `INSERT INTO learners (id, org_id, email, name, password_hash, email_verified_at, adult_at)
+         VALUES ($1, $2, $3, $4, $5, CASE WHEN $6 THEN now() END, CASE WHEN $7 THEN now() END)
          RETURNING ${LEARNER_COLUMNS}`,
-        [this.#newId(), learner.orgId, learner.email.trim(), learner.name.trim(), learner.passwordHash, learner.verified === true],
+        [this.#newId(), learner.orgId, learner.email.trim(), learner.name.trim(), learner.passwordHash, learner.verified === true, learner.adult === true],
       );
       return withoutSecret(toLearner(rows[0]!));
     } catch (error) {
@@ -692,7 +698,7 @@ export class PracticeStore {
 
   async learnerForSession(tokenHash: string, now: Date): Promise<Learner | null> {
     const rows = await this.#sql.query<LearnerRow>(
-      `SELECT l.id, l.org_id, l.email, l.name, l.password_hash, l.created_at, l.erased_at, l.email_verified_at
+      `SELECT l.id, l.org_id, l.email, l.name, l.password_hash, l.created_at, l.erased_at, l.email_verified_at, l.adult_at
          FROM learner_sessions s JOIN learners l ON l.id = s.learner_id
         WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > $2 AND l.erased_at IS NULL AND ${rootAliveSql("s", "$2")}`,
       [tokenHash, now],
@@ -715,6 +721,11 @@ export class PracticeStore {
       [orgId, id],
     );
     return rows[0] === undefined ? null : withoutSecret(toLearner(rows[0]));
+  }
+
+  /** They said they are 18 or older: the first time is kept. */
+  async sayAdult(orgId: OrgId, id: string): Promise<void> {
+    await this.#sql.query(`UPDATE learners SET adult_at = coalesce(adult_at, now()) WHERE org_id = $1 AND id = $2 AND erased_at IS NULL`, [orgId, id]);
   }
 
   /** Mark the address verified — only if it is still the one the link was made for. */
@@ -754,13 +765,15 @@ export class PracticeStore {
   async signInSettings(orgId: OrgId): Promise<PracticeSignIn> {
     const rows = await this.#sql.query<{
       require_verified: boolean;
+      adults_only: boolean;
       google_enabled: boolean;
       google_client_id: string | null;
       google_client_secret: string | null;
-    }>(`SELECT require_verified, google_enabled, google_client_id, google_client_secret FROM practice_sign_in WHERE org_id = $1`, [orgId]);
+    }>(`SELECT require_verified, adults_only, google_enabled, google_client_id, google_client_secret FROM practice_sign_in WHERE org_id = $1`, [orgId]);
     const r = rows[0];
     return {
       requireVerified: r?.require_verified ?? false,
+      adultsOnly: r?.adults_only ?? false,
       googleEnabled: r?.google_enabled ?? false,
       googleClientId: r?.google_client_id ?? null,
       googleClientSecret: r?.google_client_secret ?? null,
@@ -769,11 +782,11 @@ export class PracticeStore {
 
   async saveSignInSettings(orgId: OrgId, settings: PracticeSignIn): Promise<void> {
     await this.#sql.query(
-      `INSERT INTO practice_sign_in (org_id, require_verified, google_enabled, google_client_id, google_client_secret, updated_at)
-       VALUES ($1, $2, $3, $4, $5, now())
+      `INSERT INTO practice_sign_in (org_id, require_verified, google_enabled, google_client_id, google_client_secret, adults_only, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, now())
        ON CONFLICT (org_id) DO UPDATE SET require_verified = $2, google_enabled = $3, google_client_id = $4,
-         google_client_secret = $5, updated_at = now()`,
-      [orgId, settings.requireVerified, settings.googleEnabled, settings.googleClientId, settings.googleClientSecret],
+         google_client_secret = $5, adults_only = $6, updated_at = now()`,
+      [orgId, settings.requireVerified, settings.googleEnabled, settings.googleClientId, settings.googleClientSecret, settings.adultsOnly],
     );
   }
 
@@ -789,7 +802,7 @@ export class PracticeStore {
   async eraseLearner(orgId: OrgId, learnerId: string): Promise<void> {
     await this.#sql.transaction(async (tx) => {
       await tx.query(
-        `UPDATE learners SET name = 'Deleted account', email = id || '@erased.invalid', password_hash = '!', erased_at = now()
+        `UPDATE learners SET name = 'Deleted account', email = id || '@erased.invalid', password_hash = '!', adult_at = NULL, erased_at = now()
           WHERE org_id = $1 AND id = $2 AND erased_at IS NULL`,
         [orgId, learnerId],
       );

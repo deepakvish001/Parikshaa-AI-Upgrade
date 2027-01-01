@@ -29,7 +29,7 @@ import { CURRICULA } from "./content/curricula.js";
 import { COURSE_TRACK, stageTitle } from "./course-problems.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import type { StreakEngine } from "./learn-streak.js";
-import { istDay, PracticeError, type JudgedAnswer, type ProblemView, type ReadingOptions, type Verdict } from "./practice.js";
+import { assertMayContribute, istDay, PracticeError, type JudgedAnswer, type ProblemView, type ReadingOptions, type Verdict } from "./practice.js";
 
 /**
  * Stage tests (P44, P45; docs/content/curriculum/DSA-CP.md §8): the timed tests at the end of a course's stages, on
@@ -176,9 +176,7 @@ export class LearnStageTests implements LaneService {
 
   /** As a practice submission: a site that asks for a verified address asks for it here too. */
   async #mayContribute(site: PracticeSite, learner: Learner): Promise<void> {
-    if (!learner.emailVerified && (await this.#practice.signInSettings(site.orgId)).requireVerified) {
-      throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
-    }
+    await assertMayContribute(this.#practice, site.orgId, learner);
   }
 
   async #view(site: PracticeSite, learner: Learner, attempt: StageTestAttempt, want: TextLanguage | undefined): Promise<StageTestAttemptView> {

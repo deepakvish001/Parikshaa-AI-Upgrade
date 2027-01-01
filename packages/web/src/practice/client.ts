@@ -53,6 +53,8 @@ export interface Learner {
   readonly email: string;
   /** Proved by the emailed link, or by signing in with Google. */
   readonly emailVerified: boolean;
+  /** From `me()`: they said they are 18 or older; not said by an older server. */
+  readonly adult?: boolean;
   /** From `me()`: reports answered and discussions replied in, not read yet. Null: it could not be counted; none from an older server. */
   readonly news?: { readonly reports: number; readonly posts: number } | null;
 }
@@ -60,6 +62,8 @@ export interface Learner {
 export interface SignInOptions {
   readonly google: boolean;
   readonly requireVerified: boolean;
+  /** Only for people who say they are 18 or older; not said by an older server. */
+  readonly adultsOnly?: boolean;
   /** A forgotten password can be reset by email; not said by a server from before it could. */
   readonly passwordReset?: boolean;
   /** The site's help address, for when it cannot. */
@@ -634,8 +638,14 @@ export class PracticeClient {
     await this.#post("/verify/resend");
   }
 
-  signUp(name: string, email: string, password: string): Promise<Session> {
-    return this.#post("/signup", { name, email, password });
+  /** `adult`: "I am 18 or older" was ticked, where the site asks it. */
+  signUp(name: string, email: string, password: string, adult = false): Promise<Session> {
+    return this.#post("/signup", { name, email, password, ...(adult ? { adult } : {}) });
+  }
+
+  /** "I am 18 or older", from an account that was not asked as it was made. */
+  async sayAdult(): Promise<void> {
+    await this.#post("/me/adult", { adult: true });
   }
 
   signIn(email: string, password: string): Promise<Session> {

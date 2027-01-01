@@ -37,7 +37,7 @@ import { localizeItem } from "./content-text.js";
 import type { Project2Item } from "./content/types.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import type { StreakEngine } from "./learn-streak.js";
-import { istDay, ownAsk, PracticeError } from "./practice.js";
+import { assertMayContribute, istDay, ownAsk, PracticeError } from "./practice.js";
 
 /**
  * Projects (docs/learn/PROJECTS-PLAN.md): a small real system a learner builds or mends in a timed run, held to checks
@@ -216,9 +216,7 @@ export class LearnProjects implements LaneService {
     if (row === undefined || item === null) throw noProject();
     const side = item.languages[language as ProjectLanguage];
     if (side === undefined) throw new PracticeError("language_not_offered", `This project is done in ${projectLanguagesOf(item).join(" or ")}`);
-    if (!learner.emailVerified && (await this.#practice.signInSettings(site.orgId)).requireVerified) {
-      throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
-    }
+    await assertMayContribute(this.#practice, site.orgId, learner);
     const files = ownFiles(item, language as ProjectLanguage, startFiles(projectSetup(item, side)));
     const got = await this.store.start(site.orgId, learner.id, { projectId: row.id, version: row.version, language, minutes: item.minutes, files }, this.#at(), { from: this.#today(), most: PROJECT_CLOCK.startsADay });
     if ("refused" in got) throw new PracticeError("limit_reached", `You have started ${PROJECT_CLOCK.startsADay} runs today: the next one opens tomorrow`);

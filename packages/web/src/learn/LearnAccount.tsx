@@ -51,6 +51,9 @@ export const W = {
   invalid: ["Check your name, email and password (12 characters or more)."],
   siteMissing: ["This practice site is closed or does not exist, so there is no signing in or up here. Check the address with your college or company."],
   failed: ["That did not go through. Nothing is lost; try again."],
+  adult: ["I am 18 or older"],
+  adultNeeded: ["Tick “I am 18 or older” to make an account here."],
+  adultWhy: ["This site is for adults. We keep only that you said so, not your age."],
   checkEmail: ["Account made. We sent a link to {email}: open it to confirm your address."],
   // The panel beside the form.
   inSay: ["One more today."],
@@ -117,6 +120,7 @@ export function refusal(error: unknown): Tri {
   if (isNotFound(error)) return W.siteMissing;
   if (error.code === "sign_in_failed") return W.wrong;
   if (error.code === "email_taken") return W.taken;
+  if (error.code === "adult_needed") return W.adultNeeded;
   if (error.code === "too_many_attempts" || error.status === 429) return W.tooMany;
   if (error.code === "invalid" || error.status === 400 || error.status === 422) return W.invalid;
   return W.failed;
@@ -133,6 +137,8 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [adult, setAdult] = useState(false);
+  const askAdult = mode === "signup" && options.data?.adultsOnly === true;
   // Already signed in when the page opened: nothing to do here.
   const [already] = useState(signedIn);
   useEffect(() => {
@@ -141,7 +147,7 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const send = useMutation({
-    mutationFn: () => (mode === "signup" ? client.signUp(name.trim(), email.trim(), password) : client.signIn(email.trim(), password)),
+    mutationFn: () => (mode === "signup" ? client.signUp(name.trim(), email.trim(), password, askAdult && adult) : client.signIn(email.trim(), password)),
     onSuccess: (session) => {
       signIn(session.token);
       if (mode === "signup") {
@@ -196,6 +202,15 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
           <input className="ln-input" type="email" autoComplete="email" placeholder={t(W.emailLike)} required maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <PasswordField label={W.password} value={password} onChange={setPassword} fresh={mode === "signup"} />
+        {askAdult ? (
+          <label className="la-adult">
+            <input type="checkbox" required checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+            <span>
+              {t(W.adult)}
+              <small>{t(W.adultWhy)}</small>
+            </span>
+          </label>
+        ) : null}
         {forgot === null ? null : (
           <p className="la-switch">
             {forgot === "page" ? (

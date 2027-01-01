@@ -33,6 +33,7 @@ export function whyNot(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === "limit_reached") return "You have started 3 runs today. The next one opens tomorrow.";
     if (error.code === "email_not_verified") return "Verify your email address first: open the link we sent you.";
+    if (error.code === "adult_needed") return "This site is for people who are 18 or older. Say that you are, at the top of this page.";
     if (error.status === 429) return "Too many tries in a short while. Wait a few minutes.";
     if (error.status === 404) return "This project is not open any more.";
   }

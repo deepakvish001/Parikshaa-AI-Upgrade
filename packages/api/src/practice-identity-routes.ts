@@ -21,12 +21,14 @@ const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorRespo
 const siteParams = z.object({ site: z.string().min(1).max(40) });
 const settingsView = z.object({
   requireVerified: z.boolean(),
+  adultsOnly: z.boolean(),
   google: z.object({ enabled: z.boolean(), clientId: z.string().nullable(), secretSet: z.boolean() }),
   redirectUri: z.string().nullable().describe("Register this with Google as an authorised redirect URI."),
   mail: z.boolean().describe("This server sends mail. False: no confirmation links, and learners cannot reset a password."),
 });
 const settingsBody = z.object({
   requireVerified: z.boolean().describe("Learners must verify their email before they submit or comment."),
+  adultsOnly: z.boolean().optional().describe("Only for people who say they are 18 or older: asked as an account is made, and of those already here before they submit or comment. Leave out to keep it as it is."),
   google: z.object({
     enabled: z.boolean(),
     clientId: z.string().max(500).nullable(),
@@ -87,6 +89,7 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
           200: z.object({
             google: z.boolean(),
             requireVerified: z.boolean(),
+            adultsOnly: z.boolean().describe("An account is made only with `adult: true` (POST /practice/:site/signup)."),
             passwordReset: z.boolean().describe("A forgotten password can be reset by email: only while this server sends mail."),
             helpEmail: z.string().nullable().describe("The site's help address (Learn settings), for when it cannot."),
           }),
@@ -218,7 +221,7 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
       const actor = await staff(request, reply, "org:manage");
       if (actor === null) return;
       const saved = await identity.saveSettings(actor.orgId, request.body);
-      await service.recordAudit(actor, "practice.sign_in_saved", actor.orgId, { requireVerified: saved.requireVerified, google: saved.google.enabled });
+      await service.recordAudit(actor, "practice.sign_in_saved", actor.orgId, { requireVerified: saved.requireVerified, adultsOnly: saved.adultsOnly, google: saved.google.enabled });
       return reply.send(saved);
     },
   );

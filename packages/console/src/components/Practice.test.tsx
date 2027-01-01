@@ -319,6 +319,7 @@ describe("finishing the site (ROADMAP §15)", () => {
     const client = stub();
     show(client);
     await userEvent.click(await screen.findByLabelText(/Only confirmed/));
+    await userEvent.click(screen.getByLabelText(/Only for adults/));
     await userEvent.click(screen.getByLabelText(/Continue with/));
     expect(screen.getByText("https://exam.test/api/practice/nit-practice/auth/google/callback")).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Google OAuth client ID"), "id.apps.googleusercontent.com");
@@ -327,6 +328,7 @@ describe("finishing the site (ROADMAP §15)", () => {
     await waitFor(() =>
       expect(client.savePracticeSignIn).toHaveBeenCalledWith({
         requireVerified: true,
+        adultsOnly: true,
         google: { enabled: true, clientId: "id.apps.googleusercontent.com", clientSecret: "shh" },
       }),
     );

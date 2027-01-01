@@ -138,6 +138,7 @@ const REFUSED: Readonly<Record<string, string>> = {
   friend_away: "Your friend is not on the page now. It starts as soon as they are back.",
   no_battle_problem: "There is no problem left here that you have not met. Pick another topic or level.",
   email_not_verified: "Confirm your email address first: the link is in your inbox. Then start the battle.",
+  adult_needed: "This site is for people who are 18 or older. Say that you are, at the top of this page, then start the battle.",
 };
 
 /** What the API's refusal of a battle means here; null for what only "try again" fits. */

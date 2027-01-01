@@ -587,6 +587,7 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
             <div className="ln-page" key={pageOf(route)}>
               {noticeLine}
               {below ? <Crumbs screen={screen} title={title} /> : null}
+              <AdultBanner />
               <VerifyBanner />
               <ShellSlot />
               <Suspense fallback={null}>
@@ -1094,6 +1095,29 @@ function VerifyBanner() {
           {t(D.resend)}
         </button>
       )}
+    </div>
+  );
+}
+
+/** A site for adults asks those who were not asked as their account was made: before it asked, or with Google. Once. */
+function AdultBanner() {
+  const { site } = useLearn();
+  const { client } = useLearnData();
+  const queryClient = useQueryClient();
+  const me = useMe();
+  const unsaid = me.data?.adult === false;
+  const options = useSignInOptions(unsaid);
+  const say = useMutation({ mutationFn: () => client.sayAdult(), onSuccess: () => queryClient.invalidateQueries({ queryKey: learnKey(site, "me") }) });
+  if (!unsaid || options.data?.adultsOnly !== true) return null;
+  return (
+    <div className="ln-notice ln-notice-info" role="status">
+      <span className="ln-grow">
+        {say.isError ? "That did not go through. Try again." : "This site is for people who are 18 or older. Say that you are, to submit code, play battles and comment."} If you are younger,{" "}
+        <ScreenLink to="account">delete your account</ScreenLink>.
+      </span>
+      <button type="button" className="ln-btn ln-btn-sm" disabled={say.isPending} onClick={() => say.mutate()}>
+        I am 18 or older
+      </button>
     </div>
   );
 }

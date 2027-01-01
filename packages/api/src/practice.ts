@@ -137,6 +137,8 @@ export class PracticeError extends Error {
       | "too_many_runs"
       | "contest_not_started"
       | "email_not_verified"
+      /** The site is for adults, and this person has not said they are one (0172): 403. */
+      | "adult_needed"
       | "plus_required"
       | "no_credits"
       | "tutor_closed"
@@ -190,6 +192,17 @@ export class PracticeError extends Error {
     super(message);
     this.name = "PracticeError";
   }
+}
+
+/**
+ * Refuses what a site keeps for learners it knows enough of: submitting, discussing, a battle, a timed test. A site may
+ * ask for a confirmed address (0015), and for a learner's word that they are 18 or older (0172).
+ */
+export async function assertMayContribute(store: Pick<PracticeStore, "signInSettings">, orgId: OrgId, learner: Learner): Promise<void> {
+  if (learner.emailVerified && learner.adult === true) return;
+  const settings = await store.signInSettings(orgId);
+  if (settings.adultsOnly && learner.adult !== true) throw new PracticeError("adult_needed", "This site is for people who are 18 or older. Say that you are, on any page of Learn, to go on.");
+  if (settings.requireVerified && !learner.emailVerified) throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
 }
 
 /** Where a sign-in came from. Never kept as it is: learn-account.ts turns it into a device family and a salted hash. */
@@ -792,23 +805,29 @@ export class PracticeService {
 
   // --- learner accounts -------------------------------------------------------------------
 
-  async signUp(slug: string, input: { name: string; email: string; password: string }, from?: SignInFrom | undefined): Promise<LearnerSession> {
+  async signUp(slug: string, input: { name: string; email: string; password: string; adult?: boolean | undefined }, from?: SignInFrom | undefined): Promise<LearnerSession> {
     const site = await this.site(slug);
     const name = input.name.trim();
     const email = input.email.trim();
     if (name.length < 1 || name.length > 80) throw new PracticeError("invalid", "A name is 1 to 80 characters");
     if (email.length > 200 || !isPlainEmailAddress(email)) throw new PracticeError("invalid", "That is not an email address");
+    if (input.adult !== true && (await this.#store.signInSettings(site.orgId)).adultsOnly) throw new PracticeError("adult_needed", "This site is for people who are 18 or older");
     const passwordHash = await hashPassword(input.password).catch(() => {
       throw new PracticeError("invalid", "A password is at least 12 characters");
     });
     let learner: Learner;
     try {
-      learner = await this.#store.createLearner({ orgId: site.orgId, email, name, passwordHash });
+      learner = await this.#store.createLearner({ orgId: site.orgId, email, name, passwordHash, adult: input.adult === true });
     } catch (error) {
       if ((error as Error).name === "EmailTaken") throw new PracticeError("email_taken", "There is already an account with that email here");
       throw error;
     }
     return this.#session(learner, from);
+  }
+
+  /** "I am 18 or older", from an account made before the site asked, or with Google. */
+  async sayAdult(learner: Learner): Promise<void> {
+    await this.#store.sayAdult(learner.orgId, learner.id);
   }
 
   /** Null for any failure, saying nothing about which part failed. */

@@ -1603,6 +1603,7 @@ export class ConsoleClient {
 
   savePracticeSignIn(settings: {
     readonly requireVerified: boolean;
+    readonly adultsOnly: boolean;
     readonly google: { readonly enabled: boolean; readonly clientId: string | null; readonly clientSecret?: string };
   }): Promise<PracticeSignIn> {
     return this.#request<PracticeSignIn>("/practice-admin/sign-in", { method: "PUT", body: JSON.stringify(settings) });
@@ -2846,6 +2847,8 @@ export interface PracticeLearner {
 
 export interface PracticeSignIn {
   readonly requireVerified: boolean;
+  /** Only people who say they are 18 or older. Not said by an older server. */
+  readonly adultsOnly?: boolean;
   readonly google: { readonly enabled: boolean; readonly clientId: string | null; readonly secretSet: boolean };
   /** Register this with Google; null until the site has an address. */
   readonly redirectUri: string | null;

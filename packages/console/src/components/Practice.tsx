@@ -333,15 +333,16 @@ function SiteSettings({ client, canManage }: { client: ConsoleClient; canManage:
 function SignInSettings({ client }: { client: ConsoleClient }) {
   const queryClient = useQueryClient();
   const current = useQuery({ queryKey: ["practice", "sign-in"], queryFn: () => client.practiceSignIn() });
-  const [draft, setDraft] = useState({ requireVerified: false, googleEnabled: false, clientId: "", clientSecret: "" });
+  const [draft, setDraft] = useState({ requireVerified: false, adultsOnly: false, googleEnabled: false, clientId: "", clientSecret: "" });
   useEffect(() => {
     const c = current.data;
-    if (c !== undefined) setDraft((d) => ({ ...d, requireVerified: c.requireVerified, googleEnabled: c.google.enabled, clientId: c.google.clientId ?? "" }));
+    if (c !== undefined) setDraft((d) => ({ ...d, requireVerified: c.requireVerified, adultsOnly: c.adultsOnly === true, googleEnabled: c.google.enabled, clientId: c.google.clientId ?? "" }));
   }, [current.data]);
   const save = useMutation({
     mutationFn: () =>
       client.savePracticeSignIn({
         requireVerified: draft.requireVerified,
+        adultsOnly: draft.adultsOnly,
         google: {
           enabled: draft.googleEnabled,
           clientId: draft.clientId.trim() === "" ? null : draft.clientId.trim(),
@@ -380,6 +381,10 @@ function SignInSettings({ client }: { client: ConsoleClient }) {
         <label className="inline">
           <input type="checkbox" checked={draft.requireVerified} onChange={(e) => setDraft({ ...draft, requireVerified: e.target.checked })} /> Only confirmed
           addresses can submit and comment
+        </label>
+        <label className="inline">
+          <input type="checkbox" checked={draft.adultsOnly} onChange={(e) => setDraft({ ...draft, adultsOnly: e.target.checked })} /> Only for adults: a new
+          account is made only by someone who says they are 18 or older, and those already here are asked once
         </label>
         <label className="inline">
           <input type="checkbox" checked={draft.googleEnabled} onChange={(e) => setDraft({ ...draft, googleEnabled: e.target.checked })} /> Offer “Continue with

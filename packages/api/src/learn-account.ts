@@ -169,7 +169,7 @@ export class LearnAccount implements LaneService {
       about: "What this site keeps about you. What is not in this file is named under leftOut, with why. Times are in UTC.",
       site: site.title,
       exportedAt: new Date(this.base.now()).toISOString(),
-      account: { name: account.name, email: account.email, emailVerified: account.emailVerified, createdAt: account.createdAt },
+      account: { name: account.name, email: account.email, emailVerified: account.emailVerified, saidAdult: learner.adult === true, createdAt: account.createdAt },
       records: data.records,
       more: data.parts,
       // Named only when a list was cut: the newest rows are in it.
