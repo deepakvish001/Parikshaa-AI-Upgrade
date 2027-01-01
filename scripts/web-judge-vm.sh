@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Code Studio's web judge on staging's machine (docs/learn/WEB-STUDIO.md, "The web judge"): on, off, or how it stands.
+# Code Studio's web judge on the API's machine (docs/learn/WEB-STUDIO.md, "The web judge"): on, off, or how it stands.
 # Run by the Staging admin workflow (web-judge-on, web-judge-off, web-judge-status) as root, from the repository's
 # checkout there; nobody needs a shell on the machine.
 #
@@ -11,7 +11,8 @@
 #   sudo ./scripts/web-judge-vm.sh servers-on --dry-run | --confirm     learners' servers and databases too, off unless asked for
 #   sudo ./scripts/web-judge-vm.sh servers-off --dry-run | --confirm
 #
-# Staging alone: it refuses a machine whose PUBLIC_URL is not a staging address. On is refused, in the dry run too,
+# Staging, unless --production comes last (the Production admin workflow): it refuses a machine whose PUBLIC_URL is the
+# other's. On is refused, in the dry run too,
 # without room for it: MIN_FREE_MB of memory free now (its container may take 1 GB) and MIN_DISK_MB of disk (its image
 # holds Chromium). It says up only when the judge answers its health check, which it does only after it has tried its
 # sandbox and opened, clicked and read a page; else it fails and says how to go back.
@@ -36,6 +37,9 @@ MIN_SERVERS_MB=1024
 die() { printf '%s\n' "$*" >&2; exit 1; }
 usage() { die "Usage: web-judge-vm.sh status | on --dry-run | on --confirm | off --dry-run | off --confirm | servers-on --dry-run | servers-on --confirm | servers-off --dry-run | servers-off --confirm"; }
 
+# Said last: this is production's machine, and it is meant.
+place=staging
+if (($# > 0)) && [[ "${!#}" == --production ]]; then place=production; set -- "${@:1:$#-1}"; fi
 command="${1:-}"
 mode="${2:-}"
 (($# <= 2)) || usage
@@ -51,7 +55,9 @@ setting() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | sed "s/^'\(.*\)'\$/\1/"
 url="$(setting PUBLIC_URL)"
 host="${url#https://}"
 host="${host%%[/:]*}"
-[[ "$url" == https://* && ".$host." == *.staging.* ]] || die "This machine's address (${url:-none set}) is not staging's: nothing was changed."
+is=production
+[[ ".$host." != *.staging.* ]] || is=staging
+[[ "$url" == https://* && "$is" == "$place" ]] || die "This machine's address (${url:-none set}) is not $place's: nothing was changed."
 
 compose=(docker compose --project-directory "$REPO" --env-file "$ENV_FILE" --profile webjudge)
 if grep -q "^DATABASE_URL='postgres" "$ENV_FILE"; then

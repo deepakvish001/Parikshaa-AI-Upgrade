@@ -225,7 +225,16 @@ Physical backups and managed snapshots are not affected.
 
 ### The restore drill
 
-Monthly, and after any change to how backups are taken:
+Monthly, before a launch, and after any change to how backups are taken.
+
+**Staging:** Actions → **Restore drill (staging)** → Run workflow. It dumps
+staging's own schema, restores it into an empty Postgres of the job's own,
+counts every table's rows in the source as it stood when the dump was taken and
+in the copy, verifies every ledger chain, runs the migrations over the copy, and
+builds the audit log's big index again. The run's summary has the times. Staging
+is only read, and the copy goes with the job's machine.
+
+**Anywhere else, by hand:**
 
 ```bash
 npm run build
@@ -236,10 +245,18 @@ DUMP=/backups/latest.dump \
 ```
 
 It restores the dump into a scratch database, verifies every ledger chain in
-it (`verify-all`), compares row counts when it took the dump itself from a
-quiet source, drops the scratch database, and prints how long the restore
+it (`verify-all`), drops the scratch database, and prints how long the restore
 took — your recovery time at today's data size. Point `DUMP` at the file your
-real backup job wrote: a drill of a backup nobody takes proves nothing.
+real backup job wrote: a drill of a backup nobody takes proves nothing. Without
+`DUMP` it takes one itself, and then holds the copy's row counts to the source's
+too, exact even while the source is in use. `SCHEMA=public` for a Supabase
+project, whose other schemas are Supabase's.
+
+**What neither proves:** that the provider's own backup restores. On Supabase
+that is Database → Backups → restore into a new project (Pro plan; point in time
+with the PITR add-on), then `verify-all` against it. Do it once for production
+before the launch, and again each quarter. The hidden tests and the pictures are
+in Storage, which no database backup holds (next section).
 
 For point-in-time recovery, restore to a new instance at a chosen time with
 your provider's tools, then run `verify-all` against it:
@@ -386,7 +403,8 @@ What to know before pressing it:
 
 Without the console (nobody can sign in, or staging): Actions → **Staging
 admin**, `takedown-down`, with `kind`, `slug`, `reason` and `reference`, first
-with the dry run ticked. On the API's machine, production's too:
+with the dry run ticked; for production, Actions → **Production admin**, the
+same. On the API's machine:
 
 ```bash
 docker compose … exec api node packages/api/dist/content-takedown-cli.js --site demo --down --kind problem --slug two-sum --reason copyright --reference "report 42" --dry-run
@@ -412,7 +430,8 @@ and `--back` do the same.
 
 **The drill**, before a launch and after a change to any of this: on staging
 take one problem down, see its page, its search and a set it is in without it,
-put it back, and see all three again. Note the date in the tracker.
+put it back, and see all three again. Note the date in the tracker. Last done on
+1 January 2027: 404 within five seconds of the command, and back the same way.
 
 ## The data key and retention (DPDP)
 

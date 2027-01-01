@@ -76,8 +76,12 @@ Baad me, jab ho: `SENTRY_DSN`, `OPS_ALERT_EMAIL`, `TESTS_COPY_S3_*` ([STAGING.md
 2. Owner: `www.parikshaa.org/console/` me sign in, Account → **Two-step sign-in** on. Practice → naya site, pata `learn` → Save site.
 3. Actions → *Content import (VM)* → `target: production`, `org: parikshaa`, `site: learn`, `confirm: parikshaa/learn`. Stages thode-thode karke. Sirf wahi commit
    jo *Staging acceptance* paas kar chuka ho.
-4. GitHub variable `ROOT_SITE` = `learn` (landing page chahiye tab), phir dono deploy ek baar aur.
-5. Console → Learn settings: **Battles** screen aur **Messages between friends** on. Battle ko DSA ke wo sawaal chahiye jinme C++, Java aur Python teeno hon, isliye import (3) pehle.
+   Web ke sawaal (`W0`–`W12`, FDE ke `F5`, `F10`, `F11`, `F13`) aur `PROJECTS` web judge maangte hain: unse pehle Actions → *Production admin* → `web-judge-status`,
+   `web-judge-on`, phir `web-judge-servers-on` (har ek pehle dry run ke saath).
+4. Actions → *Production admin* → `learn-open`: Learn ki screens staging jaisi khulti hain. Jisme content nahi, wo band rehti hai aur naam batati hai; content aane par
+   dobara chalao. Phir `potd-fill` aur `landing-on`. `learn-close` sab pehle jaisa kar deta hai. Terms aur Privacy vakeel ke shabdon ke baad console se.
+   GitHub variable `ROOT_SITE` = `learn` (landing page chahiye tab), phir dono deploy ek baar aur.
+5. **Battles** `learn-open` khol deta hai. Battle ko DSA ke wo sawaal chahiye jinme C++, Java aur Python teeno hon, isliye import (3) pehle.
 6. Do test account se: computer se battle, dost se battle, judge ka jawab, email ka code. Phir test account hatana.
 
 ## 3. Sabko batane se pehle

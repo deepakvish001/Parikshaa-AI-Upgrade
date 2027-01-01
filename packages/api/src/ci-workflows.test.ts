@@ -830,6 +830,80 @@ describe("the validator's flags, as the nightly reads them", () => {
   });
 });
 
+describe("production-admin.yml: the few commands production takes", () => {
+  const admin = workflow("production-admin.yml");
+  const run = job(admin, "run");
+  const step = run.steps.find((s) => s.name === "Run on the machine")!;
+  const inputs = (admin.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
+  const made = (env: Record<string, string>) =>
+    spawnSync("bash", ["-c", `${step.run!.split("install -m 700")[0]}\necho "$cli$script"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "learn", DRY_RUN: "true", KIND: "problem", SLUG: "two-sum", REASON: "copyright", REFERENCE: "", EVEN_RUNNING: "false", ...env } });
+  const COMMANDS: Record<string, string> = {
+    "web-judge-on": "web-judge-vm.sh on MODE --production",
+    "web-judge-off": "web-judge-vm.sh off MODE --production",
+    "web-judge-servers-on": "web-judge-vm.sh servers-on MODE --production",
+    "web-judge-servers-off": "web-judge-vm.sh servers-off MODE --production",
+    "learn-open": "learn-launch-cli.js --site 'learn' --open MODE",
+    "learn-close": "learn-launch-cli.js --site 'learn' --close MODE",
+    "potd-fill": "learn-potd-cli.js --site 'learn' MODE",
+    "landing-on": "learn-landing-cli.js --site 'learn' --on MODE",
+    "landing-off": "learn-landing-cli.js --site 'learn' --off MODE",
+    "takedown-down": "content-takedown-cli.js --site 'learn' --down --kind 'problem' --slug 'two-sum' --reason 'copyright' MODE",
+    "takedown-back": "content-takedown-cli.js --site 'learn' --back --kind 'problem' --slug 'two-sum' MODE",
+  };
+
+  it("offers these and no other, a dry run ticked, and each writes only when it is unticked", () => {
+    expect([...inputs["command"]!.options!].sort()).toEqual([...Object.keys(COMMANDS), "web-judge-status", "takedown-list"].sort());
+    expect(inputs["dry_run"]!.default).toBe(true);
+    for (const [COMMAND, cli] of Object.entries(COMMANDS)) {
+      expect(made({ COMMAND }).stdout.trim(), COMMAND).toBe(cli.replace("MODE", "--dry-run"));
+      expect(made({ COMMAND, DRY_RUN: "false" }).stdout.trim(), COMMAND).toBe(cli.replace("MODE", "--confirm"));
+      expect(made({ COMMAND, SITE: "learn'; id; '" }).status).toBe(1);
+    }
+    for (const wrong of [{ SLUG: "a'; id; '" }, { KIND: "site" }, { REFERENCE: "x' --confirm '" }]) expect(made({ COMMAND: "takedown-down", ...wrong }).status).toBe(1);
+    expect(made({ COMMAND: "pack-hide" }).status).toBe(1);
+    for (const s of Object.values(admin.jobs).flatMap((j) => j.steps)) expect(s.run ?? "").not.toContain("${{");
+  });
+
+  it("asks production's reviewer, and never pushes a deploy or an import out of the line", () => {
+    expect(run).toMatchObject({ environment: "production", needs: ["machine-free"], concurrency: { group: "deploy-api-production", "cancel-in-progress": false } });
+    const first = job(admin, "machine-free").steps[0]!;
+    const asked = (busy: string, env: Record<string, string> = {}) => {
+      const dir = mkdtempSync(join(tmpdir(), "production-admin-"));
+      try {
+        writeFileSync(join(dir, "gh"), `#!/bin/sh\ncase "$*" in *${busy}*) echo 1 ;; *) echo 0 ;; esac\n`, { mode: 0o755 });
+        return spawnSync("bash", ["-c", first.run!], { encoding: "utf8", env: { PATH: `${dir}:${process.env["PATH"] ?? ""}`, REPO: "o/r", REF: "refs/heads/main", SITE: "learn", CONFIRM: "learn", ...env } }).status;
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    };
+    expect([asked("none"), asked("deploy-api.yml"), asked("content-import.yml")]).toEqual([0, 1, 1]);
+    expect([asked("none", { CONFIRM: "" }), asked("none", { CONFIRM: "demo" }), asked("none", { REF: "refs/heads/x" })]).toEqual([1, 1, 1]);
+  });
+});
+
+describe("restore-drill.yml: staging's database comes back from a dump", () => {
+  const drill = workflow("restore-drill.yml");
+  const { environment, steps } = job(drill, "drill") as Job & { environment?: string };
+  const runs = steps.map((s) => s.run ?? "");
+
+  it("is run by hand, on staging alone, never beside a deploy, and may change nothing in the repository", () => {
+    expect(drill.on).toEqual({ workflow_dispatch: null });
+    expect(environment).toBe("staging");
+    expect(drill.permissions).toEqual({ contents: "read" });
+    expect(drill.concurrency).toEqual({ group: "deploy-api-staging", "cancel-in-progress": false });
+  });
+
+  it("gives the source's address to the drill alone, restores on its own server, and keeps no copy", () => {
+    const withSource = steps.filter((s) => JSON.stringify(s).includes("MIGRATE_DATABASE_URL"));
+    expect(withSource.map((s) => s.name)).toEqual(["Dump, restore, compare"]);
+    expect(JSON.stringify(drill.jobs["drill"])).toContain('"ADMIN_URL":"postgres://postgres@localhost:5432/postgres"');
+    expect(steps.some((s) => (s.uses ?? "").includes("upload-artifact") || (s.uses ?? "").includes("cache@"))).toBe(false);
+    for (const run of runs) expect(run).not.toContain("${{");
+    // A failure before `tee` is the step's own.
+    for (const run of runs.filter((r) => r.includes("| tee"))) expect(run).toContain("set -euo pipefail");
+  });
+});
+
 describe("staging-admin.yml: Learn's commands", () => {
   const admin = workflow("staging-admin.yml");
   const run = job(admin, "run").steps.find((s) => s.name === "Run on the machine");
@@ -866,6 +940,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "projects-off": "learn-projects-cli.js --site 'demo' --off",
     "battles-on": "learn-battles-cli.js --site 'demo' --on",
     "battles-off": "learn-battles-cli.js --site 'demo' --off",
+    "learn-open": "learn-launch-cli.js --site 'demo' --open",
+    "learn-close": "learn-launch-cli.js --site 'demo' --close",
     "verified-on": "learn-proof-cli.js --site 'demo' --on",
     "verified-off": "learn-proof-cli.js --site 'demo' --off",
   };

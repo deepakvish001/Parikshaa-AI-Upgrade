@@ -1,0 +1,139 @@
+name: Production admin
+# A few fixed commands on production's machine, each of them tried on staging first by the Staging admin workflow: open
+# Learn as staging has it and close it again (learn-launch-cli), give the days ahead a problem of the day
+# (learn-potd-cli), the starter landing page (learn-landing-cli), the web judge (scripts/web-judge-vm.sh), and taking
+# content down (content-takedown-cli; docs/OPERATIONS.md). Nothing else can be run from here: every input is checked
+# against a strict pattern, and production's environment asks its reviewer.
+#
+# It shares the deploy's group, where GitHub keeps one waiting run and cancels the one before: so the first job lets it
+# go on only while no deploy and no content import is running or waiting.
+#
+# Actions → Production admin → Run workflow (from main).
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: What to run
+        type: choice
+        options: [web-judge-status, web-judge-on, web-judge-off, web-judge-servers-on, web-judge-servers-off, learn-open, learn-close, potd-fill, landing-on, landing-off, takedown-list, takedown-down, takedown-back]
+      site:
+        description: Practice site
+        default: learn
+      confirm:
+        description: "This is production: type the site's address once more"
+        default: ""
+      dry_run:
+        description: "Only say what would change; untick to change it (web-judge-status and takedown-list change nothing either way)"
+        type: boolean
+        default: true
+      slug:
+        description: "takedown-down / takedown-back: the content's address, e.g. two-sum"
+        default: ""
+      kind:
+        description: "takedown-down / takedown-back: what it is"
+        type: choice
+        options: [problem, lesson, project, lab]
+        default: problem
+      reason:
+        description: "takedown-down: why"
+        type: choice
+        options: [copyright, wrong, unlawful, other]
+        default: other
+      reference:
+        description: "takedown-down: which complaint it answers, e.g. report 42 (never a person's name or address)"
+        default: ""
+      even_running:
+        description: "takedown-down: also from a contest that is running now"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  machine-free:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: From main, confirmed, and nothing running or waiting
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          SITE: ${{ inputs.site }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          die() { echo "::error::$1"; exit 1; }
+          [ "$REF" = refs/heads/main ] || die "Run this from main."
+          [ -n "$SITE" ] && [ "$CONFIRM" = "$SITE" ] || die "Not run: this is production. Type the site's address once more in confirm."
+          for workflow in deploy-api.yml content-import.yml; do
+            busy=$(gh api "repos/$REPO/actions/workflows/$workflow/runs?per_page=50" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+            [[ "$busy" =~ ^[0-9]+$ ]] || die "Could not read $workflow's runs: try again."
+            [ "$busy" = 0 ] || die "Not run: $workflow is running or waiting, and this would cancel it or be cancelled. Run it again once that has finished."
+          done
+
+  run:
+    needs: [machine-free]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    concurrency:
+      group: deploy-api-production
+      cancel-in-progress: false
+    env:
+      VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+      VM_HOST: ${{ vars.VM_HOST }}
+      VM_USER: ${{ vars.VM_USER }}
+      VM_KNOWN_HOSTS: ${{ vars.VM_KNOWN_HOSTS }}
+      COMMAND: ${{ inputs.command }}
+      SITE: ${{ inputs.site }}
+      SLUG: ${{ inputs.slug }}
+      KIND: ${{ inputs.kind }}
+      REASON: ${{ inputs.reason }}
+      REFERENCE: ${{ inputs.reference }}
+      EVEN_RUNNING: ${{ inputs.even_running }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Run on the machine
+        run: |
+          set -euo pipefail
+          die() { echo "::error::$1"; exit 1; }
+          [[ "$VM_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "VM_USER must be a user name."
+          [[ "$VM_HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || die "VM_HOST must be a host name or address."
+          [[ "$SITE" =~ ^[a-z0-9-]{1,40}$ ]] || die "site: letters, digits, dashes."
+          [[ "$DRY_RUN" =~ ^(true|false)$ ]] || die "dry_run: true or false."
+          mode="--dry-run"; [[ "$DRY_RUN" == false ]] && mode="--confirm"
+          # What runs: a command inside the API's container (cli), or a script on the machine itself (script).
+          cli=""; script=""
+          case "$COMMAND" in
+            web-judge-status) script="web-judge-vm.sh status --production" ;;
+            web-judge-on|web-judge-off|web-judge-servers-on|web-judge-servers-off) script="web-judge-vm.sh ${COMMAND#web-judge-} $mode --production" ;;
+            learn-open|learn-close) cli="learn-launch-cli.js --site '$SITE' --${COMMAND#learn-} $mode" ;;
+            potd-fill) cli="learn-potd-cli.js --site '$SITE' $mode" ;;
+            landing-on|landing-off) cli="learn-landing-cli.js --site '$SITE' --${COMMAND#landing-} $mode" ;;
+            takedown-list) cli="content-takedown-cli.js --site '$SITE' --list" ;;
+            takedown-down|takedown-back)
+              [[ "$KIND" =~ ^(problem|lesson|project|lab)$ ]] || die "kind: problem, lesson, project or lab."
+              [[ "$SLUG" =~ ^[a-z0-9-]{1,200}$ ]] || die "slug: the content's address: letters, digits, dashes."
+              cli="content-takedown-cli.js --site '$SITE' --${COMMAND#takedown-} --kind '$KIND' --slug '$SLUG'"
+              if [[ "$COMMAND" == takedown-down ]]; then
+                [[ "$REASON" =~ ^(copyright|wrong|unlawful|other)$ ]] || die "reason: copyright, wrong, unlawful or other."
+                [[ "$REFERENCE" =~ ^[A-Za-z0-9\ .,:#/-]{0,200}$ ]] || die "reference: letters, digits, spaces and . , : # / -"
+                cli="$cli --reason '$REASON'"
+                [[ -n "$REFERENCE" ]] && cli="$cli --reference '$REFERENCE'"
+                [[ "$EVEN_RUNNING" == true ]] && cli="$cli --even-running"
+              fi
+              cli="$cli $mode"
+              ;;
+            *) die "Unknown command." ;;
+          esac
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" >~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$VM_KNOWN_HOSTS" >~/.ssh/known_hosts
+          remote="set -e; cd ~/parikshaa; sudo docker compose --env-file /etc/parikshaa.env -f docker-compose.yml -f deploy/vm/external-db.yml exec -T api node packages/api/dist/$cli </dev/null"
+          if [[ -n "$script" ]]; then remote="set -e; cd ~/parikshaa; sudo ./scripts/$script </dev/null"; fi
+          ssh -i ~/.ssh/id_deploy -o BatchMode=yes -o ServerAliveInterval=60 "$VM_USER@$VM_HOST" "$remote"
