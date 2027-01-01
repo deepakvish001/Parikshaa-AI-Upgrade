@@ -4,7 +4,7 @@ import { seedPrepOrganisation } from "../src/database.js";
 import { hallStories } from "../src/hall-stories.js";
 import { turnOnTwoStep, visitAgain } from "../tests/support.js";
 import { setupOnce } from "./setup-once.js";
-import { expectWhole } from "./whole.js";
+import { expectWhole, oneYear } from "./whole.js";
 
 /**
  * Lane H's pages held to their images: the outside landing page and blog (the server's own HTML, light and dark as the learner
@@ -64,6 +64,7 @@ const shot = async (page: Page, name: string) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // The dots are drawn by the machine's own WebGL, each in its way: not a thing to hold to an image.
   await page.addStyleTag({ content: "canvas { visibility: hidden; }" });
+  await oneYear(page);
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
 };
 

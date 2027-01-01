@@ -64,7 +64,11 @@ for (const theme of ["dark", "light"] as const) {
       await page.goto(`/practice/${SITE}/plan`);
       await expect(page.getByRole("progressbar", { name: "Prep done" })).toBeVisible();
       await expect(page.getByRole("list", { name: /^Days from/ }).first()).toBeVisible();
+      // The prep starts today: from a Friday on it runs into next week, and how many tasks this week's tallest day has goes
+      // with the day too. Its first week, at one height.
+      const week = await page.addStyleTag({ content: `.mb-board section + section { display: none; } .mb-board .mb-days { box-sizing: border-box; height: ${width === 1440 ? 644 : 652}px; }` });
       await expectWhole(page, `learn-planner-board-${width}-${theme}.png`, { mask: [...(await dated(page)), page.getByRole("list", { name: /^Days from/ }), page.getByRole("navigation", { name: "Weeks of this prep" })] });
+      await week.evaluate((el) => (el as Element).remove());
       await page.getByRole("button", { name: "Adjust" }).click();
       const adjust = page.getByRole("dialog", { name: "Adjust my prep" });
       await expect(adjust.getByText(/to a new day/)).toBeVisible();

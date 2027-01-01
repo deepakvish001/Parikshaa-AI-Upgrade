@@ -48,21 +48,26 @@ async function oneDay(page: Page, masked: readonly Locator[]): Promise<() => Pro
   };
   await page.locator(".ln-dated").evaluateAll(write);
   for (const place of masked) await place.evaluateAll(write);
-  await page.evaluate(() => {
-    const held = ((window as unknown as { shotWords?: Map<Text, string> }).shotWords ??= new Map());
-    for (const el of document.querySelectorAll("footer span")) {
-      const node = el.firstChild;
-      if (!(node instanceof Text) || !/^© 20\d\d /.test(node.data) || node.data.startsWith("© 2026 ")) continue;
-      held.set(node, node.data);
-      node.data = node.data.replace(/20\d\d/, "2026");
-    }
-  });
+  await oneYear(page);
   return () =>
     page.evaluate(() => {
       const from = window as unknown as { shotWords?: Map<Text, string> };
       for (const [node, words] of from.shotWords ?? []) node.data = words;
       delete from.shotWords;
     });
+}
+
+/** The year at the foot of a page, Learn's, its sign-in's or an outside page's, written as 2026: it turns on 1 January. */
+export async function oneYear(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const held = ((window as unknown as { shotWords?: Map<Text, string> }).shotWords ??= new Map());
+    for (const el of document.querySelectorAll("footer span, .la-foot span")) {
+      const node = el.firstChild;
+      if (!(node instanceof Text) || !/^© 20\d\d /.test(node.data) || node.data.startsWith("© 2026 ")) continue;
+      held.set(node, node.data);
+      node.data = node.data.replace(/20\d\d/, "2026");
+    }
+  });
 }
 
 export async function expectWhole(target: Page | Locator, name: string, options: { readonly mask?: Locator[] } = {}): Promise<void> {
