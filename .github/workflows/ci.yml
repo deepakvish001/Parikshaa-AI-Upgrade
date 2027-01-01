@@ -392,8 +392,11 @@ jobs:
     strategy:
       # One browser's failure says nothing of the others: let each finish.
       fail-fast: false
+      # Each browser's tests on three machines: a private repository's has two processors, where a public one's has four,
+      # and the 273 tests did not end in 45 minutes on one (1 Jan 2027).
       matrix:
         browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3]
     services:
       postgres:
         image: postgres:16
@@ -419,15 +422,16 @@ jobs:
           test -x "$shell"
           echo "CHROMIUM_PATH=$shell" >>"$GITHUB_ENV"
 
-      - run: npx playwright test --project="$BROWSER"
+      - run: npx playwright test --project="$BROWSER" --shard="$SHARD/3"
         working-directory: packages/e2e
         env:
           BROWSER: ${{ matrix.browser }}
+          SHARD: ${{ matrix.shard }}
 
       - uses: actions/upload-artifact@v7
         if: failure() || cancelled()
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}
           path: |
             packages/e2e/playwright-report
             packages/e2e/test-results

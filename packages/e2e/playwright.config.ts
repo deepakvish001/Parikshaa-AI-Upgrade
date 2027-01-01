@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -17,7 +18,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: process.env["CI"] !== undefined,
   retries: 0,
-  workers: process.env["CI"] === undefined ? 4 : 2,
+  // On CI two processors for each: a browser, and the server and the database it asks. Fewer, and a test that takes 20 s
+  // takes a minute, and is stopped.
+  workers: process.env["CI"] === undefined ? 4 : Math.max(1, Math.floor(availableParallelism() / 2)),
   reporter: process.env["CI"] === undefined ? "list" : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: `http://localhost:${port}`,
