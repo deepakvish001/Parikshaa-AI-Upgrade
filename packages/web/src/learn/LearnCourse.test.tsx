@@ -796,27 +796,20 @@ describe("the shell in launch mode", () => {
     }
   });
 
-  it("leaves an address Learn does not have as it is (an unsubscribe link, a profile, a referral link): it says so and links to that page, query and all", async () => {
-    for (const [path, old] of [
-      ["/reminders?off=tok_123", `/practice/${SITE}/reminders?off=tok_123&learn_v2=0`],
-      ["/u/asha", `/practice/${SITE}/u/asha?learn_v2=0`],
-      ["/contests/weekly-12", `/practice/${SITE}/contests/weekly-12`],
-    ] as const) {
-      at(path);
-      const view = renderLearn(SITE, { launch: true });
-      await act(async () => undefined);
-      expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}${path}`);
-      expect(screen.getByRole("heading", { level: 1, name: en(T.notHereTitle) })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", old);
-      expect(screen.queryByRole("heading", { level: 1, name: en(CS.title) })).not.toBeInTheDocument();
-      view.unmount();
-    }
-    // A referral link's coupon is kept for checkout and taken out of the address, as in the full app (data.tsx).
+  it("says so at an address it does not have, and takes a referral's coupon out of an old one's", async () => {
+    at("/no-such-page");
+    const view = renderLearn(SITE, { launch: true });
+    await act(async () => undefined);
+    expect(window.location.pathname).toBe(`/practice/${SITE}/no-such-page`);
+    expect(screen.getByRole("heading", { level: 1, name: en(T.notHereTitle) })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: en(CS.title) })).not.toBeInTheDocument();
+    view.unmount();
+    // The coupon is kept for checkout (data.tsx).
     at("/plus?ref=ASHA10");
     renderLearn(SITE, { launch: true });
     await act(async () => undefined);
-    expect(`${window.location.pathname}${window.location.search}`).toBe(`/practice/${SITE}/plus`);
-    expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/plus?learn_v2=0`);
+    expect(window.location.search).not.toContain("ref");
+    expect(localStorage.getItem(`parikshaa.ref.${SITE}`)).toContain("ASHA10");
   });
 
   it("keeps a problem's workspace, whose way back is the Courses page, or the course it was opened from", async () => {

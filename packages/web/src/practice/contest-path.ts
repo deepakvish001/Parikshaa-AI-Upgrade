@@ -18,3 +18,10 @@ export function isPracticeContestPage(site: string, pathname: string, search: st
  * the site shows, and nothing about the device's choice changes.
  */
 export const isLearnPage = (site: string, pathname: string): boolean => new RegExp(`^/practice/${site}/(?:store|coins|achievements(?:/.*)?)/*$`).test(pathname);
+
+/** Where Learn has a problem of a practice contest (`contests/<contest>/<problem>`), from the address it had on the older site (`problems/<problem>?contest=<contest>`); null for any other. */
+export function roundProblemOf(site: string, pathname: string, search: string): string | null {
+  const problem = new RegExp(`^/practice/${site}/problems/([a-z0-9][a-z0-9-]{0,120})/*$`).exec(pathname);
+  const contest = new URLSearchParams(search).get("contest");
+  return problem === null || contest === null || !/^[a-z0-9][a-z0-9-]{0,120}$/.test(contest) ? null : `contests/${contest}/${problem[1]}`;
+}

@@ -31,11 +31,11 @@ describe("the learn_v2 flag", () => {
     expect(learnV2On("", undefined, device)).toBe(true);
   });
 
-  it("turns off from the address, even where the build turned it on", () => {
-    const device = store({ [LEARN_V2_KEY]: "1" });
-    expect(learnV2On("?learn_v2=0", "on", device)).toBe(false);
-    expect(device.data[LEARN_V2_KEY]).toBe("0");
-    expect(learnV2On("", "on", device)).toBe(false);
+  it("stays on where the build turned it on: neither the address nor an earlier choice brings the older site back", () => {
+    const device = store({ [LEARN_V2_KEY]: "0" });
+    expect(learnV2On("", "on", device)).toBe(true);
+    expect(learnV2On("?learn_v2=0", "on", device)).toBe(true);
+    expect(learnV2On("?learn_v2=0", undefined, store({ [LEARN_V2_KEY]: "1" }))).toBe(false);
   });
 
   it("follows the build's default where this device chose nothing", () => {
