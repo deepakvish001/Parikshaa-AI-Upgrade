@@ -566,11 +566,21 @@ describe("signing in", () => {
   });
 
   it("signs in with the session the organisation's provider sent back, and forgets it from the address bar", async () => {
+    localStorage.setItem("parikshaa.console.ssoLeft", String(Date.now()));
     window.history.replaceState(null, "", "/console/#sso=pks_from_provider");
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "staff_auth_required" }), { status: 401 })));
     renderApp(<App />);
     expect(window.location.hash).toBe("");
     expect(sessionStorage.getItem("parikshaa.console.session")).toBe("pks_from_provider");
+  });
+
+  it("leaves a session in a link this browser did not ask for, and keeps its own", () => {
+    sessionStorage.setItem("parikshaa.console.session", "pks_mine");
+    window.history.replaceState(null, "", "/console/#sso=pks_theirs");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "staff_auth_required" }), { status: 401 })));
+    renderApp(<App />);
+    expect(window.location.hash).toBe("");
+    expect(sessionStorage.getItem("parikshaa.console.session")).not.toBe("pks_theirs");
   });
 
   it("says why the organisation's sign-in did not work", () => {

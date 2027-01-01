@@ -492,6 +492,35 @@ export function saveToken(site: string, token: string | null): void {
   }
 }
 
+const leftKey = (site: string) => `parikshaa.practice.${site}.left`;
+/** How long a sign-in with Google may take: the server's own limit for it is shorter. */
+const AWAY_MS = 15 * 60_000;
+
+/** Going to Google to sign in: kept, so the session that comes back is known for one this browser asked for. */
+export function leaveForGoogle(site: string): void {
+  try {
+    localStorage.setItem(leftKey(site), String(Date.now()));
+  } catch {
+    // A private window: see cameFromGoogle.
+  }
+}
+
+/**
+ * Whether the session in the address (`#session=`) answers a sign-in this browser began, once. Anyone can write such a
+ * link with a session of their own in it: taken as it comes, it would sign whoever opens it in to the writer's account,
+ * and what they then solve, write and pay for would be the writer's.
+ */
+export function cameFromGoogle(site: string): boolean {
+  try {
+    const left = Number(localStorage.getItem(leftKey(site)) ?? Number.NaN);
+    localStorage.removeItem(leftKey(site));
+    return Date.now() - left < AWAY_MS;
+  } catch {
+    // No storage at all: nothing could be kept, and the session lasts this page alone.
+    return true;
+  }
+}
+
 /** A class as its student sees it (plan row 96). */
 export interface MyClass {
   readonly id: string;

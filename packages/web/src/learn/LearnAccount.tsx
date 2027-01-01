@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent, type ReactNode } from "reac
 import { useMutation } from "@tanstack/react-query";
 import { useMedia } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
+import { leaveForGoogle } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, keepNext, safeNext, useLearnData, useSettings, useSignInOptions } from "./data.tsx";
 import { Dots, DotsPanel, type DotShape } from "./dots.tsx";
@@ -159,13 +160,17 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
   // Only while this server sends mail; else the site's help address, when it has one.
   const forgot = mode === "signin" ? resetOffer(options.data) : null;
   if (already) return null;
+  const leave = () => {
+    leaveForGoogle(site);
+    keepNext(site, next);
+  };
   return (
     <AuthPage dots={mode === "signup" ? { beside: ["code", "tree", "cup", "tick"], above: ["code", "tick"] } : { beside: ["tick", "cup", "code", "tree"], above: ["tick", "cup"] }} say={t(mode === "signup" ? W.upSay : W.inSay)}>
       <h1 className="la-h">{t(mode === "signup" ? W.upTitle : W.inTitle)}</h1>
       <p className="la-sub">{t(mode === "signup" ? W.upSub : W.inSub)}</p>
       {options.data?.google === true ? (
         <>
-          <a className="ln-btn ln-btn-lg la-google" href={client.googleUrl} onClick={() => keepNext(site, next)}>
+          <a className="ln-btn ln-btn-lg la-google" href={client.googleUrl} onClick={leave} onAuxClick={leave}>
             <GoogleG />
             {t(W.google)}
           </a>

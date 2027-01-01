@@ -5,7 +5,8 @@ import type { OutboxItem } from "@parikshaa/store";
 import { CS_FUNDAMENTALS } from "./content/cs-fundamentals.js";
 import { DSA_STARTER } from "./content/dsa-starter.js";
 import type { ItemHandler, Mailer } from "./delivery.js";
-import { isEmailAddress, withoutTrailingSlashes } from "./linear-text.js";
+import { isPlainEmailAddress, withoutTrailingSlashes } from "./linear-text.js";
+import type { Operators } from "./operator.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { dsaQuestion } from "./starter-packs.js";
 import type { StaffSecrets } from "./staff-secrets.js";
@@ -92,6 +93,7 @@ export class Onboarding {
     readonly mailer: Mailer | null;
     readonly publicUrl: string;
     readonly now: () => number;
+    readonly operators?: Operators;
   };
 
   constructor(options: {
@@ -106,6 +108,8 @@ export class Onboarding {
     mailer?: Mailer | null;
     publicUrl?: string;
     now?: () => number;
+    /** Parikshaa\'s operators: their addresses are not for anyone to sign up with. */
+    operators?: Operators;
   }) {
     this.#o = {
       ...options,
@@ -130,10 +134,10 @@ export class Onboarding {
     const email = request.email.trim();
     if (organisation.length < 2 || organisation.length > 120) throw new SignupRefused("invalid", "Give your institution's name");
     if (name.length < 1 || name.length > 120) throw new SignupRefused("invalid", "Give your name");
-    if (email.length > 320 || !isEmailAddress(email)) throw new SignupRefused("invalid", "Give a work email address");
+    if (email.length > 320 || !isPlainEmailAddress(email)) throw new SignupRefused("invalid", "Give a work email address");
     if (request.password.length < MIN_PASSWORD_LENGTH) throw new SignupRefused("invalid", `A password is at least ${MIN_PASSWORD_LENGTH} characters`);
     // Checked before anything is made, so a taken address leaves nothing behind.
-    if ((await this.#o.identity.findUserByEmail(email)) !== null) {
+    if (this.#o.operators?.has(email) === true || (await this.#o.identity.findUserByEmail(email)) !== null) {
       throw new SignupRefused("email_taken", "An account already uses this email address. Sign in, or reset its password.");
     }
 

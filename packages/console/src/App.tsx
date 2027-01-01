@@ -37,6 +37,7 @@ import { Avatar, BrandName } from "@parikshaa/brand/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Exam, Question } from "@parikshaa/core/browser";
 import { ConsoleClient, ConsoleError, type WhoAmI } from "./api.ts";
+import { cameFromProvider } from "./sso-trip.ts";
 import { AccountPanel, ApiKeysPanel, AuditPanel, StaffPanel, UsagePanel } from "./components/Admin.tsx";
 import { BankPanel } from "./components/Bank.tsx";
 import { Candidates } from "./components/Candidates.tsx";
@@ -177,10 +178,12 @@ const stored = {
  * password reset link, or the link that confirms a new owner's address. Each is taken once and cleared from the address bar.
  */
 function arrival(): { sso: string | null; ssoError: string | null; reset: string | null; verify: string | null } {
-  if (typeof window === "undefined") return { sso: null, ssoError: null, reset: null, verify: null };
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
-  const found = { sso: hash.get("sso"), ssoError: query.get("sso_error"), reset: query.get("reset"), verify: query.get("verify") };
+  const given = hash.get("sso");
+  // Only a session this browser set out for: a link may carry somebody else's (sso-trip.ts).
+  const sso = given !== null && cameFromProvider() ? given : null;
+  const found = { sso, ssoError: query.get("sso_error") ?? (given === sso ? null : "invalid_sso"), reset: query.get("reset"), verify: query.get("verify") };
   if (found.sso !== null || found.ssoError !== null || found.reset !== null || found.verify !== null) {
     window.history.replaceState(null, "", window.location.pathname);
   }

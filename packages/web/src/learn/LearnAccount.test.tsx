@@ -150,10 +150,12 @@ describe("signing in", () => {
     google.addEventListener("click", (event) => event.preventDefault());
     await userEvent.click(google);
     expect(sessionStorage.getItem(`parikshaa.learn.next.${SITE}`)).toBe("plan");
+    expect(Number(localStorage.getItem(`parikshaa.practice.${SITE}.left`))).toBeGreaterThan(Date.now() - 60_000);
   });
 
   it("lands on the screen kept before Google, with the session out of the address", async () => {
     sessionStorage.setItem(`parikshaa.learn.next.${SITE}`, "plan");
+    localStorage.setItem(`parikshaa.practice.${SITE}.left`, String(Date.now()));
     at("#session=pl_google");
     renderLearn();
     expect(await screen.findByRole("heading", { level: 2, name: "No plan yet" })).toBeInTheDocument();

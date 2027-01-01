@@ -18,7 +18,7 @@ import {
   loadToken,
   PracticeClient,
   saveRef,
-  saveToken,
+  cameFromGoogle, leaveForGoogle, saveToken,
   type Contest,
   type ContestSummary,
   type Difficulty,
@@ -210,7 +210,10 @@ export function PracticeApp({ site, baseUrl = "/api", learn = false }: { readonl
 function arrival(site: string): { session: string | null; verify: string | null; signinError: string | null } {
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
-  const found = { session: hash.get("session"), verify: query.get("verify"), signinError: query.get("signin_error") };
+  const given = hash.get("session");
+  // Only one this browser set out for (cameFromGoogle): a link may carry somebody else's.
+  const session = given !== null && cameFromGoogle(site) ? given : null;
+  const found = { session, verify: query.get("verify"), signinError: query.get("signin_error") ?? (given !== null && session === null ? "not_started" : null) };
   // An affiliate's link: its coupon waits for checkout.
   const ref = query.get("ref");
   if (ref !== null && /^[A-Za-z0-9][A-Za-z0-9-]{2,29}$/.test(ref)) saveRef(site, ref.toUpperCase());
@@ -507,7 +510,7 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
             <ProgressPage {...context} learner={learner} onSignOut={() => void signOut()} onDeleted={() => void signOut()} />
           )
         ) : (
-          <AccountForm {...context} mode={route.page} next={route.next} onSignedIn={signedIn} google={options.data?.google === true} forgot={resetOffer(options.data)} />
+          <AccountForm {...context} slug={site} mode={route.page} next={route.next} onSignedIn={signedIn} google={options.data?.google === true} forgot={resetOffer(options.data)} />
         )}
         </Suspense>
       </main>
@@ -1610,7 +1613,10 @@ function AccountForm({
   onSignedIn,
   google,
   forgot,
+  slug,
 }: Context & {
+  /** The site's address: kept as Google's sign-in begins. */
+  readonly slug: string;
   readonly mode: "signin" | "signup";
   readonly next: string | undefined;
   readonly onSignedIn: (token: string, next: string | undefined) => void;
@@ -1648,7 +1654,7 @@ function AccountForm({
         <p className="notice">{mode === "signup" ? t("practice.signUpHint") : t("practice.signInHint")}</p>
         {google ? (
           <>
-            <a className="button secondary google" href={client.googleUrl}>
+            <a className="button secondary google" href={client.googleUrl} onClick={() => leaveForGoogle(slug)} onAuxClick={() => leaveForGoogle(slug)}>
               {t("practice.withGoogle")}
             </a>
             <p className="or" aria-hidden="true">

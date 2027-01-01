@@ -452,10 +452,18 @@ describe("who a learner is (ROADMAP §15)", () => {
   });
 
   it("keeps the session Google sent back, and forgets it from the address", async () => {
+    localStorage.setItem("parikshaa.practice.nit-practice.left", String(Date.now()));
     open("/practice/nit-practice#session=pl_good");
     expect(window.location.hash).toBe("");
     expect(await screen.findByText("Asha")).toBeInTheDocument();
     expect(calls.some((c) => c.path === "/practice/nit-practice/me" && c.auth === "Bearer pl_good")).toBe(true);
+  });
+
+  it("signs nobody in with a session from a link this browser did not ask for", async () => {
+    open("/practice/nit-practice#session=pl_good");
+    expect(window.location.hash).toBe("");
+    expect(localStorage.getItem("parikshaa.practice.nit-practice.session")).toBeNull();
+    expect(await screen.findByText(/Signing in with Google did not work/)).toBeInTheDocument();
   });
 
   it("follows a confirmation link once, and says so", async () => {

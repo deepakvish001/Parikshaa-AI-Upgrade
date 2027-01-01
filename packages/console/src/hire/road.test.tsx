@@ -32,8 +32,6 @@ interface Database {
 }
 interface Identity {
   getOrganisation(id: string): Promise<{ publicId: string }>;
-  setPendingTotp(id: string, secret: string): Promise<unknown>;
-  enableTotp(id: string, step: number, codes: string[]): Promise<unknown>;
 }
 interface Harness {
   freshDatabase(): Promise<Database>;
@@ -41,6 +39,7 @@ interface Harness {
   addOrganisation(identity: unknown, id: string, name: string): Promise<string>;
   addStaff(identity: unknown, org: string, email: string, role: string, name?: string): Promise<string>;
   signIn(app: Api, email: string): Promise<string>;
+  enrolTotp(app: Api, token: string, now?: number): Promise<string>;
 }
 // By address alone: the console's typecheck has no business inside the API's source.
 const source = <T,>(path: string): Promise<T> => import(/* @vite-ignore */ `${process.cwd()}/../${path}`) as Promise<T>;
@@ -103,12 +102,11 @@ beforeAll(async () => {
   await harness.addStaff(wired.identity, acme, "owner@acme.test", "owner", "Nisha Rao");
   await harness.addStaff(wired.identity, acme, "reviewer@acme.test", "reviewer", "Ravi Reviewer");
   const home = await harness.addOrganisation(wired.identity, "parikshaa", "Parikshaa");
-  const ops = await harness.addStaff(wired.identity, home, "ops@parikshaa.test", "owner", "Ops");
+  await harness.addStaff(wired.identity, home, "ops@parikshaa.test", "owner", "Ops");
   await db.exec("SET ROLE parikshaa_app");
   for (const who of ["owner@acme.test", "reviewer@acme.test", "ops@parikshaa.test"]) staff[who.split("@")[0]!] = await harness.signIn(app, who);
-  // The second factor, set in the store after signing in: how it is enrolled is the API's own test.
-  await wired.identity.setPendingTotp(ops, "sealed");
-  await wired.identity.enableTotp(ops, 0, []);
+  // The operator's second factor, turned on as Account settings does: this session has shown it.
+  await harness.enrolTotp(app, staff["ops"]!, Date.now() + ahead);
   company = (await wired.identity.getOrganisation(acme)).publicId;
 
   vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {

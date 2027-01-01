@@ -5,7 +5,7 @@ import { admitted, networkProblem } from "./lab.js";
 import { organisationId } from "./onboarding.js";
 import type { ExamService } from "./service.js";
 import { hashPassword, type Actor } from "./staff-auth.js";
-import { isEmailAddress } from "./linear-text.js";
+import { isPlainEmailAddress } from "./linear-text.js";
 
 /**
  * Parikshaa's operator (docs/F1-GO-LIVE-PLAN.md §3, G1): the people who run
@@ -31,7 +31,15 @@ export class Operators {
   }
 
   is(actor: Actor): boolean {
-    return actor.kind === "user" && this.#emails.has(actor.email.trim().toLowerCase());
+    return actor.kind === "user" && this.has(actor.email);
+  }
+
+  /**
+   * Whether an address is an operator's. Nobody else makes an account with one: signing up proves no address, and an
+   * owner's new staff are taken at the owner's word, so either could make the account that reaches every organisation.
+   */
+  has(email: string): boolean {
+    return this.#emails.has(email.trim().toLowerCase());
   }
 }
 
@@ -112,9 +120,12 @@ export class OperatorService {
    */
   async check(actor: Actor): Promise<void> {
     if (!this.#o.operators.is(actor)) throw new OperatorRefused("not_found", "Not found");
+    if (actor.kind !== "user" || actor.emailUnverified === true) throw new OperatorRefused("not_found", "Not found");
     if ((await this.#o.identity.totpState(actor.id)).secret === null) {
       throw new OperatorRefused("operator_needs_2fa", "Set up a second factor on your account first: the operator's pages reach every organisation");
     }
+    // The factor has to have been shown for this session: one a provider opened, or from before it was set up, was not.
+    if (actor.twoStep !== true) throw new OperatorRefused("operator_needs_2fa", "Sign out and sign in again with your authenticator's code: this session was opened without it");
   }
 
   async companies(actor: Actor): Promise<readonly Company[]> {
@@ -151,7 +162,7 @@ export class OperatorService {
     const ownerEmail = input.ownerEmail.trim();
     if (name.length < 2 || name.length > 120) throw new OperatorRefused("invalid", "Give the organisation's name");
     if (ownerName.length < 1 || ownerName.length > 120) throw new OperatorRefused("invalid", "Give the owner's name");
-    if (!isEmailAddress(ownerEmail) || ownerEmail.length > 320) throw new OperatorRefused("invalid", "Give the owner's work email address");
+    if (!isPlainEmailAddress(ownerEmail) || ownerEmail.length > 320) throw new OperatorRefused("invalid", "Give the owner's work email address");
     if (!(input.pricePerAttemptRupees > 0) || input.pricePerAttemptRupees > 100_000) throw new OperatorRefused("invalid", "Give a price per attempt in rupees");
     if (!Number.isInteger(input.credits) || input.credits < 0 || input.credits > 100_000) throw new OperatorRefused("invalid", "Credits are a whole number, up to 100,000");
     if ((await this.#o.identity.findUserByEmail(ownerEmail)) !== null) {

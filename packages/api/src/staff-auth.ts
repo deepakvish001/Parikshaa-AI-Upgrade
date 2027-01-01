@@ -378,7 +378,7 @@ export interface LoginResult {
  */
 export type LoginOutcome =
   | ({ readonly ok: true } & LoginResult)
-  | { readonly ok: false; readonly reason: "invalid" | "second_factor_required" | "sso_required" | "suspended" };
+  | { readonly ok: false; readonly reason: "invalid" | "wrong_code" | "second_factor_required" | "sso_required" | "suspended" };
 
 export class StaffAuth {
   readonly #identity: IdentityStore;
@@ -418,7 +418,7 @@ export class StaffAuth {
     const totp = await this.#identity.totpState(user.id);
     if (totp.secret !== null) {
       if (code === undefined || code.trim() === "") return { ok: false, reason: "second_factor_required" };
-      if (!(await this.#secondFactor(user.id, totp.secret, code))) return { ok: false, reason: "invalid" };
+      if (!(await this.#secondFactor(user.id, totp.secret, code))) return { ok: false, reason: "wrong_code" };
     }
 
     const { passwordHash: _, ...safe } = user;

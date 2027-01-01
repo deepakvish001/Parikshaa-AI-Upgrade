@@ -96,7 +96,7 @@ import { KeptStats, keyOf, WrittenLists, type ListAnswer, type Standing } from "
 import { publishedProblems, type PublishedProblems, type StampedCache } from "./published-content.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, WEB_JUDGE_DEFAULTS, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
-import { isEmailAddress } from "./linear-text.js";
+import { isPlainEmailAddress } from "./linear-text.js";
 import { RateLimiter } from "./rate-limit.js";
 import { digest, hashPassword, type Actor } from "./staff-auth.js";
 import { TestSets } from "./test-sets.js";
@@ -797,7 +797,7 @@ export class PracticeService {
     const name = input.name.trim();
     const email = input.email.trim();
     if (name.length < 1 || name.length > 80) throw new PracticeError("invalid", "A name is 1 to 80 characters");
-    if (email.length > 200 || !isEmailAddress(email)) throw new PracticeError("invalid", "That is not an email address");
+    if (email.length > 200 || !isPlainEmailAddress(email)) throw new PracticeError("invalid", "That is not an email address");
     const passwordHash = await hashPassword(input.password).catch(() => {
       throw new PracticeError("invalid", "A password is at least 12 characters");
     });

@@ -379,7 +379,8 @@ export function assemble(o: AssembleOptions): {
   const secrets = new StaffSecrets(o.secret);
   const auth = new StaffAuth(identity, { secrets });
   const security = new StaffSecurity({ identity, auth, secrets, publicUrl: o.publicUrl, mailer: o.mailer ?? null });
-  departments = new DepartmentService({ departments: new DepartmentStore(o.sql), identity, exams: service, invite: (email) => security.requestReset(email) });
+  const operators = new Operators(o.operators ?? []);
+  departments = new DepartmentService({ departments: new DepartmentStore(o.sql), identity, operators, exams: service, invite: (email) => security.requestReset(email) });
 
   const bank = new QuestionBank(o.sql);
   const operator = new OperatorService({
@@ -387,7 +388,7 @@ export function assemble(o: AssembleOptions): {
     billing: billingStore,
     reports: new ReportStore(o.sql),
     exams: service,
-    operators: new Operators(o.operators ?? []),
+    operators,
     networks: o.operatorNetworks,
     now: () => Date.now(),
   });
@@ -450,6 +451,7 @@ export function assemble(o: AssembleOptions): {
     secrets,
     mailer: o.mailer ?? null,
     publicUrl: o.publicUrl,
+    operators,
   });
   const practiceStore = new PracticeStore(o.sql);
   // One set of stored tests for the judge and the content worker: one cache, one bucket.

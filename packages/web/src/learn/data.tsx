@@ -23,7 +23,7 @@ import {
   loadToken,
   PracticeClient,
   saveRef,
-  saveToken,
+  cameFromGoogle, saveToken,
   type CompanyCard,
   type CompanyTarget,
   type ContestSummary,
@@ -179,9 +179,10 @@ export function arrival(site: string): Arrival {
   takeResetToken(site);
   const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const query = new URLSearchParams(window.location.search);
-  const session = hash.get("session") || null;
+  const given = hash.get("session") || null;
+  const session = given !== null && cameFromGoogle(site) ? given : null;
   const verify = query.get("verify") || null;
-  const signinError = query.get("signin_error") || null;
+  const signinError = query.get("signin_error") || (given !== null && session === null ? "not_started" : null);
   const ref = query.get("ref");
   if (ref !== null && /^[A-Za-z0-9][A-Za-z0-9-]{2,29}$/.test(ref)) saveRef(site, ref.toUpperCase());
   if (session !== null || hash.has("session") || verify !== null || signinError !== null || ref !== null) {

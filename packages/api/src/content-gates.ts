@@ -1,6 +1,7 @@
 import { accepts, normalise, type Checker, type RunRequest, type RunResult, type TestResult } from "@parikshaa/runner";
 import { encodeProject, projectLanguagesOf, projectSetup, projectTests, projectVerdicts, projectVersions, serverRunOf, WEB_LANGUAGE, type StoredTests, type WebFiles } from "@parikshaa/core";
 import type { ContentType, GateMode, GateProblem } from "@parikshaa/store";
+import { fillsWithin } from "./content-limits.js";
 import { bruteHeldTo, webCheck, webRun, webVersions } from "./content-rules.js";
 import { labGate, type LabBuilt } from "./content-lab.js";
 import type { ContentChecker, DesignItem, DsaItem, LabItem, LessonItem, McqItem, Project2Item, SqlItem, WebItem } from "./content/types.js";
@@ -519,6 +520,10 @@ async function mcq(item: McqItem, runner: Runner, out: GateOutcome) {
       continue;
     }
     const derived = got.values ?? {};
+    if (!fillsWithin([it.stem, it.explanation, ...(it.options ?? []), ...(it.passage === undefined ? [] : [it.passage.text])], derived)) {
+      problem(`the values the solver prints are too long for a question${tag}`);
+      continue;
+    }
     const fill = (s: string) => s.replace(/\{\{([a-z][a-z0-9_]{0,30})\}\}/g, (m, n: string) => (n in derived ? String(derived[n]) : m));
     const left = [it.stem, it.explanation, ...(it.options ?? [])].map(fill).join("\n").match(/\{\{[a-z][a-z0-9_]*\}\}/);
     if (left !== null) problem(`${left[0]} is not filled for this set (a parameter, or a value the solver prints)${tag}`);

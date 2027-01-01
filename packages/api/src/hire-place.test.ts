@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
 import { fakeModel } from "./fake-model.js";
 import { readAddress } from "./hire-place.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire, type Wiring } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire, type Wiring } from "./testing/harness.js";
 
 /** Where a company is, its size, pay on its careers page, and that page's short address, over HTTP. */
 
@@ -46,8 +46,8 @@ beforeEach(async () => {
   staff["viewer"] = await signIn(app, "viewer@acme.test");
   staff["beta"] = await signIn(app, "owner@beta.test");
   staff["ops"] = await signIn(app, "ops@parikshaa.test");
-  await wiring.identity.setPendingTotp(company["ops-user"]!, "sealed");
-  await wiring.identity.enableTotp(company["ops-user"]!, 0, []);
+  // The operator's second factor, turned on as Account settings does: this session has shown it.
+  await enrolTotp(app, staff["ops"]);
 });
 afterEach(async () => {
   await app.close();

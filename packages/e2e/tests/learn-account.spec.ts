@@ -125,6 +125,7 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Google's way back: the session in the fragment, kept and taken out of the address.
+  await page.evaluate((key) => localStorage.setItem(key, String(Date.now())), `parikshaa.practice.${site}.left`);
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1#session=${day.token}`);
   await herDay(page, site);
   await page.goto(`/practice/${site}/plan`);

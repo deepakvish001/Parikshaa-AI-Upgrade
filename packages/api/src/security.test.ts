@@ -164,6 +164,19 @@ describe("a second factor", () => {
     expect((await login("author@acme.test", PASSWORD, totpCode(secret, stepAt(clock)))).statusCode).toBe(200);
   });
 
+  it("counts wrong codes for the account, from whatever address, and never tells a stranger without the password", async () => {
+    const { secret } = await enrol("author@acme.test");
+    clock += 30_000;
+    const right = totpCode(secret, stepAt(clock));
+    const wrong = right === "000000" ? "111111" : "000000";
+    const from = (n: number, code: string, password = PASSWORD) =>
+      app.inject({ method: "POST", url: "/auth/login", remoteAddress: `10.1.0.${n}`, payload: { email: "author@acme.test", password, code } });
+    for (let n = 1; n <= 10; n++) expect((await from(n, wrong)).statusCode, `try ${n}`).toBe(401);
+    // The eleventh address has no guess left, and the right code waits too.
+    expect((await from(11, right)).json()).toMatchObject({ error: "too_many_attempts" });
+    expect((await from(12, right, "wrong password entirely")).json()).toMatchObject({ error: "invalid_credentials" });
+  });
+
   it("takes a recovery code in place of the app, once", async () => {
     const { recovery } = await enrol("author@acme.test");
     const code = recovery[0]!.toUpperCase();

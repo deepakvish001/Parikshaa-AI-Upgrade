@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importCandidates } from "./candidate-import.js";
-import { isBareEmailAddress, isEmailAddress, isHttpsLink, newlinesAsSpaces, withoutTrailing, withoutTrailingSlashes } from "./linear-text.js";
+import { isBareEmailAddress, isEmailAddress, isHttpsLink, isPlainEmailAddress, newlinesAsSpaces, withoutTrailing, withoutTrailingSlashes } from "./linear-text.js";
 import { slugOf } from "./practice.js";
 import { cohortEmails } from "./prep-campus.js";
 import { importStudents } from "./student-import.js";
@@ -158,5 +158,10 @@ describe("a CSV of addresses, read in time linear in its cells", () => {
     expect(cohortEmails("email\nana@college.test\nAna <b@college.test>")).toMatchObject({ emails: ["ana@college.test"], invalid: [{ line: 3 }] });
     const csv = `${attack}\n${attack}\nana@college.test`;
     expect(timed(() => expect(cohortEmails(csv)).toMatchObject({ emails: ["ana@college.test"], invalid: [{ line: 2 }] }))).toBeLessThan(250);
+  });
+
+  it("takes one address and nothing a mail program reads as more", () => {
+    for (const fine of ["asha@example.com", "asha.verma+jobs@mail.example.co.in", "o'neil_1@example.com"]) expect(isPlainEmailAddress(fine), fine).toBe(true);
+    for (const more of ["asha+<bob@example.com", "asha@example.com,bob@example.com", "(asha)bob@example.com", "friends:asha@example.com", "\"asha\"@example.com", "asha\\@b@example.com", "asha@[10.0.0.1].x", "asha\u0000@example.com"]) expect(isPlainEmailAddress(more), more).toBe(false);
   });
 });

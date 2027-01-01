@@ -1,3 +1,4 @@
+import { leaveForGoogle } from "../practice/client.ts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -125,12 +126,26 @@ describe("the session", () => {
   });
 
   it("comes back from Google sign-in in the address's fragment: kept, and taken out of the address", () => {
+    leaveForGoogle(SITE);
     window.history.replaceState(null, "", `/practice/${SITE}/aaj?learn_v2=1#session=pl_google`);
     expect(arrival(SITE).session).toBe("pl_google");
     expect(localStorage.getItem(SESSION)).toBe("pl_google");
     expect(window.location.hash).toBe("");
     expect(window.location.search).toBe("?learn_v2=1");
     expect(arrival(SITE).session).toBeNull();
+  });
+
+  it("leaves a session this browser did not ask for: a link's own, one come too late, and a second from one sign-in", () => {
+    localStorage.setItem(SESSION, "pl_mine");
+    const link = () => (window.history.replaceState(null, "", `/practice/${SITE}#session=pl_theirs`), arrival(SITE));
+    expect(link()).toMatchObject({ session: null, signinError: "not_started" });
+    expect(window.location.hash).toBe("");
+    localStorage.setItem(`parikshaa.practice.${SITE}.left`, String(Date.now() - 16 * 60_000));
+    expect(link().session).toBeNull();
+    expect(localStorage.getItem(SESSION)).toBe("pl_mine");
+    leaveForGoogle(SITE);
+    expect(link().session).toBe("pl_theirs");
+    expect(link().session).toBeNull();
   });
 
   it("takes a confirmation link, a failed Google sign-in and a coupon out of the address, and keeps the coupon", () => {
@@ -141,9 +156,11 @@ describe("the session", () => {
   });
 
   it("comes back from Google to the screen it set out from, only a screen of this site", () => {
+    leaveForGoogle(SITE);
     keepNext(SITE, "plan");
     window.history.replaceState(null, "", `/practice/${SITE}#session=pl_google`);
     expect(arrival(SITE).next).toBe("plan");
+    leaveForGoogle(SITE);
     keepNext(SITE, "//evil.example/plan");
     window.history.replaceState(null, "", `/practice/${SITE}#session=pl_google`);
     expect(arrival(SITE).next).toBeNull();

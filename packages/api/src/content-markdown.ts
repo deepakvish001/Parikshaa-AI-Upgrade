@@ -74,6 +74,10 @@ function cells(line: string, n = 0, plain = false): string[] {
   return out.map((c) => c.trim().replace(/\\\|/g, "|"));
 }
 
+/** The widest and longest table drawn: every row is given as many cells as the head, so a wide head over many short rows is far more than its text. */
+const TABLE_COLUMNS = 40;
+const TABLE_ROWS = 1000;
+
 /**
  * A table starts at a line with a pipe followed by a delimiter row (`---`,
  * `:--`, `:-:`, `--:`) with as many cells; null where none does. Each column's
@@ -85,7 +89,7 @@ function tableAt(lines: string[], i: number): { head: string[]; aligns: string[]
   if (!line.includes("|") || delimiter === undefined || !/^[\s|:-]*$/.test(delimiter) || !delimiter.includes("-") || !delimiter.includes("|")) return null;
   const aligns = cells(delimiter);
   const head = cells(line, aligns.length);
-  return aligns.length === head.length && aligns.every((a) => /^:?-+:?$/.test(a)) ? { head, aligns } : null;
+  return aligns.length <= TABLE_COLUMNS && aligns.length === head.length && aligns.every((a) => /^:?-+:?$/.test(a)) ? { head, aligns } : null;
 }
 
 function blocks(source: string): Block[] {
@@ -98,7 +102,7 @@ function blocks(source: string): Block[] {
       i++;
       continue;
     }
-    const fence = /^\s*(```|~~~)\s*([\w+-]*)\s*$/.exec(line);
+    const fence = /^\s*(```|~~~)\s*([\w+-]*)$/.exec(line.trimEnd());
     if (fence) {
       const body: string[] = [];
       i++;
@@ -107,9 +111,9 @@ function blocks(source: string): Block[] {
       out.push({ kind: "code", language: fence[2] ?? "", text: body.join("\n") });
       continue;
     }
-    const heading = /^(#{1,4})\s+(.*)$/.exec(line);
+    const heading = /^(#{1,4})\s+(\S.*)?$/.exec(line);
     if (heading) {
-      out.push({ kind: "heading", level: heading[1]!.length, text: heading[2]!.trim() });
+      out.push({ kind: "heading", level: heading[1]!.length, text: (heading[2] ?? "").trim() });
       i++;
       continue;
     }
@@ -146,7 +150,7 @@ function blocks(source: string): Block[] {
     const table = tableAt(lines, i);
     if (table) {
       const rows: string[][] = [];
-      for (i += 2; i < lines.length && lines[i]!.includes("|") && !opens(lines[i]!); i++) {
+      for (i += 2; i < lines.length && rows.length < TABLE_ROWS && lines[i]!.includes("|") && !opens(lines[i]!); i++) {
         const row = cells(lines[i]!, table.head.length);
         rows.push(table.head.map((_, k) => row[k] ?? ""));
       }

@@ -1,4 +1,5 @@
 import type { ContentType } from "@parikshaa/store";
+import { bracketMarkers } from "./linear-text.js";
 import type { ContentFile, DesignItem, DsaItem, LabItem, LessonItem, McqItem, Project2Item, ProjectItem, SqlItem, WebItem } from "./content/types.js";
 import { encodeWebFiles, familyOf, LAB_RESERVED, LAB_TRACKS, labKitProblems, nextCheckProblems, projectKitProblems, projectLanguagesOf, projectText, projectWords, runsPython, serverCheckProblems, runOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { extrasRules } from "./content-extras.js";
@@ -161,6 +162,15 @@ export function editorialTarget(length: { readonly form: string; readonly target
   return { target: own, named: `the target ${own}` };
 }
 
+/** Each marker that is replaced by what it names stands once: publishing writes the code, or the dry run, out in full at each. */
+function markersOnce(md: string, r: RuleReport): void {
+  const seen = new Set<string>();
+  for (const [marker] of md.matchAll(/\[\[(?:code-tabs|visual:[a-z0-9-]{1,40})\]\]/g)) {
+    if (seen.has(marker) && !r.errors.includes(`editorial: ${marker} more than once`)) r.errors.push(`editorial: ${marker} more than once`);
+    seen.add(marker);
+  }
+}
+
 /** An editorial's headings, callouts, markers and length, in the language `lang` (the translations' too, content-text.ts). */
 export function checkEditorial(md: string, length: { form: string; target_words: number } | undefined, lang: string, r: RuleReport, options: EditorialOptions = {}) {
   const want = EDITORIAL_HEADINGS[lang] ?? EDITORIAL_HEADINGS.en!;
@@ -173,6 +183,7 @@ export function checkEditorial(md: string, length: { form: string; target_words:
   const why = (md.match(/Why this example\?|Kyun ye example\?/g) ?? []).length;
   if (why < (long ? 3 : 1)) r.errors.push(`editorial: "Why this example?" appears ${why} times, need at least ${long ? 3 : 1}`);
   if ((options.needCodeTabs ?? true) && !md.includes("[[code-tabs]]")) r.errors.push("editorial: [[code-tabs]] missing (where the reference code goes)");
+  markersOnce(md, r);
   editorialVisualMarkers(md, options.visuals ?? [], r);
   if (options.approaches === true) {
     const step2 = headings(`## ${md.split(/^## /m)[3] ?? ""}`, 3);
@@ -224,7 +235,7 @@ export const CALLOUT_NAMES: readonly string[] = ["NOTE", "TIP", "WARNING", "SUMM
 /** Fields that hold code or a test's data, not Markdown: their lines are never read as callouts. */
 const CODE_FIELDS = new Set(["src", "starter", "solution", "stdin", "expected_output", "input", "expected", "output", "content"]);
 const CALLOUT_LINE = /^ {0,3}(?:> ?)+\[!([A-Za-z]+)\]/;
-const VISUAL_MARKER = /\[\[visual:[^\]\n]*\]\]/;
+const visualMarker = (line: string): string | undefined => bracketMarkers(line, "visual:")[0]?.marker;
 
 /** Each line of a Markdown text outside its fenced code blocks (``` or ~~~). */
 function proseLines(md: string): string[] {
@@ -274,7 +285,7 @@ function checkMarkdown(type: ContentType, item: Record<string, unknown>, r: Rule
     }
     for (const name of unknown) r.warnings.push(`${at}: [!${name}] is not a callout Learn draws (${CALLOUT_NAMES.join(", ")}): it shows as a plain quote`);
     if (type === "lesson" && /(?:^|\.)sections\[\d+\]\.body$/.test(at)) {
-      const marker = lines.map((l) => VISUAL_MARKER.exec(l.replace(/`[^`]*`/g, ""))?.[0]).find((m) => m !== undefined);
+      const marker = lines.map((l) => visualMarker(l.replace(/`[^`]*`/g, ""))).find((m) => m !== undefined);
       if (marker !== undefined) r.errors.push(`${at}: ${marker} is not drawn in a lesson: a section's one visual is its \`visual\`, shown at the section's end; take the marker out`);
     }
   }
@@ -433,6 +444,7 @@ const WEB_EDITORIAL_WORDS = 120;
 /** A web problem's editorial: how to build it, under headings of its own. */
 export function checkWebEditorial(md: string, r: RuleReport): void {
   if (headings(md, 2).length < 2) r.errors.push("editorial: two or more ## headings");
+  markersOnce(md, r);
   const words = countWords(md);
   if (words < WEB_EDITORIAL_WORDS) r.errors.push(`editorial: ${words} words, at least ${WEB_EDITORIAL_WORDS}`);
 }
@@ -541,7 +553,7 @@ function fileSet(files: readonly ContentFile[], solutionFiles: readonly ContentF
   if ((language === "python" || language === "javascript") && files.some((f) => f.path.includes("/"))) r.errors.push(`${where}: ${language} project files must sit at the top level`);
   if (language === "java") {
     for (const f of [...files, ...solutionFiles]) {
-      if (/^\s*package\s/m.test(f.content)) r.errors.push(`${where}: ${f.path} has a package line`);
+      if (/^[^\S\n\r\u2028\u2029]*package\s/m.test(f.content)) r.errors.push(`${where}: ${f.path} has a package line`);
       if (/^public\s+(?:final\s+|abstract\s+)*(?:class|interface|enum|record)\s+(?!Main\b)/m.test(f.content)) r.errors.push(`${where}: ${f.path}: only Main may be public`);
     }
   }

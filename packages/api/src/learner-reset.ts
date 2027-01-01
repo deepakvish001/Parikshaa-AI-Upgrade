@@ -3,7 +3,7 @@ import type { LearnConfig, OrgId } from "@parikshaa/core";
 import { LearnAccountStore, LearnerResetStore, PracticeStore, type Learner, type OutboxItem, type PracticeSite, type SqlExecutor } from "@parikshaa/store";
 import type { ItemHandler, Mailer } from "./delivery.js";
 import { sessionId } from "./learn-account.js";
-import { isEmailAddress, withoutTrailingSlashes } from "./linear-text.js";
+import { isPlainEmailAddress, withoutTrailingSlashes } from "./linear-text.js";
 import { PracticeError, type LearnerSession, type PracticeService, type SignInFrom } from "./practice.js";
 import { digest, hashPassword, WeakPassword } from "./staff-auth.js";
 
@@ -102,7 +102,7 @@ export class LearnerReset {
    * more writes, so the answer waits for the clock and not for them. On a slow database they end after it.
    */
   async request(site: PracticeSite, email: string): Promise<void> {
-    if (!isEmailAddress(email.trim()) || email.includes("\0")) throw new PracticeError("invalid", "That is not an email address");
+    if (!isPlainEmailAddress(email.trim()) || email.includes("\0")) throw new PracticeError("invalid", "That is not an email address");
     const now = this.#now();
     let failed: { readonly error: unknown } | null = null;
     let answered = false;

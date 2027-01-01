@@ -6,7 +6,7 @@ import { OutboxStore, pgliteExecutor, type SqlExecutor } from "@parikshaa/store"
 import type { EmailMessage } from "./delivery.js";
 import { DeliveryWorker } from "./delivery.js";
 import { fakeModel } from "./fake-model.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /** Hire for Parikshaa's operators, and reporting a job (docs/HIRE-V2.md §8, §10 F1, S11, S18, B40–B42; H7). */
 
@@ -96,12 +96,11 @@ beforeEach(async () => {
   company = (await wiring.identity.getOrganisation(acme))!.publicId;
   const home = await addOrganisation(wiring.identity, "parikshaa", "Parikshaa");
   await db.exec("RESET ROLE");
-  const opsId = await addStaff(wiring.identity, home, "ops@parikshaa.test", "owner", "Ops");
+  await addStaff(wiring.identity, home, "ops@parikshaa.test", "owner", "Ops");
   await db.exec("SET ROLE parikshaa_app");
   staff["ops"] = await signIn(app, "ops@parikshaa.test");
-  // The second factor, set in the store after signing in: how it is enrolled is security.test.ts's.
-  await wiring.identity.setPendingTotp(opsId, "sealed");
-  await wiring.identity.enableTotp(opsId, 0, []);
+  // The operator's second factor, turned on as Account settings does: this session has shown it.
+  await enrolTotp(app, staff["ops"], clock);
 });
 
 afterEach(async () => {

@@ -1,10 +1,11 @@
+import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type EmailMessage } from "./delivery.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, PASSWORD, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, PASSWORD, signIn, wire } from "./testing/harness.js";
 
 /**
  * Parikshaa's operator panel (docs/F1-GO-LIVE-PLAN.md §3, G1): Company IDs,
@@ -43,10 +44,10 @@ beforeEach(async () => {
     client: {} as unknown as Anthropic,
     now: () => clock,
     mailer: mail,
-    operators: ["Ops@Parikshaa.test", "ops2@parikshaa.test"],
+    operators: ["Ops@Parikshaa.test", "ops2@parikshaa.test", "ops3@parikshaa.test"],
   }));
   const home = await addOrganisation(identity, "parikshaa", "Parikshaa");
-  const opsId = await addStaff(identity, home, "ops@parikshaa.test", "owner", "Ops");
+  await addStaff(identity, home, "ops@parikshaa.test", "owner", "Ops");
   await addStaff(identity, home, "ops2@parikshaa.test", "author", "Ops Two");
   await addStaff(identity, await addOrganisation(identity, "acme", "Acme Engineering"), "owner@acme.test", "owner", "Asha");
   await db.exec(`SET ROLE parikshaa_app`);
@@ -64,9 +65,8 @@ beforeEach(async () => {
   ops = await signIn(app, "ops@parikshaa.test");
   opsNo2fa = await signIn(app, "ops2@parikshaa.test");
   acme = await signIn(app, "owner@acme.test");
-  // The operator's second factor, set in the store after signing in: how it is enrolled is security.test.ts's.
-  await identity.setPendingTotp(opsId, "sealed");
-  await identity.enableTotp(opsId, 0, []);
+  // The operator's second factor, turned on as Account settings does: this session has shown it.
+  await enrolTotp(app, ops, clock);
 });
 
 afterEach(async () => {
@@ -94,6 +94,21 @@ describe("the operator panel", () => {
     expect(no2fa.statusCode).toBe(403);
     expect(no2fa.json().error).toBe("operator_needs_2fa");
     expect((await call(acme, "POST", "/operator/companies", NEW)).statusCode).toBe(404);
+  });
+
+  it("is closed to an operator's session that showed no code, and nobody else makes an account with an operator's address", async () => {
+    // A session of the same account opened without the code, as an organisation's own provider opens one.
+    const user = (await identity.findUserByEmail("ops@parikshaa.test"))!;
+    await identity.createSession(user.id, createHash("sha256").update("pks_one_step").digest("hex"), new Date(Date.now() + 3_600_000));
+    const oneStep = await call("pks_one_step", "GET", "/operator/companies");
+    expect([oneStep.statusCode, oneStep.json().error]).toEqual([403, "operator_needs_2fa"]);
+
+    // ops3 is an operator with no account yet: an owner elsewhere may not make it, by hand or in a sheet.
+    const made = await call(acme, "POST", "/staff", { email: "OPS3@parikshaa.test", name: "Not them", role: "author", password: "a long enough password" });
+    expect([made.statusCode, made.json().error]).toEqual([409, "email_taken"]);
+    const sheet = await call(acme, "POST", "/staff/import", { csv: "email,name\nops3@parikshaa.test,Not them\nravi@acme.test,Ravi", dryRun: false });
+    expect(sheet.json(), sheet.payload).toMatchObject({ added: 1, skipped: 1 });
+    expect(await identity.findUserByEmail("ops3@parikshaa.test")).toBeNull();
   });
 
   it("lists every organisation with its ID, owner and credits", async () => {

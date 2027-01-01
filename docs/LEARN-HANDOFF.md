@@ -204,7 +204,12 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 
 ## 5. Abhi chal raha / agla kadam
 
-- **1 Jan 2027, ~02:55 UTC: SABSE NAYA** (wahi session aur branch, PR [#272](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/272)). GitHub billing 00:12 UTC par khuli.
+- **1 Jan 2027, ~04:50 UTC: SABSE NAYA** (wahi session, branch `deepakvish001/vibrant-goldberg-r38mgg`, naya PR; #272 owner ki haan se merge, `26405e8`).
+  **Staging:** `26405e8` live, acceptance 348 pass, 0 fail ([run](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/53085134546)).
+  **04:24 UTC se GitHub billing phir band:** koi job shuru nahi hota. Owner pehle billing theek kare, phir Hissa 3 ko manzoori de. Production par naye `main` ka API deploy import ke peeche line me ([run](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/53088955369)); uske baad *Deploy pages* → `production`, phir jaanch.
+  **Is PR me:** takedown ka console page, *Staging admin* ke command, `OPERATIONS.md` ka tareeka (tracker 220). Security ki doosri khep: staff jo file upload karte hain (content, Word, CSV) uski naap ki seema aur ek hi baar me padhna; operator, staff ke code aur Google/SSO se login ke niyam kade. 11,835 asli items par purana aur naya code ek jaisa jawab deta hai.
+  **Baaki:** staging par takedown ka drill (PR merge hone ke baad), restore drill (R4), security ki bachi jaanch (detail sirf owner ko).
+- **1 Jan 2027, ~02:55 UTC** (wahi session aur branch, PR [#272](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/272)). GitHub billing 00:12 UTC par khuli.
   **Production:** owner ke kehne par hara `main` (`78e477a`) ka *Deploy API (VM)* → `production` laga hai ([run](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/53060614661)), par Hissa 3 ke import ke peeche line me; import owner ki GitHub manzoori par ([run](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/52937087698)). API ke baad hi *Deploy pages*. Import chalte hue production par doosra deploy nahi.
   **CI private repo me:** machine me 4 ki jagah 2 CPU aur kam disk. Isliye browser ke tests 3-3 machine par (ek worker har do CPU), Docker se pehle jagah khaali, sandbox ke tests ko zyada waqt, Lighthouse 5 baar tak (farsh wahi). Naye saal aur Friday se girne wale tests tareekh se azaad. Ek poora run kareeb 350 minute, lagbhag $2: push ikatthe karo.
   **Baaki:** #272 hara ho to merge owner ki haan se; takedown ka console page, runbook, staging par drill; staff ke upload wale raaste ki security baatein; scan ki bachi jaanch; restore drill (R4).

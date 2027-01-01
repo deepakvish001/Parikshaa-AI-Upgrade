@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import type { DepartmentStore, IdentityStore, StaffRole } from "@parikshaa/store";
 import { parseCsv } from "./bank-import.js";
-import { isEmailAddress } from "./linear-text.js";
+import { isPlainEmailAddress } from "./linear-text.js";
+import type { Operators } from "./operator.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { can, hashPassword, type Actor } from "./staff-auth.js";
 
@@ -30,12 +31,15 @@ export class DepartmentService {
   readonly #identity: IdentityStore;
   readonly #exams: ExamService;
   readonly #invite: (email: string) => Promise<unknown>;
+  /** An operator's address: skipped in a sheet as one that has an account (operator.ts). */
+  readonly #reserved: (email: string) => boolean;
 
-  constructor(options: { readonly departments: DepartmentStore; readonly identity: IdentityStore; readonly exams: ExamService; readonly invite: (email: string) => Promise<unknown> }) {
+  constructor(options: { readonly departments: DepartmentStore; readonly identity: IdentityStore; readonly exams: ExamService; readonly invite: (email: string) => Promise<unknown>; readonly operators?: Operators }) {
     this.#departments = options.departments;
     this.#identity = options.identity;
     this.#exams = options.exams;
     this.#invite = options.invite;
+    this.#reserved = (email) => options.operators?.has(email) === true;
   }
 
   /** For the exam list: what this member of staff sees, and each exam's department. */
@@ -102,7 +106,7 @@ export class DepartmentService {
       const name = (r[ni] ?? "").trim().slice(0, 200);
       const roleText = ri < 0 ? "author" : (r[ri] ?? "").trim().toLowerCase() || "author";
       const department = di < 0 ? null : clean(r[di] ?? "") || null;
-      if (!isEmailAddress(email)) return problems.push({ row, message: `"${email}" is not an email address` });
+      if (!isPlainEmailAddress(email)) return problems.push({ row, message: `"${email}" is not an email address` });
       if (name === "") return problems.push({ row, message: "No name" });
       if (!IMPORTABLE.includes(roleText as StaffRole)) return problems.push({ row, message: `Role "${roleText}": use author, invigilator, reviewer or viewer` });
       if (seen.has(email)) return problems.push({ row, message: `${email} is in the sheet twice` });
@@ -110,7 +114,7 @@ export class DepartmentService {
       drafts.push({ row, email, name, role: roleText as StaffRole, department });
     });
     const existing = new Set<string>();
-    for (const d of drafts) if ((await this.#identity.findUserByEmail(d.email)) !== null) existing.add(d.email);
+    for (const d of drafts) if (this.#reserved(d.email) || (await this.#identity.findUserByEmail(d.email)) !== null) existing.add(d.email);
     const fresh = drafts.filter((d) => !existing.has(d.email));
     if (dryRun || problems.length > 0) return { dryRun: true as const, added: fresh.length, skipped: existing.size, problems, preview: fresh.slice(0, 20) };
     for (const d of fresh) {

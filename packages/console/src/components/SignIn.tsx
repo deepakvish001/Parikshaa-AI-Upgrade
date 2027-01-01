@@ -4,6 +4,7 @@ import { BrandName } from "@parikshaa/brand/react";
 import { Dots } from "./dots.tsx";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ConsoleClient, ConsoleError } from "../api.ts";
+import { leaveForProvider } from "../sso-trip.ts";
 
 /**
  * Every way into the console (ROADMAP §1): a password, then a code when the
@@ -189,7 +190,7 @@ function PasswordForm({
       <p className="notice">For examiners, invigilators and administrators.</p>
       {sso === null ? null : (
         <>
-          <button type="button" className="block large" onClick={() => window.location.assign(ConsoleClient.ssoStartUrl(sso.id, email.trim()))}>
+          <button type="button" className="block large" onClick={() => leaveForProvider(ConsoleClient.ssoStartUrl(sso.id, email.trim()))}>
             <Building2 aria-hidden="true" />
             Continue with {sso.name}
           </button>
@@ -409,7 +410,7 @@ function SsoForm({ onBack }: { onBack: () => void }) {
           e.preventDefault();
           const known = remembered.ssoOrg();
           remembered.setSsoOrg({ id: org.trim(), name: known?.id === org.trim() ? known.name : org.trim() });
-          window.location.assign(ConsoleClient.ssoStartUrl(org.trim(), email));
+          leaveForProvider(ConsoleClient.ssoStartUrl(org.trim(), email));
         }}
       >
         <div className="field">
