@@ -1,7 +1,7 @@
 {
   "schema": "parikshaa.content/mcq@1",
   "slug": "cs-chess-club-server-sockets",
-  "version": 1,
+  "version": 2,
   "title": "Counting a chess server's sockets",
   "tier": "public",
   "text_language": "en",
@@ -49,7 +49,7 @@
     }
   ],
   "time_target_sec": 60,
-  "solver": "import json, socket\nsrv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nsrv.bind((\"127.0.0.1\", 0))\nsrv.listen(16)\nport = srv.getsockname()[1]\nclients = [socket.create_connection((\"127.0.0.1\", port), timeout=5) for _ in range(6)]\nconns = [srv.accept()[0] for _ in range(6)]\nserver_side = [srv] + conns\nassert all(s.getsockname()[1] == port for s in server_side)\ncount = len({s.fileno() for s in server_side if s.fileno() >= 0})\nprint(json.dumps({\"answer\": str(count)}))\nfor s in clients + server_side:\n    s.close()\n",
+  "solver": "import json, socket\n# A judge's sandbox has no network, not even its own loopback: a name takes the port's place. One listening socket and one more for each client, as in TCP.\nsrv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\nsrv.bind(\"\\0chess-club\")\nsrv.listen(16)\nname = srv.getsockname()\nclients = []\nconns = []\nfor _ in range(6):\n    c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n    c.settimeout(5)\n    c.connect(name)\n    clients.append(c)\n    conns.append(srv.accept()[0])\nserver_side = [srv] + conns\nassert all(s.getsockname() == name for s in server_side)\ncount = len({s.fileno() for s in server_side if s.fileno() >= 0})\nprint(json.dumps({\"answer\": str(count)}))\nfor s in clients + server_side:\n    s.close()\n",
   "revision_card": {
     "front": "What does `accept` return on a TCP server?",
     "back": "A new connected socket; the listening socket stays open on the same port."
