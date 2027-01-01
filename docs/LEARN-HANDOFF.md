@@ -204,7 +204,7 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 
 ## 5. Abhi chal raha / agla kadam
 
-- **1 Jan 2027, ~04:50 UTC: SABSE NAYA** (wahi session, branch `deepakvish001/vibrant-goldberg-r38mgg`, naya PR; #272 owner ki haan se merge, `26405e8`).
+- **1 Jan 2027, ~04:50 UTC: SABSE NAYA** (wahi session, branch `deepakvish001/vibrant-goldberg-r38mgg`, PR [#273](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/273); #272 owner ki haan se merge, `26405e8`).
   **Staging:** `26405e8` live, acceptance 348 pass, 0 fail ([run](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/53085134546)).
   **04:24 UTC se GitHub billing phir band:** koi job shuru nahi hota. Owner pehle billing theek kare, phir Hissa 3 ko manzoori de. Production par naye `main` ka API deploy import ke peeche line me ([run](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/53088955369)); uske baad *Deploy pages* → `production`, phir jaanch.
   **Is PR me:** takedown ka console page, *Staging admin* ke command, `OPERATIONS.md` ka tareeka (tracker 220). Security ki doosri khep: staff jo file upload karte hain (content, Word, CSV) uski naap ki seema aur ek hi baar me padhna; operator, staff ke code aur Google/SSO se login ke niyam kade. 11,835 asli items par purana aur naya code ek jaisa jawab deta hai.
