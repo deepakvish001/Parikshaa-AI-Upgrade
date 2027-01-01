@@ -859,7 +859,8 @@ describe("production-admin.yml: the few commands production takes", () => {
       expect(made({ COMMAND, DRY_RUN: "false" }).stdout.trim(), COMMAND).toBe(cli.replace("MODE", "--confirm"));
       expect(made({ COMMAND, SITE: "learn'; id; '" }).status).toBe(1);
     }
-    for (const wrong of [{ SLUG: "a'; id; '" }, { KIND: "site" }, { REFERENCE: "x' --confirm '" }]) expect(made({ COMMAND: "takedown-down", ...wrong }).status).toBe(1);
+    expect(made({ COMMAND: "takedown-down", SLUG: "two-sum,three-sum" }).stdout.trim()).toBe("content-takedown-cli.js --site 'learn' --down --kind 'problem' --slug 'two-sum,three-sum' --reason 'copyright' --dry-run");
+    for (const wrong of [{ SLUG: "a'; id; '" }, { SLUG: "two-sum," }, { KIND: "site" }, { REFERENCE: "x' --confirm '" }]) expect(made({ COMMAND: "takedown-down", ...wrong }).status).toBe(1);
     expect(made({ COMMAND: "pack-hide" }).status).toBe(1);
     for (const s of Object.values(admin.jobs).flatMap((j) => j.steps)) expect(s.run ?? "").not.toContain("${{");
   });

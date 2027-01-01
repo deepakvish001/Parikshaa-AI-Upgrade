@@ -28,14 +28,14 @@ export const LAUNCH_LEFT_OUT: Readonly<Partial<Record<LearnScreenId | LearnFeatu
 };
 
 /** The switches that wait for content, each with what it waits for. */
-export const LAUNCH_WAITS: readonly { readonly what: string; readonly screens: readonly LearnScreenId[]; readonly features: readonly LearnFeatureId[]; readonly needs: OwnFamily | "projects" | "labs" }[] = [
+export const LAUNCH_WAITS: readonly { readonly what: string; readonly screens: readonly LearnScreenId[]; readonly features: readonly LearnFeatureId[]; readonly needs: OwnFamily | "projects" | "labs"; /** Submit is the web judge's: without it the page would open and judge nothing. */ readonly webJudge?: true }[] = [
   { what: "ML Problems", screens: [FAMILY_SCREEN.ml], features: [], needs: "ml" },
   // Its page and its judge's switch together (docs/learn/ML-WEB-BUILD.md).
-  { what: "Web Problems", screens: [FAMILY_SCREEN.web], features: ["webStudio"], needs: "web" },
+  { what: "Web Problems", screens: [FAMILY_SCREEN.web], features: ["webStudio"], needs: "web", webJudge: true },
   { what: "FDE Problems", screens: [FAMILY_SCREEN.fde], features: [], needs: "fde" },
   { what: "LLD Problems", screens: [FAMILY_SCREEN.lld], features: [], needs: "lld" },
   { what: "HLD Problems", screens: [FAMILY_SCREEN.hld], features: [], needs: "hld" },
-  { what: "Projects", screens: [], features: ["projects"], needs: "projects" },
+  { what: "Projects", screens: [], features: ["projects"], needs: "projects", webJudge: true },
   { what: "Labs", screens: ["labs"], features: [], needs: "labs" },
 ];
 
@@ -46,14 +46,17 @@ export interface LaunchDeps extends Omit<ReviewDeps, "publicUrl" | "practice"> {
   readonly practice: Pick<PracticeStore, "siteBySlug" | "problemBriefs">;
   readonly labs: Pick<LearnLabsStore, "labs">;
   readonly projects: Pick<LearnProjectsStore, "projects">;
+  /** This server has a web judge (WEB_RUNNER_URL). */
+  readonly webJudge: boolean;
 }
-export type LaunchOutcome = Exclude<ReviewOutcome, { kind: "not_staging" }> & { /** Pages left closed: nothing in them yet. */ readonly empty?: readonly string[] };
+export type LaunchOutcome = Exclude<ReviewOutcome, { kind: "not_staging" }> & { /** Pages left closed: nothing in them yet. */ readonly empty?: readonly string[]; /** Left closed: they have content, and no judge for it. */ readonly unjudged?: readonly string[] };
 
 export async function setLaunch(deps: LaunchDeps, input: { readonly site: string; readonly open: boolean; readonly dryRun: boolean }): Promise<LaunchOutcome> {
   const site = await deps.practice.siteBySlug(input.site.trim());
   if (site === null) return { kind: "no_site" };
   const live = await counts(deps, site.orgId);
-  const ready = LAUNCH_WAITS.filter((w) => live[w.needs] > 0);
+  const filled = LAUNCH_WAITS.filter((w) => live[w.needs] > 0);
+  const ready = filled.filter((w) => w.webJudge !== true || deps.webJudge);
   // Closing gives back every switch an opening changed, one whose page has emptied since too.
   const waits = input.open ? ready : LAUNCH_WAITS;
   const switches: Was = Object.fromEntries([
@@ -62,7 +65,7 @@ export async function setLaunch(deps: LaunchDeps, input: { readonly site: string
     [AUTO_RATE, false] as const,
   ]);
   const done = await setOpening(deps, input, { switches, by: "learn-launch-cli", target: "learn_launch", action: "learn.launch" });
-  return done.kind === "done" && input.open ? { ...done, empty: LAUNCH_WAITS.filter((w) => !ready.includes(w)).map((w) => w.what) } : done;
+  return done.kind === "done" && input.open ? { ...done, empty: LAUNCH_WAITS.filter((w) => !filled.includes(w)).map((w) => w.what), unjudged: filled.filter((w) => !ready.includes(w)).map((w) => w.what) } : done;
 }
 
 async function counts(deps: LaunchDeps, orgId: OrgId): Promise<Readonly<Record<OwnFamily | "projects" | "labs", number>>> {

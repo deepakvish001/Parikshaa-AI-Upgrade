@@ -42,7 +42,7 @@ try {
   const done = await setLaunch(
     {
       practice: new PracticeStore(sql), settings: new LearnSettings({ store: new LearnSettingsStore(sql) }), contests: new LearnContestsStore(sql), ledger: new LedgerStore(sql),
-      labs: new LearnLabsStore(sql), projects: new LearnProjectsStore(sql),
+      labs: new LearnLabsStore(sql), projects: new LearnProjectsStore(sql), webJudge: (process.env["WEB_RUNNER_URL"] ?? "") !== "",
     },
     { site, open: values.open, dryRun },
   );
@@ -51,6 +51,7 @@ try {
     if (dryRun) say("DRY RUN: nothing is written");
     for (const line of done.changes) say(line);
     for (const line of done.kept) say(`left as it is, changed by someone since: ${line}`);
+    for (const what of done.unjudged ?? []) say(`left closed, the web judge is off (web-judge-on, then web-judge-servers-on): ${what}`);
     for (const what of done.empty ?? []) say(`left closed, nothing in it yet: ${what}`);
     say(`${done.changes.length} switches ${dryRun ? "would change" : "changed"} on ${site}`);
     if (!done.siteOpen) say("The practice site is closed, so its pages show nobody anything until it is opened");
