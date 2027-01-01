@@ -20,7 +20,7 @@ test("a new learner is shown round once, then told what is left to set up", asyn
   expect(site.status(), await site.text()).toBe(200);
   const read = (await (await request.get("/api/practice-admin/learn-config", { headers })).json()) as { config: { screens: { id: string; state: string }[]; features: Record<string, boolean> }; version: number };
   const on = ["aaj", "plan", "practice", "courses", "contests", "battles", "profile", "help"];
-  const config = { ...read.config, features: { ...read.config.features, firstSteps: true, planWizard: true }, screens: read.config.screens.map((s) => (on.includes(s.id) ? { ...s, state: "on" } : s)) };
+  const config = { ...read.config, features: { ...read.config.features, firstSteps: true, planWizard: true, profilePage: true, projects: true }, screens: read.config.screens.map((s) => (on.includes(s.id) ? { ...s, state: "on" } : s)) };
   expect((await request.put("/api/practice-admin/learn-config", { headers, data: { config, version: read.version } })).status()).toBe(200);
 
   await page.setViewportSize({ width: 1440, height: 900 });
