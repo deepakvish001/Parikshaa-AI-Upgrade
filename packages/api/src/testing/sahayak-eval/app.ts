@@ -86,6 +86,8 @@ export class EvalApp {
     await enrolTotp(app, owner);
     const self = new EvalApp(db, sql, app, owner);
     await self.#ok("PUT", owner, "/practice-admin/site", { slug: SITE, title: "Sahayak eval", welcome: "", open: true }, 200);
+    // The tutor answers only where a month's ceiling is set.
+    await self.#ok("PUT", owner, "/practice-admin/plus", { tutorCeilingUsd: 25 }, 200);
     const problems = [...new Map(cases.map((c) => [c.problem.slug, c.problem])).values()];
     for (const p of problems) {
       const tests = await buildTests(p, runner);

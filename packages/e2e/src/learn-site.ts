@@ -86,6 +86,8 @@ export async function seedLearnSite(base: string, hash: (password: string) => Pr
   // The built-in catalog's own track, so its courses open.
   const course = await owner.json<{ slug: string }>("POST", "/practice-admin/tracks", { slug: "dsa-cp", title: "DSA for placements", description: "Arrays to graphs.", published: true, modules: built });
 
+  // The tutor and its helper in projects are not turned on without it.
+  await owner.json("PUT", "/practice-admin/plus", { tutorCeilingUsd: 25 });
   const { config, version } = await owner.json<{ config: typeof DEFAULT_LEARN_CONFIG; version: number }>("GET", "/practice-admin/learn-config");
   await owner.json("PUT", "/practice-admin/learn-config", {
     config: {
