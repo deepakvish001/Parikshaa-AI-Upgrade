@@ -265,6 +265,12 @@ describe("a learner's day", () => {
     await ok("PUT", asha, `${S}/plan/tasks/${mine.id}`, { done: true }, 200);
     expect((await ok("GET", asha, `${S}/plan`)).plan.completed.map((t: { title: string }) => t.title)).toContain("Update my resume");
 
+    // A plan holds so many tasks of one's own, done ones among them.
+    await db.exec(`RESET ROLE; INSERT INTO prep_tasks (org_id, id, plan_id, learner_id, day, sprint, position, kind, title, est_minutes)
+      SELECT org_id, 'own-' || n, plan_id, learner_id, day, sprint, 100 + n, 'custom', 'Mine', 10 FROM prep_tasks, generate_series(1, 499) n WHERE id = '${mine.id}'; SET ROLE parikshaa_app`);
+    const full = await call("POST", asha, `${S}/plan/tasks`, { title: "One more", estMinutes: 20 });
+    expect([full.statusCode, full.json().error]).toEqual([409, "limit_reached"]);
+
     // Somebody else has no plan, and cannot touch this one.
     const ravi = await signUp("ravi@example.com", "Ravi");
     expect((await ok("GET", ravi, `${S}/plan`)).plan).toBeNull();
@@ -493,6 +499,14 @@ describe("the end of a sprint, and a day off", () => {
     ]);
     // It said which were wrong, and may be taken again: sent on its own page one is right, and pays no first try.
     expect(await ok("POST", asha, `${S}/problems/${problems.graphs!.slug}/submit`, { answer: "1" }, 200)).toMatchObject({ status: "passed", firstSolve: true, reward: { coins: 0, reasons: [] } });
+
+    // A shorter plan's quiz asks some of the same questions, and pays for none of them again.
+    await ok("DELETE", asha, `${S}/plan`, undefined, 200);
+    await ok("POST", asha, `${S}/plan`, { ...input, deadline: "2026-12-31", upTo: 2 });
+    clock += 3 * DAY;
+    const some = await ok("GET", asha, `${S}/plan/sprints/1/quiz`);
+    expect([some.open, some.count < 3, some.count > 0]).toEqual([true, true, true]);
+    expect(await ok("POST", asha, `${S}/plan/sprints/1/quiz`, { answers: all }, 200)).toMatchObject({ passed: true, reward: { coins: 0 } });
   });
 
   it("gathers a sprint's revision notes from the learner's own notes", async () => {

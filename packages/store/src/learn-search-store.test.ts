@@ -150,7 +150,7 @@ describe("learn search store", () => {
       sql.transaction(
         (tx) =>
           tx.query(
-            `INSERT INTO learn_catalog_nodes (org_id, id, kind, parent_id, slug, title, published, updated_by, translations) VALUES ($1, $2, $3, NULL, $4, $5, $6, 'staff', $7)`,
+            `INSERT INTO learn_catalog_nodes (org_id, id, kind, parent_id, slug, title, published, updated_by, translations) VALUES ($1, $2, $3, CASE WHEN $3 = 'roadmap' THEN 'h1' END, $4, $5, $6, 'staff', $7)`,
             [A, id, kind, slug, title, published, JSON.stringify(kind === "course" ? { "hi-Latn": { title: `${title} seekho` } } : {})],
           ),
         { "parikshaa.org_id": A, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" },
@@ -163,5 +163,14 @@ describe("learn search store", () => {
       { slug: "java-sheet", kind: "sheet", title: "Java sheet", titles: { en: "Java sheet" } },
     ]);
     expect((await search.catalog(A, words("seekho"), 8))?.map((n) => n.slug)).toEqual(["java"]);
+    // A roadmap is found once the hub it is under is published, as the catalog's pages show it.
+    await node("h1", "hub", "java-hub", "Languages", false);
+    await node("r1", "roadmap", "java-path", "Java path", false);
+    const staff = (text: string) => sql.transaction((tx) => tx.query(text), { "parikshaa.org_id": A, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
+    await staff(`UPDATE learn_catalog_nodes SET published = true WHERE id = 'r1'`);
+    const slugs = async () => (await search.catalog(A, words("java path"), 8))?.map((n) => n.slug);
+    expect(await slugs()).toEqual([]);
+    await staff(`UPDATE learn_catalog_nodes SET published = true WHERE id = 'h1'`);
+    expect(await slugs()).toEqual(["java-path"]);
   });
 });

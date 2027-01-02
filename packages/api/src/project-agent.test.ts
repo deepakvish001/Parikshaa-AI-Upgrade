@@ -121,6 +121,7 @@ beforeAll(async () => {
     token[name] = made.token;
     learnerId[name] = made.learner.id;
   }
+  await db.exec(`RESET ROLE; UPDATE learners SET email_verified_at = now(); SET ROLE parikshaa_app`);
   const uploads = new ContentUploads({ store: new ContentStore(sql), practice: new PracticeStore(sql), prep: new PrepStore(sql), run: runner.run.bind(runner) });
   const folder = await mkdtemp(join(tmpdir(), "projects-"));
   for (const part of ["manifest.json", "seat-hold"]) await cp(join(CONTENT, part), join(folder, part), { recursive: true });
@@ -305,6 +306,22 @@ describe("where it stops", () => {
     await ask(run);
     await answered(run);
     expect([judged, results(sent[4]!)[0]!.bad]).toEqual([3, true]);
+  });
+
+  it("at the month's money, looked at before each call; and for a confirmed address alone", async () => {
+    const run = await start();
+    const cap = (to: string) => db.exec(`RESET ROLE; UPDATE organisations SET monthly_spend_cap_micro_usd = ${to} WHERE id = '${org}'; SET ROLE parikshaa_app`);
+    // What is left is gone by the time the first call has answered.
+    script = [() => uses("list_files"), () => says("Never asked for.")];
+    await cap("(SELECT coalesce(sum(cost_micro_usd), 0) + 1 FROM model_usage)");
+    await ask(run);
+    await answered(run);
+    expect(sent).toHaveLength(1);
+    await cap("NULL");
+    const address = (at: string) => db.exec(`RESET ROLE; UPDATE learners SET email_verified_at = ${at}; SET ROLE parikshaa_app`);
+    await address("NULL");
+    await refused(403, "email_not_verified", "POST", at(run, "/ask"), token["Asha"]!, { text: "More", saves: run.saves });
+    await address("now()");
   });
 
   it("at a message's cost, a run's messages, and the site's budget of the month", async () => {

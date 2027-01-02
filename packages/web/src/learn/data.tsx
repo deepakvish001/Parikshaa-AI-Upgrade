@@ -23,7 +23,7 @@ import {
   loadToken,
   PracticeClient,
   saveRef,
-  cameFromGoogle, saveToken,
+  cameFromGoogle, saveToken, watchSession,
   type CompanyCard,
   type CompanyTarget,
   type ContestSummary,
@@ -221,6 +221,7 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
     // Everything the learner read goes, but not the site's Learn settings, which are the same for everyone.
     queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey[2] !== "learn-config" });
   }, [client, forget, queryClient, site, token]);
+  useEffect(() => watchSession(site, token), [site, token]);
   const value = useMemo<LearnData>(() => ({ site, client, token, signedIn: token !== null, arrived, signIn, signOut, forget }), [site, client, token, arrived, signIn, signOut, forget]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

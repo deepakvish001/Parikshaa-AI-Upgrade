@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Card, Task } from "@parikshaa/store";
 import { addDays, countStudyDays, dayCapacity, generatePlan, reschedule, review, type PlanItem } from "./prep-plan.js";
 
@@ -110,6 +110,17 @@ describe("reschedule", () => {
   it("does not move onto a day off", () => {
     const { moves } = reschedule([task("a", "2026-10-05", 30)], "2026-10-11", 60, [0]); // the 11th is a Sunday
     expect(moves[0]!.day).toBe("2026-10-12");
+  });
+
+  it("looks at a full day once, not once for every task moved", () => {
+    const late = Array.from({ length: 1_000 }, (_, i) => ({ ...task(`t${i}`, "2026-10-05", i % 2 === 0 ? 600 : 300), position: i }));
+    const parse = vi.spyOn(Date, "parse");
+    const { moves, finishOn } = reschedule(late, "2026-10-06", 15, []);
+    const read = parse.mock.calls.length;
+    parse.mockRestore();
+    expect(moves.map((m) => m.day)).toEqual(late.map((_, i) => addDays("2026-10-06", i)));
+    expect(finishOn).toBe(addDays("2026-10-06", 999));
+    expect(read).toBeLessThan(10 * late.length);
   });
 });
 

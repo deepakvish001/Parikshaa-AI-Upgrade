@@ -518,7 +518,7 @@ export class PrepPlus {
   async refundOrder(orgId: OrgId, orderId: string, reason: string) {
     const why = reason.trim();
     if (why.length < 5 || why.length > 300) throw new PracticeError("invalid", "Say why, in 5 to 300 characters");
-    const order = (await this.#store.orders(practiceStaff(orgId))).find((o) => o.id === orderId);
+    const [order] = await this.#store.orders(practiceStaff(orgId), orderId);
     if (order === undefined || order.status === "created") throw new PracticeError("not_found", "No such paid order");
     if (order.status !== "refunded") {
       const gateway = this.#gatewayOrRefuse();

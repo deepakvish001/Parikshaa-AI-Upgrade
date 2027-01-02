@@ -44,6 +44,8 @@ const pageSchema = z.object({
 });
 /** The response schemas want mutable arrays; the core's shapes are read-only. */
 const sent = (page: PublicPage) => page as unknown as z.infer<typeof pageSchema>;
+/** For its visitors: without the sections staff have switched off. */
+const open = (page: PublicPage) => sent({ ...page, sections: page.sections.filter((s) => s.on) });
 
 const card = z.object({
   slug: z.string(),
@@ -137,7 +139,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       if (!(await guard.screen(site.orgId, "blog", reply))) return;
       const { q, tag, offset } = request.query;
       const [page, list] = await Promise.all([lane.words(site.orgId, "blog"), lane.posts(site, { ...(q === undefined ? {} : { q }), ...(tag === undefined ? {} : { tag }), ...(offset === undefined ? {} : { offset }) })]);
-      return reply.send({ page: sent(page), posts: list.posts as unknown as Card[], total: list.total, tags: list.tags });
+      return reply.send({ page: open(page), posts: list.posts as unknown as Card[], total: list.total, tags: list.tags });
     },
   );
 
@@ -181,7 +183,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "pricing", reply))) return;
       const { page, callback } = await lane.pricing(site, await guard.visitor(site, request));
-      return reply.header("cache-control", "private, no-store").send({ page: sent(page), callback });
+      return reply.header("cache-control", "private, no-store").send({ page: open(page), callback });
     },
   );
 
@@ -281,7 +283,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "hall-of-fame", reply))) return;
       const { page, entries, mine, consent } = await lane.hall(site, await guard.visitor(site, request));
-      return reply.header("cache-control", "private, no-store").send({ page: sent(page), entries: [...entries], mine: [...mine], consent: { ...consent } });
+      return reply.header("cache-control", "private, no-store").send({ page: open(page), entries: [...entries], mine: [...mine], consent: { ...consent } });
     },
   );
 
@@ -339,7 +341,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
   });
   const referralOf = async (site: PracticeSite, request: FastifyRequest) => {
     const view = await lane.referral(site, await guard.visitor(site, request));
-    return { ...view, page: sent(view.page), history: [...view.history] };
+    return { ...view, page: open(view.page), history: [...view.history] };
   };
 
   routes.get(
@@ -453,7 +455,7 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
       schema: {
         tags: LANE_ADMIN,
         summary: "Publish an outside page's draft, or take the page down",
-        description: "`content:publish`. The draft as saved at `version`. Its switch in Learn settings still decides whether anyone sees it. 422 while a `[to fill]` stands in any field, naming each. Publishing the referral page sets every invite code's discount. Audit logged.",
+        description: "`content:publish`. The draft as saved at `version`. Its switch in Learn settings still decides whether anyone sees it. 422 while a `[to fill]` stands in any field, naming each. Publishing the referral page sets every invite code's discount, and takes `org:manage` too, as taking it down does. Audit logged.",
         security: LANE_STAFF,
         params: pageParams,
         body: z.object({ live: z.boolean(), version }),
@@ -463,6 +465,8 @@ export function registerLearnPublicRoutes(routes: LaneRoutes, deps: LaneRouteDep
     async (request, reply) => {
       const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
+      // Its numbers are money: what a friend pays less, and what the inviter is paid. The coupons' and the plans' own right is asked for too.
+      if (request.params.page === "referral" && !can(actor, "org:manage")) return reply.code(403).send({ error: "forbidden", message: "Publishing the referral page sets every invite code's discount: the owner does that" });
       const page = await stale(reply, () => lane.setPageLive(actor.orgId, request.params.page, request.body.live, request.body.version, actor.name));
       if (page === null) return;
       await base.service.recordAudit(actor, request.body.live ? "learn.public_page_published" : "learn.public_page_unpublished", page.id, { version: page.version, ...(page.live?.referral == null ? {} : { ...page.live.referral }) });

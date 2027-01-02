@@ -89,6 +89,7 @@ beforeAll(async () => {
   org = await addOrganisation(wired.identity, "org-a", "NIT");
   await addStaff(wired.identity, org, "owner@nit.test", "owner");
   await addStaff(wired.identity, org, "viewer@nit.test", "viewer");
+  await addStaff(wired.identity, org, "reviewer@nit.test", "content_reviewer");
   await db.exec(`UPDATE organisations SET integrity_min_reviewers = 1 WHERE id = 'org-a'`);
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
@@ -232,6 +233,11 @@ describe("contests, the rest", () => {
     await refused(409, "stale", "PUT", url, owner, { ...draft, version: 0 });
     await refused(422, "invalid", "PUT", url, owner, { ...draft, rankCoins: [20, 50], version: 1 });
     await ok("PUT", url, owner, { ...draft, autoRate: true, minField: 2, version: 1 });
+    // The coins are the owner's to change; a reviewer saves the rest.
+    const reviewer = await signIn(app, "reviewer@nit.test");
+    await enrolTotp(app, reviewer, now);
+    await refused(403, "forbidden", "PUT", url, reviewer, { ...draft, rankCoins: [1000, 1000], version: 2 });
+    await ok("PUT", url, reviewer, { ...draft, autoRate: true, minField: 2, version: 2 });
   });
 
   it("releases the problems and editorials once the contest is over, never while another contest has one", async () => {

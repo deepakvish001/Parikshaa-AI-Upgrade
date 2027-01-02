@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { loadToken, PracticeClient, saveToken, type Learner } from "../practice/client.ts";
+import { leaveDevice } from "../learn/ide-desk.ts";
+import { cameFromGoogle, loadToken, PracticeClient, saveToken, watchSession, type Learner } from "../practice/client.ts";
 import { ContestClient } from "./client.ts";
 import { useLook } from "../look.ts";
 import { contestHref, takeHandOff } from "./routes.ts";
@@ -77,8 +78,9 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, onGo
   const [token, setToken] = useState<string | null>(() => {
     // Google's sign-in, come back to the site's root for us (routes.ts): keep it as the practice site does.
     const back = embedded ? null : takeHandOff(site);
-    if (back?.session != null) saveToken(site, back.session);
-    return back?.session ?? loadToken(site);
+    // Only one this browser set out for: a link may carry somebody else's.
+    if (back?.session != null && cameFromGoogle(site)) saveToken(site, back.session);
+    return loadToken(site);
   });
   const [theme, setThemeState] = useState(storedTheme);
   const { pathname, search } = useAddress();
@@ -111,11 +113,17 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, onGo
     [queryClient, site, embedded],
   );
   const signOut = useCallback(() => {
+    void new PracticeClient(site, token, baseUrl).signOut().catch(() => undefined);
     saveToken(site, null);
     forgetAttempts();
+    leaveDevice(site, queryClient.getQueryData<Learner | null>(contestKey(site, "me", token))?.id ?? null);
     setToken(null);
     queryClient.removeQueries({ queryKey: ["contest", site] });
-  }, [queryClient, site]);
+  }, [queryClient, site, token, baseUrl]);
+
+  // Not from under a contest being written: that tab has the attempt's own key, and goes on with it.
+  const writing = embedded || pathname.endsWith("/live");
+  useEffect(() => (writing ? undefined : watchSession(site, token)), [writing, site, token]);
 
   const navigate = useCallback(
     (path: string, options: { readonly replace?: boolean } = {}) => {
@@ -178,6 +186,15 @@ export function forgetAttempts(): void {
   try {
     const keys = Array.from({ length: sessionStorage.length }, (_, i) => sessionStorage.key(i)).filter((k): k is string => k !== null && k.startsWith("parikshaa.contest.") && k.endsWith(".attempt"));
     for (const key of keys) sessionStorage.removeItem(key);
+  } catch {
+    // Nothing kept.
+  }
+}
+
+/** An attempt handed in: its code is with the server, and none of it stays on the device (ContestWorkspace.tsx keeps it while it runs). */
+export function forgetCode(attemptId: string): void {
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith(`parikshaa.contest.${attemptId}.code.`)) localStorage.removeItem(key);
   } catch {
     // Nothing kept.
   }

@@ -496,6 +496,17 @@ export function saveToken(site: string, token: string | null): void {
   }
 }
 
+/** Loading the page again; apart, so that a test can watch it. */
+export const reload = { now: (): void => window.location.reload() };
+/** The learner of this page signed out, or someone else in, in another tab: the page begins again, with nothing of theirs on it. */
+export function watchSession(site: string, token: string | null): () => void {
+  const on = (event: StorageEvent) => {
+    if (token !== null && event.key === tokenKey(site) && event.newValue !== token) reload.now();
+  };
+  window.addEventListener("storage", on);
+  return () => window.removeEventListener("storage", on);
+}
+
 const leftKey = (site: string) => `parikshaa.practice.${site}.left`;
 /** How long a sign-in with Google may take: the server's own limit for it is shorter. */
 const AWAY_MS = 15 * 60_000;

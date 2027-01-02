@@ -405,12 +405,19 @@ export class CandidateStore {
   }
 
   async revokeSession(tokenHash: string, now: Date): Promise<void> {
-    await this.#sql.query(`UPDATE candidate_sessions SET revoked_at = $2 WHERE token_hash = $1 AND revoked_at IS NULL`, [tokenHash, now]);
+    await this.#endRoots(await this.#sql.query<{ root_session: string | null }>(`UPDATE candidate_sessions SET revoked_at = $2 WHERE token_hash = $1 AND revoked_at IS NULL RETURNING root_session`, [tokenHash, now]), now);
+  }
+
+  /** The session of Learn that one of Jobs was opened from ends with it (D11): left open, it would open Jobs again for whoever is at the device next. */
+  async #endRoots(ended: readonly { readonly root_session: string | null }[], now: Date): Promise<void> {
+    const roots = ended.flatMap((r) => r.root_session ?? []);
+    if (roots.length > 0) await this.#sql.query(`UPDATE learner_sessions SET revoked_at = $2 WHERE token_hash = ANY($1::text[]) AND revoked_at IS NULL`, [roots, now]);
   }
 
   /** "Sign out everywhere" (S19). */
   async revokeAll(candidateId: string, now: Date): Promise<number> {
-    const rows = await this.#sql.query(`UPDATE candidate_sessions SET revoked_at = $2 WHERE candidate_id = $1 AND revoked_at IS NULL RETURNING token_hash`, [candidateId, now]);
+    const rows = await this.#sql.query<{ root_session: string | null }>(`UPDATE candidate_sessions SET revoked_at = $2 WHERE candidate_id = $1 AND revoked_at IS NULL RETURNING root_session`, [candidateId, now]);
+    await this.#endRoots(rows, now);
     return rows.length;
   }
 

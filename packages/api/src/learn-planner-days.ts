@@ -66,9 +66,11 @@ export function sprintDays(start: string, breaks: readonly Span[], sprint: numbe
   const out: string[] = [];
   // At most the sprints' own days and every break's.
   const rest = breaks.reduce((n, b) => n + Math.max(0, daysBetween(b.from, b.to) + 1), 0);
-  let seen = 0;
-  let day = start;
-  for (let i = 0; i <= sprint * SPRINT_DAYS + rest; i++, day = addDays(day, 1)) {
+  // No day of a sprint comes before as many as the sprints ahead of it have, so the walk begins there.
+  const before = Math.max(0, sprint - 1) * SPRINT_DAYS;
+  let day = addDays(start, before);
+  let seen = before - restBefore(start, day, breaks);
+  for (let i = before; i <= sprint * SPRINT_DAYS + rest; i++, day = addDays(day, 1)) {
     const resting = onBreak(day, breaks) !== null;
     if (!resting) seen++;
     const at = Math.floor((Math.max(1, seen) - 1) / SPRINT_DAYS) + 1;
@@ -79,9 +81,6 @@ export function sprintDays(start: string, breaks: readonly Span[], sprint: numbe
   }
   return out;
 }
-
-/** Whether work may be put on a day: it has some time, and is not on a break. */
-export const works = (day: string, week: Week, breaks: readonly Span[]): boolean => minutesFor(day, week) > 0 && onBreak(day, breaks) === null;
 
 export interface Laid<T> {
   readonly item: T;
@@ -113,41 +112,51 @@ export function layOut<T extends { readonly minutes: number }>(input: {
 }): Layout<T> {
   const { items, start, from, week, breaks, kept = [], revised = new Set<number>() } = input;
   if (!weekMinutes(week).some((m) => m > 0)) throw new Error("No day to study");
-  const used = new Map<string, number>();
-  const last = new Map<string, number>();
+  // Days are counted from `from` here, and named only where work is put: a plan of little time a week walks over many years.
+  const no = (day: string) => daysBetween(from, day);
+  const used = new Map<number, number>();
+  const last = new Map<number, number>();
   for (const k of kept) {
-    used.set(k.day, (used.get(k.day) ?? 0) + k.minutes);
-    last.set(k.day, Math.max(last.get(k.day) ?? -1, k.position));
+    const day = no(k.day);
+    used.set(day, (used.get(day) ?? 0) + k.minutes);
+    last.set(day, Math.max(last.get(day) ?? -1, k.position));
   }
+  const plain = weekMinutes(week);
+  const first = weekday(from);
+  const spans = (week.spans ?? []).map((s) => ({ from: no(s.from), to: no(s.to), minutes: s.minutes }));
+  const spansEnd = Math.max(-1, ...spans.map((s) => s.to));
+  const rests = breaks.map((b) => ({ from: no(b.from), to: no(b.to) }));
+  const spanAt = (day: number) => (day > spansEnd ? undefined : spans.filter((s) => s.from <= day && day <= s.to).at(-1));
+  const minutesAt = (day: number) => spanAt(day)?.minutes ?? plain[(first + day) % 7]!;
   const laid: Laid<T>[] = [];
-  const next = (day: string) => {
+  const next = (day: number) => {
     let d = day;
-    while (!works(d, week, breaks)) d = addDays(d, 1);
+    while (minutesAt(d) <= 0 || rests.some((r) => r.from <= d && d <= r.to)) d++;
     return d;
   };
-  const put = (day: string) => {
+  const put = (day: number) => {
     const position = (last.get(day) ?? -1) + 1;
     last.set(day, position);
     return position;
   };
-  let day = next(from);
-  const room = (d: string) => dayCapacity(minutesFor(d, week));
+  let day = next(0);
   for (const item of items) {
     // Days with little time of their own (exams): an item too big for one waits until the free time of a few adds up to it.
     let saved = 0;
     for (;;) {
       const taken = used.get(day) ?? 0;
-      const little = taken === 0 && spanOn(day, week) !== undefined && minutesFor(day, week) + saved < item.minutes;
-      if (!little && !(taken > 0 && taken + item.minutes > room(day))) break;
-      saved = little ? saved + minutesFor(day, week) : 0;
-      day = next(addDays(day, 1));
+      const little = taken === 0 && spanAt(day) !== undefined && minutesAt(day) + saved < item.minutes;
+      if (!little && !(taken > 0 && taken + item.minutes > dayCapacity(minutesAt(day)))) break;
+      saved = little ? saved + minutesAt(day) : 0;
+      day = next(day + 1);
     }
     used.set(day, (used.get(day) ?? 0) + item.minutes);
-    laid.push({ item, day, sprint: placeOf(start, breaks, day).sprint, position: put(day) });
+    const on = addDays(from, day);
+    laid.push({ item, day: on, sprint: placeOf(start, breaks, on).sprint, position: put(day) });
   }
   const closing = new Map<number, string>();
   for (const l of laid) closing.set(l.sprint, l.day);
-  const revisions = [...closing].filter(([sprint]) => !revised.has(sprint)).map(([sprint, on]) => ({ day: on, sprint, position: put(on) }));
+  const revisions = [...closing].filter(([sprint]) => !revised.has(sprint)).map(([sprint, on]) => ({ day: on, sprint, position: put(no(on)) }));
   return { laid, revisions, finishOn: laid.at(-1)?.day ?? null };
 }
 

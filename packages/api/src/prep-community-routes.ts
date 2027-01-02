@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import type { PracticeService } from "./practice.js";
 import type { PrepCommunity } from "./prep-community.js";
+import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import { isOffered, PACKS, type StarterPacks } from "./starter-packs.js";
 import type { ExamService } from "./service.js";
@@ -211,6 +212,9 @@ const companyBody = z.object({
   region: z.enum(["global", "india"]).optional().describe("Learn's company panel: global or India. Left out: a new company is global, a changed one keeps its own."),
 });
 
+/** The open pages here, which read what the whole site wrote. */
+export const OPEN_READS = { perSecond: 5, burst: 200 } as const;
+
 /**
  * Companies, interview experiences, the coin store and ratings (ROADMAP §16):
  * under `/practice/<site>` for learners, `/practice-admin` for staff.
@@ -236,12 +240,24 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     return { site, learner };
   };
 
+  // A learner by themselves, and everyone else at one address together: a whole college may sit behind one.
+  const reads = new RateLimiter(OPEN_READS, community.clock);
+  const within = async (request: FastifyRequest, reply: FastifyReply, learner: Learner | null): Promise<boolean> => {
+    const got = reads.take(learner?.id ?? request.ip);
+    if (!got.ok) await reply.code(429).header("retry-after", String(got.retryAfterSeconds)).send({ error: "too_many_requests", message: `Too many requests; try again in ${got.retryAfterSeconds}s` });
+    return got.ok;
+  };
+
   // --- companies --------------------------------------------------------------------------
 
   routes.get(
     "/practice/:site/companies",
     { schema: { tags: PREP, summary: "Companies, and how much is known of what they ask", security: OPEN, params: siteParams, response: { 200: z.object({ companies: z.array(companyCard).readonly() }), ...refusals } } },
-    async (request, reply) => reply.send({ companies: await community.companies(await siteOf(request)) }),
+    async (request, reply) => {
+      const { site, learner } = await maybe(request);
+      if (!(await within(request, reply, learner))) return;
+      return reply.send({ companies: await community.companies(site) });
+    },
   );
 
   routes.get(
@@ -259,6 +275,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     },
     async (request, reply) => {
       const { site, learner } = await maybe(request);
+      if (!(await within(request, reply, learner))) return;
       const w = request.query.window;
       return reply.send(await community.company(site, request.params.company, learner, w === "all" ? "all" : (Number(w) as 30 | 60 | 180)));
     },
@@ -338,6 +355,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     },
     async (request, reply) => {
       const { site, learner } = await maybe(request);
+      if (!(await within(request, reply, learner))) return;
       return reply.send({ experiences: await community.experiences(site, learner, request.query.company) });
     },
   );
@@ -430,6 +448,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     { schema: { tags: PREP, summary: "Success stories: how learners got placed", security: OPEN, params: siteParams, response: { 200: z.object({ stories: z.array(story).readonly() }), ...refusals } } },
     async (request, reply) => {
       const { site, learner } = await maybe(request);
+      if (!(await within(request, reply, learner))) return;
       return reply.send({ stories: await community.stories(site, learner) });
     },
   );
@@ -524,6 +543,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     },
     async (request, reply) => {
       const { site, learner } = await maybe(request);
+      if (!(await within(request, reply, learner))) return;
       return reply.send(await community.rating(site, learner));
     },
   );
@@ -586,7 +606,11 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
         },
       },
     },
-    async (request, reply) => reply.send(await community.publicProfile(await siteOf(request), request.params.username)),
+    async (request, reply) => {
+      const { site, learner } = await maybe(request);
+      if (!(await within(request, reply, learner))) return;
+      return reply.send(await community.publicProfile(site, request.params.username));
+    },
   );
 
   routes.get(

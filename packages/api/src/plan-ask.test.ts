@@ -68,6 +68,7 @@ beforeEach(async () => {
   await ok("PUT", owner, "/practice-admin/planner", { config: CONFIG, version: 0 });
   await features({ planWizard: true });
   asha = (await ok("POST", null, `${S}/signup`, { name: "Asha Verma", email: "asha@example.com", password: "a long enough password" })).token;
+  await db.exec(`RESET ROLE; UPDATE learners SET email_verified_at = now(); SET ROLE parikshaa_app`);
 });
 afterEach(async () => {
   await app.close();

@@ -364,7 +364,11 @@ describe("guesses that are scored", () => {
     expect(shown.list.map((a) => a.score)).toEqual([null, { metric: "mae", bar: 25 }, null, null]);
     expect(shown.data.map((d) => d.file)).toEqual(["shops.csv", "new.csv"]);
     const answers = MODEL.activities.flatMap((a) => (a.kind === "variable" && a.score !== undefined ? [a.score.content.slice(0, 60), a.score.other.slice(0, 60)] : []));
-    expect(await guess("guess = [mean_rent for a in new]", "Mina")).toMatchObject({ right: false, tables: { shown: false, other: null }, say: { en: expect.stringContaining("It should be 25 or less.") }, step: { tries: 1, best: expect.any(Number) } });
+    const far = await guess("guess = [mean_rent for a in new]", "Mina");
+    // Told as the page shows them, and the second table's only once their own passes.
+    expect(far.score).toEqual({ shown: expect.any(Number), other: null });
+    for (const n of [far.score!.shown, far.step.best!]) expect(Number(n.toFixed(2))).toBe(n);
+    expect(far).toMatchObject({ right: false, tables: { shown: false, other: null }, say: { en: expect.stringContaining("It should be 25 or less.") }, step: { tries: 1, best: expect.any(Number) } });
     const byHand = await guess("guess = [40 * a + 500 for a in new]", "Mina");
     expect(byHand).toMatchObject({ right: false, tables: { shown: true, other: false }, step: { tries: 2 } });
     expect(byHand.score!.shown).toBeLessThan(25);
@@ -383,6 +387,16 @@ describe("guesses that are scored", () => {
     expect(opened).toMatchObject({ right: true, helped: false, best: better, answer: { source: fit } });
     const { score, step } = await guess(`${fit}\nguess = [round(g) for g in guess]`, "Nitin");
     expect([step.best, score!.other !== better]).toEqual([better, true]);
+  });
+
+  it("are checked so many times a day", async () => {
+    const zoya = (await ok("POST", `${S}/signup`, null, { name: "Zoya", email: "zoya@example.com", password: "a long enough password" })).token as string;
+    const once = () => call("POST", `${RENTS}/activities/guess/check`, zoya, { cells: cellsOf("guess = [mean_rent for a in new]") });
+    // Submit's own rate refuses most of these before the judge: each is a check all the same.
+    for (let i = 0; i < 60; i++) expect((await once()).payload).not.toContain("a lot of models");
+    expect((await once()).json()).toMatchObject({ error: "too_many_runs", message: expect.stringContaining("a lot of models") });
+    now += 600_000;
+    expect((await once()).payload).not.toContain("a lot of models");
   });
 
   it("make a board of scores without names, once there are enough past the bar", async () => {

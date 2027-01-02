@@ -452,6 +452,7 @@ describe("the live contest's ways out", () => {
   it("at the limit, submits by itself, its events first, and tries again until it goes", async () => {
     localStorage.setItem("parikshaa.contest.at1.fullscreen", JSON.stringify({ counted: 2, inFullscreen: false }));
     let submits = 0;
+    localStorage.setItem("parikshaa.contest.at1.code.A", JSON.stringify({ language: "python", source: "print(1)" }));
     routes(lobbyBrief({ proctoring: { ...PROCTORING_PRESETS.standard, fullscreen: { enforce: true, autoSubmitAfter: 2 } }, preset: "custom" }), {
       "POST /attempts/me/submit": () => {
         submits += 1;
@@ -469,5 +470,7 @@ describe("the live contest's ways out", () => {
     expect(proctorEvents()).toContainEqual({ kind: "auto_submit", clientAt: expect.any(Number), detail: { reason: "fullscreen_exits", n: 2 } });
     // Submitted: the count kept is let go, so a reopened attempt is not submitted again at once.
     expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 0, inFullscreen: false });
+    // And its code, which the server has.
+    expect(localStorage.getItem("parikshaa.contest.at1.code.A")).toBeNull();
   });
 });

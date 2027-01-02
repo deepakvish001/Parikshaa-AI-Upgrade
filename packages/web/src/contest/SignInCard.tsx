@@ -5,6 +5,7 @@ import { Seg } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
 import { contestKey, useContest } from "./context.tsx";
 import { FORGOT, resetOffer } from "../learn/reset-link.ts";
+import { leaveForGoogle } from "../practice/client.ts";
 import { keepReturn } from "./routes.ts";
 
 /**
@@ -42,6 +43,7 @@ export function SignInCard({ failed = false }: { readonly failed?: boolean }) {
   };
   const google = () => {
     keepReturn(site, pathname);
+    leaveForGoogle(site);
     window.location.assign(practice.googleUrl);
   };
 

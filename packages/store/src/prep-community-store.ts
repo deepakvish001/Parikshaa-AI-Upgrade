@@ -245,6 +245,8 @@ interface ExperienceRow {
   published_at: string | Date | null;
   votes: string | number;
 }
+/** Letters of write-ups one reader's list holds, at most: some hundreds of them. */
+const EXPERIENCES_CHARS = 4_000_000;
 const EXPERIENCE_COLUMNS = `e.id, e.learner_id, e.company_id, e.role, e.interviewed, e.verdict, e.rounds, e.tips, e.author_name, e.status, e.created_at, e.published_at,
   (SELECT count(*) FROM prep_experience_votes v WHERE v.org_id = e.org_id AND v.experience_id = e.id) AS votes`;
 const toExperience = (r: ExperienceRow): Experience => ({
@@ -449,6 +451,12 @@ export class PrepCommunityStore {
     });
   }
 
+  /** The sections of their profile a learner keeps back, as Learn's own page has them (learn_profiles); none for one who never saw it. */
+  async keptBack(orgId: OrgId, learnerId: string): Promise<readonly string[]> {
+    const [r] = await scoped(this.#sql, practiceStaff(orgId), (tx) => tx.query<{ kept: unknown }>(`SELECT body->'keptBack' AS kept FROM learn_profiles WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]));
+    return Array.isArray(r?.kept) ? r.kept.filter((id): id is string => typeof id === "string") : [];
+  }
+
   /** The usernames of these learners, those with a public profile: to link a name to its profile. */
   async publicUsernames(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
     if (learnerIds.length === 0) return new Map();
@@ -520,6 +528,20 @@ export class PrepCommunityStore {
     );
   }
 
+  /** For each company that has either: its published problems reported since `since`, and its published write-ups. */
+  async companyCounts(orgId: OrgId, since: string): Promise<ReadonlyMap<string, { readonly problems: number; readonly experiences: number }>> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ id: string; problems: string; experiences: string }>(
+        `SELECT c.id, (SELECT count(DISTINCT r.problem_id) FROM prep_company_reports r JOIN practice_problems p ON p.org_id = r.org_id AND p.id = r.problem_id AND p.published
+                        WHERE r.org_id = c.org_id AND r.company_id = c.id AND r.reported_on >= $2::date) AS problems,
+                (SELECT count(*) FROM prep_experiences e WHERE e.org_id = c.org_id AND e.company_id = c.id AND e.status = 'published') AS experiences
+           FROM prep_companies c WHERE c.org_id = $1`,
+        [orgId, since],
+      );
+      return new Map(rows.map((r) => [r.id, { problems: Number(r.problems), experiences: Number(r.experiences) }]));
+    });
+  }
+
   async addReport(orgId: OrgId, report: Omit<CompanyReport, "id">): Promise<string> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const id = this.#newId();
@@ -537,15 +559,23 @@ export class PrepCommunityStore {
 
   // --- experiences -----------------------------------------------------------------------
 
-  /** Published ones for everyone; a learner also sees their own, whatever their state; staff see all. */
-  async experiences(scope: PracticeScope, filter: { companyId?: string; status?: Experience["status"] } = {}): Promise<readonly Experience[]> {
+  /**
+   * Published ones for everyone; a learner also sees their own, whatever their state; staff see all. Newest first, a
+   * thousand at most, and for anyone but staff no more than `EXPERIENCES_CHARS` of their words.
+   */
+  async experiences(scope: PracticeScope, filter: { companyId?: string; status?: Experience["status"]; ids?: readonly string[]; learnerId?: string } = {}): Promise<readonly Experience[]> {
+    const newest = `ORDER BY coalesce(e.published_at, e.created_at) DESC, e.id`;
     const found = await scoped(this.#sql, scope, async (tx) =>
       (
         await tx.query<ExperienceRow>(
           `SELECT ${EXPERIENCE_COLUMNS} FROM prep_experiences e
-            WHERE e.org_id = $1 AND ($2::text IS NULL OR e.company_id = $2) AND ($3::text IS NULL OR e.status = $3)
-            ORDER BY coalesce(e.published_at, e.created_at) DESC LIMIT 1000`,
-          [scope.orgId, filter.companyId ?? null, filter.status ?? null],
+             JOIN (SELECT e.id, sum(length(e.rounds::text) + length(e.tips)) OVER (${newest} ROWS UNBOUNDED PRECEDING) AS so_far
+                     FROM (SELECT * FROM prep_experiences e
+                            WHERE e.org_id = $1 AND ($2::text IS NULL OR e.company_id = $2) AND ($3::text IS NULL OR e.status = $3) AND ($4::text[] IS NULL OR e.id = ANY($4)) AND ($5::text IS NULL OR e.learner_id = $5)
+                            ${newest} LIMIT 1000) e) w ON w.id = e.id
+            WHERE e.org_id = $1${scope.actor === "staff" ? "" : ` AND w.so_far <= ${EXPERIENCES_CHARS}`}
+            ${newest}`,
+          [scope.orgId, filter.companyId ?? null, filter.status ?? null, filter.ids === undefined ? null : [...filter.ids], filter.learnerId ?? null],
         )
       ).map(toExperience),
     );
@@ -561,9 +591,13 @@ export class PrepCommunityStore {
     return found.map((e) => ({ ...e, votes: byId.get(e.id) ?? 0 }));
   }
 
-  async addExperience(scope: PracticeScope & { actor: "learner" }, draft: ExperienceDraft): Promise<Experience> {
+  /** Null when `most` of the learner's wait for staff already; sent together, they are counted one after another. */
+  async addExperience(scope: PracticeScope & { actor: "learner" }, draft: ExperienceDraft, most: number): Promise<Experience | null> {
     if (scope.learnerId === null) throw new Error("Only a signed-in learner writes an experience");
     return scoped(this.#sql, scope, async (tx) => {
+      await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`prep-write:${scope.learnerId}`]);
+      const [waiting] = await tx.query<{ n: string }>(`SELECT count(*) AS n FROM prep_experiences WHERE org_id = $1 AND learner_id = $2 AND status = 'pending'`, [scope.orgId, scope.learnerId]);
+      if (Number(waiting!.n) >= most) return null;
       const id = this.#newId();
       await tx.query(
         `INSERT INTO prep_experiences (org_id, id, learner_id, company_id, role, interviewed, verdict, rounds, tips, author_name)
@@ -643,8 +677,12 @@ export class PrepCommunityStore {
 
   // --- success stories -----------------------------------------------------------------
 
-  async addStory(orgId: OrgId, learnerId: string, draft: Pick<Story, "company" | "role" | "story" | "authorName">): Promise<Story> {
+  /** Null when `most` of the learner's wait for staff already, as `addExperience`. */
+  async addStory(orgId: OrgId, learnerId: string, draft: Pick<Story, "company" | "role" | "story" | "authorName">, most: number): Promise<Story | null> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`prep-write:${learnerId}`]);
+      const [waiting] = await tx.query<{ n: string }>(`SELECT count(*) AS n FROM prep_stories WHERE org_id = $1 AND learner_id = $2 AND status = 'pending'`, [orgId, learnerId]);
+      if (Number(waiting!.n) >= most) return null;
       const rows = await tx.query<StoryRow>(
         `INSERT INTO prep_stories (org_id, id, learner_id, company, role, story, author_name) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${STORY_COLUMNS}`,
         [orgId, this.#newId(), learnerId, draft.company, draft.role, draft.story, draft.authorName],
@@ -678,13 +716,6 @@ export class PrepCommunityStore {
       await tellDecision(tx, orgId, story.learnerId, "story", id, status, at);
       return story;
     });
-  }
-
-  /** How many stories a learner has waiting. */
-  async pendingStories(orgId: OrgId, learnerId: string): Promise<number> {
-    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
-      Number((await tx.query<{ n: string }>(`SELECT count(*) AS n FROM prep_stories WHERE org_id = $1 AND learner_id = $2 AND status = 'pending'`, [orgId, learnerId]))[0]!.n),
-    );
   }
 
   // --- company logos ---------------------------------------------------------------------
@@ -882,6 +913,14 @@ export class PrepCommunityStore {
           [scope.orgId, filter.contestId ?? null, filter.learnerId ?? null],
         )
       ).map((r) => ({ contestId: r.contest_id, learnerId: r.learner_id, rank: Number(r.rank), before: Number(r.before), after: Number(r.after), ratedAt: iso(r.rated_at), ...(r.title === null || r.slug === null ? {} : { proctored: { title: r.title, slug: r.slug } }) })),
+    );
+  }
+
+  /** How many were rated in each of these contests; one not rated yet is left out. */
+  async ratedIn(orgId: OrgId, contestIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
+    if (contestIds.length === 0) return new Map();
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
+      new Map((await tx.query<{ contest_id: string; n: string }>(`SELECT contest_id, count(*) AS n FROM prep_ratings WHERE org_id = $1 AND contest_id = ANY($2::text[]) GROUP BY contest_id`, [orgId, [...new Set(contestIds)]])).map((r) => [r.contest_id, Number(r.n)])),
     );
   }
 

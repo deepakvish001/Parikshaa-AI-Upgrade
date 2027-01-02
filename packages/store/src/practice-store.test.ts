@@ -300,6 +300,25 @@ describe("submissions", () => {
     expect(Math.abs(now - Date.now())).toBeLessThan(60_000);
   });
 
+  it("are listed with their text up to a limit, the newest first, or without it", async () => {
+    const asha = practiceLearner(A, (await learner()).id);
+    const p1 = await store.addProblem(A, draft("stable-sort"));
+    const at = Date.parse("2026-10-05T10:00:00Z");
+    const long = "x".repeat(262_144);
+    const ids: string[] = [];
+    for (let i = 0; i < 32; i++) ids.unshift((await store.addSubmission(asha, { ...sub(p1.id, i === 0 ? "passed" : "wrong_answer"), answer: long }, new Date(at + i * 1000))).id);
+    expect((await store.submissions(asha, { problemId: p1.id, limit: 100 })).map((s) => s.id)).toEqual(ids.slice(0, 30));
+    const bare = await store.submissions(asha, { problemId: p1.id, limit: 500, bare: true });
+    expect(bare.map((s) => [s.id, s.answer])).toEqual(ids.map((id) => [id, ""]));
+    // One of them by its id, with its text.
+    expect((await store.submissions(asha, { problemId: p1.id, id: ids[31]! })).map((s) => [s.status, s.answer.length])).toEqual([["passed", long.length]]);
+
+    const since = await store.submittedSince(asha, new Date(at + 30_000));
+    expect(since.count).toBe(2);
+    expect(since.bytes).toBeGreaterThan(0);
+    expect(await store.submittedSince(asha, new Date(at + 60_000))).toEqual({ count: 0, bytes: 0 });
+  });
+
   it("are a learner's own: their list, their progress, and nobody else's, even by raw SQL", async () => {
     const [asha, ravi] = [await learner(), await learner(A, "ravi@example.com", "Ravi")];
     const p1 = await store.addProblem(A, draft("stable-sort"));
