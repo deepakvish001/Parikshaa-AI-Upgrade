@@ -1,9 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IdentityStore } from "@parikshaa/store";
-import { pgliteExecutor } from "@parikshaa/store";
+import { pgliteExecutor, PracticeStore } from "@parikshaa/store";
 import { locate } from "./content-manager.js";
 import { INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
 import { KEYS_UPLOAD_INSTEAD } from "./staff-auth.js";
@@ -226,6 +226,20 @@ describe("the editor", () => {
     expect((await call("POST", owner, "/practice-admin/content/check", { item: [] })).json()).toMatchObject({ error: "invalid" });
     expect(await uploadCount()).toBe(before);
     expect((await call("POST", viewer, "/practice-admin/content/check", { item: storyMcq(4) })).statusCode).toBe(403);
+  });
+
+  it("reads the site's texts only for an item that passed so far, and holds an organisation to so many checks", async () => {
+    const reads = vi.spyOn(PracticeStore.prototype, "problemTexts");
+    const check = (item: unknown) => call("POST", owner, "/practice-admin/content/check", { item });
+    expect((await check({ schema: "parikshaa.content/mcq@1" })).json()).toMatchObject({ ok: false });
+    expect(reads).not.toHaveBeenCalled();
+    expect((await check(storyMcq(4))).json()).toMatchObject({ ok: true });
+    expect(reads).toHaveBeenCalledTimes(1);
+    reads.mockRestore();
+    const codes: number[] = [];
+    for (let i = 0; i < 80 && codes.at(-1) !== 429; i++) codes.push((await check([])).statusCode);
+    expect(codes.length).toBeGreaterThan(50);
+    expect(codes.at(-1)).toBe(429);
   });
 
   it("counts each save as a console upload, held to the hourly cap", async () => {
