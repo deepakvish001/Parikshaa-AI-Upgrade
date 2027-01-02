@@ -105,8 +105,9 @@ export const saveStep = (can: ContentCan, shown: boolean): { readonly allowed: A
   shown && can.edit === "yes" ? { allowed: can.publish, needs: NEEDS.publish } : { allowed: can.edit, needs: NEEDS.edit };
 
 /** Said at the head of a form that changes what learners see now, to someone who may not; null when they may. */
-export function liveNote(publish: Allowed): string | null {
+export function liveNote(publish: Allowed, what: "lesson" | "problem" = "lesson"): string | null {
   if (publish === "yes") return null;
-  if (publish === "email") return `Learners see this lesson now. ${CONFIRMED_EMAIL} to change it.`;
-  return waitsOnTwoStep(publish) ? `Learners see this lesson now. ${TWO_STEP} to change it.` : `Learners see this lesson now. Changing it needs: ${NEEDS.publish}.`;
+  const now = `Learners see this ${what} now.`;
+  if (publish === "email") return `${now} ${CONFIRMED_EMAIL} to change it.`;
+  return waitsOnTwoStep(publish) ? `${now} ${TWO_STEP} to change it.` : `${now} Changing it needs: ${NEEDS.publish}.`;
 }

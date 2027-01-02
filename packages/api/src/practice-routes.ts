@@ -795,6 +795,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       schema: {
         tags: ADMIN,
         summary: "Edit a practice problem's title, address, difficulty, tags, editorial or visibility",
+        description: "`content:edit` while learners do not see it; `content:publish` too once they do, and to show it.",
         security: STAFF,
         params: idParams,
         body: problemPatch,
@@ -805,9 +806,8 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
       if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
-      // Showing or hiding it is publishing (VS6); saving its visibility unchanged is not.
-      const shows = request.body.published;
-      const no = shows === undefined || shows === ((await practice.problemShown(actor.orgId, request.params.id)) ?? false) ? null : refusalOf(actor, "content:publish");
+      // Learners see a change to a shown problem at once, so it is publishing, as showing and hiding it are (VS6).
+      const no = request.body.published === true || (await practice.problemShown(actor.orgId, request.params.id)) === true ? refusalOf(actor, "content:publish") : null;
       if (no !== null) return reply.code(403).send(no);
       const patch = Object.fromEntries(Object.entries(request.body).filter(([, v]) => v !== undefined));
       const problem = await practice.updateProblem(actor.orgId, request.params.id, patch);

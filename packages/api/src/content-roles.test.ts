@@ -376,6 +376,25 @@ describe("the content routes and the older Learn writes", () => {
     expect(rows.rows[0]?.created_by_id).toBe(owner?.id);
   });
 
+  it("leave a problem learners see to a publisher, and a hidden one to an editor", async () => {
+    const owner = tokens["owner"]!;
+    const editor = tokens["content_editor"]!;
+    const q = await call("POST", owner, "/bank", { question: { kind: "mcq", stem: "Which is first?", maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 1 }, difficulty: "easy" });
+    const { id } = (await call("POST", owner, "/practice-admin/problems", { bankQuestionId: (q.json() as { id: string }).id, published: false })).json() as { id: string };
+    const change = (who: string, body: object) => call("PATCH", who, `/practice-admin/problems/${id}`, body);
+    expect((await change(editor, { title: "First of all" })).statusCode).toBe(200);
+    expect((await change(editor, { title: "First of all", published: false })).statusCode).toBe(200);
+    expect((await change(owner, { published: true })).statusCode).toBe(200);
+    for (const body of [{ title: "Renamed" }, { editorial: "It is b." }, { title: "Renamed", published: true }, { published: false }]) {
+      const refused = await change(editor, body);
+      expect(refused.statusCode, JSON.stringify(body)).toBe(403);
+      expect(refused.json()).toEqual({ error: "forbidden", message: "This account does not have content:publish" });
+    }
+    expect((await change(owner, { title: "Renamed" })).json()).toMatchObject({ title: "Renamed", published: true });
+    expect((await change(owner, { published: false })).statusCode).toBe(200);
+    expect((await change(editor, { title: "Once more" })).statusCode).toBe(200);
+  });
+
   it("let only someone who may publish put a hidden problem in front of learners through a contest", async () => {
     const owner = tokens["owner"]!;
     expect((await call("PUT", owner, "/practice-admin/site", { slug: "acme-practice", title: "Acme Practice", welcome: "", open: true })).statusCode).toBe(200);

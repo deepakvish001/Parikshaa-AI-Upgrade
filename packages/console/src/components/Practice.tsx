@@ -13,7 +13,7 @@ import {
 import { moreEdges } from "@parikshaa/brand/edges";
 import { DifficultyBadge, KIND_NAME } from "./Bank.tsx";
 import { Banner, EmptyState, SkeletonRows } from "./kit.tsx";
-import { Gate, NEEDS, showingNote, TwoStepBanner, type Allowed, type ContentCan } from "./content-kit.tsx";
+import { Gate, liveNote, NEEDS, saveStep, showingNote, TwoStepBanner, type ContentCan } from "./content-kit.tsx";
 import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./CommunityAdmin.tsx";
 import { Lessons, PlusAdmin, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
 // Learn's button, card and eyebrow, in this lazy chunk only (TUF-PARITY-PLAN §3 Step 2).
@@ -574,7 +574,7 @@ function Problems({
                 editing === p.id ? (
                   <tr key={p.id}>
                     <td colSpan={6}>
-                      <ProblemEditor client={client} problem={p} publish={can.publish} onDone={() => setEditing(null)} />
+                      <ProblemEditor client={client} problem={p} can={can} onDone={() => setEditing(null)} />
                     </td>
                   </tr>
                 ) : comparing === p.id ? (
@@ -704,7 +704,8 @@ function Publish({ client, published, can }: { client: ConsoleClient; published:
   );
 }
 
-function ProblemEditor({ client, problem, publish, onDone }: { client: ConsoleClient; problem: PracticeProblem; publish: Allowed; onDone: () => void }) {
+function ProblemEditor({ client, problem, can, onDone }: { client: ConsoleClient; problem: PracticeProblem; can: ContentCan; onDone: () => void }) {
+  const { publish } = can;
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(problem.title);
   const [slug, setSlug] = useState(problem.slug);
@@ -734,6 +735,7 @@ function ProblemEditor({ client, problem, publish, onDone }: { client: ConsoleCl
   });
   const id = (name: string) => `edit-${problem.id}-${name}`;
   const shownNote = problem.reserved === true ? "Reserved for a stage test: learners meet it only there, so it cannot be shown in Practice." : showingNote(publish);
+  const live = problem.published ? liveNote(publish, "problem") : null;
   return (
     <form
       className="inline-editor"
@@ -743,6 +745,7 @@ function ProblemEditor({ client, problem, publish, onDone }: { client: ConsoleCl
         save.mutate();
       }}
     >
+      {live === null ? null : <p className="notice">{live}</p>}
       <div className="grid">
         <div className="field">
           <label htmlFor={id("title")}>Title</label>
@@ -797,9 +800,9 @@ function ProblemEditor({ client, problem, publish, onDone }: { client: ConsoleCl
       )}
       {save.isError ? <p className="error">{failure(save.error, "Not saved.")}</p> : null}
       <div className="row">
-        <button type="submit" disabled={save.isPending}>
+        <Gate {...saveStep(can, published || problem.published)} type="submit" disabled={save.isPending}>
           Save
-        </button>
+        </Gate>
         <button type="button" className="secondary" onClick={onDone}>
           Cancel
         </button>
