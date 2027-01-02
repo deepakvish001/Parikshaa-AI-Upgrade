@@ -1,6 +1,8 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 const T={html:'text/html',js:'text/javascript',css:'text/css',woff2:'font/woff2',webp:'image/webp'};
-const s=http.createServer((q,r)=>{const f=path.join(R,q.url.split('?')[0].replace(/\/$/,'/index.html'));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(d)})}).listen(0);
+// Sirf isi folder ki files, pehle se padhi hui: maanga gaya raasta disk tak nahi jaata. Sirf isi machine par.
+const FILES=new Map(fs.readdirSync(R,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>{const f=path.join(e.parentPath,e.name);return['/'+path.relative(R,f).split(path.sep).join('/'),[T[f.split('.').pop()]||'text/plain',fs.readFileSync(f)]]}));FILES.set('/',FILES.get('/index.html'));
+const s=http.createServer((q,r)=>{const f=FILES.get(q.url.split('?')[0]);if(!f){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f[0]});r.end(f[1])}).listen(0,'127.0.0.1');
 let n=0,bad=0;const ok=(w,c)=>{n++;if(!c){bad++;console.log('NAHI:',w)}};
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}),U='http://127.0.0.1:'+s.address().port+'/';const p=await b.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>ok('error '+e.message,false));
 await p.goto(U);await p.waitForTimeout(1500);ok('shape on',await p.locator('.cps [aria-pressed=true]').count()===1);
