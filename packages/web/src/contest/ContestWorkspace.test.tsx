@@ -442,6 +442,7 @@ describe("a verdict's words", () => {
     expect(verdictLine({ verdict: "compile_error", firstFailed: 1, score: null })).toBe("Compile error");
     expect(verdictLine({ verdict: "partial", firstFailed: null, score: 40 })).toBe("Partly correct · 40 points");
     expect(verdictLine({ verdict: "pending", firstFailed: null, score: null })).toBe("Judging…");
+    expect(verdictLine({ verdict: "samples_passed", firstFailed: null, score: null })).toBe("Passes the examples; the rest shows with the results");
   });
 });
 

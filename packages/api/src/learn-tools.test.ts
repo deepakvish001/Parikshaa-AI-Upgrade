@@ -210,6 +210,23 @@ describe("aptitude: a timed set", () => {
     expect((await standing()).best).toBe(100);
   });
 
+  it("is not put before learners with a question they have not met that a contest still to come has", async () => {
+    const ids = await questions(false);
+    const topic = await ok("POST", owner, "/practice-admin/aptitude-topics", topicBody);
+    const at = (minutes: number) => new Date(clock + minutes * 60_000).toISOString();
+    await ok("POST", owner, "/practice-admin/contests", { title: "Saturday round", description: "", startsAt: at(60), endsAt: at(120), problemIds: [ids.get(PRICE)!] });
+    const draft = setBody(topic.id, [ids.get(PRICE)!, ids.get(TAILORS)!], { published: false });
+    const made = await ok("POST", owner, "/practice-admin/sets", draft);
+    const shown = await no("PUT", owner, `/practice-admin/sets/${made.set.id}`, 422, { ...draft, published: true, version: made.set.version });
+    expect(shown.message).toContain("is in a contest still to come (Saturday round)");
+    // Published on its own, or over: there is nothing left to give away.
+    clock += 121 * 60_000;
+    const live = await ok("PUT", owner, `/practice-admin/sets/${made.set.id}`, { ...draft, published: true, version: made.set.version });
+    // A question the set asks already may go into a later contest, and the set is still edited.
+    await ok("POST", owner, "/practice-admin/contests", { title: "Sunday round", description: "", startsAt: at(60), endsAt: at(120), problemIds: [ids.get(PRICE)!] });
+    await ok("PUT", owner, `/practice-admin/sets/${made.set.id}`, { ...draft, published: true, title: "Set One", version: live.set.version });
+  });
+
   it("does not start a set with a question of a practice contest running now", async () => {
     const { ids, setId } = await ready();
     const asha = await learner();

@@ -212,6 +212,14 @@ export class DisplayNameTaken extends Error {
   }
 }
 
+/** Every place of a contest with a capacity is taken. */
+export class ContestFull extends Error {
+  constructor() {
+    super("Every place in this contest is taken");
+    this.name = "ContestFull";
+  }
+}
+
 /** A change made from a contest as it was before someone else changed it. */
 export class StaleContest extends Error {
   constructor() {
@@ -977,10 +985,23 @@ export class ContestStore {
    * on the same row. In the learner's scope a registration made again changes only its state and name; one with
    * another age, rules or basis is made in the service's staff scope, after its checks (the trigger of 0092 refuses a
    * learner's scope that tries). Throws {@link DisplayNameTaken} when the name is someone else's in the contest.
+   *
+   * `capacity`, in the staff scope alone (a learner's own sees no other registration): a place is counted and taken in
+   * one step, one registration of the contest at a time. Throws {@link ContestFull} when none is left.
    */
-  async register(scope: PracticeScope, draft: RegistrationDraft): Promise<RegistrationRecord> {
+  async register(scope: PracticeScope, draft: RegistrationDraft, capacity: number | null = null): Promise<RegistrationRecord> {
+    if (capacity !== null && scope.actor !== "staff") throw new Error("A contest's places are counted in the staff scope");
     try {
       return await run(this.#sql, scope, async (tx) => {
+        if (capacity !== null) {
+          await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`contest-places:${scope.orgId}:${draft.contestId}`]);
+          const [others] = await tx.query(`SELECT count(*) AS n FROM contest_registrations WHERE org_id = $1 AND contest_id = $2 AND state = 'registered' AND learner_id <> $3`, [
+            scope.orgId,
+            draft.contestId,
+            draft.learnerId,
+          ]);
+          if (num(others!["n"]) >= capacity) throw new ContestFull();
+        }
         const [before] = await tx.query(`SELECT ${REGISTRATION_COLUMNS} FROM contest_registrations r WHERE r.org_id = $1 AND r.contest_id = $2 AND r.learner_id = $3`, [
           scope.orgId,
           draft.contestId,
@@ -1487,6 +1508,18 @@ export class ContestStore {
       ),
     );
     return new Set(rows.map((r) => String(r["source_problem_id"])));
+  }
+
+  /** Whether any proctored contest of the organisation is live, whatever its questions were made from. */
+  async anyLive(scope: Scope): Promise<boolean> {
+    const rows = await run(this.#sql, scope, (tx) => tx.query(`SELECT 1 FROM exam_contests WHERE org_id = $1 AND state = 'live' LIMIT 1`, [scope.orgId]));
+    return rows.length > 0;
+  }
+
+  /** The practice question each of a contest's copied multiple-choice questions came from, by the question's id. */
+  async mcqSources(scope: Scope, contestId: string): Promise<ReadonlyMap<string, string>> {
+    const rows = await run(this.#sql, scope, (tx) => tx.query(`SELECT question_id, problem_id FROM learn_contest_mcq_sources WHERE org_id = $1 AND contest_id = $2`, [scope.orgId, contestId]));
+    return new Map(rows.map((r) => [String(r["question_id"]), String(r["problem_id"])]));
   }
 
   /** Where a contest's multiple-choice questions were copied from: adds these, and with `only` forgets those of questions no longer in it. */

@@ -1647,7 +1647,6 @@ function VerdictView({ slug, question, verdict, onAskWhy, onEditorial }: { reado
   const sql = isSql(question);
   const failing = verdict.cases.find((c) => c.status !== "passed");
   const wallStop = verdict.stopped === "wall" && failing !== undefined && failing === verdict.cases[verdict.cases.length - 1];
-  const slowest = Math.max(0, ...verdict.cases.map((c) => c.timeMs));
   return (
     <div className="lw-verdict" data-status={verdict.status}>
       <div className="lw-v-head">
@@ -1663,7 +1662,7 @@ function VerdictView({ slug, question, verdict, onAskWhy, onEditorial }: { reado
         <>
           <p className="lw-small">
             {fill(t(LW.passedOf), { passed: verdict.passed, total: verdict.total })}
-            <span className="ln-faint lw-time"> · {fill(t(LW.timeUsed), { ms: verdict.timeMs ?? slowest })}{memory(verdict.memoryKb) === null ? "" : ` · ${memory(verdict.memoryKb)}`}</span>
+            {verdict.timeMs === null ? null : <span className="ln-faint lw-time"> · {fill(t(LW.timeUsed), { ms: verdict.timeMs })}{memory(verdict.memoryKb) === null ? "" : ` · ${memory(verdict.memoryKb)}`}</span>}
           </p>
           {verdict.cases.length === 0 ? null : (
             <ol className="lw-testbar" aria-label={fill(t(LW.passedOf), { passed: verdict.passed, total: verdict.total })}>

@@ -221,8 +221,8 @@ export const RATINGS_MAX = 200_000;
 
 export interface Rating {
   readonly contestId: string;
-  /** A proctored contest's name (0111): `contestId` is then not one of the practice contests. */
-  readonly proctored?: { readonly title: string; readonly slug: string };
+  /** A proctored contest's name (0111): `contestId` is then not one of the practice contests. `open`: anyone may know of it (open to all, and listed). */
+  readonly proctored?: { readonly title: string; readonly slug: string; readonly open: boolean };
   readonly learnerId: string;
   readonly rank: number;
   readonly before: number;
@@ -906,13 +906,13 @@ export class PrepCommunityStore {
   async ratings(scope: PracticeScope, filter: { contestId?: string; learnerId?: string } = {}): Promise<readonly Rating[]> {
     return scoped(this.#sql, scope, async (tx) =>
       (
-        await tx.query<{ contest_id: string; learner_id: string; rank: number; before: number; after: number; rated_at: string | Date; title: string | null; slug: string | null }>(
-          `SELECT r.contest_id, r.learner_id, r.rank, r.before, r.after, r.rated_at, e.title, e.slug
+        await tx.query<{ contest_id: string; learner_id: string; rank: number; before: number; after: number; rated_at: string | Date; title: string | null; slug: string | null; open: boolean | null }>(
+          `SELECT r.contest_id, r.learner_id, r.rank, r.before, r.after, r.rated_at, e.title, e.slug, (coalesce(e.eligibility->>'kind', 'open') = 'open' AND e.visibility = 'listed') AS open
              FROM prep_ratings r LEFT JOIN exam_contests e ON e.org_id = r.org_id AND e.id = r.proctored_contest_id
             WHERE r.org_id = $1 AND ($2::text IS NULL OR r.contest_id = $2) AND ($3::text IS NULL OR r.learner_id = $3) ORDER BY r.rated_at, r.rank LIMIT ${RATINGS_MAX}`,
           [scope.orgId, filter.contestId ?? null, filter.learnerId ?? null],
         )
-      ).map((r) => ({ contestId: r.contest_id, learnerId: r.learner_id, rank: Number(r.rank), before: Number(r.before), after: Number(r.after), ratedAt: iso(r.rated_at), ...(r.title === null || r.slug === null ? {} : { proctored: { title: r.title, slug: r.slug } }) })),
+      ).map((r) => ({ contestId: r.contest_id, learnerId: r.learner_id, rank: Number(r.rank), before: Number(r.before), after: Number(r.after), ratedAt: iso(r.rated_at), ...(r.title === null || r.slug === null ? {} : { proctored: { title: r.title, slug: r.slug, open: r.open === true } }) })),
     );
   }
 

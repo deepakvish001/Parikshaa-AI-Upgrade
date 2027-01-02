@@ -2,6 +2,7 @@ import type { FastifyReply } from "fastify";
 import { z } from "zod";
 import { CONTEST_KINDS, RANK_COINS_MAX, RANK_COINS_MAX_PLACES } from "@parikshaa/core";
 import { ContestSettingsChanged } from "@parikshaa/store";
+import { contestStaff, type StaffGate } from "./contest-access.js";
 import { embedsQuery, mediaListSchema, sendVisual, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { LearnContests } from "./learn-contests.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -356,6 +357,8 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
   );
 
   const proctoredAt = z.object({ id });
+  // A proctored contest's records: for people who may see contests, never an API key (contest-access.ts).
+  const contestPeople = contestStaff(staff as StaffGate);
   routes.get(
     "/practice-admin/contest-ratings/:id",
     {
@@ -368,7 +371,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "contest:read");
+      const actor = await contestPeople(request, reply, "contest:read");
       if (actor === null) return;
       return mine(reply).send({ changes: await lane.changes(actor.orgId, request.params.id) });
     },
@@ -378,7 +381,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
     "/practice-admin/contest-ratings/:id/rate",
     { schema: { tags: LANE_ADMIN, summary: "Rate a published contest now", description: "Also one that was taken back. Coins are paid once a learner and contest, whatever is rated again.", security: LANE_STAFF, params: proctoredAt, response: { 200: z.object({ field: z.number() }), ...laneRefusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "content:publish");
+      const actor = await contestPeople(request, reply, "content:publish");
       if (actor === null) return;
       const done = await lane.rateNow(actor.orgId, request.params.id);
       await base.service.recordAudit(actor, "contest.rated", request.params.id, done);
@@ -399,7 +402,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "content:publish");
+      const actor = await contestPeople(request, reply, "content:publish");
       if (actor === null) return;
       const done = await lane.undoRating(actor.orgId, request.params.id);
       await base.service.recordAudit(actor, "contest.rating_undone", request.params.id, done);

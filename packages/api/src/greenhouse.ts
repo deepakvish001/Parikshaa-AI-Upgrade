@@ -1,6 +1,7 @@
 import { attemptId as toAttemptId, orgId as toOrgId, resultOf, type OrgId } from "@parikshaa/core";
 import { staffScope, type IntegrationStore, type InvitationStore, type LedgerStore } from "@parikshaa/store";
 import { indianMobile } from "./candidate-import.js";
+import { contestReadRule } from "./contest-access.js";
 import { PermanentFailure, type ItemHandler } from "./delivery.js";
 import type { IntegrationSecrets } from "./integration-secrets.js";
 import type { InvitationService } from "./invitation-service.js";
@@ -126,7 +127,8 @@ export class GreenhouseService {
   }
 
   async listTests(actor: Actor): Promise<{ partner_test_id: string; partner_test_name: string }[]> {
-    const exams = await this.#o.store.listExams(staffScope(actor.orgId));
+    // As the exam list: a contest's exam is in Contests, and no key reads one.
+    const exams = await this.#o.exams.listExams(actor);
     return exams.map((e) => ({ partner_test_id: e.id, partner_test_name: e.title }));
   }
 
@@ -171,6 +173,7 @@ export class GreenhouseService {
 
     const entries = await this.#o.store.load(scope, toAttemptId(invitation.attemptId));
     const definition = await this.#o.store.loadExam(scope, invitation.examId as never);
+    contestReadRule(actor, definition);
     const result = definition === null ? null : resultOf(entries, definition);
     if (result === null) return { partner_status: "in_progress" };
     if (result.state === "in_progress") return { partner_status: "in_progress" };

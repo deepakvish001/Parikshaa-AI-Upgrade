@@ -25,6 +25,7 @@ import {
 } from "@parikshaa/core";
 import {
   LearnAptitudeStore,
+  LearnContestsStore,
   learnScoped,
   practiceLearner,
   practiceStaff,
@@ -131,6 +132,7 @@ export class LearnAptitude implements LaneService {
   readonly base: LaneBase;
   readonly store: LearnAptitudeStore;
   readonly #problems: PracticeStore;
+  readonly #contests: LearnContestsStore;
   readonly #starts = new RateLimiter({ perSecond: 0.05, burst: 10 });
   /** Answers are kept as they are chosen: a fast reader changes one a second at most. */
   readonly #saves = new RateLimiter({ perSecond: 2, burst: 40 });
@@ -139,6 +141,7 @@ export class LearnAptitude implements LaneService {
     this.base = base;
     this.store = new LearnAptitudeStore(base.sql);
     this.#problems = new PracticeStore(base.sql);
+    this.#contests = new LearnContestsStore(base.sql);
   }
 
   #limit(limiter: RateLimiter, key: string): void {
@@ -484,6 +487,23 @@ export class LearnAptitude implements LaneService {
     const picks = await this.store.questions(orgId, { ids });
     if (picks.length !== new Set(ids).size) out.push("questions: one of them is not on the site any more");
     for (const q of picks) if (!checkable(q.kind)) out.push(`questions: "${q.title}" is a code problem; a set asks choice and number questions`);
+    if (draft.published) out.push(...(await this.#heldByContests(orgId, picks)));
+    return out;
+  }
+
+  /**
+   * The questions that wait for a contest still to come: a set shows its key once it is handed in. Only those learners
+   * could not have met yet, neither published nor asked in a set (contest-mcq.ts asks the same as it copies one).
+   */
+  async #heldByContests(orgId: OrgId, picks: readonly { readonly id: string; readonly title: string; readonly published: boolean }[]): Promise<readonly string[]> {
+    const met = await this.#problems.askedInSets(practiceStaff(orgId), picks.map((q) => q.id));
+    const now = new Date(this.base.now());
+    const out: string[] = [];
+    for (const q of picks) {
+      if (q.published || met.has(q.id)) continue;
+      const contests = await this.#contests.inUse(orgId, [q.id], now);
+      if (contests.length > 0) out.push(`questions: "${q.title}" is in a contest still to come (${contests.join(", ")}): learners would see its answer before it`);
+    }
     return out;
   }
 

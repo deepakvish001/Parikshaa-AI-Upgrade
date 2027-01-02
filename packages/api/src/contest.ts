@@ -41,6 +41,7 @@ import {
 } from "@parikshaa/core";
 import {
   ContestSlugTaken,
+  ContestFull,
   DisplayNameTaken,
   ExamFrozen,
   GuardianConsentRequired,
@@ -79,6 +80,7 @@ import { ConsentRequired, type Notice, type PrivacyService } from "./privacy.js"
 import { needsCamera } from "./proctoring.js";
 import { learnerMcqResult, type LearnerMcqResult } from "./contest-mcq-result.js";
 import { AttemptError, MAX_EXTENSION_MINUTES, type CandidateRun, type ContestClock, type ExamService } from "./service.js";
+import { RateLimiter } from "./rate-limit.js";
 import { refusalOf, type Actor, type Permission } from "./staff-auth.js";
 import { TestsUnavailable } from "./test-sets.js";
 
@@ -259,6 +261,10 @@ export interface LearnerAccess {
 }
 
 const notFound = () => new ContestError(404, "not_found", "No such contest");
+const outsideNetwork = () => new ContestError(403, "outside_network", "This contest is taken from its lab's network only");
+
+/** What a scheduled contest's editor may still change alone: its words, and the stamp that goes with any change. Everything else was agreed when it was scheduled. */
+const WORDS_ALONE: ReadonlySet<string> = new Set(["seen", "title", "description"]);
 
 /** A rated contest with a problem learners could have solved already (§5.2 #5). */
 const problemPublic = (letters: readonly string[]) =>
@@ -318,6 +324,9 @@ export class ContestService {
    */
   readonly #runMs = new Map<string, number>();
 
+  /** Wrong start PINs, per registration: a few at once for a slip of the hand, then one a minute. */
+  readonly #wrongPins: RateLimiter;
+
   /** Each released problem's practice page by letter (learn-contests.ts sets it): a result links them once results are out. */
   released: ((orgId: OrgId, contestId: string) => Promise<ReadonlyMap<string, string>>) | null = null;
 
@@ -326,6 +335,7 @@ export class ContestService {
     this.#now = options.now ?? (() => Date.now());
     this.#newId = options.newId ?? (() => crypto.randomUUID());
     this.#codes = new InviteCodes(options.secret);
+    this.#wrongPins = new RateLimiter({ perSecond: 1 / 60, burst: 10 }, this.#now);
     this.#papers = new ContestPapers({ store: options.stores.checks });
     this.#budget = options.runnerBudgetMs ?? CONTEST_RUNNER_BUDGET_MS;
     this.#clocks = options.clocks ?? new ContestClocks(options.stores.contests, this.#now);
@@ -427,7 +437,7 @@ export class ContestService {
   }
 
   /**
-   * Change a contest (§5.2 #4). Once scheduled its times, scoring, lab, eligibility and visibility need content:publish; once its lobby has opened
+   * Change a contest (§5.2 #4). Once scheduled everything but its title and description needs content:publish; once its lobby has opened
    * (an attempt exists) nothing that changes its exam may change (409 exam_frozen).
    */
   async update(actor: Actor, id: string, patch: ContestPatchInput, ip: string) {
@@ -435,13 +445,7 @@ export class ContestService {
     const before = await this.#get(actor, id);
     if (before.state !== "draft" && before.state !== "scheduled") throw new ContestError(409, "invalid_state", `A ${before.state} contest's settings do not change`);
     const { seen, labNetworks, startTogether, proctoring, ...rest } = patch;
-    const sensitive =
-      labNetworks !== undefined ||
-      startTogether !== undefined ||
-      (["startsAt", "endsAt", "lobbyMinutes", "lateEntryMinutes", "registrationOpensAt", "registrationClosesAt", "scoring", "penaltyMinutes", "wrongPenaltyPoints", "freezeMinutes", "rated", "feedback", "maxSubmitsPerProblem", "languages", "eligibility", "visibility", "checks"] as const).some(
-        (k) => rest[k] !== undefined,
-      ) ||
-      proctoring !== undefined;
+    const sensitive = Object.entries(patch).some(([k, v]) => v !== undefined && !WORDS_ALONE.has(k));
     if (before.state === "scheduled" && sensitive) this.#require(actor, "content:publish");
     const exam = await this.#exam(actor.orgId, before);
     const policy = proctoring ?? exam.policy.proctoring ?? PROCTORING_PRESETS.strict;
@@ -453,7 +457,7 @@ export class ContestService {
     }
     // Made rated: its problems are asked again what addProblems asks of a rated contest's (§5.2 #5).
     if (merged.rated && !before.rated) {
-      const letters = await this.#publicLetters(actor.orgId, await this.#contests.problems(this.#scope(actor), id));
+      const letters = await this.#publicLetters(actor.orgId, id, await this.#contests.problems(this.#scope(actor), id), exam);
       if (letters.length > 0) throw problemPublic(letters);
     }
     if (before.state === "scheduled" && Date.parse(merged.startsAt) !== Date.parse(before.startsAt) && this.#now() >= lobbyOpensAt(before)) {
@@ -693,13 +697,16 @@ export class ContestService {
    * The letters whose practice problem is published on Learn, or in a practice contest: learners could have solved them
    * already, so a rated contest does not take them (409 problem_public).
    */
-  async #publicLetters(orgId: OrgId, problems: readonly ContestProblemRecord[]): Promise<string[]> {
-    const ids = problems.flatMap((p) => (p.sourceProblemId === null ? [] : [p.sourceProblemId]));
+  async #publicLetters(orgId: OrgId, contestId: string, problems: readonly ContestProblemRecord[], exam: Exam): Promise<string[]> {
+    const mcqs = await this.#contests.mcqSources(staffScope(orgId), contestId);
+    const asked = exam.questions.filter((q) => q.kind === "mcq").flatMap((q, i) => (mcqs.has(q.id) ? [{ name: `question ${i + 1}`, source: mcqs.get(q.id)! }] : []));
+    const ids = [...problems.flatMap((p) => (p.sourceProblemId === null ? [] : [p.sourceProblemId])), ...asked.map((q) => q.source)];
     if (ids.length === 0) return [];
-    const [sources, practiceContests] = await Promise.all([this.#o.practiceStore.problemsByIds(practiceStaff(orgId), ids), this.#o.practiceStore.contests(practiceStaff(orgId))]);
+    const [sources, practiceContests, inSets] = await Promise.all([this.#o.practiceStore.problemsByIds(practiceStaff(orgId), ids), this.#o.practiceStore.contests(practiceStaff(orgId)), this.#o.practiceStore.askedInSets(practiceStaff(orgId), asked.map((q) => q.source))]);
     const published = new Set(sources.filter((p) => p.published).map((p) => p.id));
     const inContests = new Set(practiceContests.flatMap((c) => c.problemIds));
-    return problems.filter((p) => p.sourceProblemId !== null && (published.has(p.sourceProblemId) || inContests.has(p.sourceProblemId))).map((p) => p.letter);
+    const seen = (id: string) => published.has(id) || inContests.has(id);
+    return [...problems.filter((p) => p.sourceProblemId !== null && seen(p.sourceProblemId)).map((p) => p.letter), ...asked.filter((q) => seen(q.source) || inSets.has(q.source)).map((q) => q.name)];
   }
 
   /** What scheduling needs, item by item (§2.2 step 6). */
@@ -710,7 +717,7 @@ export class ContestService {
     const mcqs = exam.questions.filter((q) => q.kind === "mcq").length;
     add("problems", problems.length + mcqs > 0, problems.length + mcqs > 0 ? `${problems.length} problem(s)${mcqs > 0 ? `, ${mcqs} MCQ(s)` : ""}` : "Add at least one problem or MCQ");
     // Asked again here: the contest may have been made rated, or a source published, since its problems were added.
-    const publicLetters = contest.rated ? await this.#publicLetters(orgId, problems) : [];
+    const publicLetters = contest.rated ? await this.#publicLetters(orgId, contest.id, problems, exam) : [];
     add(
       "problems_private",
       publicLetters.length === 0,
@@ -1523,10 +1530,6 @@ export class ContestService {
     if (before !== null && !before.adultDeclared && body.adult) {
       throw new ContestError(409, "age_locked", "You registered as under 18, so a parent or guardian agrees before the contest opens. If that was a mistake, ask the contest's organisers.");
     }
-    if (before === null && contest.capacity !== null) {
-      const counts = await this.#contests.registrationCounts(staffScope(orgId), contest.id);
-      if (counts.registered >= contest.capacity) throw new ContestError(409, "full", "The contest is full");
-    }
     const draft = {
       id: before?.id ?? this.#newId(),
       contestId: contest.id,
@@ -1541,10 +1544,13 @@ export class ContestService {
     const same = before !== null && before.adultDeclared === draft.adultDeclared && before.birthYear === draft.birthYear && before.rulesVersion === draft.rulesVersion && before.eligibilityBasis === basis;
     // Nothing changed: as it was. A change of age or year is saved, never answered as if it were.
     if (before?.state === "registered" && before.displayName === name && same) return this.#mine(orgId, before);
+    // A place is asked for by whoever does not hold one now, those who withdrew too; counting needs the staff scope.
+    const places = before?.state === "registered" ? null : contest.capacity;
     try {
-      const saved = await this.#contests.register(before === null || same ? learnerScope : practiceStaff(orgId), draft);
+      const saved = await this.#contests.register(places === null && (before === null || same) ? learnerScope : practiceStaff(orgId), draft, places);
       return this.#mine(orgId, saved);
     } catch (error) {
+      if (error instanceof ContestFull) throw new ContestError(409, "full", "The contest is full");
       if (error instanceof DisplayNameTaken) throw new ContestError(409, "name_taken", "Someone in this contest already has that name");
       throw error;
     }
@@ -1605,9 +1611,7 @@ export class ContestService {
       const guardian = await this.#contests.guardian(scope, registration.id);
       if (guardian?.state !== "given") throw new ContestError(403, "guardian_consent_required", "A parent or guardian has not agreed yet");
     }
-    if (registration.attemptId === null && policy.startPin === true && (body.pin ?? "").trim() !== startPinOf(this.#o.secret, contest.id)) {
-      throw new ContestError(403, "start_pin_required", "Enter the start PIN shown on the invigilator's screen");
-    }
+    if (registration.attemptId === null && policy.startPin === true) await this.#startPin(orgId, contest, registration.id, (body.pin ?? "").trim(), from.ip);
     if (registration.attemptId === null && needsCamera(policy) && !body.camera) throw new ContestError(403, "camera_required", "This contest uses the camera: allow it, then enter");
 
     let invitationId = registration.invitationId;
@@ -1636,7 +1640,7 @@ export class ContestService {
       if (error instanceof ConsentRequired) throw new ContestError(409, "consent_required", "Agree to the contest's notice first", { notice: error.notice });
       if (error instanceof CameraRequired) throw new ContestError(403, "camera_required", "This contest uses the camera: allow it, then enter");
       if (error instanceof OutsideWindow) throw new ContestError(403, error.when === "early" ? "lobby_closed" : "late_entry_closed", error.message);
-      if (error instanceof OutsideNetwork) throw new ContestError(403, "outside_network", "This contest is taken from its lab's network only");
+      if (error instanceof OutsideNetwork) throw outsideNetwork();
       if (error instanceof WaitingForStart) throw new ContestError(403, "waiting_for_start", error.message);
       if (error instanceof InvalidInvitation) throw new ContestError(403, "not_registered", "Your entry was withdrawn");
       throw error;
@@ -1825,6 +1829,22 @@ export class ContestService {
     return this.#guardianPage(site.orgId, record.id, registration, contest);
   }
 
+  /** The PIN on the invigilator's screen: asked only of the room's own network, and each registration has a few wrong tries, then one a minute. */
+  async #startPin(orgId: OrgId, contest: ContestRecord, registrationId: string, pin: string, ip: string): Promise<void> {
+    try {
+      await this.#o.lab.check(orgId, contest.examId, ip);
+    } catch (error) {
+      if (error instanceof OutsideNetwork) throw outsideNetwork();
+      throw error;
+    }
+    const tries = this.#wrongPins.take(registrationId);
+    if (!tries.ok) throw new ContestError(429, "too_many_requests", `Too many wrong PINs: try again in ${tries.retryAfterSeconds} s, or ask the invigilator`);
+    // No PIN, or the right one, is not a wrong try.
+    const right = pin === startPinOf(this.#o.secret, contest.id);
+    if (right || pin === "") this.#wrongPins.refund(registrationId);
+    if (!right) throw new ContestError(403, "start_pin_required", "Enter the start PIN shown on the invigilator's screen");
+  }
+
   // --- the attempt (§5.2 #67, #69-#72) -------------------------------------------------------------------------------------------------
 
   async #ofAttempt(claims: AttemptClaims): Promise<{ contest: ContestRecord; problems: readonly ContestProblemRecord[] }> {
@@ -2005,7 +2025,7 @@ export class ContestService {
     }
     await this.#contests.setVerdict(scope, id, row);
     this.#boards.changed(`${contest.id}:`);
-    return { ...base, verdict: row.verdict, ...told(contest, problem, row, judged, paper?.examples?.[problem.letter]), queued: false };
+    return { ...base, ...told(contest, problem, row, judged, paper?.examples?.[problem.letter]), queued: false };
   }
 
   async ownSubmissions(claims: AttemptClaims, letter?: string) {
@@ -2013,21 +2033,29 @@ export class ContestService {
     const rows = await this.#contests.attemptSubmissions(staffScope(claims.orgId), claims.attemptId, letter);
     const byLetter = new Map(problems.map((p) => [p.letter, p]));
     const paper = await this.#paper(claims.orgId, contest, claims.attemptId, problems);
+    const exam = contest.feedback === "samples_only" ? await this.#exam(claims.orgId, contest) : null;
+    const samples = new Map((exam?.questions ?? []).map((q) => [q.id as string, q.kind === "code" ? sampleTests(q).length : 0]));
     return {
       submissions: rows
         .filter((s) => !(s.voidedBy === "system" && s.verdict === "judge_error"))
         .map((s) => {
           const problem = byLetter.get(s.letter);
-          const view = problem === undefined ? {} : toldOfRow(contest, problem, s, paper?.examples?.[s.letter]);
-          return { submissionId: s.id, letter: s.letter, at: s.at, verdict: s.verdict, ...view, language: s.language, afterEnd: s.afterEnd, voided: s.voidedAt !== null };
+          const view = problem === undefined ? { verdict: s.verdict } : toldOfRow(contest, problem, s, samples.get(s.questionId) ?? 0, paper?.examples?.[s.letter]);
+          return { submissionId: s.id, letter: s.letter, at: s.at, ...view, language: s.language, afterEnd: s.afterEnd, voided: s.voidedAt !== null };
         }),
     };
   }
 
   // --- the board a learner sees (§5.2 #61, #72) ----------------------------------------------------------------------------------------
 
+  /** Whether a Submit tells the samples alone now, and the board nothing at all: `samples_only`, until the contest is over. */
+  #samplesAlone(contest: ContestRecord): boolean {
+    return contest.feedback === "samples_only" && (contest.state === "scheduled" || contest.state === "live");
+  }
+
   /** Whether the public board is frozen now, and from when (§5.8). */
   #freeze(contest: ContestRecord): number | null {
+    if (this.#samplesAlone(contest)) return Date.parse(contest.startsAt);
     if (contest.freezeMinutes <= 0) return null;
     const from = Date.parse(contest.endsAt) - contest.freezeMinutes * 60_000;
     if (this.#now() < from) return null;
@@ -2041,7 +2069,7 @@ export class ContestService {
     const frozenFrom = this.#freeze(contest);
     const view = await this.#board(orgId, contest, frozenFrom);
     const { standings: board, version } = view;
-    if (frozenFrom === null || viewer === null || !board.some((s) => s.attemptId === viewer)) return { view, rows: board, frozen: frozenFrom !== null, frozenFrom, version };
+    if (frozenFrom === null || viewer === null || this.#samplesAlone(contest) || !board.some((s) => s.attemptId === viewer)) return { view, rows: board, frozen: frozenFrom !== null, frozenFrom, version };
     // The viewer's own rows only: a frozen board is read by every candidate each few seconds.
     const rows = (await this.#contests.attemptSubmissions(staffScope(orgId), viewer)).filter((s) => s.contestId === contest.id && s.voidedAt === null).map(boardSubmission);
     const live = liveRow({ problems: boardProblems(view.problems), settings: boardSettings(contest, view.pauses), attemptId: viewer, rows });
@@ -2058,7 +2086,8 @@ export class ContestService {
       rated: contest.rated,
       frozen: board.frozen,
       frozenAt: board.frozenFrom === null ? null : new Date(board.frozenFrom).toISOString(),
-      version: board.version,
+      // It moves on when the board does, and says nothing of what is frozen: the counts and verdicts behind it stay here.
+      version: createHmac("sha256", this.#o.secret).update(`contest-board.${contest.id}.${board.version}`).digest("base64url").slice(0, 22),
       problems: problems.map((p) => ({ letter: p.letter, points: p.points })),
       rows: board.rows.slice((page - 1) * BOARD_PAGE, page * BOARD_PAGE).map(row),
       mine: mine === null ? null : row(mine),
@@ -2270,8 +2299,8 @@ export function rulesOf(c: ContestRecord, policy: ProctoringPolicy): readonly st
       ? `ICPC scoring: problems solved, then time. Each wrong submission before a problem is accepted adds ${c.penaltyMinutes} minutes; a compile error adds nothing.`
       : `IOI scoring: points for each group of tests passed, the best of your submissions${c.wrongPenaltyPoints > 0 ? `, less ${c.wrongPenaltyPoints} for each wrong submission before the best` : ""}.`,
     `At most ${c.maxSubmitsPerProblem} submissions a problem, one judged at a time. Languages: ${c.languages.join(", ")}.`,
-    c.feedback === "samples_only" ? "A submission tells you how it did on the samples only." : c.feedback === "all_verdicts" ? "A submission tells you each test's verdict, never a hidden test's input or output." : "A submission tells you its verdict and the number of the first test it failed, never a hidden test's input or output.",
-    ...(c.freezeMinutes > 0 ? [`The board freezes for the last ${c.freezeMinutes} minutes; your own row stays live.`] : []),
+    c.feedback === "samples_only" ? "A submission tells you how it did on the samples only, and the board stays frozen until the contest ends." : c.feedback === "all_verdicts" ? "A submission tells you each test's verdict, never a hidden test's input or output." : "A submission tells you its verdict and the number of the first test it failed, never a hidden test's input or output.",
+    ...(c.freezeMinutes > 0 && c.feedback !== "samples_only" ? [`The board freezes for the last ${c.freezeMinutes} minutes; your own row stays live.`] : []),
     "Your own work only: nobody else, no other device, and no AI or website may help you. The assistant and editorials are closed during the contest.",
     ...(policy.fullscreen?.enforce === true ? [`The contest is taken in full screen${policy.fullscreen.autoSubmitAfter !== null ? `; leaving it ${policy.fullscreen.autoSubmitAfter} times submits your contest` : ""}.`] : []),
     "What the proctoring records is looked at by people; nothing is decided about you without a person, a second person's agreement, and your chance to appeal.",
@@ -2483,13 +2512,14 @@ export function weightedPoints(points: number, tests: readonly { readonly id: st
 /**
  * What a candidate is told of a verdict (§5.5 point 6): the verdict and counts; the first failure's number
  * (first_failure); each test's letter (all_verdicts, unrated contests only); IOI groups; the samples' own run (their
- * input, output, time and memory, nothing of a hidden test); the slowest time and the most memory in coarse buckets.
+ * input, output, time and memory, nothing of a hidden test); once accepted, the slowest time and the most memory in
+ * coarse buckets. With samples_only, how the samples went and nothing that rests on a hidden test.
  */
 function told(contest: ContestRecord, problem: ContestProblemRecord, row: VerdictRow, judged: Awaited<ReturnType<ExamService["judgeContest"]>>, order?: readonly number[]) {
   const samples = judged.tests.flatMap((t, i) => (t.hidden ? [] : [{ test: t, number: i + 1 }]));
   const byId = new Map(judged.result.compiled ? judged.result.tests.map((t) => [t.id, t] as const) : []);
   return {
-    ...toldOfRow(contest, problem, row, order),
+    ...toldOfRow(contest, problem, row, samples.length, order),
     samples: inOwnOrder(order, samples).flatMap(({ test, number }) => {
       const r = byId.get(test.id) as TestResult | undefined;
       return r === undefined ? [] : [{ number: ownNumber(order, number)!, status: r.status, timeMs: r.timeMs, memoryKb: r.memoryKb, input: test.input, expectedOutput: test.expected, stdout: r.stdout }];
@@ -2498,20 +2528,36 @@ function told(contest: ContestRecord, problem: ContestProblemRecord, row: Verdic
   };
 }
 
-/** The same, from a stored row (own submissions): nothing of a sample's output, which a row does not keep. */
-function toldOfRow(contest: ContestRecord, problem: ContestProblemRecord, row: Pick<VerdictRow, "verdict" | "passed" | "total" | "score" | "verdicts" | "firstFailed" | "maxTimeMs" | "maxMemoryKb"> | ContestSubmissionRecord, order?: readonly number[]) {
-  const showCounts = contest.feedback !== "samples_only";
+/** The verdicts that rest on the tests: the rest (waiting, a compile error, the judge's own) say nothing of one. */
+const OF_TESTS: ReadonlySet<VerdictCode> = new Set(["accepted", "partial", "wrong_answer", "time_limit", "memory_limit", "runtime_error"]);
+
+/** The verdict as the contest's feedback tells it. samples_only: of the samples alone, the first ones the judge ran (`samples` of them). */
+function toldVerdict(contest: ContestRecord, row: { readonly verdict: VerdictCode; readonly verdicts: string | null }, samples: number): VerdictCode | "samples_passed" {
+  if (contest.feedback !== "samples_only" || !OF_TESTS.has(row.verdict)) return row.verdict;
+  const ran = (row.verdicts ?? "").slice(0, samples);
+  const failed = [...ran].find((letter) => letter !== "A");
+  if (failed !== undefined) return verdictOf({ compiled: true, statuses: [STATUS_OF[failed] as TestStatusName], total: 1 }, false);
+  return ran.length < samples ? "time_limit" : "samples_passed";
+}
+
+/** The same, from a stored row (own submissions): nothing of a sample's output, which a row does not keep. `samples`: how many the problem has. */
+function toldOfRow(contest: ContestRecord, problem: ContestProblemRecord, row: Pick<VerdictRow, "verdict" | "passed" | "total" | "score" | "verdicts" | "firstFailed" | "maxTimeMs" | "maxMemoryKb"> | ContestSubmissionRecord, samples: number, order?: readonly number[]) {
+  const everyTest = contest.feedback !== "samples_only";
   const letters = row.verdicts ?? "";
+  const verdict = toldVerdict(contest, row, samples);
+  // A program's time and memory follow what it reads: of the hidden tests they are told once it passed them all.
+  const cost = everyTest && row.verdict === "accepted";
   return {
-    passed: showCounts ? row.passed : null,
-    total: showCounts ? row.total : null,
+    verdict,
+    passed: everyTest ? row.passed : null,
+    total: everyTest ? row.total : null,
     firstFailed: contest.feedback === "first_failure" ? ownNumber(order, row.firstFailed) : null,
-    score: row.score,
-    ...(problem.groups.length > 0 && letters !== "" ? { groups: groupView(problem, letters) } : {}),
+    score: everyTest ? row.score : null,
+    ...(everyTest && problem.groups.length > 0 && letters !== "" ? { groups: groupView(problem, letters) } : {}),
     ...(contest.feedback === "all_verdicts" && !contest.rated ? { statuses: letters } : {}),
-    maxTimeBucket: row.maxTimeMs === null ? null : Math.floor(row.maxTimeMs / 100) * 100,
-    maxMemoryBucket: row.maxMemoryKb === null ? null : Math.floor(row.maxMemoryKb / 4096) * 4,
-    penaltyMinutes: contest.scoring === "icpc" && ["wrong_answer", "time_limit", "memory_limit", "runtime_error"].includes(row.verdict) ? contest.penaltyMinutes : null,
+    maxTimeBucket: !cost || row.maxTimeMs === null ? null : Math.floor(row.maxTimeMs / 100) * 100,
+    maxMemoryBucket: !cost || row.maxMemoryKb === null ? null : Math.floor(row.maxMemoryKb / 4096) * 4,
+    penaltyMinutes: contest.scoring === "icpc" && ["wrong_answer", "time_limit", "memory_limit", "runtime_error"].includes(verdict) ? contest.penaltyMinutes : null,
   };
 }
 

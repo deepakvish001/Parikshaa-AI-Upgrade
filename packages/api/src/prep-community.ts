@@ -59,6 +59,8 @@ const MOST_TARGETS = 10;
 const ORDERS_SHOWN = 100;
 const orderView = ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt }: StoreOrder) => ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt });
 /** Coins for a contest's first ten, in prize order (see `prizeOrder`), once it has ended. Only for those who solved something. */
+/** How long after a practice contest's end its ranks are settled: longer than an answer sent in its last second waits for the judge and runs. */
+export const CONTEST_SETTLES_MS = 5 * 60_000;
 export const CONTEST_RANK_COINS: readonly number[] = [100, 75, 50, 30, 30, 20, 20, 20, 20, 20];
 
 /**
@@ -617,11 +619,12 @@ export class PrepCommunity {
     return mine;
   }
 
-  /** Rate every contest that has ended and is not rated yet, in the order they ended. */
+  /** Rate every contest that is over ({@link CONTEST_SETTLES_MS}) and is not rated yet, in the order they ended. */
   async #rateDue(orgId: OrgId): Promise<void> {
     const scope = practiceStaff(orgId);
     const now = this.#now();
-    const ended = (await this.#practice.contests(scope)).filter((c) => Date.parse(c.endsAt) <= now && !this.#unentered.has(`${c.id}|${c.endsAt}`));
+    // Not the moment it ends: an answer that came in on time may still be with the judge, and ranks are settled once.
+    const ended = (await this.#practice.contests(scope)).filter((c) => Date.parse(c.endsAt) + CONTEST_SETTLES_MS <= now && !this.#unentered.has(`${c.id}|${c.endsAt}`));
     const rated = await this.#store.ratedIn(orgId, ended.map((c) => c.id));
     const pending = ended.filter((c) => !rated.has(c.id)).sort((a, b) => a.endsAt.localeCompare(b.endsAt));
     if (pending.length === 0) return;
@@ -657,22 +660,26 @@ export class PrepCommunity {
     const closedBoard = { board: [], closed: true };
     if (learner === null) return { ...closedBoard, me: null };
     await this.#rateEnded(site.orgId);
-    const me = await this.contestsOf(site.orgId, learner.id);
+    const me = await this.contestsOf(site.orgId, learner.id, true);
     return { ...closedBoard, me: { ...me, achievements: await this.#achievements(site, learner.id, me.history) } };
   }
 
-  /** A learner's rating, title and contest history. */
-  async contestsOf(orgId: OrgId, learnerId: string) {
+  /**
+   * A learner's rating, title and contest history. Unless it is for the learner (`own`), a proctored contest that is not
+   * open to all and listed goes without its name: outsiders do not learn of it.
+   */
+  async contestsOf(orgId: OrgId, learnerId: string, own = false) {
     const scope = practiceStaff(orgId);
     const [mine, contests] = await Promise.all([this.#store.ratings(scope, { learnerId }), this.#practice.contests(scope)]);
     const field = await this.#store.ratedIn(orgId, mine.map((r) => r.contestId));
     const byContest = new Map(contests.map((c) => [c.id, c]));
     const rating = mine.at(-1)?.after ?? null;
+    const named = (p: (typeof mine)[number]["proctored"]) => (p === undefined || own || p.open ? p : { title: "Contest", slug: "" });
     const history = mine.map((r) => ({
-      contest: byContest.get(r.contestId)?.title ?? r.proctored?.title ?? "",
+      contest: byContest.get(r.contestId)?.title ?? named(r.proctored)?.title ?? "",
       // Its page is `contests/<slug>`, a proctored one's `contest/<slug>`.
       kind: r.proctored === undefined ? ("practice" as const) : ("proctored" as const),
-      slug: byContest.get(r.contestId)?.slug ?? r.proctored?.slug ?? "",
+      slug: byContest.get(r.contestId)?.slug ?? named(r.proctored)?.slug ?? "",
       rank: r.rank,
       field: field.get(r.contestId) ?? 0,
       before: r.before,
@@ -779,7 +786,7 @@ export class PrepCommunity {
    */
   async card(site: PracticeSite, learner: Learner, achievement: string, format: CardFormat, lang: CardLanguage): Promise<string> {
     await this.#rateEnded(site.orgId);
-    const [standing, profile] = await Promise.all([this.contestsOf(site.orgId, learner.id), this.#store.profile(site.orgId, { learnerId: learner.id })]);
+    const [standing, profile] = await Promise.all([this.contestsOf(site.orgId, learner.id, true), this.#store.profile(site.orgId, { learnerId: learner.id })]);
     const earned = (await this.#achievements(site, learner.id, standing.history)).find((a) => a.id === achievement);
     if (earned === undefined || !earned.earned) throw new PracticeError("not_found", "That achievement is not earned yet");
     return achievementCard({

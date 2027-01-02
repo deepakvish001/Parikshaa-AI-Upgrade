@@ -1506,7 +1506,10 @@ export class PracticeStore {
     );
   }
 
-  /** Every submission made during a contest, oldest first, with who made it. */
+  /**
+   * Every submission made in a contest, oldest first, with who made it: those sent to it, and the wrong ones that those
+   * who take part sent to its problems from practice's own pages while it ran, so a wrong try costs wherever it was made.
+   */
   async contestSubmissions(orgId: OrgId, contestId: string): Promise<readonly (Submission & { readonly name: string })[]> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
       (
@@ -1514,7 +1517,15 @@ export class PracticeStore {
           `SELECT s.id, s.learner_id, s.problem_id, s.contest_id, s.language, '' AS answer, s.status, s.passed, s.total, s.time_ms, s.memory_kb, s.created_at, l.name
              FROM practice_submissions s JOIN learners l ON l.id = s.learner_id
             WHERE s.org_id = $1 AND s.contest_id = $2
-            ORDER BY s.created_at`,
+           UNION ALL
+           SELECT s.id, s.learner_id, s.problem_id, s.contest_id, s.language, '', s.status, s.passed, s.total, s.time_ms, s.memory_kb, s.created_at, l.name
+             FROM contests c
+             JOIN (SELECT DISTINCT learner_id FROM practice_submissions WHERE org_id = $1 AND contest_id = $2) took ON true
+             JOIN practice_submissions s ON s.org_id = c.org_id AND s.learner_id = took.learner_id AND s.created_at >= c.starts_at AND s.created_at < c.ends_at
+              AND s.contest_id IS NULL AND s.status <> 'passed' AND s.problem_id = ANY(c.problem_ids)
+             JOIN learners l ON l.id = s.learner_id
+            WHERE c.org_id = $1 AND c.id = $2
+            ORDER BY created_at`,
           [orgId, contestId],
         )
       ).map((r) => ({ ...toSubmission(r), name: r.name })),

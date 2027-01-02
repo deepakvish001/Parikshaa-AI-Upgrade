@@ -85,7 +85,7 @@ function Ready({ check }: { readonly check: Check }) {
       <ul className="pf-rules">
         <li>{`${questionsWord(check.count)} on the code you had accepted, ${check.minutes} minutes in all.`}</li>
         <li>Your code stays beside the questions. Paper helps.</li>
-        <li>You answer once. The time goes on if you leave the page, and Run is closed until you have answered.</li>
+        <li>You answer once. The time goes on if you leave the page, and Run and Submit are closed until you have answered.</li>
         <li>{check.kind === "verify" ? "If it does not work out, the solve stays Solved and there are new questions a day later." : "If it does not work out, the solve is Solved again and your score goes down a little. You can make it Verified again a day later."}</li>
       </ul>
       <button type="button" className="ln-btn ln-btn-lg ln-btn-pri" disabled={open.isPending} onClick={() => open.mutate(null)}>

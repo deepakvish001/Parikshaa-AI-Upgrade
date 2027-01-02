@@ -1275,7 +1275,9 @@ export const contestVerdictResponse = z
     submissionId: z.string(),
     letter,
     at: iso,
-    verdict,
+    verdict: z
+      .enum([...VERDICTS, "samples_passed"])
+      .describe("pending until the judge answers; accepted, partial (IOI, some tests), wrong_answer, time_limit, memory_limit, runtime_error, compile_error, or judge_error. With samples_only feedback it is of the samples alone: samples_passed when they pass, which says nothing of the hidden tests."),
     queued: z.boolean().describe("The judge is busy: it waits in line, timed as now."),
     passed: z.number().int().nullable().optional(),
     total: z.number().int().nullable().optional(),
@@ -1289,8 +1291,8 @@ export const contestVerdictResponse = z
       .optional()
       .describe("all_verdicts, in an unrated contest only: each test's letter, nothing else of the hidden ones. Each letter a program can choose by what it reads, so it is a little of the input: never on a rated contest."),
     samples: z.array(sampleResult).readonly().optional().describe("The samples only (visible tests): their input, output, time and memory."),
-    maxTimeBucket: z.number().int().nullable().optional().describe("The slowest test's time, rounded down to 100 ms."),
-    maxMemoryBucket: z.number().int().nullable().optional().describe("The most memory a test took, rounded down to 4 MB, in MB."),
+    maxTimeBucket: z.number().int().nullable().optional().describe("Once accepted, and never with samples_only: the slowest test's time, rounded down to 100 ms."),
+    maxMemoryBucket: z.number().int().nullable().optional().describe("As maxTimeBucket: the most memory a test took, rounded down to 4 MB, in MB."),
     penaltyMinutes: z.number().int().nullable().optional(),
     compileOutput: z.string().nullable().optional(),
     submitsLeft: z.number().int(),
