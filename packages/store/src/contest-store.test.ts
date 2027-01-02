@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { CodeCounterStore } from "./code-counter-store.js";
 import {
+  ContestFull,
   ContestSlugTaken,
   ContestStore,
   DisplayNameTaken,
@@ -199,6 +200,24 @@ describe("ContestStore: the contest", () => {
 });
 
 describe("ContestStore: registrations", () => {
+  it("takes a place of a contest with a capacity while one is left, in the staff scope alone; its own holder takes no second", async () => {
+    await make();
+    const draft = (learnerId: string, displayName: string) => ({ id: `r-${learnerId}`, contestId: "ct-1", learnerId, displayName, adultDeclared: true, birthYear: null, rulesVersion: "a".repeat(64), eligibilityBasis: "open" });
+    await contests.register(practiceStaff(A), draft("l-1", "Coder One"), 1);
+    await contests.register(practiceStaff(A), draft("l-1", "Coder Uno"), 1);
+    await expect(contests.register(practiceStaff(A), draft("l-2", "Coder Two"), 1)).rejects.toBeInstanceOf(ContestFull);
+    expect(await contests.registration(practiceStaff(A) as never, "ct-1", "l-2")).toBeNull();
+    await expect(contests.register(practiceLearner(A, "l-2"), draft("l-2", "Coder Two"), 9)).rejects.toThrow(/staff scope/);
+  });
+
+  it("says whether any contest is live, made from practice problems or not", async () => {
+    await make();
+    const staff = staffScope(A);
+    expect([await contests.anyLive(staff), (await contests.liveSourceProblems(staff)).size]).toEqual([false, 0]);
+    await sql.transaction((tx) => tx.query(`UPDATE exam_contests SET state = 'live' WHERE id = 'ct-1'`), { "parikshaa.org_id": A, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
+    expect([await contests.anyLive(staff), (await contests.liveSourceProblems(staff)).size, await contests.anyLive(staffScope(B))]).toEqual([true, 0, false]);
+  });
+
   it("registers a learner once, by a name nobody else in the contest has, and lets them withdraw and come back", async () => {
     await make();
     const one = await register("l-1", "Coder One");

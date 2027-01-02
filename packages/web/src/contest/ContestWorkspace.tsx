@@ -87,6 +87,7 @@ export const VERDICT_WORD: Readonly<Record<Verdict, string>> = {
   runtime_error: "Runtime error",
   compile_error: "Compile error",
   judge_error: "Judge error: it is judged again, at no cost to you",
+  samples_passed: "Passes the examples; the rest shows with the results",
 };
 
 const STATUS_WORD: Readonly<Record<string, string>> = { A: "accepted", W: "wrong answer", T: "time limit", M: "memory limit", R: "runtime error", E: "judge error" };
@@ -99,7 +100,7 @@ export function verdictLine(v: Pick<ContestVerdict, "verdict" | "firstFailed" | 
   return word;
 }
 
-const toneOf = (v: Verdict): "tick" | "red" | "coin" | "plain" => (v === "accepted" ? "tick" : v === "pending" || v === "judge_error" ? "plain" : v === "partial" ? "coin" : "red");
+const toneOf = (v: Verdict): "tick" | "red" | "coin" | "plain" => (v === "accepted" ? "tick" : v === "pending" || v === "judge_error" || v === "samples_passed" ? "plain" : v === "partial" ? "coin" : "red");
 
 /** A problem's name: its statement's first paragraph, as the exam writes it. */
 export const titleOf = (problem: AttemptProblem): string => {
@@ -582,7 +583,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
                       </span>
                     ) : verdict !== undefined ? (
                       <span className={cx("ct-inline", `ct-t-${toneOf(verdict.verdict)}`)} role="status">
-                        {verdict.verdict === "accepted" ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}
+                        {verdict.verdict === "accepted" || verdict.verdict === "samples_passed" ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}
                         {verdictLine(verdict)}
                         {verdict.penaltyMinutes != null && verdict.penaltyMinutes > 0 ? ` · +${verdict.penaltyMinutes} min` : ""}
                       </span>

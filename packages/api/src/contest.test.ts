@@ -6,6 +6,7 @@ import { DEVICE_HEADER, attemptId as toAttemptId, candidateId, examId as toExamI
 import { MAX_TESTS, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { MemoryBlobs, PracticeStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
+import type { ContestServices } from "./contest-wiring.js";
 import { weightedPoints } from "./contest.js";
 import { InviteCodes } from "./invite-codes.js";
 import type { ExamService } from "./service.js";
@@ -83,6 +84,7 @@ describe("a proctored contest, from its draft to its published results", () => {
   let app: FastifyInstance;
   let identity: IdentityStore;
   let service: ExamService;
+  let contests: ContestServices;
   let owner = "";
   let ownerOneStep = "";
   let invigilator = "";
@@ -146,7 +148,7 @@ describe("a proctored contest, from its draft to its published results", () => {
   beforeAll(async () => {
     db = await freshDatabase();
     const sql = pgliteExecutor(db);
-    ({ app, identity, service } = await wire(sql, { client: {} as unknown as Anthropic, runner, now: () => now, testBlobs: blobs, mailer: { send: async (m) => void mailed.push(m) } }));
+    ({ app, identity, service, contests } = await wire(sql, { client: {} as unknown as Anthropic, runner, now: () => now, testBlobs: blobs, mailer: { send: async (m) => void mailed.push(m) } }));
     const org = await addOrganisation(identity, "org-a", "NIT Trichy");
     await addStaff(identity, org, "owner@nit.test", "owner");
     await addStaff(identity, org, "owner2@nit.test", "owner");
@@ -419,7 +421,7 @@ describe("a proctored contest, from its draft to its published results", () => {
 
     asked.length = 0;
     const wrong = await ok<Record<string, unknown>>("POST", "/attempts/me/contest/submit", attemptToken, { letter: "A", language: "python", source: "WRONG_AT_2" });
-    expect(wrong).toMatchObject({ verdict: "wrong_answer", firstFailed: 2, passed: 1, total: 3, queued: false, penaltyMinutes: 20, maxTimeBucket: 100 });
+    expect(wrong).toMatchObject({ verdict: "wrong_answer", firstFailed: 2, passed: 1, total: 3, queued: false, penaltyMinutes: 20, maxTimeBucket: null, maxMemoryBucket: null });
     expect(asked.at(-1)!.stop).toMatchObject({ afterFailures: 1 });
     const told = JSON.stringify(wrong);
     // Hidden test 2's time (124 ms) and memory (5001 KB) as values: not in a random id's digits.
@@ -439,7 +441,8 @@ describe("a proctored contest, from its draft to its published results", () => {
 
     now = START + 12 * 60_000;
     const accepted = await ok<Record<string, unknown>>("POST", "/attempts/me/contest/submit", attemptToken, { letter: "A", language: "python", source: "print(1)" });
-    expect(accepted).toMatchObject({ verdict: "accepted", passed: 3, total: 3, penaltyMinutes: null });
+    // What the tests took, hidden ones too, is told once they all pass.
+    expect(accepted).toMatchObject({ verdict: "accepted", passed: 3, total: 3, penaltyMinutes: null, maxTimeBucket: 100, maxMemoryBucket: 4 });
     await refused("POST", "/attempts/me/contest/submit", attemptToken, { letter: "A", language: "java", source: "x" }, 409, "language_not_offered");
     const compileError = await ok<Record<string, unknown>>("POST", "/attempts/me/contest/submit", attemptToken, { letter: "B", language: "cpp", source: "COMPILE_ERROR" });
     expect(compileError).toMatchObject({ verdict: "compile_error", compileOutput: "error: expected ';'" });
@@ -601,7 +604,7 @@ describe("a proctored contest, from its draft to its published results", () => {
   });
 
   it("ranks the board: a solve at its minute and the penalty of the wrong try before it; compile errors cost nothing", async () => {
-    const board = await ok<{ rows: { displayName: string; rank: number; solved: number; penalty: number; me: boolean }[]; mine: { rank: number } | null; frozen: boolean; rated: boolean }>(
+    const board = await ok<{ rows: { displayName: string; rank: number; solved: number; penalty: number; me: boolean }[]; mine: { rank: number } | null; frozen: boolean; rated: boolean; version: string }>(
       "GET",
       "/attempts/me/contest/board",
       attemptToken,
@@ -615,6 +618,9 @@ describe("a proctored contest, from its draft to its published results", () => {
     ]);
     expect(board.mine?.rank).toBe(1);
     const staff = await ok<{ rows: { learnerEmail: string; solved: number }[]; version: string }>("GET", `/contests/${contestId}/board`, owner);
+    // The public board's version is a mark alone: none of the counts and verdicts behind the staff's.
+    expect(board.version).toMatch(/^[\w-]{22}$/);
+    expect(staff.version.split(".")).toHaveLength(8);
     expect(staff.rows.map((r) => [r.learnerEmail, r.solved])).toEqual([
       ["asha@example.com", 1],
       ["chitra@example.com", 0],
@@ -857,6 +863,102 @@ describe("a proctored contest, from its draft to its published results", () => {
     const notice = (asking.json() as { notice: { version: number; hash: string } }).notice;
     const entered = await ok<{ attemptId: string }>("POST", enter, learnerC, { deviceId: "device-chitra-class", camera: false, pin: pin.pin, consent: { noticeVersion: notice.version, noticeHash: notice.hash } });
     expect(entered.attemptId).toBeTruthy();
+
+    // From outside the room's network a right PIN and a wrong one get the one answer. In the room, a registration has
+    // ten wrong tries, then one a minute; its own alone, and a page that asks without a PIN spends none.
+    const { rulesVersion: rules } = await ok<{ rulesVersion: string }>("GET", `${SITE}/proctored-contests/class-1`, learnerB);
+    now = T - 2 * 60 * 60_000;
+    await ok("POST", `${SITE}/proctored-contests/class-1/registration`, learnerB, { displayName: "Bala C", adult: true, rulesVersion: rules }, 201);
+    now = T - 5 * 60_000;
+    const store = new PracticeStore(pgliteExecutor(db));
+    const site = (await store.siteBySlug("nit-practice"))!;
+    const [bala] = await asOwner<{ id: string }>(`SELECT id FROM learners WHERE email = 'bala@example.com'`);
+    const learner = (await store.learnerById(site.orgId, bala!.id))!;
+    const tryPin = (pin: string | undefined, ip: string) =>
+      contests.contest!.enter({ site, learner }, "class-1", { deviceId: "device-bala-class", camera: false, pin }, { ip, userAgent: "" }).then(
+        () => "entered",
+        (e: unknown) => (e as { code?: string }).code ?? String(e),
+      );
+    expect([await tryPin(pin.pin, "203.0.113.9"), await tryPin(wrong, "203.0.113.9")]).toEqual(["outside_network", "outside_network"]);
+    for (let i = 0; i < 12; i++) expect(await tryPin(undefined, "127.0.0.1")).toBe("start_pin_required");
+    for (let i = 0; i < 10; i++) expect(await tryPin(wrong, "127.0.0.1")).toBe("start_pin_required");
+    expect(await tryPin(pin.pin, "127.0.0.1")).toBe("too_many_requests");
+    now += 60_000;
+    expect(await tryPin(pin.pin, "127.0.0.1")).toBe("consent_required");
+  });
+
+  it("gives a place of a contest with a capacity to whoever asks first, those who withdrew included", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 4 * 86_400_000;
+    const made = await ok<{ id: string }>("POST", "/contests", owner, { slug: "small-cup", title: "Small Cup", capacity: 1, startsAt: new Date(T).toISOString(), endsAt: new Date(T + 60 * 60_000).toISOString(), preset: "standard", languages: ["python"] }, 201);
+    await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["A"], letter: "A", points: 100 }] });
+    await ok("POST", `/contests/${made.id}/schedule`, owner);
+    const { rulesVersion } = await ok<{ rulesVersion: string }>("GET", `${SITE}/proctored-contests/small-cup`, learnerB);
+    const store = new PracticeStore(pgliteExecutor(db));
+    const site = (await store.siteBySlug("nit-practice"))!;
+    const who = async (name: string) => (await store.learnerById(site.orgId, (await asOwner<{ id: string }>(`SELECT id FROM learners WHERE email = $1`, [`${name}@example.com`]))[0]!.id))!;
+    const [bala, chitra] = [await who("bala"), await who("chitra")];
+    const register = (learner: typeof bala, displayName: string) =>
+      contests.contest!.register({ site, learner }, "small-cup", { displayName, adult: true, rulesVersion }).then(
+        (r) => r.state,
+        (e: unknown) => (e as { code?: string }).code ?? String(e),
+      );
+    expect(await register(bala, "Bala S")).toBe("registered");
+    // Theirs already: a new name takes no second place.
+    expect(await register(bala, "Bala T")).toBe("registered");
+    expect(await register(chitra, "Chitra S")).toBe("full");
+    await contests.contest!.withdraw({ site, learner: bala }, "small-cup");
+    // Both ask at once for the one place.
+    expect((await Promise.all([register(chitra, "Chitra S"), register(bala, "Bala S")])).sort()).toEqual(["full", "registered"]);
+
+    // Scheduled, its words are an editor's alone; everything that was agreed needs content:publish.
+    const { updatedAt } = await ok<{ updatedAt: string }>("GET", `/contests/${made.id}`, owner);
+    for (const change of [{ identityReviewTop: 0 }, { results: "live" }, { adultsOnly: true }, { capacity: null }, { appealDays: 3 }, { mediaKeepDays: 30 }]) {
+      await refused("PUT", `/contests/${made.id}`, ownerOneStep, { seen: updatedAt, ...change }, 403, "two_factor_required");
+    }
+    expect(await ok("PUT", `/contests/${made.id}`, ownerOneStep, { seen: updatedAt, description: "Bring your own pen." })).toMatchObject({ identityReviewTop: 100 });
+    await ok("POST", `/contests/${made.id}/cancel`, owner, { reason: "Only a test" });
+  });
+
+  it("with samples only, tells how the samples went and nothing that rests on a hidden test, on the board too, until it is over", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 6 * 86_400_000;
+    const made = await ok<{ id: string }>("POST", "/contests", owner, { slug: "blind-cup", title: "Blind Cup", feedback: "samples_only", startsAt: new Date(T).toISOString(), endsAt: new Date(T + 60 * 60_000).toISOString(), preset: "standard", languages: ["python"] }, 201);
+    await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["A"], letter: "A", points: 100 }] });
+    await ok("POST", `/contests/${made.id}/schedule`, owner);
+    const store = new PracticeStore(pgliteExecutor(db));
+    const site = (await store.siteBySlug("nit-practice"))!;
+    const learner = (await store.learnerById(site.orgId, (await asOwner<{ id: string }>(`SELECT id FROM learners WHERE email = 'bala@example.com'`))[0]!.id))!;
+    const service = contests.contest!;
+    const { rulesVersion, rules } = await ok<{ rulesVersion: string; rules: string[] }>("GET", `${SITE}/proctored-contests/blind-cup`, learnerB);
+    expect(rules.join(" ")).toContain("on the samples only, and the board stays frozen until the contest ends");
+    await service.register({ site, learner }, "blind-cup", { displayName: "Bala B", adult: true, rulesVersion });
+    now = T - 10 * 60_000;
+    const body = { deviceId: "device-bala-blind", camera: false };
+    const from = { ip: "127.0.0.1", userAgent: "" };
+    const notice = (await service.enter({ site, learner }, "blind-cup", body, from).catch((e: unknown) => (e as { detail: { notice: { version: number; hash: string } } }).detail.notice)) as { version: number; hash: string };
+    const entered = await service.enter({ site, learner }, "blind-cup", { ...body, consent: { noticeVersion: notice.version, noticeHash: notice.hash } }, from);
+    now = T + 60_000;
+    const claims = { orgId: site.orgId, examId: (await asOwner<{ exam_id: string }>(`SELECT exam_id FROM exam_contests WHERE id = $1`, [made.id]))[0]!.exam_id, attemptId: entered.attemptId } as unknown as Parameters<typeof service.submit>[0];
+    const send = async (source: string) => {
+      const { submissionId: _id, at: _at, submitsLeft: _left, ...told } = await service.submit(claims, { letter: "A", language: "python", source });
+      return told;
+    };
+    // A wrong answer on a sample is told as any is.
+    expect(await send("WRONG_AT_1")).toMatchObject({ verdict: "wrong_answer", penaltyMinutes: 20, passed: null, total: null, firstFailed: null, score: null, maxTimeBucket: null, maxMemoryBucket: null });
+    // One that fails a hidden test and one that passes them all are told alike, to the letter.
+    const failing = await send("WRONG_AT_2");
+    expect(failing).toMatchObject({ verdict: "samples_passed", penaltyMinutes: null, passed: null, total: null, score: null, maxTimeBucket: null, maxMemoryBucket: null });
+    expect(await send("print(1)")).toEqual(failing);
+    expect((await service.ownSubmissions(claims)).submissions.map((s) => s.verdict)).toEqual(["samples_passed", "samples_passed", "wrong_answer"]);
+    const board = await service.attemptBoard(claims);
+    expect(board.frozen).toBe(true);
+    expect(board.mine).toMatchObject({ solved: 0, penalty: 0, cells: [{ letter: "A", solved: false, wrong: 0, frozen: 3 }] });
+    expect((await service.attemptView(claims)).standing).toMatchObject({ solved: 0 });
+    // Over, the board and the result say it all.
+    await asOwner(`UPDATE exam_contests SET state = 'ended' WHERE id = $1`, [made.id]);
+    now = T + 61 * 60_000;
+    expect((await service.attemptBoard(claims)).mine).toMatchObject({ solved: 1, cells: [{ solved: true, wrong: 2, frozen: 0 }] });
   });
 
   it("keeps a rated contest's problems private: made rated, or a source published after it was added, it is refused", async () => {

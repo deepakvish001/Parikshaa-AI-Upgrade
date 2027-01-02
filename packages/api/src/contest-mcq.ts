@@ -19,6 +19,7 @@ import {
 } from "@parikshaa/core";
 import { ExamFrozen, practiceStaff, staffScope, type ContestRecord, type ContestStore, type PracticeStore } from "@parikshaa/store";
 import type { AttemptClaims } from "./auth.js";
+import { csvCell } from "./contest-csv.js";
 import { ContestError } from "./contest-errors.js";
 import { lobbyOpensAt } from "./contest.js";
 import { AttemptError, type ExamService } from "./service.js";
@@ -307,13 +308,6 @@ export interface McqResults {
 }
 
 const letters = (answer: string): string => (answer === "" ? "" : answer.split(",").map((n) => String.fromCharCode(65 + Number(n))).join("+"));
-
-function csvCell(v: string | number): string {
-  const text = String(v);
-  // A cell a spreadsheet would run as a formula is given as text.
-  const safe = /^[=+\-@\t\r]/.test(text) && typeof v === "string" ? `'${text}` : text;
-  return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-}
 
 /** One row an entrant, best first: rank, names, marks, and each question's answer as letters. */
 export function mcqResultsCsv(rows: readonly McqResultRow[], questions: number): string {

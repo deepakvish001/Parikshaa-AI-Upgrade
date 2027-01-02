@@ -132,6 +132,19 @@ describe("MCQs in a proctored contest", () => {
     const reordered = await ok<{ mcqs: { id: string }[] }>("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [set.mcqs[2], set.mcqs[0], set.mcqs[1]].map((m) => ({ id: m!.id })) });
     expect(reordered.mcqs.map((m) => m.id)).toEqual([set.mcqs[2]!.id, set.mcqs[0]!.id, set.mcqs[1]!.id]);
 
+    // Published since it was copied, or asked in a set: a rated contest says so and is not scheduled, as with a problem.
+    const secret = async () => (await ok<{ checklist: { item: string; ok: boolean; message: string }[] }>("GET", `/contests/${contestId}`, owner)).checklist.find((c) => c.item === "problems_private")!;
+    const asOwner = (text: string) => db.exec(`RESET ROLE; ${text}; SET ROLE parikshaa_app`);
+    expect((await secret()).ok).toBe(true);
+    await asOwner(`UPDATE practice_problems SET published = true WHERE id = '${practiceMcq}'`);
+    expect(await secret()).toMatchObject({ ok: false, message: expect.stringMatching(/^question 1 /) });
+    await refused("POST", `/contests/${contestId}/schedule`, owner, undefined, 409, "problem_public");
+    await asOwner(`UPDATE practice_problems SET published = false WHERE id = '${practiceMcq}'`);
+    await asOwner(`INSERT INTO learn_sets (org_id, id, kind, after_lesson, title, published, updated_by) VALUES ('org-q', 'set-2', 'topic_quiz', 'seen', 'Seen', true, 'u-1');
+      INSERT INTO learn_set_items (org_id, set_id, position, problem_id) VALUES ('org-q', 'set-2', 0, '${practiceMcq}')`);
+    expect((await secret()).ok).toBe(false);
+    await asOwner(`DELETE FROM learn_sets WHERE id = 'set-2'`);
+
     const view = await ok<{ checklist: { item: string; ok: boolean; message: string }[] }>("GET", `/contests/${contestId}`, owner);
     expect(view.checklist.find((c) => c.item === "problems")).toMatchObject({ ok: true, message: "0 problem(s), 3 MCQ(s)" });
     expect(await ok<{ state: string }>("POST", `/contests/${contestId}/schedule`, owner)).toMatchObject({ state: "scheduled" });
@@ -218,7 +231,7 @@ describe("MCQs in a proctored contest", () => {
     expect(csv.headers["content-type"]).toMatch(/text\/csv/);
     const lines = csv.payload.replace(/^﻿/, "").trim().split("\n");
     expect(lines[0]).toBe("rank,display_name,name,email,mcq_score,answered,right,set_aside,q1,q2,q3");
-    expect(lines[1]).toMatch(/^1,asha,Asha,asha@example.com,7,2,2,,B,,A\+C$/);
+    expect(lines[1]).toBe('1,"asha","Asha","asha@example.com",7,2,2,"","B","","A+C"');
   });
 
   it("shows a candidate their MCQs on their result: how many answered, the key and marks only once published", async () => {
@@ -249,9 +262,9 @@ describe("the MCQ part of a result, and the export's MCQ tables", () => {
 
   it("writes the questions with their key and the entrants' marks as spreadsheet-safe CSV, and adds them to the data export only", async () => {
     expect(mcqQuestionsCsv(exam.questions as McqQuestion[]).split("\n")[0]).toBe("question,stem,options,correct,points,negative_marks");
-    expect(mcqQuestionsCsv(exam.questions as McqQuestion[])).toContain(`2,'=b,"A) x\nB) y\nC) z",A+C,4,0`);
-    expect(mcqResultsCsv([{ attemptId: "t", displayName: "=x", name: "N", email: "e@x.in", setAside: null, score: 2, answered: 1, right: 1, answers: ["1", ""] }], 2)).toBe(
-      "rank,display_name,name,email,mcq_score,answered,right,set_aside,q1,q2\n1,'=x,N,e@x.in,2,1,1,,B,\n",
+    expect(mcqQuestionsCsv(exam.questions as McqQuestion[])).toContain(`2,"'=b","A) x\nB) y\nC) z","A+C",4,0`);
+    expect(mcqResultsCsv([{ attemptId: "t", displayName: "=x", name: "N\r＝y", email: "e@x.in", setAside: null, score: 2, answered: 1, right: 1, answers: ["1", ""] }], 2)).toBe(
+      "rank,display_name,name,email,mcq_score,answered,right,set_aside,q1,q2\n1,\"'=x\",\"N\r＝y\",\"e@x.in\",2,1,1,\"\",\"B\",\"\"\n",
     );
     const base = { tables: async () => [{ path: "standings.csv", compress: true, size: 1, read: async () => new Uint8Array(1) }], candidate: async () => [] };
     const service = { exportTables: async () => [{ path: "mcqs.csv", data: new Uint8Array(2) }] } as unknown as ContestMcqService;

@@ -290,6 +290,11 @@ describe("Greenhouse", () => {
     const res = await gh("GET", "list_tests");
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual([{ partner_test_id: "drive", partner_test_name: "Backend engineer" }]);
+    // A proctored contest's exam is the contest's own: no key lists it.
+    const day = 86_400_000;
+    const cup = await call("POST", owner, "/contests", { slug: "secret-cup", title: "Secret Cup", startsAt: new Date(Date.now() + day).toISOString(), endsAt: new Date(Date.now() + 2 * day - day / 2).toISOString(), preset: "standard" });
+    expect(cup.statusCode, cup.payload).toBe(201);
+    expect((await gh("GET", "list_tests")).payload).not.toContain("Secret Cup");
   });
 
   it("refuses a missing, wrong, replaced or switched-off key", async () => {

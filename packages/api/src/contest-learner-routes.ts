@@ -157,7 +157,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
         tags: CANDIDATE,
         summary: "Submit code for a problem",
         description:
-          "Judged on every test, stopping at the first failure in ICPC. What it tells of the hidden tests is the contest's feedback: the first failure's number, each test's letter, or nothing; never a hidden test's input, output, time or memory (the largest time and memory come rounded). 409 judging while the previous one is in the judge; 429 judge_budget_spent when the attempt has used its judge time; queued when the judge is busy (timed as now).",
+          "Judged on every test, stopping at the first failure in ICPC. What it tells of the hidden tests is the contest's feedback: the first failure's number, each test's letter, or nothing; never a hidden test's input, output, time or memory (once it is accepted, the largest time and memory come rounded). 409 judging while the previous one is in the judge; 429 judge_budget_spent when the attempt has used its judge time; queued when the judge is busy (timed as now).",
         security: ATTEMPT,
         body: C.contestSubmitBody,
         response: { 200: C.contestVerdictResponse, ...refusals, 423: S.errorResponse, 503: S.errorResponse },
