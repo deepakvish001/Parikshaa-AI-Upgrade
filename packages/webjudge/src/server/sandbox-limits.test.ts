@@ -58,8 +58,15 @@ print("NO shm" if libc.shmget(0, 4096, 0o1600) < 0 else "GOT shm")`;
   it("cannot fill the machine through its database, nor the judge through what the database tells it", async () => {
     const db = `import { MongoClient } from "mongodb"; import { createServer } from "node:http"; const db = (await new MongoClient(process.env.MONGO_URL).connect()).db();`;
     const more = { packages: ["mongodb"] as const, seed: { a: [{ n: 1 }] } };
-    const endless = `${db} createServer(async (q, r) => { r.end("ok"); for (;;) await db.collection("x").insertOne({ b: Buffer.alloc(15e6, 1) }).catch(() => new Promise((next) => setTimeout(next, 100))); }).listen(process.env.PORT);`;
-    const [full] = await run({ "server.js": endless }, [[...OK, { do: "wait", ms: 2000 }, { do: "wait", ms: 2000 }, { do: "wait", ms: 2000 }, { expect: "db", in: "a", count: 1 }]], more);
+    // `/full` is answered once the database is gone, or after four seconds: how fast it fills is the machine's business.
+    const endless = `import { MongoClient } from "mongodb"; import { createServer } from "node:http"; const db = (await new MongoClient(process.env.MONGO_URL, { serverSelectionTimeoutMS: 500 }).connect()).db();
+      const pause = (ms) => new Promise((next) => setTimeout(next, ms)); let gone = false;
+      createServer(async (q, r) => {
+        if (q.url === "/full") { for (let i = 0; i < 40 && !gone; i++) await pause(100); return r.end("ok"); }
+        r.end("ok");
+        while (!gone) await db.collection("x").insertOne({ b: Buffer.alloc(15e6, 1) }).catch(() => db.command({ ping: 1 }).catch(() => { gone = true; }));
+      }).listen(process.env.PORT);`;
+    const [full] = await run({ "server.js": endless }, [[...OK, ...Array.from({ length: 4 }, () => ({ do: "request", path: "/full" }) as const), { expect: "db", in: "a", count: 1 }]], more);
     expect(full!.message).toContain("The database did not answer");
     const wide = `${db} createServer(async (q, r) => { for (let i = 0; i < 12; i++) await db.collection("c" + i).insertOne({ t: "x".repeat(2_000_000) }); await db.collection("big").insertOne({ t: "x".repeat(6_000_000) }); r.end("ok"); }).listen(process.env.PORT);`;
     const [big, small] = await run({ "server.js": wide }, [[...OK, { expect: "db", in: "big", count: 1 }], [...OK, { expect: "db", in: "a", count: 1 }]], more);
