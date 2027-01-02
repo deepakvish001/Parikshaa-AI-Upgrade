@@ -94,6 +94,8 @@ const MILESTONES = ["module", "track", "streak", "milestone", "experience", "sto
 export const LESSON_QUIZ_MAX = 10;
 /** Solutions one learner may share in a day. */
 export const SHARES_PER_DAY = 20;
+/** Tasks of their own a learner may put in one plan, done ones among them. */
+const OWN_TASKS = 500;
 /** Cards shown for revision in a day, oldest first; the rest wait. */
 export const REVISE_PER_DAY = 15;
 /** Cards named ahead of their day, and the days counted. */
@@ -1337,6 +1339,7 @@ export class PrepService {
     if (!DAY.test(day) || day < today) throw new PracticeError("invalid", "A task is for today or a day to come");
     if (day > addDays(today, PLANNER_LIMITS.maxDays)) throw new PracticeError("invalid", "Choose a day within three years");
     const tasks = await this.#store.tasks(scope, plan.id);
+    if (tasks.filter((t) => t.kind === "custom").length >= OWN_TASKS) throw new PracticeError("limit_reached", `A plan holds ${OWN_TASKS} tasks of your own, and yours has them`);
     const sameDay = tasks.filter((t) => t.day === day);
     const sprint = sameDay[0]?.sprint ?? tasks.filter((t) => t.day <= day).at(-1)?.sprint ?? 1;
     await this.#store.addTask(scope, plan.id, { day, sprint, position: sameDay.length, kind: "custom", itemId: null, title, estMinutes: input.estMinutes });

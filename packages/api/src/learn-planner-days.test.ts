@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { someOfEach, addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesFor, minutesToFinish, placeOf, sprintDays, stretched, stretchToFit, weekMinutes, weekOf } from "./learn-planner-days.js";
 import { addDays, daysBetween } from "./prep-plan.js";
 
@@ -194,5 +194,31 @@ describe("more work than there is time for", () => {
     expect(some.length).toBeGreaterThan(0);
     expect(ends(some)! <= "2027-01-05").toBe(true);
     expect(someOfEach([dsa], () => "2031-01-01", "2027-01-05")).toEqual([]);
+  });
+});
+
+describe("a plan that runs for many years", () => {
+  /** Dates read while `run` ran: the part of the work that grows with the days walked over. */
+  const datesRead = (run: () => void): number => {
+    const parse = vi.spyOn(Date, "parse");
+    run();
+    const n = parse.mock.calls.length;
+    parse.mockRestore();
+    return n;
+  };
+  const little = { offDays: [1, 2, 3, 4, 5, 6], dailyMinutes: 15, weekendMinutes: null }; // Sundays alone
+
+  it("reads a date for each piece of work, not for each day between", () => {
+    let last: string | null = null;
+    const work = items(2_000);
+    expect(datesRead(() => void (last = layOut({ items: work, start, from: start, week: little, breaks: [] }).finishOn))).toBeLessThan(10 * work.length);
+    expect(last).toBe(addDays("2027-01-10", 7 * 1_999));
+  });
+
+  it("finds a late sprint's days without walking up to it, breaks and all", () => {
+    const breaks = [{ from: "2027-01-11", to: "2027-01-13" }, { from: "2027-02-01", to: "2027-02-07" }];
+    let days: readonly string[] = [];
+    expect(datesRead(() => void (days = sprintDays(start, breaks, 260)))).toBeLessThan(100);
+    expect(days).toEqual(Array.from({ length: 7 }, (_, i) => addDays(start, 259 * 7 + 10 + i)));
   });
 });

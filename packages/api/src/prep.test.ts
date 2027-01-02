@@ -265,6 +265,12 @@ describe("a learner's day", () => {
     await ok("PUT", asha, `${S}/plan/tasks/${mine.id}`, { done: true }, 200);
     expect((await ok("GET", asha, `${S}/plan`)).plan.completed.map((t: { title: string }) => t.title)).toContain("Update my resume");
 
+    // A plan holds so many tasks of one's own, done ones among them.
+    await db.exec(`RESET ROLE; INSERT INTO prep_tasks (org_id, id, plan_id, learner_id, day, sprint, position, kind, title, est_minutes)
+      SELECT org_id, 'own-' || n, plan_id, learner_id, day, sprint, 100 + n, 'custom', 'Mine', 10 FROM prep_tasks, generate_series(1, 499) n WHERE id = '${mine.id}'; SET ROLE parikshaa_app`);
+    const full = await call("POST", asha, `${S}/plan/tasks`, { title: "One more", estMinutes: 20 });
+    expect([full.statusCode, full.json().error]).toEqual([409, "limit_reached"]);
+
     // Somebody else has no plan, and cannot touch this one.
     const ravi = await signUp("ravi@example.com", "Ravi");
     expect((await ok("GET", ravi, `${S}/plan`)).plan).toBeNull();

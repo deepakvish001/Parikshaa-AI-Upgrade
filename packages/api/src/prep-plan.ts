@@ -153,10 +153,13 @@ export function reschedule(
     sprintOn.set(t.day, t.sprint);
   }
   const moves: { id: string; day: string; position: number; sprint: number }[] = [];
-  let lastSprint = Math.max(1, ...tasks.map((t) => t.sprint));
+  let lastSprint = tasks.reduce((n, t) => Math.max(n, t.sprint), 1);
+  // Days only fill up: one with no room for so many minutes has none for as many again, nor for more.
+  const refused = new Map<number, string>();
   for (const task of overdue) {
     let placed: string | null = null;
-    for (const day of studyDays(today, offDays)) {
+    const from = [...refused].reduce((day, [minutes, past]) => (minutes <= task.estMinutes && past > day ? past : day), today);
+    for (const day of studyDays(from, offDays)) {
       const used = load.get(day) ?? 0;
       if (used === 0 || used + task.estMinutes <= capacityOn(day)) {
         placed = day;
@@ -164,6 +167,7 @@ export function reschedule(
       }
     }
     const day = placed!;
+    refused.set(task.estMinutes, day);
     load.set(day, (load.get(day) ?? 0) + task.estMinutes);
     const position = count.get(day) ?? 0;
     count.set(day, position + 1);
