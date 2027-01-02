@@ -18,9 +18,19 @@ const packed = (files: Readonly<Record<string, string>>): Parameters<typeof labI
     ? files
     : Object.fromEntries(Object.entries(files).map(([name, text]) => [name, { gz: gzipSync(text, { level: 9 }).toString("base64") }]));
 
+/** A lab's tables as they are sent, packed once: a check sends the same ones every time. */
+const sent = new WeakMap<LabKit["data"], Readonly<Record<"content" | "other", ReturnType<typeof packed>>>>();
+function tablesOf(kit: Pick<LabKit, "data">): Readonly<Record<"content" | "other", ReturnType<typeof packed>>> {
+  const had = sent.get(kit.data);
+  if (had !== undefined) return had;
+  const made = { content: packed(labFiles(kit, "content")), other: packed(labFiles(kit, "other")) };
+  sent.set(kit.data, made);
+  return made;
+}
+
 /** The cells on the learner's table and on the second one; what is wanted is a variable, or the last cell's last value. */
 export const labTests = (kit: Pick<LabKit, "data">, cells: readonly LabCell[], want: string | null): RunRequest["tests"] =>
-  (["shown", "other"] as const).map((id) => ({ id, input: labInput(packed(labFiles(kit, id === "shown" ? "content" : "other")), cells, want), expected: "" }));
+  (["shown", "other"] as const).map((id) => ({ id, input: labInput(tablesOf(kit)[id === "shown" ? "content" : "other"], cells, want), expected: "" }));
 
 export const labRuns = (result: RunResult): { readonly shown: LabRan | undefined; readonly other: LabRan | undefined } =>
   result.compiled ? { shown: result.tests.find((t) => t.id === "shown"), other: result.tests.find((t) => t.id === "other") } : { shown: { status: "runtime_error", stdout: "" }, other: undefined };
