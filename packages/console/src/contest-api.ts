@@ -272,6 +272,8 @@ export interface StaffRegistration {
   readonly adultDeclared: boolean;
   readonly birthYear: number | null;
   readonly guardian: GuardianState;
+  /** Refused, and staff have let the learner ask once more; absent from an older server. */
+  readonly guardianAskAgain?: boolean;
   readonly eligibilityBasis: string;
   readonly registeredAt: string;
   readonly withdrawnAt: string | null;
@@ -744,6 +746,11 @@ export class ContestApi {
 
   registrations(contestId: string, options: { readonly page?: number; readonly state?: RegistrationState } = {}): Promise<Registrations> {
     return this.#client.request(this.#path(contestId, `/registrations${query({ page: options.page, state: options.state })}`));
+  }
+
+  /** After a guardian's refusal: the learner may ask once more. */
+  letGuardianBeAsked(contestId: string, registrationId: string): Promise<void> {
+    return this.#post(this.#path(contestId, `/registrations/${encodeURIComponent(registrationId)}/guardian-again`));
   }
 
   disqualify(contestId: string, registrationId: string, reason: string): Promise<void> {

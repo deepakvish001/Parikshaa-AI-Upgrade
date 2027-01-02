@@ -50,6 +50,7 @@ const registration = (over: Partial<StaffRegistrationRecord> = {}): StaffRegistr
   attemptState: null,
   device: null,
   guardianState: null,
+  guardianAskAgain: false,
   ...over,
 });
 

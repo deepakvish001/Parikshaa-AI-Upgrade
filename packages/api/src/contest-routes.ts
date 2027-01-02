@@ -416,6 +416,28 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
     },
   );
 
+  routes.post(
+    "/contests/:contestId/registrations/:registrationId/guardian-again",
+    {
+      schema: {
+        tags: CONTESTS,
+        summary: "Let a learner ask a guardian once more, after a refusal",
+        description: "`attempt:void`, people only. The learner then gives an address in the lobby, as at first; another refusal stands again. 409 nothing_refused when no refusal stands. Audited as contest.guardian_ask_again.",
+        security: SECURED,
+        params: C.contestRegistrationParams,
+        response: { 204: z.null(), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "attempt:void");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      await contests.letGuardianBeAsked(actor, request.params.contestId, request.params.registrationId);
+      return reply.code(204).send(null);
+    },
+  );
+
   routes.get(
     "/contests/:contestId/board",
     {

@@ -315,6 +315,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "contest.cancelled": "cancelled a proctored contest",
   "contest.postponed": "postponed a proctored contest",
   "contest.disqualified": "disqualified a contest entrant",
+  "contest.guardian_ask_again": "let an entrant under 18 ask a guardian again",
   "contest.submission_voided": "voided a contest submission",
   "contest.rejudged": "rejudged a contest problem",
   "contest.page_code_looked_up": "looked up whose page a contest's page code is",

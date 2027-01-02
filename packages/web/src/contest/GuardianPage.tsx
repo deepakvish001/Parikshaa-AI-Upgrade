@@ -88,7 +88,7 @@ function RequestBody({ token, request }: { readonly token: string; readonly requ
         </p>
       ) : request.state === "refused" ? (
         <p className="ct-callout" role="status">
-          You did not agree. The contest does not open for {request.learnerName}; they may ask you again.
+          You did not agree. The contest does not open for {request.learnerName}; they can ask again only if the contest's organisers let them.
         </p>
       ) : request.state === "expired" || request.state === "revoked" ? (
         <p className="ct-callout" role="status">
