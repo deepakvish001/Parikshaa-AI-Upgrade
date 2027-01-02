@@ -1,25 +1,51 @@
 import { spawn } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import type { Slot } from "@parikshaa/runner";
 
 /** How much memory a uid's processes have made their own, and the watch that ends them when it is too much. */
 
-/** The living processes of a uid, with the pages each holds. From the judge's own /proc, which shows those of the namespaces too. */
-export function processesOf(uid: number): { readonly pid: number; readonly pages: number }[] {
-  const out: { pid: number; pages: number }[] = [];
+/** What a process's status file says, or a thread's; null when it is gone. */
+function statusOf(at: string): { readonly uid: number; readonly heldKb: number; readonly ended: boolean; readonly threads: number } | null {
+  let text: string;
+  try {
+    text = readFileSync(`/proc/${at}/status`, "latin1");
+  } catch {
+    return null;
+  }
+  const number = (name: string) => Number(new RegExp(`^${name}:\\s+(\\d+)`, "m").exec(text)?.[1] ?? 0);
+  return { uid: number("Uid"), heldKb: number("VmRSS"), ended: /^State:\s+[ZX]/m.test(text), threads: number("Threads") };
+}
+interface Held {
+  readonly pid: number;
+  /** Where in /proc its memory is told: a process whose first thread is over tells it at another. */
+  readonly at: string;
+  readonly kb: number;
+}
+/** The living processes of a uid, with what each holds. From the judge's own /proc, which shows those of the namespaces too. */
+export function processesOf(uid: number): Held[] {
+  const out: Held[] = [];
   for (const pid of readdirSync("/proc")) {
     if (!/^\d+$/.test(pid)) continue;
-    try {
-      if (statSync(`/proc/${pid}`).uid !== uid) continue;
-      // After the name, which may hold spaces and brackets: the state, and as the 22nd the pages held.
-      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
-      const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-      if (fields[0] !== "Z" && fields[0] !== "X") out.push({ pid: Number(pid), pages: Number(fields[21]) });
-    } catch {
-      // It ended meanwhile.
-    }
+    const is = statusOf(pid);
+    if (is === null || is.uid !== uid) continue;
+    if (!is.ended) out.push({ pid: Number(pid), at: pid, kb: is.heldKb });
+    else if (is.threads > 1) out.push({ pid: Number(pid), ...otherThread(pid) });
   }
   return out;
+}
+function otherThread(pid: string): { readonly at: string; readonly kb: number } {
+  let threads: string[] = [];
+  try {
+    threads = readdirSync(`/proc/${pid}/task`);
+  } catch {
+    // It ended meanwhile.
+  }
+  for (const thread of threads) {
+    const at = `${pid}/task/${thread}`;
+    const is = statusOf(at);
+    if (is !== null && !is.ended) return { at, kb: is.heldKb };
+  }
+  return { at: pid, kb: 0 };
 }
 
 /**
@@ -51,7 +77,7 @@ export class OwnMemory {
     const head = /^[0-9a-f]+-[0-9a-f]+ (\S{4}) \S+ \S+ \d+ *(.*)$/.exec(line);
     if (head !== null) this.#whole = head[1]!.includes("w") || !head[2]!.startsWith("/") || /^\/(?:tmp|dev|proc)\/| \(deleted\)$/.test(head[2]!);
     // No line of a smaps can look like this one: those begin with an address or a word and a colon.
-    else this.#pid = Number(/^==> \/proc\/(\d+)\/smaps <==$/.exec(line)?.[1] ?? this.#pid);
+    else this.#pid = Number(/^==> \/proc\/(\d+)(?:\/task\/\d+)?\/smaps <==$/.exec(line)?.[1] ?? this.#pid);
   }
 }
 
@@ -63,9 +89,9 @@ const MAPS = { ms: 2_000, bytes: 32 * 1024 * 1024 } as const;
  * signal it. The judge goes on with its other work meanwhile. Cut short, nothing is known: the last would look smaller than it is.
  * `away`: no longer wanted; the helper has the uid of what is looked at, so whoever waits for that uid to be free waits for it too.
  */
-function ownKbOf({ uid, gid }: Slot, pids: readonly number[], away?: AbortSignal): Promise<ReadonlyMap<number, number>> {
+function ownKbOf({ uid, gid }: Slot, places: readonly string[], away?: AbortSignal): Promise<ReadonlyMap<number, number>> {
   return new Promise((resolve) => {
-    const child = spawn("head", ["-v", "-c", String(MAPS.bytes), ...pids.map((pid) => `/proc/${pid}/smaps`)], { cwd: "/", env: { PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "C.UTF-8" }, uid, gid, stdio: ["ignore", "pipe", "ignore"] });
+    const child = spawn("head", ["-v", "-c", String(MAPS.bytes), ...places.map((at) => `/proc/${at}/smaps`)], { cwd: "/", env: { PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "C.UTF-8" }, uid, gid, stdio: ["ignore", "pipe", "ignore"] });
     const own = new OwnMemory();
     let bytes = 0;
     let cut = false;
@@ -83,17 +109,16 @@ function ownKbOf({ uid, gid }: Slot, pids: readonly number[], away?: AbortSignal
   });
 }
 
-const MB = 4096 / 1024 / 1024;
 /** One that lives and whose maps could not be read: counted with all it holds, or not at all. */
 export type Unread = "whole" | "nothing";
 /** What a uid's processes have made their own of memory, in MB. */
 export async function memoryOf(slot: Slot, unread: Unread = "whole", away?: AbortSignal): Promise<number> {
   const held = processesOf(slot.uid);
   if (held.length === 0) return 0;
-  const own = await ownKbOf(slot, held.map((p) => p.pid), away);
+  const own = await ownKbOf(slot, held.map((p) => p.at), away);
   const living = new Set(processesOf(slot.uid).map((p) => p.pid));
   // One that ended meanwhile holds nothing.
-  return held.reduce((n, { pid, pages }) => n + (own.has(pid) ? own.get(pid)! / 1024 : unread === "whole" && living.has(pid) ? pages * MB : 0), 0);
+  return held.reduce((n, { pid, kb }) => n + (own.get(pid) ?? (unread === "whole" && living.has(pid) ? kb : 0)), 0) / 1024;
 }
 
 /** How often a program's memory is looked at. */
@@ -109,7 +134,7 @@ export function watchMemory(slot: Slot, limitMb: number, over: () => void, unrea
   let counting = false;
   let rested = 0;
   const look = async () => {
-    const held = processesOf(slot.uid).reduce((n, p) => n + p.pages, 0) * MB;
+    const held = processesOf(slot.uid).reduce((n, p) => n + p.kb, 0) / 1024;
     // From the least since then: what an ended process gave back must not hide what another takes.
     last.held = Math.min(last.held, held);
     if (counting || last.own + held - last.held <= limitMb || performance.now() < rested) return;

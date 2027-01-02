@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { memoryOf, OwnMemory, watchMemory } from "./memory.js";
+import { memoryOf, OwnMemory, processesOf, watchMemory } from "./memory.js";
 
 const region = (range: string, mode: string, path: string, rss: number, anonymous: number) => `${range} ${mode} 00000000 00:1c 77 ${path}\nSize: ${rss} kB\nRss: ${rss} kB\nPss: ${rss} kB\nAnonymous: ${anonymous} kB\nVmFlags: rd\n`;
 const of = (pid: number, ...regions: string[]) => `==> /proc/${pid}/smaps <==\n${regions.join("")}\n`;
@@ -55,6 +55,25 @@ time.sleep(60)`);
     await new Promise<void>((resolve) => watchMemory(slot, 80, () => ((times += 1), resolve())));
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(times).toBe(1);
+    child.kill("SIGKILL");
+    await ended;
+  });
+
+  it.each([
+    ["lets nobody read its maps", "libc.prctl(4, 0, 0, 0, 0)"],
+    ["has let its first thread end", "threading.Thread(target=time.sleep, args=(60,)).start(); libc.pthread_exit(None)"],
+  ])("counts a process that %s", async (_what, then) => {
+    const { child, ended } = python(`
+import ctypes, threading, time
+libc = ctypes.CDLL(None)
+held = bytearray(b"x" * 100_000_000)
+print("ready", flush=True)
+${then}
+time.sleep(60)`);
+    await new Promise((resolve) => child.stdout.once("data", resolve));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(processesOf(slot.uid)).toHaveLength(1);
+    expect(await memoryOf(slot)).toBeGreaterThan(90);
     child.kill("SIGKILL");
     await ended;
   });

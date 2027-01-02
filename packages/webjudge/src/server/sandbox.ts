@@ -160,32 +160,11 @@ const AGAIN = [
 ].join("\n");
 
 /**
- * No memory that no process has mapped: what `memfd_create` and `shmget` give counts as nobody's in /proc, so the watch could
- * not see it. A filter beside the run's own (packages/runner), which has settled the machine's kind by then. They say ENOSYS, as
- * on a system without them, so a library that tries one goes on another way.
- */
-export const ALL_MAPPED = [
-  "import ctypes, os, struct",
-  "def _mapped():",
-  // memfd_create, memfd_secret, shmget
-  "    calls = {'x86_64': (319, 447, 29), 'aarch64': (279, 447, 194)}[os.uname().machine]",
-  "    ops = [(0x20, 0, 0, 0)] + [op for nr in calls for op in ((0x15, 0, 1, nr), (6, 0, 0, 0x00050026))] + [(6, 0, 0, 0x7FFF0000)]",
-  "    code = b''.join(struct.pack('=HBBI', *op) for op in ops)",
-  "    class Prog(ctypes.Structure):",
-  "        _fields_ = [('len', ctypes.c_ushort), ('filter', ctypes.c_char_p)]",
-  "    libc, ul = ctypes.CDLL(None, use_errno=True), ctypes.c_ulong",
-  "    if libc.prctl(22, ul(2), ctypes.byref(Prog(len(ops), code)), ul(0), ul(0)) != 0:",
-  "        raise SystemExit('seccomp: could not install the filter: ' + os.strerror(ctypes.get_errno()))",
-  "_mapped()",
-].join("\n");
-
-/**
  * The first process of a program's own namespace, as the learner's uid and under its limits: it starts the program, hands
  * it SIGTERM, reaps what it leaves and ends as it ended (128 and the signal's number for a signal). What is still running
  * then has a moment to finish writing, and ends with the namespace.
  */
 const FIRST = [
-  ALL_MAPPED,
   "import os, signal, sys, time",
   `os.chdir('${DIR}')`,
   "pid = os.fork()",

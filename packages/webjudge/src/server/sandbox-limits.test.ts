@@ -48,18 +48,18 @@ time.sleep(9)`;
 import ctypes, os
 libc = ctypes.CDLL(None, use_errno=True)
 try: os.memfd_create("x"); print("GOT memfd")
-except OSError as e: print("NO memfd", e.errno)
-print("NO shm" if libc.shmget(0, 4096, 0o1600) < 0 else "GOT shm", ctypes.get_errno())`;
+except OSError: print("NO memfd")
+print("NO shm" if libc.shmget(0, 4096, 0o1600) < 0 else "GOT shm")`;
     const [none] = await run({ ...server('const out = spawnSync("python3", ["unmapped.js"], { encoding: "utf8" }); console.log(out.stdout + out.stderr);'), "unmapped.js": unmapped }, [OK]);
-    expect([none!.status, ...lines(none, "NO"), ...lines(none, "GOT")]).toEqual(["passed", "NO memfd 38", "NO shm 38"]);
+    expect([none!.status, ...lines(none, "NO"), ...lines(none, "GOT")]).toEqual(["passed", "NO memfd", "NO shm"]);
     expect(await stillWell()).toBe(true);
   });
 
   it("cannot fill the machine through its database, nor the judge through what the database tells it", async () => {
     const db = `import { MongoClient } from "mongodb"; import { createServer } from "node:http"; const db = (await new MongoClient(process.env.MONGO_URL).connect()).db();`;
     const more = { packages: ["mongodb"] as const, seed: { a: [{ n: 1 }] } };
-    const endless = `${db} createServer(async (q, r) => { try { for (let n = 0; ; n++) await db.collection("x").insertOne({ b: Buffer.alloc(15e6, 1) }); } catch (e) { r.end("ended"); } }).listen(process.env.PORT);`;
-    const [full] = await run({ "server.js": endless }, [[{ do: "request", path: "/" }, { expect: "db", in: "a", count: 1 }]], more);
+    const endless = `${db} createServer(async (q, r) => { r.end("ok"); for (;;) await db.collection("x").insertOne({ b: Buffer.alloc(15e6, 1) }).catch(() => new Promise((next) => setTimeout(next, 100))); }).listen(process.env.PORT);`;
+    const [full] = await run({ "server.js": endless }, [[...OK, { do: "wait", ms: 2000 }, { do: "wait", ms: 2000 }, { do: "wait", ms: 2000 }, { expect: "db", in: "a", count: 1 }]], more);
     expect(full!.message).toContain("The database did not answer");
     const wide = `${db} createServer(async (q, r) => { for (let i = 0; i < 12; i++) await db.collection("c" + i).insertOne({ t: "x".repeat(2_000_000) }); await db.collection("big").insertOne({ t: "x".repeat(6_000_000) }); r.end("ok"); }).listen(process.env.PORT);`;
     const [big, small] = await run({ "server.js": wide }, [[...OK, { expect: "db", in: "big", count: 1 }], [...OK, { expect: "db", in: "a", count: 1 }]], more);
