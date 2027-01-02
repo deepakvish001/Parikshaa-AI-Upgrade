@@ -19,6 +19,11 @@ export const ITEM_LIMITS = {
   cells: 20_000,
   /** Characters a variant set's values may add to the item where `{{name}}` stands. */
   filled: 2_000_000,
+  /**
+   * Characters an item's own programs may print for the gates (its tests' inputs and expected outputs, a validator's
+   * word on each): all are held in this process at once. The largest problem we have is some 13 MB of tests.
+   */
+  made: 64 * 1024 * 1024,
   /** Variant sets: the schema's own limit is lower; this one is for an item it has not read yet. */
   sets: 100,
 } as const;

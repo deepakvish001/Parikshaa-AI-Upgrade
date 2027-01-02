@@ -5,6 +5,7 @@ import { InvalidCursor } from "@parikshaa/store";
 import { CONTENT_ITEM_STATES, CONTENT_ITEM_TYPES, locate, type ContentManager } from "./content-manager.js";
 import { ContentEditRefused, INTAKE_LIMITS, type ContentUploads, type EditSaved } from "./content-uploads.js";
 import * as S from "./schemas.js";
+import { RateLimiter } from "./rate-limit.js";
 import type { ExamService } from "./service.js";
 import { KEYS_UPLOAD_INSTEAD, type Actor, type Permission } from "./staff-auth.js";
 
@@ -25,6 +26,9 @@ export interface ContentEditRouteDeps extends ContentManagerRouteDeps {
 
 /** An item's page shows its answer keys and solutions: one read in this many is audited (`content.item_viewed`). */
 export const AUDIT_READS_ONE_IN = 20;
+
+/** Checks of an item for one organisation: no upload, but each compares the item with every text the site has. */
+const CHECKS = { perSecond: 1 / 5, burst: 60 } as const;
 
 const ADMIN = ["Practice (staff)"];
 const STAFF = [{ staffAuth: [] }];
@@ -139,6 +143,7 @@ export function registerContentEditRoutes(routes: Routes, deps: ContentEditRoute
     return reply.code(error.code === "stale" || error.code === "slug_taken" ? 409 : 422).send({ error: error.code, message: error.message });
   };
   const asActor = (actor: Actor) => ({ orgId: actor.orgId, id: actor.id, name: actor.name });
+  const checks = new RateLimiter(CHECKS);
   const caps = `Counts as a console upload: ${INTAKE_LIMITS.uploadsPerHour} an hour for the organisation, else 429.`;
 
   routes.get(
@@ -191,7 +196,7 @@ export function registerContentEditRoutes(routes: Routes, deps: ContentEditRoute
       schema: {
         tags: ADMIN,
         summary: "Check an item against the format and the gates, saving nothing",
-        description: "`content:edit`. What a save would find before the code runner: the format, the rules, the duplicate check, the version rule, its pictures. Not counted as an upload. 422 `not_editable` for a picture named by a file or hands-on tests kept in storage.",
+        description: "`content:edit`. What a save would find before the code runner: the format, the rules, the duplicate check, the version rule, its pictures. Not counted as an upload; 429 when an organisation asks for very many in a row. 422 `not_editable` for a picture named by a file or hands-on tests kept in storage.",
         security: STAFF,
         body: z.object({ item: z.unknown() }),
         response: { 200: z.object({ ok: z.boolean(), problems: z.array(gateProblem).readonly(), warnings: z.array(z.string()).readonly() }), ...refusals },
@@ -200,6 +205,8 @@ export function registerContentEditRoutes(routes: Routes, deps: ContentEditRoute
     async (request, reply) => {
       const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
+      const turn = checks.take(actor.orgId);
+      if (!turn.ok) return reply.code(429).header("retry-after", String(turn.retryAfterSeconds)).send({ error: "rate_limited", message: `Too many checks at once; try again in ${turn.retryAfterSeconds}s` });
       try {
         const check = await uploads.checkItem(asActor(actor), request.body.item);
         return reply.send({ ...check, problems: check.problems.map(locate) });

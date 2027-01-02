@@ -89,6 +89,24 @@ describe("what the model says is held to the text", () => {
   });
 });
 
+describe("any resume's text", () => {
+  it("costs its length, whatever one long word holds", () => {
+    const n = 60_000;
+    const start = performance.now();
+    for (const piece of ["a", "A.", "a.", ".", "-", "a@", "The ", "1 "]) {
+      const text = `a${piece.repeat(n / piece.length)}a`;
+      forScreening(text, WHO);
+      resumeSigns(text, Array.from({ length: 60 }, (_, i) => `skill${i}`));
+    }
+    expect(performance.now() - start).toBeLessThan(5_000);
+  });
+
+  it("still has its addresses, colleges and repeated skills found", () => {
+    expect(forScreening("Write to +x.y-1@mail.co.in, a@b, or p.q@r.st. B.Tech, St. Xavier's College of Engineering, Pune", { name: "Zoya", email: "z@x.in" })).toBe("Write to [email], a@b, or [email]. B.Tech, [college]");
+    expect(resumeSigns(`${"...Kafka.. ".repeat(20)} built things for people`, ["Kafka"])[0]).toMatchObject({ code: "keyword_stuffing" });
+  });
+});
+
 describe("reading an application", () => {
   let db: PGlite;
   let sql: SqlExecutor;

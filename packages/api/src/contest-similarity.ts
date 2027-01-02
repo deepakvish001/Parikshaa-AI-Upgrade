@@ -26,7 +26,8 @@ import { K, MIN_FINGERPRINTS, REPORT_AT, W, tokensOf, type VerdictCode } from "@
  * accepted. Submissions made after the contest's end (an extension) come first, as those who had finished could have
  * handed their code on. The work yields every so often ({@link contestPairsAsync}), so a run never holds up the server
  * for long. What it does not catch, plainly: a solution rewritten in another language, an idea shared and written
- * afresh, and a short answer (under {@link GROUP_MIN_PRINTS} fingerprints) that many entrants share.
+ * afresh, a short answer (under {@link GROUP_MIN_PRINTS} fingerprints) that many entrants share, and a solution that
+ * four or more entrants share when each adds so much of their own that no two are near the same ({@link NEAR_SAME}).
  */
 
 /** A submission's code, as the comparison needs it. */
@@ -62,6 +63,8 @@ export const COMMON_FLOOR = 4;
 export const PROBE_LIMIT = 50;
 /** Two answers are near the same when this share of the smaller one's fingerprints is in the other. */
 export const NEAR_SAME = 0.9;
+/** A fingerprint is a template's, whatever the problem, when this many entrants' accepted answers have it in two problems or more. */
+export const CROSS_ENTRANTS = 2;
 /** An answer is grouped with those near the same as it only when it has this many fingerprints (some ten lines of code). */
 export const GROUP_MIN_PRINTS = 40;
 /** A group of near-identical answers this share of a problem's entrants hand in is the problem's usual answer... */
@@ -239,26 +242,47 @@ function* pairSteps(codes: readonly ContestCode[], starterOf: (letter: string, l
       if (++done % YIELD_EVERY === 0) yield;
     }
   }
-  // In each language, the one problem whose answers have a fingerprint, by its place among the letters; SEVERAL when more
-  // than one do: what entrants write whatever the problem (their templates), never what one problem's solution is.
-  const SEVERAL = -1;
-  const places = new Map<string, number>();
-  const letterOf = new Map<string, Int32Array>();
-  for (const c of codes) {
-    const family = familyOf(c.language);
-    let place = places.get(c.letter);
-    if (place === undefined) places.set(c.letter, (place = places.size + 1));
-    let letters = letterOf.get(family);
-    if (letters === undefined) letterOf.set(family, (letters = new Int32Array(numbers.size)));
-    for (const p of prints.get(c.id)!) letters[p] = letters[p] === 0 || letters[p] === place ? place : SEVERAL;
-    if (++done % YIELD_EVERY === 0) yield;
-  }
   const groups = new Map<string, ContestCode[]>();
   for (const c of codes) {
     const key = `${c.letter}\u0000${familyOf(c.language)}`;
     const list = groups.get(key);
     if (list === undefined) groups.set(key, [c]);
     else list.push(c);
+  }
+  // In each language, the one problem whose solutions have a fingerprint, by its place among the problems; SEVERAL when
+  // more than one do: what entrants write whatever the problem (their templates), never what one problem's solution is.
+  // A problem's solutions have it when CROSS_ENTRANTS entrants' accepted answers do: an answer handed in to a problem it
+  // does not solve, or by one entrant alone, says nothing of what everyone writes.
+  const SEVERAL = -1;
+  const letterOf = new Map<string, Int32Array>();
+  let place = 0;
+  for (const list of groups.values()) {
+    place++;
+    const family = familyOf(list[0]!.language);
+    let letters = letterOf.get(family);
+    if (letters === undefined) letterOf.set(family, (letters = new Int32Array(numbers.size)));
+    const byEntrant = new Map<string, ContestCode[]>();
+    for (const c of list) {
+      if (c.verdict !== "accepted") continue;
+      const mine = byEntrant.get(c.attemptId);
+      if (mine === undefined) byEntrant.set(c.attemptId, [c]);
+      else mine.push(c);
+    }
+    const last = new Int32Array(numbers.size);
+    const entrants = new Int32Array(numbers.size);
+    let entrant = 0;
+    for (const mine of byEntrant.values()) {
+      entrant++;
+      for (const c of mine) {
+        for (const p of prints.get(c.id)!) {
+          if (last[p] === entrant) continue;
+          last[p] = entrant;
+          entrants[p] = entrants[p]! + 1;
+          if (entrants[p] === CROSS_ENTRANTS) letters[p] = letters[p] === 0 ? place : SEVERAL;
+        }
+        if (++done % YIELD_EVERY === 0) yield;
+      }
+    }
   }
   const found = new Map<string, ContestPair>();
   for (const list of groups.values()) {

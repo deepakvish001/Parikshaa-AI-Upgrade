@@ -459,9 +459,15 @@ export function schemaProblems(type: ContentType, item: unknown): string[] {
   return validate(item) ? [] : messages(validate.errors);
 }
 
+/** What is too much of a manifest document beside its manifest, or null: each thing in it the schema refuses is an error of its own. */
+function aroundManifest({ manifest: _, items, ...rest }: Record<string, unknown>): string | null {
+  const listed = Array.isArray(items) ? items.length : 0;
+  return listed > BUNDLE_LIMITS.items ? `${listed} items beside it; at most ${BUNDLE_LIMITS.items}` : tooMuch(rest);
+}
+
 /** What the bundle schema finds wrong with a manifest document (`{schema, manifest, items?}`). */
 export function manifestProblems(doc: unknown): GateProblem[] {
-  const over = isObject(doc) ? tooMuch(doc.manifest) : null;
+  const over = isObject(doc) ? (tooMuch(doc.manifest) ?? aroundManifest(doc)) : null;
   if (over !== null) return [{ gate: "manifest", message: `manifest: ${over}` }];
   const validate = validators().bundle;
   if (!validate(doc)) return messages(validate.errors).map((message) => ({ gate: "manifest", message: `manifest: ${message}` }));

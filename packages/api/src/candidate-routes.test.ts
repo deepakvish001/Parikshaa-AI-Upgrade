@@ -212,6 +212,19 @@ describe("the resume (H1b)", () => {
     expect((await call(null, "PUT", "/candidate/resume", { name: "x.docx", file: word(["x"]).toString("base64") })).statusCode).toBe(401);
   });
 
+  it("is read one at a time for an account, and only so many in a row", async () => {
+    const s = await signIn();
+    const other = await signIn("ravi@example.com");
+    const put = (token: string) => call(token, "PUT", "/candidate/resume", { name: "cv.docx", file: word(["Asha Rao"]).toString("base64") });
+    const both = await Promise.all([put(s.token), put(s.token), put(other.token)]);
+    expect(both.map((r) => r.statusCode).sort()).toEqual([200, 200, 429]);
+    const program = { name: "cv.pdf", file: Buffer.from("MZ a program").toString("base64") };
+    const codes: number[] = [];
+    for (let i = 0; i < 9; i++) codes.push((await call(s.token, "PUT", "/candidate/resume", program)).statusCode);
+    expect(codes).toEqual([...Array<number>(8).fill(422), 429]);
+    expect((await call(other.token, "PUT", "/candidate/resume", program)).statusCode).toBe(422);
+  });
+
   it("goes to object storage, sealed, when there is some", async () => {
     await app.close();
     const blobs = new MemoryBlobs();

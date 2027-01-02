@@ -42,7 +42,8 @@ const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;"
  */
 export function redactResume(resume: string, candidate: { readonly name: string; readonly email: string | null }): string {
   let text = resume
-    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[email]")
+    // A word is taken whole, address or not, so a long one is never tried again from each of its characters.
+    .replace(/[\w.+-]+(@[\w-]+(?:\.[\w-]+)+)?/g, (word, domain: string | undefined) => (domain === undefined ? word : "[email]"))
     .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[link]")
     .replace(/\b(?:linkedin|github|gitlab|leetcode|codeforces|codechef|hackerrank|kaggle)\.(?:com|in|io)\/\S*/gi, "[link]")
     .replace(/(?:\+?\d[\d\s().-]{8,}\d)/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[phone]" : m));

@@ -407,6 +407,8 @@ export const NEW_TRACK_PUBLISHED = true;
 const PLACEHOLDER_SLUG = "(no slug)";
 /** How many checkpoint slugs that name no question an upload's report lists one by one; the rest are counted. */
 const MAX_CHECKPOINT_MESSAGES = 20;
+/** How much of the site's text the duplicate check reads before the server's other requests have their turn. */
+const INDEX_STEP_CHARS = 200_000;
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 // --- the text-only path (lane 2A) ---------------------------------------------------------------
@@ -606,6 +608,8 @@ export class ContentUploads {
   readonly #log: (line: string) => void;
   /** Each organisation's item loops running in this process. */
   readonly #working = new Map<OrgId, Set<Promise<void>>>();
+  /** By organisation, the last reading of its texts for the duplicate check (`#indexSite`). */
+  readonly #indexing = new Map<OrgId, Promise<void>>();
   /** How many times this process's loops put an organisation's item back because the runner took nothing (`releases`). */
   readonly #released = new Map<OrgId, number>();
   /** The items this process's loops have claimed and not reported yet: org, upload and position. */
@@ -1002,7 +1006,8 @@ export class ContentUploads {
     const asked = new Set<string>();
     for (const d of drafts) if (d.status === "pending") for (const doc of d.docs ?? []) for (const s of doc.shingles) asked.add(s);
     const index = new TextIndex(asked);
-    if (manifest !== null) await this.#indexSite(actor.orgId, index);
+    // With nothing to look up (every item failed already), the site is not read.
+    if (manifest !== null && asked.size > 0) await this.#indexSite(actor.orgId, index);
     for (const [i, d] of drafts.entries()) {
       if (d.docs === undefined || d.status !== "pending") continue;
       const found = duplicateProblems(index, d.docs, `${d.namespace}:${d.slug}`, `item ${i + 1} (${d.slug})`);
@@ -1123,15 +1128,35 @@ export class ContentUploads {
   /**
    * What the site has, for gate 11: each live problem's and lesson's text, and
    * (L14) each published item's translations, which are kept with the item
-   * until the live rows hold them (P09).
+   * until the live rows hold them (P09). One reading at a time for an
+   * organisation, as each holds all its texts at once, and the server's other
+   * requests go on between texts.
    */
   async #indexSite(orgId: OrgId, index: TextIndex): Promise<void> {
+    const before = this.#indexing.get(orgId) ?? Promise.resolve();
+    const mine = before.then(() => this.#readSite(orgId, index));
+    const settled = mine.catch(() => undefined);
+    this.#indexing.set(orgId, settled);
+    await mine.finally(() => {
+      if (this.#indexing.get(orgId) === settled) this.#indexing.delete(orgId);
+    });
+  }
+
+  async #readSite(orgId: OrgId, index: TextIndex): Promise<void> {
     const scope = practiceStaff(orgId);
     // Problems as their texts alone: the full rows carry every question with its tests (statement timeout on staging, 2 Dec 2026).
     const [problems, lessons, translated] = await Promise.all([this.#practice.problemTexts(scope), this.#prep.lessons(scope), this.#store.translatedTexts(orgId)]);
-    for (const p of problems) index.add({ label: `the site's problem ${p.slug}`, key: `problem:${p.slug}`, shingles: shingles(`${p.title}\n${p.stem}`) });
-    for (const l of lessons) index.add({ label: `the site's lesson ${l.slug}`, key: `lesson:${l.slug}`, shingles: shingles(`${l.title}\n${l.body}`) });
-    for (const t of translated) index.add({ label: inLanguage(`the site's ${t.namespace} ${t.slug}`, t.lang), key: `${t.namespace}:${t.slug}`, shingles: shingles(t.text) });
+    let read = 0;
+    const add = async (label: string, key: string, text: string) => {
+      index.add({ label, key, shingles: shingles(text) });
+      read += text.length;
+      if (read < INDEX_STEP_CHARS) return;
+      read = 0;
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    };
+    for (const p of problems) await add(`the site's problem ${p.slug}`, `problem:${p.slug}`, `${p.title}\n${p.stem}`);
+    for (const l of lessons) await add(`the site's lesson ${l.slug}`, `lesson:${l.slug}`, `${l.title}\n${l.body}`);
+    for (const t of translated) await add(inLanguage(`the site's ${t.namespace} ${t.slug}`, t.lang), `${t.namespace}:${t.slug}`, t.text);
   }
 
   // --- reading -----------------------------------------------------------------------------------
