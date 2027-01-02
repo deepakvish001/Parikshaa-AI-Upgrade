@@ -69,7 +69,9 @@ describe("before it begins", () => {
     const ai = vi.fn().mockRejectedValueOnce(offline()).mockResolvedValue(AI_ROOM);
     open({ ai });
     await screen.findByText("You are not connected");
-    await waitFor(() => {
+    // The page listens from an effect, which may come after the first look; setInterval, which the library's own waitFor
+    // looks again by, stands still here.
+    await vi.waitFor(() => {
       act(() => void window.dispatchEvent(new Event("online")));
       expect(screen.getByRole("heading", { name: "Before you begin" })).toBeVisible();
     });
