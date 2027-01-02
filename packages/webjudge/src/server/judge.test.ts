@@ -6,7 +6,8 @@ import { encodeProject, type ServerRun, type ServerStep, type WebFiles } from "@
 import { chromiumPath } from "../browser.js";
 import { webJudge } from "../judge.js";
 import { PAGE, PAGE_RUN, PAGE_STEPS } from "./hostile.js";
-import { localStage } from "./stage.js";
+import { viewOf } from "./judge.js";
+import { localStage, type Database } from "./stage.js";
 
 /** The run of a server and of a program without the sandbox, as a writer's check-cli does it; the sandbox has tests of its own (sandbox.test.ts). */
 let workRoot = "";
@@ -121,6 +122,25 @@ it.skipIf(chromium === null)("looks at the server's pages in a browser, beside i
   expect([a?.message, a?.status]).toEqual([undefined, "passed"]);
   expect(wrong?.message?.en).toContain('expected "Bills", got "Orders"');
 }, 30_000);
+
+it("shows of a database a little of each collection, and the count alone of one whose documents are too long", async () => {
+  const held: Record<string, unknown[]> = { long: [{ t: "x".repeat(40_000) }, { n: 1 }], many: Array.from({ length: 20 }, (_, n) => ({ n, t: "y".repeat(2_000) })), small: [{ n: 1 }], untold: [{}, {}, {}] };
+  const db = (names: readonly string[]): Database => ({
+    url: "",
+    find: () => Promise.resolve([]),
+    command: async (c) => {
+      if ("listCollections" in c) return { ok: 1, cursor: { firstBatch: names.map((name) => ({ name })) } };
+      if ("count" in c) return { ok: 1, n: held[String(c["count"])]?.length ?? 0 };
+      // As the database does when its answer would be over 4 MB.
+      return c["find"] === "untold" ? { ok: 0, errmsg: "the answer is over 4 MB" } : { ok: 1, cursor: { firstBatch: [...(held[String(c["find"])] ?? [])] } };
+    },
+  });
+  const view = await viewOf(db(Object.keys(held)));
+  expect(view).toMatchObject({ long: { count: 2, docs: [] }, many: { count: 20 }, small: { count: 1, docs: [{ n: 1 }] }, untold: { count: 3, docs: [] } });
+  expect(view!["many"]!.docs.length).toBe(10);
+  // Names alone may be too long to tell.
+  expect(await viewOf(db(["z".repeat(50_000)]))).toBeUndefined();
+});
 
 it("refuses a server where servers are off", async () => {
   await expect(webJudge(() => "/none")({ language: "web", source: encodeProject({ "server.js": "" }, EXPRESS), tests: [] }, { workRoot, slot: null })).rejects.toMatchObject({ statusCode: 503 });

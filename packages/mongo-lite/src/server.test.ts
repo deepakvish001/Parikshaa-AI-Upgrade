@@ -141,6 +141,16 @@ describe("the command line", () => {
     await expect(control(run("--seed", file))).rejects.toThrow(/^mongo-lite: /);
   });
 
+  it("gives a judge no answer over 4 MB, and goes on", async () => {
+    const child = spawn(process.execPath, [MAIN, "--port", "0", "--control", "--db", "app"], { stdio: "pipe" });
+    const db = await control(child, "app");
+    for (let i = 0; i < 5; i++) await db.command({ insert: "a", documents: [{ i, text: "x".repeat(1_000_000) }] });
+    await expect(db.find("a")).rejects.toThrow("the answer is over 4 MB");
+    expect(await db.find("a", { i: { $lt: 3 } })).toHaveLength(3);
+    expect(await db.command({ count: "a" })).toMatchObject({ n: 5 });
+    child.kill();
+  });
+
   it("fails with words when the seed is wrong", async () => {
     const file = join(mkdtempSync(join(tmpdir(), "mongo-lite-")), "seed.json");
     writeFileSync(file, "[1]");

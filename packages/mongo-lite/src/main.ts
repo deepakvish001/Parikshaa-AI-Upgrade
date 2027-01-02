@@ -5,6 +5,8 @@ import { parseArgs } from "node:util";
 import { oneLine } from "./control.js";
 import { start } from "./server.js";
 
+/** The longest answer a judge is given, in letters: it holds each whole, and no problem's documents come near this. */
+const MOST = 4 * 1024 * 1024;
 const USAGE = `mongo-lite: a small in-memory database for the official MongoDB driver
 
   --port 27017      where to listen (0: any free port)
@@ -40,6 +42,7 @@ try {
       } catch (e) {
         answer = JSON.stringify({ ok: 0, errmsg: `not a command: ${(e as Error).message}` });
       }
+      if (answer.length > MOST) answer = JSON.stringify({ ok: 0, errmsg: `the answer is over ${MOST / 1024 / 1024} MB` });
       process.stdout.write(`${oneLine(answer)}\n`);
     }
     process.exit(0);

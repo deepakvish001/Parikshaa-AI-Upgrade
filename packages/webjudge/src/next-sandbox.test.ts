@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { encodeProject, type NextSettings, type NextStep, type WebFiles } from "@parikshaa/core";
+import type { RunRequest } from "@parikshaa/runner";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromiumPath } from "./browser.js";
 import { NEXT_KIT, nextInstalled, nextRoom } from "./next.js";
@@ -34,11 +35,11 @@ interface Told {
   readonly bodies: readonly string[];
 }
 type Judged = { readonly built: false; readonly why: string } | { readonly built: true; readonly checks: readonly Told[] };
-async function run(files: WebFiles, checks: readonly (readonly NextStep[])[], buildMs?: number, settings: Omit<NextSettings, "runs"> = {}): Promise<Judged> {
+async function run(files: WebFiles, checks: readonly (readonly NextStep[] | { readonly fresh: true; readonly steps: readonly NextStep[] })[], buildMs?: number, settings: Omit<NextSettings, "runs"> = {}, stop?: RunRequest["stop"]): Promise<Judged> {
   const judge = nextJudge(chromiumPath(), (o) => sandboxStage(o, nextRoom()), buildMs);
   const layout = 'export default function Layout({ children }) { return <html lang="en"><body>{children}</body></html>; }\n';
-  const tests = checks.map((steps, i) => ({ id: `c${i}`, input: JSON.stringify({ title: words, steps }), expected: "" }));
-  const result = await judge({ language: "web", source: encodeProject({ "app/layout.jsx": layout, ...files }, { runs: "next", ...settings }), tests }, { workRoot: "/tmp", slot });
+  const tests = checks.map((c, i) => ({ id: `c${i}`, input: JSON.stringify({ title: words, ...("steps" in c ? c : { steps: c }) }), expected: "" }));
+  const result = await judge({ language: "web", source: encodeProject({ "app/layout.jsx": layout, ...files }, { runs: "next", ...settings }), tests, ...(stop === undefined ? {} : { stop }) }, { workRoot: "/tmp", slot });
   if (!result.compiled) return { built: false, why: result.compileOutput };
   return {
     built: true,
@@ -152,6 +153,19 @@ export default function Page() {
     expect(well).toMatchObject({ status: "passed", message: "" });
   });
 
+  it("gets a verdict after a check's whole time, though its page answers every question", async () => {
+    const page = `"use client";
+import { useState } from "react";
+export default function Page() {
+  const [name, setName] = useState("");
+  return <main><h1>ok</h1><label>Name <input value={name} onKeyDown={() => { for (const t = Date.now(); Date.now() - t < 300; ); }} onChange={(e) => setName(e.target.value)} /></label></main>;
+}`;
+    const [slow, ...rest] = checksOf(await run({ "app/page.jsx": page }, [[{ do: "type", on: { label: "Name" }, text: "a".repeat(100) }, { expect: "visible", on: { css: "h1" } }], OK], undefined, {}, { wallMs: 12_000, timeLimits: 9 }));
+    expect([slow!.status, slow!.message]).toEqual(["time_limit", "This check took over 12 seconds in all."]);
+    // Its time was the whole submission's here.
+    expect(rest).toEqual([]);
+  });
+
   it("gives a problem what its setup asks for: Cache Components, variables, zod, its own loopback, Back and the scripts", async () => {
     const files = {
       "lib/time.js": '"use cache";\nimport { cacheLife, cacheTag } from "next/cache";\nexport async function stamp() { cacheLife("hours"); cacheTag("stamp"); return String(Math.random()); }\n',
@@ -172,6 +186,29 @@ export default function Page() {
       ),
     );
     expect(got.map((t) => t.message)).toEqual(["", ""]);
+  });
+
+  it("gives a fresh check the site as it was built, and nothing that an earlier check's requests left on the disk", async () => {
+    const route = `import fs from "node:fs";
+export const dynamic = "force-dynamic";
+const walk = (at) => fs.readdirSync(at, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(at + "/" + e.name) : e.isFile() ? [at + "/" + e.name] : []));
+export async function POST(request) {
+  const text = await request.text();
+  for (const at of [".", ".next", ".next/server", "public", "app", ".built", "/tmp", "/tmp/kept"]) { try { fs.writeFileSync(at + "/seen.txt", text); } catch {} }
+  fs.writeFileSync("public/note.txt", text);
+  return new Response("kept");
+}
+export function GET() { return new Response(walk(process.cwd()).filter((f) => fs.readFileSync(f, "latin1").includes([..."tseuqer-a-ni-ylno"].reverse().join(""))).join() || "nothing"); }`;
+    const files = { "app/page.jsx": PAGE, "app/api/route.js": route, "public/note.txt": "as built" };
+    const post: NextStep[] = [{ do: "request", method: "POST", path: "/api", body: "only-in-a-request" }, { expect: "body", is: "kept" }];
+    const got = checksOf(
+      await run(files, [
+        [...post, { do: "request", path: "/api" }, { expect: "body", has: "seen.txt" }],
+        { fresh: true, steps: [{ do: "request", path: "/api" }, { expect: "body", is: "nothing" }, { do: "request", path: "/note.txt" }, { expect: "body", is: "as built" }, ...post] },
+        { fresh: true, steps: [{ do: "request", path: "/api" }, { expect: "body", is: "nothing" }, ...OK] },
+      ]),
+    );
+    expect(got.map((t) => t.message)).toEqual(["", "", ""]);
   });
 
   it("does not pass by ending the build early", async () => {
