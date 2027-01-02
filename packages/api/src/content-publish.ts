@@ -348,14 +348,14 @@ export function stripVizMarkers(src: string): string {
  * visual as text, but one Learn draws (`drawn`, its id): that one's marker stays, for the player.
  */
 function editorialText(md: string, code: readonly { readonly lang: string; readonly src: string }[], visuals: readonly Visual[], format: TextFormat, drawn: ReadonlySet<string>): string {
-  return md
-    .replace(/\[\[code-tabs\]\]/g, () => code.map((c) => fenced(c.lang, format === "before-142p" ? c.src : stripVizMarkers(c.src))).join("\n\n"))
-    .replace(/\[\[visual:([a-z0-9-]+)\]\]/g, (m, id: string) => {
-      const v = visuals.find((x) => x.id === id);
-      // A scene stands under the statement: the page places it, no marker does.
-      if (drawn.has(id) && v?.kind !== "scene") return m;
-      return v === undefined ? m : visualText(v, format);
-    });
+  // In one pass, so the code put in is never read for markers itself.
+  return md.replace(/\[\[(?:code-tabs|visual:([a-z0-9-]+))\]\]/g, (m, id: string | undefined) => {
+    if (id === undefined) return code.map((c) => fenced(c.lang, format === "before-142p" ? c.src : stripVizMarkers(c.src))).join("\n\n");
+    const v = visuals.find((x) => x.id === id);
+    // A scene stands under the statement: the page places it, no marker does.
+    if (drawn.has(id) && v?.kind !== "scene") return m;
+    return v === undefined ? m : visualText(v, format);
+  });
 }
 
 // --- the dry runs Learn draws (plan P20a, lane 3A) ---------------------------------------------------------------

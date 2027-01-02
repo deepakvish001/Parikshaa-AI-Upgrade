@@ -1,5 +1,5 @@
 import type { ExamWindow, InvitationDraft } from "@parikshaa/store";
-import { parseCsv } from "./bank-import.js";
+import { MAX_IMPORT_COLUMNS, parseCsv } from "./bank-import.js";
 import { isPlainEmailAddress } from "./linear-text.js";
 
 /**
@@ -59,6 +59,9 @@ export function importCandidates(csv: string, window: ExamWindow | null, already
     return { drafts: [], problems: [{ row: 1, message: `At most ${MAX_CANDIDATES} candidates per import.` }], warnings: [] };
   }
 
+  if (header.length > MAX_IMPORT_COLUMNS) {
+    return { drafts: [], problems: [{ row: 1, message: `The header row has ${header.length} columns; at most ${MAX_IMPORT_COLUMNS}.` }], warnings: [] };
+  }
   const columns = header.map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
   const refColumn = columns.findIndex((c) => REF_COLUMNS.includes(c.replace(/_/g, " ")) || REF_COLUMNS.includes(c));
   if (refColumn === -1) {

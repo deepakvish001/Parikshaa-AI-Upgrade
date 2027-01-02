@@ -45,6 +45,15 @@ describe("a DSA problem's gates", () => {
     expect(messages(broken)).toEqual([expect.stringMatching(/^starter: the starter \(java\) does not compile/)]);
   });
 
+  it("stops an item whose programs print more than the server holds of one", async () => {
+    const line = "1\n".repeat(500_000);
+    const loud = fakeRunner(new Map([[SUM.generator, () => ({ stdout: line })], [SUM.python, () => ({ stdout: line })]]));
+    const plan = dsaItem().test_plan.map((g) => (g.gen === undefined ? g : { ...g, args: Array.from({ length: 30 }, (_, i) => [5, i + 1]) }));
+    const out = await runGates("dsa-problem", dsaItem({ test_plan: plan }), loud.run);
+    expect(messages(out)).toEqual(["size: the item's programs print more than 64 MiB together (its tests' inputs and expected outputs): use fewer or smaller tests"]);
+    expect(out.built).toEqual({});
+  });
+
   it("fails an input the validator rejects, and a reference that crashes", async () => {
     const strict = fakeRunner(new Map([[SUM.validator, (input: string) => (input.startsWith("4\n") ? { stdout: "", status: "runtime_error" as const } : { stdout: "" })]]));
     const out = await runGates("dsa-problem", dsaItem(), strict.run);
@@ -154,6 +163,12 @@ describe("an MCQ's gates", () => {
     // The shortcut is filled like the rest: a variant's parameter from the default set, a derived value from the solver.
     const short = project("mcq", mcqItem({ shortcut: "Add {{a}} and {{b}}: {{s}}." }), out.built);
     expect(short.kind === "problem" && short.problem.editorial).toMatch(/> \*\*Shortcut:\*\* Add 12 and 30: 42\.$/);
+  });
+
+  it("fails a solver whose value is too long where it is shown, the shortcut included", async () => {
+    const item = mcqItem({ shortcut: "{{s}} ".repeat(400) });
+    const long = fakeRunner(new Map([[SOLVER, () => ({ stdout: JSON.stringify({ answer: "42", values: { s: "9".repeat(10_000), s1: 43, s2: 41, s3: 360 } }) })]]));
+    expect(messages(await runGates("mcq", item, long.run))[0]).toBe("solver: the values the solver prints are too long for a question [set 1]");
   });
 
   it("fails a key the solver disagrees with, naming the set", async () => {
@@ -549,6 +564,17 @@ describe("the projection", () => {
 });
 
 describe("the solution code an editorial shows (plan 142p)", () => {
+  it("is not read for markers itself", async () => {
+    const item = dsaItem();
+    const marker = "[[visual:sum-run]]";
+    const solutions = item.solutions.map((x) => (x.role === "reference" ? { ...x, src: `${x.src}\n# ${marker}` } : x));
+    const visuals = [{ id: "sum-run", kind: "dry-run", alt: "Adding the list up", data: {} }];
+    const shown = project("dsa-problem", { ...item, solutions, visuals, editorial: `${marker}\n\n[[code-tabs]]` }, { tests: [] });
+    if (shown.kind !== "problem") throw new Error("no problem");
+    expect(shown.problem.editorial.slice(0, 24)).toMatch(/^[*_]Adding the list up[*_]/);
+    expect(shown.problem.editorial.split(`# ${marker}`)).toHaveLength(1 + solutions.filter((x) => x.role === "reference").length);
+  });
+
   // A line that held only a marker stays, empty: the player highlights a step's line by its number in the text
   // [[code-tabs]] shows (F2-dryrun.md §3.2.3, "line numbers unchanged"). S0-S5 have none.
   it("drops a trailing `// viz: <id>` or `# viz: <id>` marker, and keeps every line where it was", () => {
