@@ -242,6 +242,7 @@ describe("the practice panel", () => {
 
   it("shows a content editor Learn content's pages only, and leaves showing it to learners to a reviewer (P06)", async () => {
     const client = stub();
+    client.practiceProblems = vi.fn(async () => [problem("p1", "Stable sort"), problem("p9", "A draft", { published: false })]);
     show(client, editor);
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
     expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests", "Plan templates", "Rating and practice", "Aptitude and quizzes", "Landing and blog", "Projects", "Labs", "Takedowns"]);
@@ -251,15 +252,22 @@ describe("the practice panel", () => {
     expect(screen.queryByRole("region", { name: "Publish from the bank" })).toBeNull();
     expect(client.listBank).not.toHaveBeenCalled();
     expect(client.practiceSite).not.toHaveBeenCalled();
-    // A draft's words are theirs; whether learners see it is not.
+    // What learners see now is a reviewer's to change, and the form says so before the save.
     await userEvent.click(screen.getByRole("button", { name: "Edit Stable sort" }));
-    const form = screen.getByRole("form", { name: "Edit Stable sort" });
+    const live = screen.getByRole("form", { name: "Edit Stable sort" });
+    expect(within(live).getByText("Learners see this problem now. Changing it needs: Content reviewer or Owner.")).toBeInTheDocument();
+    expect(within(live).getByRole("button", { name: /^Save/ })).toBeDisabled();
+    await userEvent.click(within(live).getByRole("button", { name: "Cancel" }));
+    // A draft's words are theirs; whether learners see it is not.
+    await userEvent.click(screen.getByRole("button", { name: "Edit A draft" }));
+    const form = screen.getByRole("form", { name: "Edit A draft" });
+    expect(within(form).queryByText(/Learners see this problem now/)).toBeNull();
     const shown = within(form).getByRole("checkbox", { name: /Shown to learners/ });
     expect(shown).toBeDisabled();
     expect(shown).toHaveAccessibleDescription("Showing or hiding it needs: Content reviewer or Owner.");
     await userEvent.type(within(form).getByLabelText("First hint"), "Equal keys?");
     await userEvent.click(within(form).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(client.updateProblem).toHaveBeenCalledWith("p1", expect.objectContaining({ hint: "Equal keys?", published: true })));
+    await waitFor(() => expect(client.updateProblem).toHaveBeenCalledWith("p9", expect.objectContaining({ hint: "Equal keys?", published: false })));
   });
 
   it("names two-step sign-in where an owner without it would publish (D32)", async () => {
