@@ -729,7 +729,7 @@ property nahi: isliye `verdicts`/`passed`/`total`/`firstFailed`/`visible`/`expec
 | 1 | `GET /contests` | `contest:read` | query `state?` → `contestListResponse` | |
 | 2 | `POST /contests` | `content:edit` | `contestDraftBody` → `contestResponse` | `contest.created` |
 | 3 | `GET /contests/:contestId` | `contest:read` | → `contestResponse` (settings, problems: letter, title, points, groups, checkedAt; tests ki ginti, content nahi) | |
-| 4 | `PUT /contests/:contestId` | `content:edit` (scheduled ke baad samay/scoring/lab = `content:publish`) | `contestPatchBody` (`seen` stamp; `labNetworks`, `startTogether` → `LabService.setSystem`) → `contestResponse` | `contest.changed` (pehle/baad) |
+| 4 | `PUT /contests/:contestId` | `content:edit` (scheduled ke baad title aur description chhod kar sab = `content:publish`) | `contestPatchBody` (`seen` stamp; `labNetworks`, `startTogether` → `LabService.setSystem`) → `contestResponse` | `contest.changed` (pehle/baad) |
 | 5 | `POST /contests/:contestId/problems` | `content:edit` + `content:read` | `contestProblemsBody` `{ problems: [{ problemId?, letter, points, groups? }] }` → `contestResponse` (published ya practice contest wala problem rated contest me 409 `problem_public`) | `contest.problems_changed` |
 | 6 | `PUT /contests/:contestId/problems/:letter` | `content:edit` | `contestProblemPatchBody` → `contestResponse` | same |
 | 7 | `DELETE /contests/:contestId/problems/:letter` | `content:edit` | → 204 | same |
@@ -972,10 +972,10 @@ response par `cache-control: private, max-age=300` (photo badalti nahi).
    (`runner/src/server.ts:36`) `timeMsByLanguage` hata deta, isliye ek hi `timeMs` bheja jaata.
 5. **Counters:** contest mode me `CodeCounterStore.bump` (DB) `#runs`/`#submits` Maps ki jagah; baaki exams Map par.
 6. **Feedback (hidden tests se kuch nahi nikalta):** `first_failure` → verdict + `firstFailed` (sirf number);
-   `all_verdicts` → har test ka sirf status akshar (`statuses`); `samples_only` → sirf visible tests. Hidden test ka
+   `all_verdicts` → har test ka sirf status akshar (`statuses`); `samples_only` → sirf visible tests, verdict aur score bhi (`samples_passed`), aur board contest khatam hone tak ruka. Hidden test ka
    input, output, stdout, stderr **aur** us test ka `timeMs`/`memoryKb` kabhi nahi (program input ke hisaab se memory
    le ya ruke to purane `submitCode` ke per-test time/memory se ~15 bit/test nikal sakte the, `service.ts:978`). Max
-   time/memory sirf khaanon me (100 ms, 4 MB). Staff ko poora (`times_ms`, `max_*`).
+   time/memory sirf accepted submission par, `samples_only` me kabhi nahi (2 Jan 2027; pehle 100 ms aur 4 MB ke khaane the). Staff ko poora (`times_ms`, `max_*`).
 7. **IOI groups:** `groups` me range (`from`–`to`) poori pass → group ke points; groups na hon → `points × weighted
    passed/total` (purana `scoreTests`; yahan `afterFailures` nahi lagta, sirf `wallMs`).
 8. **Row:** submit ke baad `contest_submissions` me `verdicts` (chale tests ke akshar), `times_ms`, `max_*`,
@@ -1022,7 +1022,7 @@ saathi: reviewer dekhe). Pehle se bana attempt resume ho sakta. End sabke liye e
   `score`; `total = Σ − wrong_penalty_points × (best tak ke galat)`. Kram: total ↓, jis minute total bana ↑, kam
   submissions ↑; barabar = ek rank.
 - **Freeze:** `freeze_minutes > 0` aur `at ≥ ends_at − freeze`: public/attempt board par doosron ke us waqt ke
-  submissions `?` (ICPC: "+? (2)", IOI: purana score + "?"). Apni row hamesha live (USER-FLOWS F13). Staff board
+  submissions `?` (ICPC: "+? (2)", IOI: purana score + "?"). Apni row hamesha live (USER-FLOWS F13), `samples_only` chhod kar: usme poora board khatam hone tak ruka. Staff board
   kabhi frozen nahi. `results = 'after_review'` me end ke baad bhi frozen rehta jab tak `publishResults`.
 - **Cache:** har contest ke do view (public frozen, staff) process me; key = (contest, max seq, freeze/paused flag);
   5 s se zyada purana nahi (practice ke `BOARD_KEEP_MS` jaisa). 2,000 attempts × 26 problems < 50 ms (test).
