@@ -184,12 +184,14 @@ def one(data):
                 begun, pass_on = True, 0
                 trace(0x4200, pid, None, 0x100040)
             elif status >> 16 == 6:
-                pass_on = 0
                 try:
                     with open('/proc/%d/status' % pid) as f:
                         held = max([int(l.split()[1]) for l in f if l.startswith('VmHWM:')] or [0])
                 except (OSError, ValueError):
                     pass
+                # Let go, as the meter does.
+                trace(17, pid, None, None)
+                continue
             trace(7, pid, None, pass_on)
         if ended is not None and not reading: break
         wait = until - time.monotonic()

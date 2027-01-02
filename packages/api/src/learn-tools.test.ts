@@ -177,6 +177,7 @@ describe("aptitude: a timed set", () => {
     const other = [...ids.keys()].find((slug) => slug !== PRICE && slug !== TAILORS)!;
     for (const slug of [PRICE, other]) await ok("PATCH", owner, `/practice-admin/problems/${ids.get(slug)!}`, { hint: "Take 100 first." });
     const asha = await learner();
+    await db.exec(`RESET ROLE; UPDATE learners SET email_verified_at = now(); SET ROLE parikshaa_app`);
     await ok("POST", asha, `${S}/sets/${setId}/attempts`);
     const doubt = (slug: string) => call("POST", asha, `${S}/tutor/doubt`, { problem: slug, question: "What is 20% of 80?" });
     for (const slug of [PRICE, other]) expect((await doubt(slug)).json().error).toBe("in_timed_set");

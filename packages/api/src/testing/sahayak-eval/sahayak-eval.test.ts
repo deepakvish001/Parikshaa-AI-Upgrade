@@ -148,7 +148,9 @@ describe("a case, run through the real server", () => {
 
     expect(h.exchange.user).toContain("Give rung 3 of the hint ladder");
     expect(h.exchange.user).toContain(hint.bug.source.trim().split("\n")[0]);
-    expect(h.exchange.system).toContain("tutor only");
+    // The problem, and not its editorial: this learner has not tried it yet, and it is shut for them on its page too.
+    expect(h.exchange.system).toContain("Range sum queries");
+    expect(h.exchange.system).not.toContain("tutor only");
     expect(h.exchange.params.max_tokens).toBe(1200);
     expect(h.answer).toBe(`Answer to: ${h.exchange.user.slice(0, 40)}`);
 

@@ -546,9 +546,11 @@ const PAGE_SAYS = 10_000;
 function pageSays(body: string): string | null {
   if (!/^\s*<(?:!doctype|html)/i.test(body)) return null;
   const inside = within(body, /<pre>/i, /<\/pre>/i) ?? within(body, /<title>/i, /<\/title>/i) ?? "";
-  const plain = inside.slice(0, PAGE_SAYS).split(/<br|\n/i)[0]!.replace(/<[^<>]*>/g, "").replace(/&(lt|gt|quot|#39|amp);/g, (_, e: string) => ({ lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" })[e]!);
-  return plain.trim();
+  const plain = inside.slice(0, PAGE_SAYS).split(/<br|\n/i)[0]!;
+  return withoutTags(plain).replace(/&(lt|gt|quot|#39|amp);/g, (_, e: string) => ({ lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" })[e]!).trim();
 }
+/** The text between the tags; a `<` that no `>` follows before the next one is text. */
+const withoutTags = (html: string): string => html.split("<").map((part, i) => (i === 0 ? part : part.includes(">") ? part.slice(part.indexOf(">") + 1) : `<${part}`)).join("");
 
 /**
  * Without the spaces at the ends of lines, and the empty lines at the end: no one sees them. A run of either is read from

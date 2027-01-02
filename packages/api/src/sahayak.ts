@@ -268,13 +268,13 @@ export class Sahayak {
   async #open(site: PracticeSite, learner?: Learner): Promise<Anthropic> {
     // Every ask that calls the model comes through here: the last stop before a credit is taken.
     this.#notSoon();
-    // The month's free credits are a person's: an address shown to be theirs, as writing for others to read asks.
-    if (learner?.emailVerified === false) throw new PracticeError("email_not_verified", "Confirm your email address first: open the link we sent you.");
     const settings = await this.#plus.settings(site.orgId);
     if (!settings.tutorEnabled || this.#client === null) throw new PracticeError("unavailable", "The tutor is not available on this site");
     if (!(await this.#plus.store.withinBudget(site.orgId, monthStart(this.#now())))) {
       throw new PracticeError("unavailable", "The tutor has done all it can for this site this month. It will be back next month.");
     }
+    // The month's free credits are a person's: an address shown to be theirs, as writing for others to read asks.
+    if (learner?.emailVerified === false) throw new PracticeError("email_not_verified", "Confirm your email address first: open the link we sent you.");
     return this.#client;
   }
 

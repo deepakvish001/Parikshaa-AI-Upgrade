@@ -297,7 +297,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       const about = d as { text?: string; exception?: { description?: string; value?: unknown }; url?: string; lineNumber?: number };
       const what = (about.exception?.description ?? String(about.exception?.value ?? about.text ?? "error")).split("\n")[0]!;
       // A site's scripts are the build's bundles: a line of one says nothing.
-      const path = site === undefined && (about.url ?? "").startsWith(ORIGIN) ? about.url!.slice(ORIGIN.length + 1) || entry : "";
+      const path = site === undefined && (about.url ?? "").startsWith(`${ORIGIN}/`) ? about.url!.slice(ORIGIN.length + 1) || entry : "";
       // Not of an error thrown inside React: the learner has no such file.
       const file = path === "" || path.startsWith(MODULES) ? "" : ` (${path}:${project.line(path, (about.lineNumber ?? 0) + 1)})`;
       errors.push(`${what}${file}`.slice(0, 300));
@@ -525,11 +525,13 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     return null;
   };
 
+  /** Whether an address is the site's own. */
+  const ours = (url: string): boolean => url === origin || url.startsWith(`${origin}/`);
   const back = async () => {
     await ready();
     const { currentIndex, entries } = await send("Page.getNavigationHistory");
     const to = (entries as { id: number; url: string }[])[(currentIndex as number) - 1];
-    if (to !== undefined && to.url.startsWith(origin)) await send("Page.navigateToHistoryEntry", { entryId: to.id });
+    if (to !== undefined && ours(to.url)) await send("Page.navigateToHistoryEntry", { entryId: to.id });
   };
-  return { probe: aim, act, resize, back, scripts: () => [...scripts].join("\n"), open: (path) => go(new URL(path, origin).href), address: () => (here.startsWith(origin) ? here.slice(origin.length) : here), errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
+  return { probe: aim, act, resize, back, scripts: () => [...scripts].join("\n"), open: (path) => go(new URL(path, origin).href), address: () => (ours(here) ? here.slice(origin.length) : here), errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
 }

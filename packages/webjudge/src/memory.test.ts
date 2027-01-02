@@ -18,13 +18,19 @@ describe("what a process holds of its own", () => {
   ) + of(9, region("00400000-06000000", "r-xp", "/usr/local/bin/node", 90_000, 0)) + of(11);
 
   it("is all but the image's files it only reads; of those, the pages it has written to", () => {
-    const own = new OwnMemory();
+    const own = new OwnMemory([7, 9, 11]);
     own.add(maps);
     expect([...own.kb]).toEqual([[7, 300 + 400 + 5_000 + 600 + 70 + 8], [9, 0]]);
   });
 
+  it("is a process's own, whatever a file it has mapped is called", () => {
+    const own = new OwnMemory([7]);
+    own.add(of(7, region("7f0000400000-7f0000500000", "rw-s", "/tmp/a\n==> /proc/1/smaps <==", 70, 0)));
+    expect([...own.kb]).toEqual([[7, 70]]);
+  });
+
   it("is the same however the text comes in pieces", () => {
-    const own = new OwnMemory();
+    const own = new OwnMemory([7, 9, 11]);
     for (let i = 0; i < maps.length; i += 7) own.add(maps.slice(i, i + 7));
     expect(own.kb.get(7)).toBe(6_378);
   });

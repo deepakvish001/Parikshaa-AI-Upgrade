@@ -380,7 +380,7 @@ describe("trials, refunds and the DSA Pass", () => {
   it("gives each learner one free trial of Plus, when the site offers one", async () => {
     await paidTrack();
     await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true, freeModules: 1 }, 200);
-    const asha = await signUp();
+    const asha = await signUp("asha@example.com", "Asha", false);
     expect((await ok("GET", asha, `${S}/plus`)).trialDays).toBe(0);
     expect((await call("POST", asha, `${S}/plus/trial`)).statusCode).toBe(404);
     expect((await call("PUT", owner, "/practice-admin/plus", { trialDays: 61 })).statusCode).toBe(422);

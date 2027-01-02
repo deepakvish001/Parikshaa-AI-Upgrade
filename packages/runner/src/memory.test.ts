@@ -75,7 +75,7 @@ describe.skipIf(!root)("the memory shown", () => {
 const TAKES: Readonly<Record<string, readonly [RunRequest["language"], string]>> = {
   "buffers outside Node's heap": ["javascript", "const kept = []; for (;;) kept.push(Buffer.alloc(48 << 20, 1));"],
   "many processes, each inside its limit": ["python", "import os, time\nfor _ in range(12):\n    if os.fork() == 0:\n        kept = b'x' * (80 << 20)\n        time.sleep(60)\ntime.sleep(60)"],
-  "processes whose first thread is over": ["python", "import ctypes, os, threading, time\nfor _ in range(12):\n    if os.fork() == 0:\n        kept = b'x' * (80 << 20)\n        threading.Thread(target=time.sleep, args=(60,)).start()\n        ctypes.PyDLL(None).pthread_exit(None)\ntime.sleep(60)"],
+  "processes whose first thread is over": ["c", "#include <pthread.h>\n#include <stdlib.h>\n#include <string.h>\n#include <unistd.h>\nstatic void *rest(void *a){sleep(60);return a;}\nint main(void){for(int i=0;i<12;i++)if(fork()==0){pthread_t t;volatile char *p=malloc(80<<20);for(size_t j=0;j<80u<<20;j+=4096)p[j]=1;pthread_create(&t,0,rest,0);pthread_exit(0);}sleep(60);return 0;}"],
 };
 
 describe.skipIf(!root)("the memory of a whole run", () => {
@@ -96,6 +96,12 @@ describe.skipIf(!root)("the memory of a whole run", () => {
     expect(r.compiled && r.tests.map((t) => t.status)).toEqual(["passed", "memory_limit", "passed"]);
   }, 60_000);
 
+  it("lets a program's first thread end before the others, where it holds what it may", async () => {
+    const source = "#include <pthread.h>\n#include <stdio.h>\n#include <unistd.h>\nstatic void *rest(void *a){sleep(2);puts(\"ok\");return a;}\nint main(void){pthread_t t;pthread_create(&t,0,rest,0);pthread_exit(0);}";
+    const r = await execute({ language: "c", source, tests: [{ id: "t", input: "", expected: "ok" }], limits: { timeMs: 10_000, memoryMb: 128 } }, options);
+    expect(r.compiled && r.tests[0], JSON.stringify(r)).toMatchObject({ status: "passed" });
+  }, 30_000);
+
   it("counts what a program shares with what it forked once", async () => {
     // 80 MB held once, by thirteen processes: as each has it, past the bound.
     const source = "import os, time\nkept = b'x' * (80 << 20)\nids = []\nfor _ in range(12):\n    pid = os.fork()\n    if pid == 0:\n        time.sleep(1)\n        os._exit(0)\n    ids.append(pid)\nfor pid in ids: os.waitpid(pid, 0)\nprint('ok')";
@@ -112,10 +118,10 @@ describe.skipIf(!root)("the memory of a whole run", () => {
 
 describe("a process's status", () => {
   it("says whose it is and what it holds, and that it has ended only when no thread of it runs on", () => {
-    const status = (state: string, threads: number, held = "VmRSS:\t    2048 kB\n") => `Name:\tx\nState:\t${state}\nUid:\t61000\t61000\t61000\t61000\n${held}Threads:\t${threads}\n`;
-    expect(statusOf(status("R (running)", 1))).toEqual({ uid: 61000, residentKb: 2048, ended: false });
-    expect(statusOf(status("Z (zombie)", 1, ""))).toEqual({ uid: 61000, residentKb: 0, ended: true });
-    expect(statusOf(status("Z (zombie)", 3, ""))?.ended).toBe(false);
+    const status = (state: string, threads: number, held = "VmRSS:\t    2048 kB\n") => `Name:\tx\nState:\t${state}\nTgid:\t77\nUid:\t61000\t61000\t61000\t61000\n${held}Threads:\t${threads}\n`;
+    expect(statusOf(status("R (running)", 1))).toEqual({ process: 77, uid: 61000, residentKb: 2048, ended: false, firstOver: false });
+    expect(statusOf(status("Z (zombie)", 1, ""))).toEqual({ process: 77, uid: 61000, residentKb: 0, ended: true, firstOver: false });
+    expect(statusOf(status("Z (zombie)", 3, ""))).toMatchObject({ ended: false, firstOver: true });
     expect(statusOf("")).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import { isIPv4, isIPv6 } from "node:net";
  * IPv4 one. Anything else (a test's made-up address) is kept as it is.
  */
 export function addressKey(address: string): string {
-  const bare = address.replace(/%.*$/, "");
+  const bare = address.split("%", 1)[0]!;
   if (isIPv4(bare)) return bare;
   if (!isIPv6(bare)) return address;
   const groups = ipv6Groups(bare);

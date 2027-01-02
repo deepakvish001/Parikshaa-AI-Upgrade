@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { verifyLearner } from "../src/database.js";
 import { seedLearnDay, type LearnDay } from "./learn-day.js";
 import { pasteOver } from "./web-studio-seed.js";
 
@@ -43,7 +44,10 @@ async function aiOn(page: Page): Promise<void> {
 
 async function seeded(page: Page, request: Parameters<typeof seedLearnDay>[0], theme: "dark" | "light", code: boolean): Promise<{ site: string; day: LearnDay }> {
   const site = `learn-${unique()}`;
-  const day = await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Asha Verma", email: `asha.${unique()}@learners.e2e.test` }, code });
+  const [org, email] = [`e2e-learn-${unique()}`, `asha.${unique()}@learners.e2e.test`];
+  const day = await seedLearnDay(request, { org, site, learner: { name: "Asha Verma", email }, code });
+  // Sahayak answers a confirmed address alone.
+  await verifyLearner(org, email);
   await aiOn(page);
   await page.addInitScript(([key, token, t]) => {
     localStorage.setItem(key!, token!);

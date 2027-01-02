@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
-import type { Slot } from "@parikshaa/runner";
+import { atOtherThread, type Slot } from "@parikshaa/runner";
 
 /** How much memory a uid's processes have made their own, and the watch that ends them when it is too much. */
 
@@ -29,23 +29,12 @@ export function processesOf(uid: number): Held[] {
     const is = statusOf(pid);
     if (is === null || is.uid !== uid) continue;
     if (!is.ended) out.push({ pid: Number(pid), at: pid, kb: is.heldKb });
-    else if (is.threads > 1) out.push({ pid: Number(pid), ...otherThread(pid) });
+    else if (is.threads > 1) {
+      const { at, residentKb } = atOtherThread(pid);
+      out.push({ pid: Number(pid), at, kb: residentKb });
+    }
   }
   return out;
-}
-function otherThread(pid: string): { readonly at: string; readonly kb: number } {
-  let threads: string[] = [];
-  try {
-    threads = readdirSync(`/proc/${pid}/task`);
-  } catch {
-    // It ended meanwhile.
-  }
-  for (const thread of threads) {
-    const at = `${pid}/task/${thread}`;
-    const is = statusOf(at);
-    if (is !== null && !is.ended) return { at, kb: is.heldKb };
-  }
-  return { at: pid, kb: 0 };
 }
 
 /**
@@ -55,11 +44,16 @@ function otherThread(pid: string): { readonly at: string; readonly kb: number } 
  * the image's files, the pages it has written to (`Anonymous`), whether or not it may still write there.
  */
 export class OwnMemory {
-  /** By process; one whose maps could not be read is not here. */
+  /** By the number in /proc it was read at; one whose maps could not be read is not here. */
   readonly kb = new Map<number, number>();
+  readonly #asked: ReadonlySet<number>;
   #pid = 0;
   #whole = true;
   #rest = "";
+
+  constructor(asked: readonly number[]) {
+    this.#asked = new Set(asked);
+  }
 
   add(text: string): void {
     const lines = (this.#rest + text).split("\n");
@@ -74,10 +68,16 @@ export class OwnMemory {
       this.kb.set(this.#pid, before + (rss === this.#whole ? Number.parseInt(line.slice(line.indexOf(":") + 1), 10) : 0));
       return;
     }
-    const head = /^[0-9a-f]+-[0-9a-f]+ (\S{4}) \S+ \S+ \d+ *(.*)$/.exec(line);
-    if (head !== null) this.#whole = head[1]!.includes("w") || !head[2]!.startsWith("/") || /^\/(?:tmp|dev|proc)\/| \(deleted\)$/.test(head[2]!);
-    // No line of a smaps can look like this one: those begin with an address or a word and a colon.
-    else this.#pid = Number(/^==> \/proc\/(\d+)(?:\/task\/\d+)?\/smaps <==$/.exec(line)?.[1] ?? this.#pid);
+    // Its address, what may be done with it, where in the file, the device, the inode, and the file's name.
+    const [address, may, , , , ...name] = line.split(" ");
+    if (may !== undefined && /^[0-9a-f]+-[0-9a-f]+$/.test(address!)) {
+      const file = name.join(" ").trimStart();
+      this.#whole = may.includes("w") || !file.startsWith("/") || ["/tmp/", "/dev/", "/proc/"].some((place) => file.startsWith(place)) || file.endsWith(" (deleted)");
+      return;
+    }
+    // Only one that was asked for: a file's name may hold a line that looks like this.
+    const next = Number(/^==> \/proc\/(\d+)\/smaps <==$/.exec(line)?.[1]);
+    if (this.#asked.has(next)) this.#pid = next;
   }
 }
 
@@ -92,7 +92,7 @@ const MAPS = { ms: 2_000, bytes: 32 * 1024 * 1024 } as const;
 function ownKbOf({ uid, gid }: Slot, places: readonly string[], away?: AbortSignal): Promise<ReadonlyMap<number, number>> {
   return new Promise((resolve) => {
     const child = spawn("head", ["-v", "-c", String(MAPS.bytes), ...places.map((at) => `/proc/${at}/smaps`)], { cwd: "/", env: { PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "C.UTF-8" }, uid, gid, stdio: ["ignore", "pipe", "ignore"] });
-    const own = new OwnMemory();
+    const own = new OwnMemory(places.map(Number));
     let bytes = 0;
     let cut = false;
     const stop = () => ((cut = true), child.kill("SIGKILL"));
@@ -118,7 +118,7 @@ export async function memoryOf(slot: Slot, unread: Unread = "whole", away?: Abor
   const own = await ownKbOf(slot, held.map((p) => p.at), away);
   const living = new Set(processesOf(slot.uid).map((p) => p.pid));
   // One that ended meanwhile holds nothing.
-  return held.reduce((n, { pid, kb }) => n + (own.get(pid) ?? (unread === "whole" && living.has(pid) ? kb : 0)), 0) / 1024;
+  return held.reduce((n, { pid, at, kb }) => n + (own.get(Number(at)) ?? (unread === "whole" && living.has(pid) ? kb : 0)), 0) / 1024;
 }
 
 /** How often a program's memory is looked at. */
