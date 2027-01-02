@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
-import { CONTENT_LANE_DEFAULTS, ContentLaneBusy, JudgeBusy, JudgeQueue, judgeSettingsFromEnv, PROOF_LANE_DEFAULTS, ProofLaneBusy, wholeNumberSetting } from "./judge-queue.js";
+import { CONTENT_LANE_DEFAULTS, ContentLaneBusy, JudgeBusy, JudgeQueue, judgeSettingsFromEnv, LEARNER_AT_ONCE, PROOF_LANE_DEFAULTS, ProofLaneBusy, wholeNumberSetting } from "./judge-queue.js";
 
 /** The judge's queue against a runner the test finishes by hand. */
 
@@ -352,6 +352,44 @@ describe("the queue's settings from the environment (main.ts)", () => {
     }
     expect(wholeNumberSetting({ X: "12" }, "X", 1)).toBe(12);
     expect(wholeNumberSetting({}, "X", 1)).toBeUndefined();
+  });
+});
+
+describe("a learner's own programs", () => {
+  it.each(["practice", "contest"] as const)("take turns with everyone else's in the %s lane, whoever sent more", async (lane) => {
+    const { runner, started, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 1 });
+    for (const source of ["a1", "a2", "a3", "a4"]) void judge.run(program(source), lane, "asha", LEARNER_AT_ONCE);
+    void judge.run(program("b1"), lane, "bala", LEARNER_AT_ONCE);
+    void judge.run(program("c1"), lane, "chitra", LEARNER_AT_ONCE);
+    await settle();
+    for (const source of ["a1", "a2", "b1", "c1", "a3"]) {
+      finish(source);
+      await settle();
+    }
+    expect(started).toEqual(["a1", "a2", "b1", "c1", "a3", "a4"]);
+  });
+
+  it("have two slots at most, in both lanes together, and the others go to whoever waits", async () => {
+    const { runner, started, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 4 });
+    const send = (source: string, lane: "practice" | "contest", key: string) => void judge.run(program(source), lane, key, LEARNER_AT_ONCE);
+    send("a1", "practice", "asha");
+    send("a2", "contest", "asha");
+    send("a3", "practice", "asha");
+    send("a4", "contest", "asha");
+    send("b1", "practice", "bala");
+    await settle();
+    expect(started).toEqual(["a1", "a2", "b1"]);
+    expect(judge.stats()).toMatchObject({ running: 3, waiting: { contest: 1, practice: 1 } });
+    send("c1", "contest", "chitra");
+    await settle();
+    expect(started).toEqual(["a1", "a2", "b1", "c1"]);
+    finish("a1");
+    await settle();
+    finish("a2");
+    await settle();
+    expect(started.slice(4).sort()).toEqual(["a3", "a4"]);
   });
 });
 
