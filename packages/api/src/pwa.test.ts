@@ -2,6 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor, type PushSubscriptionRecord } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type Mailer } from "./delivery.js";
 import type { PracticeService } from "./practice.js";
@@ -239,7 +240,9 @@ describe("notifications", () => {
   it("go when the account does", async () => {
     const asha = await signUp("asha@example.com", "Asha");
     await ok("POST", asha, `${S}/push`, { endpoint: `${FCM}phone`, keys });
+    await ok("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, features: { ...DEFAULT_LEARN_CONFIG.features, publicProfile: true } }, version: 0 });
     await ok("PUT", asha, `${S}/profile`, { username: "asha", public: true, bio: "Learning DSA." });
+    await ok("GET", null, `${S}/u/asha`);
     await ok("DELETE", asha, `${S}/me`, { password: PASSWORD });
     const again = await signUp("asha2@example.com", "Asha Two");
     // The endpoint is free again, and the old public profile is gone.

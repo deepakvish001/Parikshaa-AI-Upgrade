@@ -491,12 +491,12 @@ export async function wire(
     aiSoon: options.tutorSoon ?? false,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const prepCommunity = new PrepCommunity({ practice: new PracticeStore(sql), prep: new PrepStore(sql), store: new PrepCommunityStore(sql), plus: prepPlus, publicUrl: PUBLIC_URL, ...(options.now === undefined ? {} : { now: options.now }) });
+  const learnSettings = new LearnSettings({ store: new LearnSettingsStore(sql) });
+  const prepCommunity = new PrepCommunity({ practice: new PracticeStore(sql), prep: new PrepStore(sql), store: new PrepCommunityStore(sql), plus: prepPlus, publicUrl: PUBLIC_URL, profilesOpen: async (orgId) => (await learnSettings.config(orgId)).features.publicProfile, ...(options.now === undefined ? {} : { now: options.now }) });
   practice.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
   // The author's hint on a problem's page obeys the tutor switch, as tutor/hint does.
   practice.useHintsOn(async (site) => (await prepPlus.settings(site.orgId)).tutorEnabled);
-  const learnSettings = new LearnSettings({ store: new LearnSettingsStore(sql) });
   const prepService: PrepService = new PrepService({
     practice: new PracticeStore(sql),
     store: new PrepStore(sql),

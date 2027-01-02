@@ -668,6 +668,7 @@ function ProfileSettings({ client, nav, site, learnerId }: { readonly client: Pr
         <UserRound aria-hidden="true" /> {c("profile.title")}
       </h2>
       <p className="notice">{c("profile.lead")}</p>
+      {profile.data.allowed === false ? <p className="notice">{c("profile.closed")}</p> : null}
       <form
         className="stack"
         onSubmit={(e: FormEvent) => {
@@ -691,7 +692,7 @@ function ProfileSettings({ client, nav, site, learnerId }: { readonly client: Pr
         </button>
       </form>
       {save.isError ? <Failed error={save.error} /> : null}
-      {profile.data.public && profile.data.username !== null ? (
+      {profile.data.public && profile.data.username !== null && profile.data.allowed !== false ? (
         <p>
           <Link nav={nav} to={`/u/${profile.data.username}`}>
             {c("profile.see")}

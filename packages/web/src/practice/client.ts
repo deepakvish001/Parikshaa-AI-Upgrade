@@ -1880,6 +1880,8 @@ export interface MyProfile {
   readonly username: string | null;
   readonly public: boolean;
   readonly bio: string;
+  /** The site lets profiles open; absent from an older server. */
+  readonly allowed?: boolean;
 }
 
 export interface PublicProfile {

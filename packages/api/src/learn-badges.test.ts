@@ -125,6 +125,7 @@ describe("the streak", () => {
     expect(now.week.map((d: { state: string }) => d.state)).toEqual(["practised", "practised", "ahead", "ahead", "ahead", "ahead", "ahead"]);
     expect(await ok("GET", asha.token, `${S}/progress`)).toMatchObject({ streak: 2, longestStreak: 2 });
     expect(await ok("GET", asha.token, `${S}/home`)).toMatchObject({ streak: 2, longestStreak: 2 });
+    await turnOn("streakPanel", "publicProfile");
     await ok("PUT", asha.token, `${S}/profile`, { username: "asha", public: true });
     expect((await ok("GET", null, `${S}/u/asha`)).streak).toEqual({ current: 2, longest: 2 });
     expect(await kinds(asha.id)).toEqual(["10-05 solve", "10-06 solve"]);

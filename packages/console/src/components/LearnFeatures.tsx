@@ -39,7 +39,7 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   planWizard: { name: "Plan wizard", what: "The step-by-step planner, its dashboard and today's tasks on the home page." },
   taskBar: { name: "Task bar", what: "The plan's task and its timer above a problem and a lesson." },
   // ---- Lane D ----
-  publicProfile: { name: "Public profiles", what: "A learner may open their profile to anyone with its link. Each profile stays private until its owner opens it.", first: "Shows learners to anyone with the link. Some are under 18: have the privacy review done first." },
+  publicProfile: { name: "Public profiles", what: "A learner may open their profile to anyone with its link. Each profile stays private until its owner opens it. Off, the older site's profile pages are closed too.", first: "Shows learners to anyone with the link. Some are under 18: have the privacy review done first." },
   profilePage: { name: "Profile page and share card", what: "An open profile gets a page of its own at /u/<username>, with contests, a card to share and, if its owner agrees, a place in search engines. It needs Public profiles on.", first: "Shows learners to anyone with the link. Some are under 18: have the privacy review done first." },
   smartLists: { name: "Smart lists", what: "Lists that fill themselves, such as problems tried and not solved." },
   // ---- Lane E ----

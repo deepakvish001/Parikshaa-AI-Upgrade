@@ -388,6 +388,11 @@ describe("a discussion", () => {
     await say(asha.token, "After, and named.", { asProfile: true });
     const names = async () => (await threads(ravi.token)).map((t: { author: { name: string; username: string | null } }) => [t.author.name, t.author.username]);
     expect(await names()).toEqual([["asha-k", "asha-k"], ["Learner 1", null], ["Learner 1", null]]);
+    // The older pages link a name to its profile's page, where the site has those.
+    const old = async () => (await ok("GET", ravi.token, `${S}/problems/two-sum/comments`)).comments.map((c: { authorName: string; username: string | null }) => [c.authorName, c.username]).at(-1);
+    expect(await old()).toEqual(["asha-k", null]);
+    await features("discussion", "publicProfile");
+    expect(await old()).toEqual(["asha-k", "asha-k"]);
     expect((await ok("GET", asha.token, D())).username).toBe("asha-k");
     await ok("PUT", asha.token, `${S}/profile`, { username: "asha-k", public: false });
     // What was read under the name has no number now: it would say whose the others are.

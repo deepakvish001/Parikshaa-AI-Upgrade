@@ -458,12 +458,12 @@ describe("contests", () => {
     expect(view.scoreboard[0].problems[0].wrong).toBe(4);
     // 4 wrong tries on A at 20 minutes each, plus about ten minutes to each solve.
     expect(view.scoreboard[0].penalty).toBeGreaterThanOrEqual(80 + 20);
-    // A name is on the board only for a public profile, and then it is the username.
+    // A name is on the board only for a public profile, and then it is the username; no link, as this site keeps profiles closed.
     expect((await call("PUT", ravi, "/practice/nit-practice/profile", { username: "ravi-k", public: true })).statusCode).toBe(200);
     await submit(ravi, mcq.slug, "1", { contest: weekly.slug });
     expect((await call("GET", null, `/practice/nit-practice/contests/${weekly.slug}`)).json().scoreboard.map((r: { name: string; username: string | null }) => [r.name, r.username])).toEqual([
       ["Learner", null],
-      ["ravi-k", "ravi-k"],
+      ["ravi-k", null],
     ]);
 
     // The published problem, opened from the list while the contest runs: no way round its editorial (nor to its discussion: learn-social.test.ts).

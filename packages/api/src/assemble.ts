@@ -477,7 +477,7 @@ export function assemble(o: AssembleOptions): {
   const learnSettings = new LearnSettings({ store: new LearnSettingsStore(o.sql) });
   // Credits are sold only while the tutor can spend them: Plus is told what Sahayak is told (tutorSoon).
   const prepPlus = new PrepPlus({ store: new PrepPlusStore(o.sql), practice: practiceStore, gateway: o.gateway ?? null, supplier: o.supplier ?? null, ...(o.tutorSoon === undefined ? {} : { aiSoon: o.tutorSoon }) });
-  const prepCommunity = new PrepCommunity({ practice: practiceStore, prep: prepStore, store: new PrepCommunityStore(o.sql), plus: prepPlus, publicUrl: o.publicUrl });
+  const prepCommunity = new PrepCommunity({ practice: practiceStore, prep: prepStore, store: new PrepCommunityStore(o.sql), plus: prepPlus, publicUrl: o.publicUrl, profilesOpen: async (orgId) => (await learnSettings.config(orgId)).features.publicProfile });
   const people = (orgId: Parameters<PrepCommunity["people"]>[0], ids: readonly string[]) => prepCommunity.people(orgId, ids);
   practice.usePeople(people);
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));

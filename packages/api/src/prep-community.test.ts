@@ -2,6 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core";
 import { pgliteExecutor, PrepCommunityStore } from "@parikshaa/store";
 import { achievementCard } from "./achievement-card.js";
 import { prizeOrder, rateContest, titleOf } from "./prep-community.js";
@@ -489,6 +490,10 @@ describe("ratings", () => {
     expect((await board()).map((r) => [r.name, r.title, r.username])).toEqual([["Learner", null, null], ["Learner", null, null], ["Learner", null, null]]);
     await ok("PUT", asha, `${S}/profile`, { username: "asha", public: true }, 200);
     clock += 6_000;
+    // A link to the profile only where the site lets profiles open.
+    expect((await board())[0]).toMatchObject({ name: "asha", title: titleOfAsha, username: null });
+    await profiles(true);
+    clock += 6_000;
     expect((await board())[0]).toMatchObject({ name: "asha", title: titleOfAsha, username: "asha" });
   });
 
@@ -508,13 +513,37 @@ describe("ratings", () => {
   });
 });
 
+/** The site lets profiles open, or keeps them closed (Learn's feature). */
+async function profiles(open: boolean) {
+  const { version } = await ok("GET", owner, "/practice-admin/learn-config");
+  await ok("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, features: { ...DEFAULT_LEARN_CONFIG.features, publicProfile: open } }, version }, 200);
+}
+
 describe("profiles and cards", () => {
+  it("has no profile page, and prints no address of one, where the site keeps profiles closed", async () => {
+    const asha = await signUp("asha@example.com", "Asha");
+    await ok("POST", asha, `${S}/problems/${problems[0]!.slug}/submit`, { answer: "1" }, 200);
+    const card = async () => (await call("GET", asha, `${S}/achievements/first_solve/card`)).payload;
+    expect(await ok("PUT", asha, `${S}/profile`, { username: "asha", public: true }, 200)).toMatchObject({ public: true, allowed: false });
+    const none = await call("GET", null, `${S}/u/nobody`);
+    const closed = await call("GET", null, `${S}/u/asha`);
+    expect([closed.statusCode, closed.payload]).toEqual([404, none.payload]);
+    expect(await card()).not.toContain("/u/");
+    await profiles(true);
+    expect((await ok("GET", null, `${S}/u/asha`)).name).toBe("Asha");
+    expect(await card()).toContain("/practice/nit-practice/u/asha");
+    await profiles(false);
+    expect((await call("GET", null, `${S}/u/asha`)).statusCode).toBe(404);
+    expect(await ok("GET", asha, `${S}/profile`)).toMatchObject({ username: "asha", public: true, allowed: false });
+  });
+
   it("keeps a profile private until the learner makes it public, and never shows the email", async () => {
+    await profiles(true);
     const asha = await signUp("asha@example.com", "Asha");
     const ravi = await signUp("ravi@example.com", "Ravi");
-    expect(await ok("GET", asha, `${S}/profile`)).toEqual({ username: null, public: false, bio: "" });
+    expect(await ok("GET", asha, `${S}/profile`)).toEqual({ username: null, public: false, bio: "", allowed: true });
     expect((await call("PUT", asha, `${S}/profile`, { username: "A", public: true })).statusCode).toBe(422);
-    expect(await ok("PUT", asha, `${S}/profile`, { username: "Asha_R", public: false, bio: "Final year, NIT Trichy" }, 200)).toEqual({ username: "asha_r", public: false, bio: "Final year, NIT Trichy" });
+    expect(await ok("PUT", asha, `${S}/profile`, { username: "Asha_R", public: false, bio: "Final year, NIT Trichy" }, 200)).toEqual({ username: "asha_r", public: false, bio: "Final year, NIT Trichy", allowed: true });
     expect((await call("GET", null, `${S}/u/asha_r`)).statusCode).toBe(404);
     expect((await call("PUT", ravi, `${S}/profile`, { username: "asha_r", public: true })).statusCode).toBe(409);
 
@@ -549,6 +578,7 @@ describe("profiles and cards", () => {
   });
 
   it("draws a card only for an achievement earned, in English or Hindi, as a story or a square", async () => {
+    await profiles(true);
     const asha = await signUp("asha@example.com", "Asha");
     expect((await call("GET", asha, `${S}/achievements/first_solve/card`)).statusCode).toBe(404);
     await ok("POST", asha, `${S}/problems/${problems[0]!.slug}/submit`, { answer: "1" }, 200);
