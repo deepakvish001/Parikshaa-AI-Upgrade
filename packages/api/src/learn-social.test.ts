@@ -390,9 +390,21 @@ describe("a discussion", () => {
     expect(await names()).toEqual([["asha-k", "asha-k"], ["Learner 1", null], ["Learner 1", null]]);
     expect((await ok("GET", asha.token, D())).username).toBe("asha-k");
     await ok("PUT", asha.token, `${S}/profile`, { username: "asha-k", public: false });
-    expect(await names()).toEqual([["Learner 1", null], ["Learner 1", null], ["Learner 1", null]]);
+    // What was read under the name has no number now: it would say whose the others are.
+    expect(await names()).toEqual([["Learner", null], ["Learner 1", null], ["Learner 1", null]]);
     const all = await call("GET", ravi.token, D());
     for (const secret of ["Asha", "Rao", "asha-k", asha.id]) expect(all.payload).not.toContain(secret);
+  });
+
+  it("numbers those without a name alone, so that no number tells whose place a name holds", async () => {
+    await ok("PUT", asha.token, `${S}/profile`, { username: "asha-k", public: true });
+    const top = await say(asha.token, "I start, by name.", { asProfile: true });
+    later(1);
+    await say(ravi.token, "I answer first.", { parentId: top.id });
+    later(1);
+    await say(asha.token, "And I, not named.", { parentId: top.id });
+    const [thread] = await threads(ravi.token);
+    expect([thread.author.name, ...thread.replies.map((r: { author: { name: string } }) => r.author.name)]).toEqual(["asha-k", "Learner 1", "Learner 2"]);
   });
 
   it("names one whose Learn profile is open and the older one is not, and keeps no wish made before either", async () => {

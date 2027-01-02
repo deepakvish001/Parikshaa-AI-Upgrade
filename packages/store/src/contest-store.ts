@@ -594,6 +594,8 @@ function submissionOf(row: Record<string, unknown>): ContestSubmissionRecord {
 /** The most sends and wrong codes a guardian's request takes (0092). */
 export const GUARDIAN_MAX_SENDS = 5;
 export const GUARDIAN_MAX_TRIES = 5;
+/** The most guardians' links sent in a day, across requests: for one learner, and to one address (a parent of several). */
+export const GUARDIAN_MAILS_A_DAY = { learner: 10, contact: 20 } as const;
 
 /** Two HMACs, hex, compared in constant time. */
 const sameHash = (a: string | null, b: string): boolean => a !== null && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -1108,9 +1110,19 @@ export class ContestStore {
     return row === undefined ? null : guardianOf(row);
   }
 
-  /** Ask a guardian, revoking any request still pending for the registration (a new contact, a new code). */
-  async askGuardian(scope: Scope, draft: GuardianConsentDraft, at: Date): Promise<GuardianConsentRecord> {
+  /**
+   * Ask a guardian, revoking any request still pending for the registration (a new contact, a new code). Null, and
+   * nothing changed, once {@link GUARDIAN_MAILS_A_DAY} links of this learner's, or to this address, went out in a day:
+   * a request's own count starts again with each new one.
+   */
+  async askGuardian(scope: Scope, draft: GuardianConsentDraft, at: Date): Promise<GuardianConsentRecord | null> {
     return run(this.#sql, scope, async (tx) => {
+      const [sent] = await tx.query(
+        `SELECT coalesce(sum(sends) FILTER (WHERE learner_id = $2), 0)::int AS mine, coalesce(sum(sends) FILTER (WHERE contact = $3), 0)::int AS theirs
+           FROM contest_guardian_consents WHERE org_id = $1 AND last_sent_at > $4 AND (learner_id = $2 OR contact = $3)`,
+        [scope.orgId, draft.learnerId, draft.contact, new Date(at.getTime() - 86_400_000)],
+      );
+      if (num(sent!["mine"]) >= GUARDIAN_MAILS_A_DAY.learner || num(sent!["theirs"]) >= GUARDIAN_MAILS_A_DAY.contact) return null;
       await tx.query(
         `UPDATE contest_guardian_consents SET state = 'revoked', code_hash = NULL, decided_at = $3
           WHERE org_id = $1 AND registration_id = $2 AND state = 'pending'`,
@@ -1137,20 +1149,25 @@ export class ContestStore {
     return row === undefined ? null : guardianOf(row);
   }
 
-  /** Check a code without using it (the guardian's page opened): a wrong one uses one of the request's tries. */
+  /**
+   * Check a code without using it (the guardian's page opened): a wrong one uses one of the request's tries. Once agreed
+   * to or refused, the code is gone and the page says so for as long as the link was to work; a request replaced by a
+   * newer one opens nothing.
+   */
   async checkGuardianCode(scope: Scope, id: string, codeHash: string, at: Date): Promise<GuardianCodeCheck> {
     return run(this.#sql, scope, async (tx) => {
       const [row] = await tx.query(`SELECT * FROM contest_guardian_consents WHERE org_id = $1 AND id = $2 FOR UPDATE`, [scope.orgId, id]);
       if (row === undefined) return "wrong";
-      if (row["state"] !== "pending") return sameHash(textOrNull(row["code_hash"]), codeHash) || row["state"] !== "pending" ? "decided" : "wrong";
+      const expires = row["code_expires_at"];
+      const late = expires !== null && new Date(iso(expires)).getTime() <= at.getTime();
+      if (row["state"] === "given" || row["state"] === "refused") return late ? "expired" : "decided";
+      if (row["state"] !== "pending") return "wrong";
       if (num(row["tries"]) >= GUARDIAN_MAX_TRIES) return "locked";
       if (!sameHash(textOrNull(row["code_hash"]), codeHash)) {
         const [after] = await tx.query(`UPDATE contest_guardian_consents SET tries = tries + 1 WHERE org_id = $1 AND id = $2 RETURNING tries`, [scope.orgId, id]);
         return num(after!["tries"]) >= GUARDIAN_MAX_TRIES ? "locked" : "wrong";
       }
-      const expires = row["code_expires_at"];
-      if (expires !== null && new Date(iso(expires)).getTime() <= at.getTime()) return "expired";
-      return "ok";
+      return late ? "expired" : "ok";
     });
   }
 

@@ -373,8 +373,8 @@ export function postProblem(body: string, options: { readonly links: boolean }):
 }
 
 /**
- * Names for the private people of a thread, in the order they first wrote: "Learner 1", "Learner 2". From every post
- * of the thread, deleted and hidden ones too, so nobody's number changes when one goes.
+ * Names for the private people of a thread, in the order they first wrote without their name: "Learner 1", "Learner 2".
+ * From every such post of the thread, deleted and hidden ones too, so nobody's number changes when one goes.
  */
 export const threadNumbers = (authors: readonly string[]): ReadonlyMap<string, number> => {
   const out = new Map<string, number>();

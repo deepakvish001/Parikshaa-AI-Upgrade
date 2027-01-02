@@ -1,5 +1,4 @@
 import { randomBytes } from "node:crypto";
-import { verify as argon2Verify, hash as argon2Hash } from "@node-rs/argon2";
 import {
   candidateQuestion,
   decodeCodeAnswer,
@@ -98,7 +97,7 @@ import { CONTENT_LANE_DEFAULTS, JudgeQueue, LEARNER_AT_ONCE, WEB_JUDGE_DEFAULTS,
 import { editorialPrograms } from "./editorial-code.js";
 import { isPlainEmailAddress } from "./linear-text.js";
 import { RateLimiter } from "./rate-limit.js";
-import { digest, hashPassword, type Actor } from "./staff-auth.js";
+import { digest, hashPassword, passwordMatches, type Actor } from "./staff-auth.js";
 import { TestSets } from "./test-sets.js";
 
 /**
@@ -219,9 +218,6 @@ export interface SessionHow extends SessionOrigin {
 
 /** The learners' runner when only content has one: their code cannot run. */
 const NO_RUNNER: CodeRunner = { run: () => Promise.reject(new RunnerUnavailable("No code runner is configured")) };
-
-let decoy: Promise<string> | null = null;
-const decoyHash = () => (decoy ??= argon2Hash(randomBytes(24).toString("base64url")));
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/;
 
@@ -837,11 +833,8 @@ export class PracticeService {
   async signIn(slug: string, email: string, password: string, from?: SignInFrom | undefined): Promise<LearnerSession | null> {
     const site = await this.site(slug);
     const learner = await this.#store.learnerByEmail(site.orgId, email);
-    if (learner === null) {
-      await argon2Verify(await decoyHash(), password).catch(() => false);
-      return null;
-    }
-    if (!(await argon2Verify(learner.passwordHash, password).catch(() => false))) return null;
+    // No account, and one made with Google that has no password, take as long as a wrong password.
+    if (!(await passwordMatches(learner?.passwordHash ?? null, password)) || learner === null) return null;
     const { passwordHash: _, ...safe } = learner;
     return this.#session(safe, from, learner.passwordHash);
   }

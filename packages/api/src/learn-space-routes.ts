@@ -2,6 +2,7 @@ import type { FastifyReply } from "fastify";
 import { z } from "zod";
 import { BADGE_ARTS, BADGE_TONES, COMPANY_WINDOWS, PROFILE_COVERS, PROFILE_LIMITS, PROFILE_SECTION_IDS, SMART_LIMIT, SMART_ORDERS, SMART_STATUS } from "@parikshaa/core";
 import { RecipesChanged, SpaceSettingsChanged } from "@parikshaa/store";
+import { addressKey } from "./address-key.js";
 import type { LearnSpace } from "./learn-space.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -557,7 +558,7 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
     async (request, reply) => {
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "profile", reply)) || !(await guard.feature(site.orgId, "publicProfile", reply))) return;
-      if (await slow(reads, `${site.orgId}:${request.ip}`, reply)) return;
+      if (await slow(reads, `${site.orgId}:${addressKey(request.ip)}`, reply)) return;
       const learner = await guard.visitor(site, request);
       return reply.header("x-robots-tag", "noindex").header("cache-control", "no-store").send(await lane.publicProfile(site, request.params.username, { learner, ip: request.ip }));
     },
@@ -569,7 +570,7 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
     async (request, reply) => {
       const site = await guard.site(request);
       if (!(await guard.screen(site.orgId, "profile", reply)) || !(await guard.feature(site.orgId, "publicProfile", reply))) return;
-      if (await slow(reads, `${site.orgId}:${request.ip}`, reply)) return;
+      if (await slow(reads, `${site.orgId}:${addressKey(request.ip)}`, reply)) return;
       return reply.header("x-robots-tag", "noindex").header("cache-control", "no-store").send(await lane.publicActivity(site, request.params.username, request.query.year));
     },
   );

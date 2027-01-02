@@ -102,7 +102,8 @@ describe("a learner's forgotten password", () => {
     expect(message!.to).toBe(ASHA);
     expect(message!.subject).toBe("Reset your password for NIT Practice");
     expect(message!.text).toContain(`https://exam.test/practice/nit-practice/reset-password#token=${token}`);
-    expect(message!.html).toContain("Asha &lt;b&gt;");
+    // By name only once the address is confirmed, as using the link does.
+    expect(message!.html).not.toContain("Asha");
     // Asking changes nothing by itself.
     expect((await enter(OLD)).statusCode).toBe(200);
 
@@ -118,6 +119,7 @@ describe("a learner's forgotten password", () => {
     expect(mails().map((m) => m.subject)).toEqual(["Reset your password for NIT Practice", "Your password for NIT Practice was changed"]);
     expect(mails()[1]!.text).toContain("https://exam.test/practice/nit-practice/forgot-password");
     expect(mails()[1]!.text).not.toContain("token");
+    expect(mails()[1]!.html).toContain("Asha &lt;b&gt;");
   });
 
   it("gives every address the same answer after the same time, and mails only the one with an account", async () => {
@@ -247,7 +249,10 @@ describe("a learner's forgotten password", () => {
   it("gives an account someone else opened with an unconfirmed address to the address's owner, confirmed", async () => {
     const stranger = await signUp();
     expect((await call("GET", stranger, `${S}/me`)).json().emailVerified).toBe(false);
-    expect((await use(await link())).json().learner.emailVerified).toBe(true);
+    const token = await link();
+    // The name on the account is whoever's typed it: not said to the address until it is confirmed.
+    expect(mails()[0]!.text.startsWith("Hello,\n")).toBe(true);
+    expect((await use(token)).json().learner.emailVerified).toBe(true);
     expect((await call("GET", stranger, `${S}/me`)).statusCode).toBe(401);
     expect((await enter(OLD)).statusCode).toBe(401);
   });

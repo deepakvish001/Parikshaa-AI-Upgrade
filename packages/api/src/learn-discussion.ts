@@ -138,7 +138,8 @@ export class LearnDiscussion {
         const shown = p.state === "up" || (mine && p.state !== "deleted");
         const locked = shown && p.spoiler && !solutions && !mine;
         const username = p.asProfile && p.learnerId !== null ? (people.get(p.learnerId) ?? null) : null;
-        const number = p.learnerId === null ? undefined : numbers.get(p.parentId ?? p.id)?.get(p.learnerId);
+        // A post made under a name has no number, even once the profile is private: it was read as theirs before.
+        const number = p.learnerId === null || p.asProfile ? undefined : numbers.get(p.parentId ?? p.id)?.get(p.learnerId);
         const post: Post = {
           id: p.id,
           author: !shown ? { name: "Learner", username: null, team: false } : p.learnerId === null ? { name: `${team} team`, username: null, team: true } : { name: username ?? (number === undefined ? "Learner" : `Learner ${number}`), username, team: false },

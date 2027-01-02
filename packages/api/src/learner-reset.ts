@@ -169,6 +169,8 @@ export class LearnerReset {
     if (!(await this.#store.issue(orgId, id, digest(token), new Date(this.#now() + LEARNER_RESET_MINUTES * MINUTE_MS)))) return { skip: "The link was replaced, or is not needed any more" };
     const link = `${this.#publicUrl}/practice/${site.slug}/${RESET_PAGE}#token=${token}`;
     const first = password?.hash === "!";
+    // An address nobody confirmed may be a stranger's, and the name typed by someone else.
+    const greeting = hello(learner.emailVerified ? learner.name : "");
     const lead = first
       ? `Someone asked to set a password for your account at ${site.title}. You signed up with Google, so this account has no password yet.`
       : `Someone asked to reset the password for your account at ${site.title}.`;
@@ -177,8 +179,8 @@ export class LearnerReset {
     await this.#mailer.send({
       to: learner.email,
       subject: `${first ? "Set a password" : "Reset your password"} for ${site.title}`,
-      text: [hello(learner.name), "", lead, "If it was you, choose a new password here:", link, "", after, ignore].join("\n"),
-      html: `<p>${escape(hello(learner.name))}</p><p>${escape(lead)}</p><p>If it was you, <a href="${escape(link)}">choose a new password</a>.</p><p>${escape(after)}</p><p>${escape(ignore)}</p>`,
+      text: [greeting, "", lead, "If it was you, choose a new password here:", link, "", after, ignore].join("\n"),
+      html: `<p>${escape(greeting)}</p><p>${escape(lead)}</p><p>If it was you, <a href="${escape(link)}">choose a new password</a>.</p><p>${escape(after)}</p><p>${escape(ignore)}</p>`,
     });
     return "sent";
   };

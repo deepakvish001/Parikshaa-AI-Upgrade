@@ -296,6 +296,15 @@ export class CouponHeld extends Error {
   }
 }
 
+/** A learner's mailbox, its many spellings as one: core's `canonicalEmail`. */
+const MAILBOX = (l: string): string => {
+  const [name, host] = [`split_part(split_part(lower(trim(${l}.email)), '@', 1), '+', 1)`, `split_part(lower(trim(${l}.email)), '@', 2)`];
+  return `CASE WHEN ${host} IN ('gmail.com', 'googlemail.com') THEN replace(${name}, '.', '') || '@gmail.com' ELSE ${name} || '@' || ${host} END`;
+};
+/** The trials had by a learner, and by any other account of the site in their mailbox. */
+const TRIAL_OF_MAILBOX = (org: string, learner: string): string =>
+  `SELECT 1 FROM prep_plus p JOIN learners l ON l.org_id = p.org_id AND l.id = p.learner_id JOIN learners me ON me.org_id = p.org_id AND me.id = ${learner} WHERE p.org_id = ${org} AND p.source = 'trial' AND (l.id = me.id OR ${MAILBOX("l")} = ${MAILBOX("me")})`;
+
 export class PrepPlusStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -601,17 +610,18 @@ export class PrepPlusStore {
   async startTrial(orgId: OrgId, learnerId: string, days: number, at: Date): Promise<boolean> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const rows = await tx.query<{ id: string }>(
-        `INSERT INTO prep_plus (org_id, id, learner_id, starts_at, ends_at, source, ref, pass) VALUES ($1, $2, $3, $4, $5, 'trial', $6, 'plus') ON CONFLICT DO NOTHING RETURNING id`,
+        `INSERT INTO prep_plus (org_id, id, learner_id, starts_at, ends_at, source, ref, pass)
+           SELECT $1, $2, $3, $4, $5, 'trial', $6, 'plus' WHERE NOT EXISTS (${TRIAL_OF_MAILBOX("$1", "$3")}) ON CONFLICT DO NOTHING RETURNING id`,
         [orgId, this.#newId(), learnerId, at, new Date(at.getTime() + days * 86_400_000), `trial:${learnerId}`],
       );
       return rows.length > 0;
     });
   }
 
-  /** Whether a learner has had their trial. */
+  /** Whether a learner has had their trial, on this account or another of the same mailbox. */
   async hadTrial(orgId: OrgId, learnerId: string): Promise<boolean> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
-      (await tx.query(`SELECT 1 FROM prep_plus WHERE org_id = $1 AND source = 'trial' AND ref = $2`, [orgId, `trial:${learnerId}`])).length > 0,
+      (await tx.query(`${TRIAL_OF_MAILBOX("$1", "$2")} LIMIT 1`, [orgId, learnerId])).length > 0,
     );
   }
 

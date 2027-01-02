@@ -196,6 +196,43 @@ describe("a second factor", () => {
     expect((await from(12, right, "wrong password entirely")).json()).toMatchObject({ error: "invalid_credentials" });
   });
 
+  it("checks ten codes of an account and no more, however many are sent together", async () => {
+    const { secret } = await enrol("author@acme.test");
+    clock += 30_000;
+    const wrong = totpCode(secret, stepAt(clock)) === "000000" ? "111111" : "000000";
+    const tries = await Promise.all(Array.from({ length: 24 }, (_, n) => app.inject({ method: "POST", url: "/auth/login", remoteAddress: `10.2.0.${n + 1}`, payload: { email: "author@acme.test", password: PASSWORD, code: wrong } })));
+    expect(tries.filter((r) => r.statusCode === 401)).toHaveLength(10);
+    expect(tries.filter((r) => r.statusCode === 429)).toHaveLength(14);
+  }, 60_000);
+
+  it("a signed-in session may try the password or a code ten times, on any route that asks, and then waits", async () => {
+    const { token, secret } = await enrol("author@acme.test");
+    clock += 30_000;
+    const wrongCode = totpCode(secret, stepAt(clock)) === "000000" ? "111111" : "000000";
+    const change = (current: string, next = NEW_PASSWORD) => call(token, "POST", "/auth/password", { current, next });
+    const disable = (password: string, code: string) => call(token, "POST", "/auth/2fa/disable", { password, code });
+    // A new password that is too short was no guess.
+    for (let n = 0; n < 11; n++) expect((await change(PASSWORD, "short")).statusCode).toBe(422);
+    const tries = await Promise.all([...Array.from({ length: 8 }, () => change("not the password")), ...Array.from({ length: 8 }, () => disable(PASSWORD, wrongCode))]);
+    expect(tries.filter((r) => r.statusCode === 429)).toHaveLength(6);
+    expect((await disable(PASSWORD, totpCode(secret, stepAt(clock)))).json()).toMatchObject({ error: "too_many_attempts" });
+    expect((await change(PASSWORD)).statusCode).toBe(429);
+    // The account itself is not locked: its owner signs in.
+    expect((await login("author@acme.test", PASSWORD, totpCode(secret, stepAt(clock)))).statusCode).toBe(200);
+  }, 60_000);
+
+  it("is turned on with the password at most ten wrong ones later, and a mistyped code is no wrong password", async () => {
+    const token = await signIn(app, "author@acme.test");
+    const { secret } = (await call(token, "POST", "/auth/2fa/setup")).json() as { secret: string };
+    const right = totpCode(secret, stepAt(clock));
+    const wrongCode = right === "000000" ? "111111" : "000000";
+    const enable = (password: string, code: string) => call(token, "POST", "/auth/2fa/enable", { password, code });
+    for (let n = 0; n < 11; n++) expect((await enable(PASSWORD, wrongCode)).statusCode).toBe(422);
+    for (let n = 0; n < 10; n++) expect((await enable("not the password", wrongCode)).statusCode).toBe(401);
+    expect((await enable("not the password", wrongCode)).statusCode).toBe(429);
+    expect((await enable(PASSWORD, right)).statusCode).toBe(429);
+  }, 60_000);
+
   it("takes a recovery code in place of the app, once", async () => {
     const { recovery } = await enrol("author@acme.test");
     const code = recovery[0]!.toUpperCase();

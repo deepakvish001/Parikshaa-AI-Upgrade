@@ -13,7 +13,7 @@ import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import type { Operators } from "./operator.js";
 import { RateLimiter, STAFF_SIGN_INS } from "./rate-limit.js";
-import { hashPassword, permissionsOf, waitingOnEmail, waitingOnTwoFactor, type Actor, LoginThrottle, type Permission, type StaffAuth } from "./staff-auth.js";
+import { accountChecks, hashPassword, permissionsOf, waitingOnEmail, waitingOnTwoFactor, type Actor, LoginThrottle, type Permission, type StaffAuth, WeakPassword } from "./staff-auth.js";
 
 type Routes = FastifyInstance<
   RawServerDefault,
@@ -57,6 +57,7 @@ const refusals = {
  * found.
  */
 export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): void {
+  /** Wrong second-factor codes by account, from wherever they come: the password is known by then, so a network of addresses would otherwise have ten guesses each. */
   const codes = new LoginThrottle();
   const signIns = new RateLimiter(STAFF_SIGN_INS);
   const { service, auth, identity, throttle, bearer, staff } = deps;
@@ -84,14 +85,11 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
         return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
       }
 
-      // Wrong second-factor codes are counted for the account, from wherever they come: the password is known by then, so
-      // a network of addresses would otherwise have ten guesses each. Only the right password gets this far.
-      const outcome = await auth.login(email, password, codes.blocked("", email) ? undefined : code);
-      if (!outcome.ok && outcome.reason === "second_factor_required" && code !== undefined && code.trim() !== "") {
+      const outcome = await auth.login(email, password, code, () => codes.take("", email));
+      if (!outcome.ok && outcome.reason === "too_many_codes") {
         throttle.giveBack(request.ip, email);
         return reply.code(429).send({ error: "too_many_attempts", message: "Too many wrong codes for this account. Try again in fifteen minutes" });
       }
-      if (!outcome.ok && outcome.reason === "wrong_code") codes.failed("", email);
       if (outcome.ok) codes.succeeded("", email);
       if (!outcome.ok) {
         // Asking for the second factor is not a failure; a wrong code is.
@@ -172,7 +170,7 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
       schema: {
         tags: ACCOUNT,
         summary: "Change this account's password",
-        description: "Ends every session the account holds, including this one.",
+        description: "Ends every session the account holds, including this one. Ten wrong current passwords in fifteen minutes answer 429 until they are over.",
         security: SECURED,
         body: S.changePasswordBody,
         response: { 200: S.okResponse, ...refusals },
@@ -184,8 +182,18 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
       if (actor.kind !== "user") {
         return reply.code(403).send({ error: "forbidden", message: "API keys have no password" });
       }
-      const changed = await auth.changePassword(actor, request.body.current, request.body.next);
+      const key = accountChecks(actor.id);
+      if (!throttle.take("any", key)) return reply.code(429).send({ error: "too_many_attempts", message: "Try again in fifteen minutes" });
+      let changed: boolean;
+      try {
+        changed = await auth.changePassword(actor, request.body.current, request.body.next);
+      } catch (error) {
+        // The current password was right; the new one was not taken.
+        if (error instanceof WeakPassword) throttle.giveBack("any", key);
+        throw error;
+      }
       if (!changed) return reply.code(401).send({ error: "invalid_credentials" });
+      throttle.succeeded("any", key);
       await service.recordAudit(actor, "auth.password_changed", actor.id);
       return reply.send({ ok: true });
     },

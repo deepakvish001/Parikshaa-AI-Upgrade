@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { hash as argon2Hash, verify as argon2Verify } from "@node-rs/argon2";
 import type { OrgId } from "@parikshaa/core";
 import type { ApiKeyRole, IdentityStore, StaffRole, StaffUser } from "@parikshaa/store";
+import { addressKey } from "./address-key.js";
 import type { StaffSecrets } from "./staff-secrets.js";
 import { matchTotp, normaliseRecoveryCode } from "./totp.js";
 
@@ -383,6 +384,16 @@ export function hashPassword(password: string): Promise<string> {
 let decoy: Promise<string> | null = null;
 const decoyHash = () => (decoy ??= argon2Hash(randomBytes(24).toString("base64url")));
 
+/**
+ * Whether a password is the one behind `hash`. Null, or the "!" of an account without a password, is refused after the
+ * same work as a wrong password, so the time an answer takes says nothing of the account.
+ */
+export async function passwordMatches(hash: string | null, password: string): Promise<boolean> {
+  const real = hash !== null && hash.startsWith("$");
+  const ok = await argon2Verify(real ? hash : await decoyHash(), password).catch(() => false);
+  return real && ok;
+}
+
 export interface LoginResult {
   readonly token: string;
   readonly expiresAt: string;
@@ -395,7 +406,7 @@ export interface LoginResult {
  */
 export type LoginOutcome =
   | ({ readonly ok: true } & LoginResult)
-  | { readonly ok: false; readonly reason: "invalid" | "wrong_code" | "second_factor_required" | "sso_required" | "suspended" };
+  | { readonly ok: false; readonly reason: "invalid" | "wrong_code" | "too_many_codes" | "second_factor_required" | "sso_required" | "suspended" };
 
 export class StaffAuth {
   readonly #identity: IdentityStore;
@@ -411,15 +422,17 @@ export class StaffAuth {
   /**
    * Sign in with a password, and a second factor when the account has one:
    * a code from the authenticator app, or one of its recovery codes.
+   * `mayTryCode` is asked once the password was right and before a code is
+   * looked at, and counts the try; false refuses it as `too_many_codes`.
    */
-  async login(email: string, password: string, code?: string): Promise<LoginOutcome> {
+  async login(email: string, password: string, code?: string, mayTryCode: () => boolean = () => true): Promise<LoginOutcome> {
     const user = await this.#identity.findUserByEmail(email);
     if (user === null) {
-      await argon2Verify(await decoyHash(), password).catch(() => false);
+      await passwordMatches(null, password);
       return { ok: false, reason: "invalid" };
     }
 
-    const ok = await argon2Verify(user.passwordHash, password).catch(() => false);
+    const ok = await passwordMatches(user.passwordHash, password);
     if (!ok || user.disabled) return { ok: false, reason: "invalid" };
 
     // Paused by Parikshaa's operator (G1): said only once the password was right.
@@ -435,6 +448,7 @@ export class StaffAuth {
     const totp = await this.#identity.totpState(user.id);
     if (totp.secret !== null) {
       if (code === undefined || code.trim() === "") return { ok: false, reason: "second_factor_required" };
+      if (!mayTryCode()) return { ok: false, reason: "too_many_codes" };
       if (!(await this.#secondFactor(user.id, totp.secret, code))) return { ok: false, reason: "wrong_code" };
     }
 
@@ -516,7 +530,7 @@ export class StaffAuth {
   async changePassword(actor: Actor & { kind: "user" }, current: string, next: string): Promise<boolean> {
     const user = await this.#identity.findUser(actor.orgId, actor.id);
     if (user === null) return false;
-    const ok = await argon2Verify(user.passwordHash, current).catch(() => false);
+    const ok = await passwordMatches(user.passwordHash, current);
     if (!ok) return false;
     await this.#identity.setPassword(actor.orgId, actor.id, await hashPassword(next));
     await this.#identity.revokeUserSessions(actor.id);
@@ -536,19 +550,27 @@ export class StaffAuth {
   }
 }
 
+/** What a signed-in account's wrong current passwords and codes are counted under, on every route that asks for one. */
+export const accountChecks = (userId: string): string => `account-check:${userId}`;
+
+/** Counts a throttle keeps at once; past it, the oldest go. */
+const THROTTLE_KEEPS = 100_000;
+
 /**
  * Slows password guessing against one account from one address.
  *
  * After `limit` failures within the window, further attempts for that pair are
  * refused until the window ends — without checking the password, so a correct
  * guess during the lockout is not rewarded. Keying on address *and* email means
- * an attacker cannot lock a real user out from elsewhere.
+ * an attacker cannot lock a real user out from elsewhere. An IPv6 address
+ * counts as its /64 (address-key.ts).
  *
  * In memory, so per process. That is enough to turn an online guessing attack
  * from thousands of attempts a minute into a handful; a shared limiter belongs
  * with horizontal scaling (ROADMAP §10).
  */
 export class LoginThrottle {
+  /** In the order their windows end, since every window is as long: a count started again goes to the back. */
   readonly #failures = new Map<string, { count: number; resetAt: number }>();
   readonly #limit: number;
   readonly #windowMs: number;
@@ -561,40 +583,38 @@ export class LoginThrottle {
   }
 
   /** A digest: what was typed as an address may be a megabyte, and is kept here for a quarter of an hour. */
-  #key = (address: string, email: string): string => createHash("sha256").update(`${address}|${email.trim().toLowerCase()}`).digest("base64url");
+  #key = (address: string, email: string): string => createHash("sha256").update(`${addressKey(address)}|${email.trim().toLowerCase()}`).digest("base64url");
+
+  /** The running count under a key; null when there is none, or its window is over. */
+  #running(key: string): { count: number; resetAt: number } | null {
+    const entry = this.#failures.get(key);
+    if (entry === undefined) return null;
+    if (entry.resetAt > this.#now()) return entry;
+    this.#failures.delete(key);
+    return null;
+  }
 
   blocked(address: string, email: string): boolean {
-    const entry = this.#failures.get(this.#key(address, email));
-    if (entry === undefined) return false;
-    if (entry.resetAt <= this.#now()) {
-      this.#failures.delete(this.#key(address, email));
-      return false;
-    }
-    return entry.count >= this.#limit;
+    return (this.#running(this.#key(address, email))?.count ?? 0) >= this.#limit;
   }
 
   failed(address: string, email: string): void {
     const now = this.#now();
-    if (this.#failures.size > 10_000) {
-      for (const [key, entry] of this.#failures) if (entry.resetAt <= now) this.#failures.delete(key);
-      // Still full of running counts: the oldest go, so the memory has an end.
-      for (const key of this.#failures.keys()) {
-        if (this.#failures.size <= 100_000) break;
-        this.#failures.delete(key);
-      }
+    // From the front alone, where the oldest are: a full map costs a failure no more than an empty one.
+    for (const [key, entry] of this.#failures) {
+      if (entry.resetAt > now && this.#failures.size < THROTTLE_KEEPS) break;
+      this.#failures.delete(key);
     }
     const key = this.#key(address, email);
-    const entry = this.#failures.get(key);
-    if (entry === undefined || entry.resetAt <= now) {
-      this.#failures.set(key, { count: 1, resetAt: now + this.#windowMs });
-    } else {
-      entry.count += 1;
-    }
+    const entry = this.#running(key);
+    if (entry === null) this.#failures.set(key, { count: 1, resetAt: now + this.#windowMs });
+    else entry.count += 1;
   }
 
   /**
    * Counts a try before it is checked, and false when there have been too many: tries sent together would otherwise all
-   * be let in before the first of them had failed. {@link giveBack} when it turned out not to be a wrong one.
+   * be let in before the first of them had failed. {@link giveBack} when it turned out not to be a wrong one. Only where
+   * the key is one account's: under a key that a whole network shares, right tries made together would fill the count.
    */
   take(address: string, email: string): boolean {
     if (this.blocked(address, email)) return false;
@@ -603,8 +623,8 @@ export class LoginThrottle {
   }
 
   giveBack(address: string, email: string): void {
-    const entry = this.#failures.get(this.#key(address, email));
-    if (entry !== undefined) entry.count -= 1;
+    const entry = this.#running(this.#key(address, email));
+    if (entry !== null && entry.count > 0) entry.count -= 1;
   }
 
   succeeded(address: string, email: string): void {

@@ -10,6 +10,7 @@ import type {
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { STAGES } from "@parikshaa/store";
+import { addressKey } from "./address-key.js";
 import { ImportRejected, type PlacementService } from "./placement.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
@@ -654,7 +655,7 @@ export function registerPlacementRoutes(routes: Routes, deps: PlacementRouteDeps
     },
     async (request, reply) => {
       // A college's students share an address, so the rate is a hall's: enough for everyone in it, and an end for a loop.
-      if (throttle.blocked(request.ip, "apply") || !applying.take(`${request.ip}|${request.params.code}`).ok) return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
+      if (throttle.blocked(request.ip, "apply") || !applying.take(`${addressKey(request.ip)}|${request.params.code}`).ok) return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
       try {
         return reply.send(await placement.apply(request.params.code, request.body));
       } catch (error) {

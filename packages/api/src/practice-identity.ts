@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import type { OrgId } from "@parikshaa/core";
+import { canonicalEmail, type OrgId } from "@parikshaa/core";
 import type { Learner, OutboxItem, PracticeSite, PracticeStore } from "@parikshaa/store";
 import type { ItemHandler, Mailer } from "./delivery.js";
 import { withoutTrailingSlashes } from "./linear-text.js";
@@ -44,7 +44,7 @@ export class PracticeIdentity {
   readonly #now: () => number;
   readonly #key: Buffer;
   readonly #onVerified: (orgId: OrgId, learner: { readonly id: string; readonly email: string }) => Promise<unknown>;
-  /** Three verification emails an hour per learner: enough for a typo'd spam filter, not a mail bomb. */
+  /** Three verification emails an hour for one mailbox, on whichever account or site: enough for a typo'd spam filter, and an account made again is no fresh start. */
   readonly #resends = new RateLimiter({ perSecond: 1 / 1200, burst: 3 });
 
   constructor(options: {
@@ -91,7 +91,7 @@ export class PracticeIdentity {
   /** Send the link, unless the address is verified already or too many were sent lately. */
   async sendVerification(learner: Learner): Promise<boolean> {
     if (learner.emailVerified) return false;
-    if (!this.#resends.take(learner.id).ok) return false;
+    if (!this.#resends.take(canonicalEmail(learner.email)).ok) return false;
     await this.#store.queueVerification(learner.orgId, learner.id, new Date(this.#now()));
     return true;
   }
@@ -123,12 +123,13 @@ export class PracticeIdentity {
     const site = await this.#practice.siteFor(learner.orgId);
     if (site === null) return { skip: "The site is gone" };
     const link = `${this.#publicUrl}/practice/${site.slug}?verify=${encodeURIComponent(this.verificationToken(learner))}`;
-    const hello = learner.name.trim() === "" ? "Hello," : `Hello ${learner.name},`;
+    // No name: nobody has shown yet that whoever typed it is the one this goes to.
+    const hello = "Hello,";
     await this.#mailer.send({
       to: learner.email,
       subject: `Confirm your email for ${site.title}`,
       text: [hello, "", `Confirm this is your address for ${site.title}:`, link, "", "If you did not sign up, ignore this email."].join("\n"),
-      html: `<p>${escape(hello)}</p><p>Confirm this is your address for ${escape(site.title)}:</p><p><a href="${escape(link)}">Confirm my email</a></p><p>If you did not sign up, ignore this email.</p>`,
+      html: `<p>${hello}</p><p>Confirm this is your address for ${escape(site.title)}:</p><p><a href="${escape(link)}">Confirm my email</a></p><p>If you did not sign up, ignore this email.</p>`,
     });
     return "sent";
   };
@@ -256,6 +257,8 @@ export class PracticeIdentity {
       // No password: this account signs in with Google, or from Jobs. "!" is no argon2 hash, so no password matches it.
       learner = await this.#store.createLearner({ orgId: site.orgId, email: who.email, name, passwordHash: "!", verified: true });
     } else {
+      // The database's lower case may take another address for theirs: only the same one, letter for letter, is.
+      if (existing.email.trim().toLowerCase() !== who.email.trim().toLowerCase()) throw new PracticeError("sign_in_failed", "There is another account here with an address like yours. Write to the site's team");
       await this.#store.claimAddress(site.orgId, existing.id, existing.email);
       const { passwordHash: _, ...rest } = existing;
       learner = { ...rest, emailVerified: true };

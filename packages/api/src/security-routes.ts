@@ -10,8 +10,9 @@ import type {
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { orgId as toOrgId } from "@parikshaa/core";
 import * as S from "./schemas.js";
+import { RateLimiter, STAFF_SIGN_INS } from "./rate-limit.js";
 import type { ExamService } from "./service.js";
-import type { Actor, LoginThrottle, Permission } from "./staff-auth.js";
+import { accountChecks, type Actor, type LoginThrottle, type Permission } from "./staff-auth.js";
 import { SecurityError, type StaffSecurity, type User } from "./staff-security.js";
 
 type Routes = FastifyInstance<
@@ -65,6 +66,8 @@ export const securityStatus: Record<SecurityError["code"], number> = {
  */
 export function registerSecurityRoutes(routes: Routes, deps: SecurityRouteDeps): void {
   const { service, security, throttle, staff } = deps;
+  /** Links asked for from one network, whatever addresses they name, as sign-ins are. */
+  const resets = new RateLimiter(STAFF_SIGN_INS);
 
   const person = async (request: FastifyRequest, reply: FastifyReply, permission: Permission | null): Promise<User | null> => {
     const actor = await staff(request, reply, permission);
@@ -74,6 +77,26 @@ export function registerSecurityRoutes(routes: Routes, deps: SecurityRouteDeps):
       return null;
     }
     return actor;
+  };
+
+  /**
+   * Runs a check of a signed-in account's password or code, counted for the account before it is made: being signed in
+   * is no leave to guess. `free` names the refusals that were not a wrong guess. Null with a 429 sent after too many.
+   */
+  const checked = async <T>(user: User, reply: FastifyReply, free: readonly SecurityError["code"][], check: () => Promise<T>): Promise<T | null> => {
+    const key = accountChecks(user.id);
+    if (!throttle.take("any", key)) {
+      await reply.code(429).send({ error: "too_many_attempts", message: "Too many wrong tries. Try again in fifteen minutes" });
+      return null;
+    }
+    try {
+      const done = await check();
+      throttle.succeeded("any", key);
+      return done;
+    } catch (error) {
+      if (error instanceof SecurityError && free.includes(error.code)) throttle.giveBack("any", key);
+      throw error;
+    }
   };
 
   // --- password reset -------------------------------------------------------------
@@ -91,14 +114,15 @@ export function registerSecurityRoutes(routes: Routes, deps: SecurityRouteDeps):
       },
     },
     async (request, reply) => {
+      const here = resets.take(request.ip);
+      if (!here.ok) return reply.code(429).header("retry-after", String(here.retryAfterSeconds)).send({ error: "too_many_attempts", message: "Too many requests from this network. Try again in a minute" });
       const { email } = request.body;
       // Counted like failed sign-ins, on a key of its own, so requests from one
       // address for one account cannot run on without limit.
       const key = `reset:${email}`;
-      if (throttle.blocked(request.ip, key)) {
+      if (!throttle.take(request.ip, key)) {
         return reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
       }
-      throttle.failed(request.ip, key);
       const requested = await security.requestReset(email);
       if (requested !== null) await service.recordAudit(requested, "auth.password_reset_requested", requested.id);
       return reply.code(202).send({ ok: true });
@@ -167,7 +191,7 @@ export function registerSecurityRoutes(routes: Routes, deps: SecurityRouteDeps):
         tags: ACCOUNT,
         summary: "Turn the second factor on with a first code",
         description:
-          "Returns ten one-time recovery codes. They are in this response and nowhere else. Given the password too, this session counts as signed in with both factors (publishing Learn content needs that); a wrong password turns nothing on.",
+          "Returns ten one-time recovery codes. They are in this response and nowhere else. Given the password too, this session counts as signed in with both factors (publishing Learn content needs that); a wrong password turns nothing on, and ten in fifteen minutes answer 429.",
         security: SECURED,
         body: S.twoFactorEnable,
         response: { 200: S.recoveryCodes, ...refusals },
@@ -179,7 +203,10 @@ export function registerSecurityRoutes(routes: Routes, deps: SecurityRouteDeps):
       const header = request.headers.authorization;
       const session = typeof header === "string" && header.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined;
       const { code, password } = request.body;
-      const codes = await security.enableTotp(user, code, { ...(password === undefined ? {} : { password }), ...(session === undefined ? {} : { session }) });
+      const enable = () => security.enableTotp(user, code, { ...(password === undefined ? {} : { password }), ...(session === undefined ? {} : { session }) });
+      // Without the password there is nothing to guess: the code is from the app being set up, in the caller's own hands.
+      const codes = password === undefined ? await enable() : await checked(user, reply, ["already_enabled", "enrol_first", "invalid_code"], enable);
+      if (codes === null) return;
       await service.recordAudit(user, "auth.2fa_enabled", user.id);
       return reply.send({ recoveryCodes: codes });
     },
@@ -191,7 +218,7 @@ export function registerSecurityRoutes(routes: Routes, deps: SecurityRouteDeps):
       schema: {
         tags: ACCOUNT,
         summary: "Turn the second factor off",
-        description: "Needs the password and a current code or recovery code. Ends every session. Refused for an owner whose organisation requires one.",
+        description: "Needs the password and a current code or recovery code; ten wrong ones in fifteen minutes answer 429. Ends every session. Refused for an owner whose organisation requires one.",
         security: SECURED,
         body: S.twoFactorDisable,
         response: { 200: S.okResponse, ...refusals },
@@ -200,7 +227,11 @@ export function registerSecurityRoutes(routes: Routes, deps: SecurityRouteDeps):
     async (request, reply) => {
       const user = await person(request, reply, null);
       if (user === null) return;
-      await security.disableTotp(user, request.body.password, request.body.code);
+      const off = await checked(user, reply, ["not_enabled", "required_by_organisation"], async () => {
+        await security.disableTotp(user, request.body.password, request.body.code);
+        return true;
+      });
+      if (off === null) return;
       await service.recordAudit(user, "auth.2fa_disabled", user.id);
       return reply.send({ ok: true });
     },

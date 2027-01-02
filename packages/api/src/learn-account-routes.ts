@@ -44,6 +44,8 @@ const sessionId = z.object({ id: z.string().regex(/^[0-9a-f]{32}$/) });
 
 /** Downloads one process puts together at once. */
 const EXPORTS_AT_ONCE = 2;
+/** A connection still taking its download after this is ended, and its place is free again: twenty megabytes on a slow phone fit. */
+const SEND_WITHIN_MS = 15 * 60_000;
 const tooMany = (reply: FastifyReply, seconds: number) => reply.header("retry-after", String(seconds)).code(429).send({ error: "too_many", message: "Try again a little later" });
 
 export function registerLearnAccountRoutes(routes: LaneRoutes, deps: LaneRouteDeps, lane: LearnAccount): void {
@@ -151,21 +153,23 @@ export function registerLearnAccountRoutes(routes: LaneRoutes, deps: LaneRouteDe
       const who = await open(request, reply);
       if (who === null) return;
       const key = `practice-password:${who.learner.id}`;
-      if (throttle.blocked("any", key)) return tooMany(reply, 900);
+      if (!throttle.take("any", key)) return tooMany(reply, 900);
       const done = await lane.changePassword(who.learner, who.token, request.body.current, request.body.next);
       switch (done.kind) {
         case "changed":
           throttle.succeeded("any", key);
           return reply.send({ ended: done.ended });
         case "wrong":
-          throttle.failed("any", key);
           // 403, not 401: the session is good, only the password is not.
           return reply.code(403).send({ error: "wrong_password", message: "That is not your current password" });
         case "weak":
+          throttle.giveBack("any", key);
           return reply.code(422).send({ error: "weak_password", message: "A password is at least 12 characters" });
         case "none":
+          throttle.giveBack("any", key);
           return reply.code(409).send({ error: "no_password", message: "This account signs in with Google and has no password" });
         case "again":
+          throttle.giveBack("any", key);
           return reply.code(409).send({ error: "changed", message: "Your password was changed just now; sign in again" });
       }
     },
@@ -187,13 +191,22 @@ export function registerLearnAccountRoutes(routes: LaneRoutes, deps: LaneRouteDe
       const who = await open(request, reply);
       if (who === null) return;
       const learner = who.learner.id;
-      if (sending.has(learner) || sending.size >= EXPORTS_AT_ONCE) return tooMany(reply, 30);
+      // `destroyed`: they left while this was looked up, and the end of the connection will not be told again.
+      if (reply.raw.destroyed || sending.has(learner) || sending.size >= EXPORTS_AT_ONCE) return tooMany(reply, 30);
       const allowed = exports.take(learner);
       if (!allowed.ok) return tooMany(reply, allowed.retryAfterSeconds);
       sending.add(learner);
-      // Sent, or the learner left: either way the document is let go.
-      reply.raw.once("close", () => sending.delete(learner));
-      const data = await lane.export(who.site, who.learner);
+      // The place is free once the document is put together and the connection is over, whichever is last: it is in
+      // memory until both are.
+      const late = setTimeout(() => reply.raw.destroy(), SEND_WITHIN_MS);
+      late.unref();
+      const closed = new Promise<void>((resolve) => reply.raw.once("close", resolve));
+      const made = lane.export(who.site, who.learner);
+      void Promise.allSettled([made, closed]).then(() => {
+        clearTimeout(late);
+        sending.delete(learner);
+      });
+      const data = await made;
       return reply.header("cache-control", "private, no-store").header("content-disposition", `attachment; filename="my-data-${who.site.slug}.json"`).send(data);
     },
   );

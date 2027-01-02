@@ -11,8 +11,8 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { CandidateAccount } from "@parikshaa/store";
 import { CandidateRefused, type Candidates } from "./candidates.js";
+import { LEARNER_SIGN_INS, RateLimiter } from "./rate-limit.js";
 import { MAX_RESUME_BYTES, ResumeRefused } from "./resume.js";
-import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import type { LoginThrottle } from "./staff-auth.js";
 
@@ -91,6 +91,8 @@ export function registerCandidateRoutes(
   const uploads = new RateLimiter(RESUME_UPLOADS);
   /** The accounts whose resume is being read: one at a time each, so none takes every turn (resume.ts). */
   const uploading = new Set<string>();
+  /** Codes tried from one network, whatever addresses they are for, as a learner's sign-ins are. */
+  const tries = new RateLimiter(LEARNER_SIGN_INS);
 
   /** Runs `fn`, answering a refusal in the candidate's terms (and then returning REFUSED). */
   async function answer<T>(reply: FastifyReply, fn: () => Promise<T>): Promise<T | typeof REFUSED> {
@@ -153,12 +155,12 @@ export function registerCandidateRoutes(
     },
     async (request, reply) => {
       const key = `candidate:${request.body.email.trim().toLowerCase()}`;
-      if (throttle.blocked(request.ip, key)) return reply.code(429).send({ error: "too_many", message: "Try again in a few minutes" });
+      const here = tries.take(request.ip);
+      if (!here.ok) return reply.code(429).header("retry-after", String(here.retryAfterSeconds)).send({ error: "too_many", message: "Too many sign-ins from this network. Try again in a minute" });
+      if (!throttle.take(request.ip, key)) return reply.code(429).send({ error: "too_many", message: "Try again in a few minutes" });
       const signed = await answer(reply, () => candidates.verify(request.body.email, request.body.code, request.body.keep));
-      if (signed === REFUSED) {
-        throttle.failed(request.ip, key);
-        return;
-      }
+      if (signed === REFUSED) return;
+      throttle.giveBack(request.ip, key);
       return reply.send({ ...signed, account: view(signed.account) });
     },
   );

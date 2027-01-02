@@ -1,11 +1,10 @@
-import { verify as argon2Verify } from "@node-rs/argon2";
 import type { OrgId } from "@parikshaa/core";
 import type { IdentityStore, OutboxItem, StaffUser } from "@parikshaa/store";
 import type { ItemHandler, Mailer } from "./delivery.js";
 import { withoutTrailingSlashes } from "./linear-text.js";
 import { OidcClient, OidcError, randomToken } from "./oidc.js";
 import { checkUrl, type SafeHttpOptions } from "./safe-http.js";
-import { digest, hashPassword, type Actor, type LoginResult, type StaffAuth } from "./staff-auth.js";
+import { digest, hashPassword, passwordMatches, type Actor, type LoginResult, type StaffAuth } from "./staff-auth.js";
 import type { StaffSecrets } from "./staff-secrets.js";
 import { matchTotp, newRecoveryCodes, newTotpSecret, normaliseRecoveryCode, otpauthUri } from "./totp.js";
 
@@ -136,7 +135,7 @@ export class StaffSecurity {
     // The password before the code, so a wrong one spends no code.
     if (options.password !== undefined) {
       const record = await this.#identity.findUser(user.orgId, user.id);
-      const passwordOk = record !== null && (await argon2Verify(record.passwordHash, options.password).catch(() => false));
+      const passwordOk = await passwordMatches(record?.passwordHash ?? null, options.password);
       if (!passwordOk) throw new SecurityError("invalid_credentials", "The password was not accepted");
     }
     const step = matchTotp(secret, code, this.#now());
@@ -154,7 +153,7 @@ export class StaffSecurity {
     if (!status.enabled) throw new SecurityError("not_enabled", "No second factor is set up");
     if (status.required) throw new SecurityError("required_by_organisation", "Your organisation requires owners to use a second factor");
     const record = await this.#identity.findUser(user.orgId, user.id);
-    const passwordOk = record !== null && (await argon2Verify(record.passwordHash, password).catch(() => false));
+    const passwordOk = await passwordMatches(record?.passwordHash ?? null, password);
     if (!passwordOk) throw new SecurityError("invalid_credentials", "The password was not accepted");
     if (!(await this.#auth.verifySecondFactor(user.id, code))) throw new SecurityError("invalid_code", "That code is not right");
     await this.#identity.disableTotp(user.id);
