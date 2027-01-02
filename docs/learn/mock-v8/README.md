@@ -15,8 +15,8 @@ phir `node docs/learn/mock-v8/tools/build.mjs`.
 
 | Hissa | Aaj live | Mock |
 |---|---|---|
-| Hero | Bindu, "First line to final round.", DSA aur ICPC ki baat | Bindu wahi. Naye shabd (owner, 2 Jan: "animation rakho ... hero section and footer ka content change karke do"): "Clear every round.", launch ke saare hisse, aur bindu ke neeche Code it / Design it / Win it / See it Accepted |
-| Footer | Bindu, "The offer. The World Finals. Go get both.", teen list | Bindu wahi. "Round one is today.", chaar list me sab khule page, ginti ke saath |
+| Hero | Bindu, "First line to final round.", DSA aur ICPC ki baat | Bindu wahi. Naye shabd (owner, 2 Jan: "animation rakho ... hero section and footer ka content change karke do"): "Log kya kahenge? “Selected.”" (owner ne 30 se zyada lines me se chuni), neeche launch ke saare hisse English me, aur bindu ke neeche Code it / Design it / Win it / See it Accepted |
+| Footer | Bindu, "The offer. The World Finals. Go get both.", teen list | Bindu wahi. "Unhe kehne do. Tum code karo.", chaar list me sab khule page, ginti ke saath |
 | Ginti | Problems, rounds, aptitude sawaal, stages | Problems, rounds, labs, projects |
 | Sawaal ki kism | Sirf DSA; ML, Web, FDE, LLD, HLD sirf footer ke link | **Naya:** saat tab, har ek ka raasta, ginti aur teen asli sawaal. 14 stage wali seedhi isi me |
 | Courses | C++, Java, Python, JS, DSA, CP | Python, Java, C++, JS, C, NumPy aur pandas |
