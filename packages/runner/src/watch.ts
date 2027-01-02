@@ -91,6 +91,27 @@ export function readStatus(pid: string): ReturnType<typeof statusOf> {
   }
 }
 
+/**
+ * Where in /proc a process's memory is told, and how much it holds there. One whose first thread is over, while others
+ * run on, tells it at a thread that runs.
+ */
+function memoryAt(pid: string, { residentKb }: NonNullable<ReturnType<typeof statusOf>>): readonly [at: string, kb: number] {
+  if (residentKb > 0) return [pid, residentKb];
+  let threads: string[] = [];
+  try {
+    threads = readdirSync(`/proc/${pid}/task`);
+  } catch {
+    // It ended meanwhile.
+  }
+  for (const thread of threads) {
+    const at = `${pid}/task/${thread}`;
+    const kb = readStatus(at)?.residentKb ?? 0;
+    if (kb > 0) return [at, kb];
+  }
+  return [pid, 0];
+}
+
+/** By where in /proc it is told, in KiB. */
 type Held = ReadonlyMap<string, number>;
 const sumOf = (held: Held): number => [...held.values()].reduce((n, kb) => n + kb, 0);
 
@@ -126,9 +147,9 @@ function look(): void {
   for (const pid of readdirSync("/proc")) {
     if (!/^\d+$/.test(pid)) continue;
     const process = readStatus(pid);
-    if (process === null || !watched.has(process.uid)) continue;
+    if (process === null || process.ended || !watched.has(process.uid)) continue;
     if (!held.has(process.uid)) held.set(process.uid, new Map());
-    held.get(process.uid)!.set(pid, process.residentKb);
+    held.get(process.uid)!.set(...memoryAt(pid, process));
   }
   for (const [uid, processes] of held) {
     const run = watched.get(uid)!;

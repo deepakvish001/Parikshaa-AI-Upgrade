@@ -75,6 +75,7 @@ describe.skipIf(!root)("the memory shown", () => {
 const TAKES: Readonly<Record<string, readonly [RunRequest["language"], string]>> = {
   "buffers outside Node's heap": ["javascript", "const kept = []; for (;;) kept.push(Buffer.alloc(48 << 20, 1));"],
   "many processes, each inside its limit": ["python", "import os, time\nfor _ in range(12):\n    if os.fork() == 0:\n        kept = b'x' * (80 << 20)\n        time.sleep(60)\ntime.sleep(60)"],
+  "processes whose first thread is over": ["python", "import ctypes, os, threading, time\nfor _ in range(12):\n    if os.fork() == 0:\n        kept = b'x' * (80 << 20)\n        threading.Thread(target=time.sleep, args=(60,)).start()\n        ctypes.PyDLL(None).pthread_exit(None)\ntime.sleep(60)"],
 };
 
 describe.skipIf(!root)("the memory of a whole run", () => {
