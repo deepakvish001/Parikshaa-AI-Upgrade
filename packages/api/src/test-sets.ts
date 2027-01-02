@@ -254,3 +254,12 @@ export class TestSets {
     return { sets: this.#cache.size, bytes: this.#cachedBytes };
   }
 }
+
+/**
+ * Whether a hidden test's time and memory may be told: once every test has passed. A program's time and memory follow
+ * what it reads, so until then they would say something of a test that is kept hidden. The shown tests' are always told.
+ */
+export function hiddenCostTold(tests: readonly { readonly id: string }[], results: readonly { readonly id: string; readonly status: string }[]): boolean {
+  const passed = new Set(results.filter((r) => r.status === "passed").map((r) => r.id));
+  return tests.every((t) => passed.has(t.id));
+}

@@ -67,7 +67,8 @@ export type SubmitOutcome =
         readonly number: number;
         readonly visible: boolean;
         readonly status: string;
-        readonly timeMs: number;
+        /** Null for a hidden test until every test has passed; its memory too. */
+        readonly timeMs: number | null;
         readonly memoryKb: number | null;
         readonly input: string | null;
         readonly expectedOutput: string | null;

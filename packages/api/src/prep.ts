@@ -657,6 +657,15 @@ export class PrepService {
     if (locked !== undefined && quiz.some((p) => locked.has(p.id))) throw new PracticeError("contest_running", "A contest with one of these questions is running. The quiz opens again when it ends");
   }
 
+  /** Solutions are neither shared nor read while a contest with the problem runs, practice or proctored; nor when the contests cannot be read. */
+  async #solutionsShut(orgId: OrgId, problemId: string): Promise<boolean> {
+    try {
+      return (await this.lockedProblems?.(orgId))?.has(problemId) ?? false;
+    } catch {
+      return true;
+    }
+  }
+
   /** The problems of the contests running now, practice and proctored, set where the practice service is made. Null: none are looked for. */
   lockedProblems: ((orgId: OrgId) => Promise<ReadonlySet<string>>) | null = null;
 
@@ -763,8 +772,8 @@ export class PrepService {
   /**
    * After a submission is judged: a first solve pays coins (and the day's
    * problem a bonus), completes its plan task and becomes a revision card.
-   * A solve that came once the solution was open pays half: the tutor's worked one, or the editorial after enough
-   * wrong tries. A question with one answer pays a little, and only when its first answer is right and nothing told the learner
+   * A solve that came once the solution was open pays half: the tutor's worked one, the editorial after enough wrong
+   * tries or once a battle on the problem is over, or a past contest's released one that they read. A question with one answer pays a little, and only when its first answer is right and nothing told the learner
    * that answer before (a lesson's or a sprint's quiz, a set handed in, a contest's result or its released editorial, the tutor's worked one).
    */
   async afterSubmit(site: PracticeSite, learner: Learner, problemSlug: string, verdict: { readonly status: string; readonly firstSolve: boolean }): Promise<Reward> {
@@ -783,8 +792,8 @@ export class PrepService {
     const quiz = problem.question.kind !== "code";
     const tries = await this.#store.tries(site.orgId, learner.id, problem.id);
     // The editorial's own lock (practice.ts #editorialOpen): shut while a contest runs.
-    const read = !quiz && problem.editorial.trim() !== "" && tries.wrong >= EDITORIAL_AFTER_FAILURES && !tries.inContest;
-    const shown = read || (this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4));
+    const read = !quiz && problem.editorial.trim() !== "" && (tries.battled || (tries.wrong >= EDITORIAL_AFTER_FAILURES && !tries.inContest));
+    const shown = read || (!quiz && tries.shown) || (this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4));
     const { coins } = await this.#rules(site);
     const full = { easy: coins.solveEasy, medium: coins.solveMedium, hard: coins.solveHard }[problem.difficulty];
     const solve = shown ? Math.floor(full / 2) : full;
@@ -1675,8 +1684,7 @@ export class PrepService {
     const source = input.source;
     if (source.trim() === "" || source.length > 65_536) throw new PracticeError("invalid", "Share 1 to 65,536 characters of code");
     const now = this.#now();
-    const running = (await this.#practice.contests(practiceStaff(site.orgId))).some((c) => c.problemIds.includes(problem.id) && Date.parse(c.startsAt) <= now && now < Date.parse(c.endsAt));
-    if (running) throw new PracticeError("invalid", "Code for this problem cannot be shared while a contest that includes it runs");
+    if (await this.#solutionsShut(site.orgId, problem.id)) throw new PracticeError("invalid", "Code for this problem cannot be shared while a contest that includes it runs");
     if ((await this.#store.sharesSince(site.orgId, learner.id, new Date(now - 86_400_000))) >= SHARES_PER_DAY) throw new PracticeError("too_many_runs", `Share up to ${SHARES_PER_DAY} solutions a day`);
     const id = randomBytes(9).toString("base64url");
     await this.#store.addShare(site.orgId, { id, learnerId: learner.id, problemId: problem.id, language: input.language.slice(0, 40), source }, new Date(now));
@@ -1698,10 +1706,11 @@ export class PrepService {
     if (!(await this.#store.deleteShare(site.orgId, learner.id, id))) throw new PracticeError("not_found", "No such shared solution");
   }
 
-  /** A shared solution, as anyone with its link reads it. */
+  /** A shared solution, as anyone with its link reads it: shut, as every solution is, while a contest with its problem runs. */
   async sharedCode(site: PracticeSite, id: string) {
     const share = /^[A-Za-z0-9_-]{10,24}$/.test(id) ? await this.#store.share(site.orgId, id) : null;
     if (share === null) throw new PracticeError("not_found", "No such shared solution");
+    if (await this.#solutionsShut(site.orgId, share.problemId)) throw new PracticeError("contest_running", "A contest that includes this problem is running. Its solutions open again when it ends");
     const [[problem], author, people] = await Promise.all([
       this.#practice.problemBriefsByIds(practiceStaff(site.orgId), [share.problemId]),
       share.listed ? null : this.#practice.learnerById(site.orgId, share.learnerId),

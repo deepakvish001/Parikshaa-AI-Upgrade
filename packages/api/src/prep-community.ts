@@ -59,6 +59,8 @@ const MOST_TARGETS = 10;
 const ORDERS_SHOWN = 100;
 const orderView = ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt }: StoreOrder) => ({ id, title, priceCoins, status, note, courier, tracking, createdAt, closedAt });
 /** Coins for a contest's first ten, in prize order (see `prizeOrder`), once it has ended. Only for those who solved something. */
+/** How long after a practice contest's end its ranks are settled: longer than an answer sent in its last second waits for the judge and runs. */
+export const CONTEST_SETTLES_MS = 5 * 60_000;
 export const CONTEST_RANK_COINS: readonly number[] = [100, 75, 50, 30, 30, 20, 20, 20, 20, 20];
 
 /**
@@ -608,13 +610,14 @@ export class PrepCommunity {
     return this.#rateEnded(orgId);
   }
 
-  /** Rate every contest that has ended and is not rated yet, in the order they ended. */
+  /** Rate every contest that is over ({@link CONTEST_SETTLES_MS}) and is not rated yet, in the order they ended. */
   async #rateEnded(orgId: OrgId): Promise<void> {
     const scope = practiceStaff(orgId);
     const now = this.#now();
     const [contests, ratings] = await Promise.all([this.#practice.contests(scope), this.#store.ratings(scope)]);
     const rated = new Set(ratings.map((r) => r.contestId));
-    const pending = contests.filter((c) => Date.parse(c.endsAt) <= now && !rated.has(c.id)).sort((a, b) => a.endsAt.localeCompare(b.endsAt));
+    // Not the moment it ends: an answer that came in on time may still be with the judge, and ranks are settled once.
+    const pending = contests.filter((c) => Date.parse(c.endsAt) + CONTEST_SETTLES_MS <= now && !rated.has(c.id)).sort((a, b) => a.endsAt.localeCompare(b.endsAt));
     if (pending.length === 0) return;
     const current = new Map<string, number>();
     for (const r of ratings) current.set(r.learnerId, r.after);
@@ -650,16 +653,20 @@ export class PrepCommunity {
     return { ...closedBoard, me: { ...me, achievements: await this.#achievements(site, learner.id, me.history) } };
   }
 
-  /** A learner's rating, title and contest history, from every contest's ratings. */
-  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string; proctored?: { readonly title: string; readonly slug: string } }[], contests: readonly { id: string; title: string; slug: string }[]) {
+  /**
+   * A learner's rating, title and contest history, from every contest's ratings. For others to see (`visitor`), a
+   * proctored contest that is not open to all and listed goes without its name: outsiders do not learn of it.
+   */
+  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string; proctored?: { readonly title: string; readonly slug: string; readonly open: boolean } }[], contests: readonly { id: string; title: string; slug: string }[], visitor = false) {
     const byContest = new Map(contests.map((c) => [c.id, c]));
     const mine = ratings.filter((r) => r.learnerId === learnerId);
     const rating = mine.at(-1)?.after ?? null;
+    const named = (p: (typeof ratings)[number]["proctored"]) => (p === undefined || !visitor || p.open ? p : { title: "Contest", slug: "" });
     const history = mine.map((r) => ({
-      contest: byContest.get(r.contestId)?.title ?? r.proctored?.title ?? "",
+      contest: byContest.get(r.contestId)?.title ?? named(r.proctored)?.title ?? "",
       // Its page is `contests/<slug>`, a proctored one's `contest/<slug>`.
       kind: r.proctored === undefined ? ("practice" as const) : ("proctored" as const),
-      slug: byContest.get(r.contestId)?.slug ?? r.proctored?.slug ?? "",
+      slug: byContest.get(r.contestId)?.slug ?? named(r.proctored)?.slug ?? "",
       rank: r.rank,
       field: ratings.filter((x) => x.contestId === r.contestId).length,
       before: r.before,
@@ -715,11 +722,11 @@ export class PrepCommunity {
     return orgId === undefined ? this.#store.usernameOwner(username) : this.#store.usernameHere(orgId, username);
   }
 
-  /** A learner's contests and rating, for a page of theirs. */
+  /** A learner's contests and rating, for a page of theirs that others read. */
   async contestsOf(orgId: OrgId, learnerId: string) {
     const scope = practiceStaff(orgId);
     const [ratings, contests] = await Promise.all([this.#store.ratings(scope), this.#practice.contests(scope)]);
-    return this.#standing(learnerId, ratings, contests);
+    return this.#standing(learnerId, ratings, contests, true);
   }
 
   /** Where every page's streak comes from (TP2's ledger, learn-streak.ts); without it, the last 400 days' answers. */
@@ -746,7 +753,7 @@ export class PrepCommunity {
       this.#practice.progress(practiceLearner(site.orgId, learner.id)),
     ]);
     const problems = await this.#practice.problemBriefsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
-    const standing = this.#standing(learner.id, ratings, contests);
+    const standing = this.#standing(learner.id, ratings, contests, true);
     const difficulty = new Map(problems.map((p) => [p.id, p.difficulty]));
     const solved = { easy: 0, medium: 0, hard: 0 };
     for (const s of progress.solved) {

@@ -269,6 +269,19 @@ describe("an attempt", () => {
     for (const url of [`${S}/home`, `${S}/progress`, `${S}/revise`, `${S}/problems`]) for (const word of SECRET_WORDS) expect((await call("GET", url, token["Asha"]!)).payload, url).not.toContain(word);
   });
 
+  it("waits while questions on the learner's own code are open: nothing runs, and nothing is kept as sent", async () => {
+    const kept = lanes.base.practice.questionsOpen;
+    lanes.base.practice.questionsOpen = async (_org, who) => who === learnerId["Asha"];
+    try {
+      const at = `${T}/attempts/${first}/problems/reserved-a2`;
+      await refused(409, "questions_open", "POST", `${at}/run`, token["Asha"]!, { language: "python", source: "print(1)", input: "7" });
+      await refused(409, "questions_open", "POST", `${at}/submit`, token["Asha"]!, { answer: "print(1)", language: "python" });
+      expect((await ok("GET", `${at}/submissions`, token["Asha"]!)).submissions).toEqual([]);
+    } finally {
+      lanes.base.practice.questionsOpen = kept;
+    }
+  });
+
   it("closes the tutor while it runs", async () => {
     const site = (await practice.siteOf(org))!;
     const learner = (id: string) => ({ id: learnerId[id]!, orgId: org }) as never;
@@ -314,6 +327,12 @@ describe("an attempt", () => {
     });
     // Solved or not, each opens with its editorial, on this attempt's page alone.
     expect(await ok("GET", `${T}/attempts/${first}/problems/reserved-a2`, token["Asha"]!)).toMatchObject({ editorial: "How reserved-a2 is solved.", editorialLocked: false, tags: ["two-pointers"] });
+    // Unless a contest with it runs now: shut then, as everywhere.
+    const live = lanes.base.practice.liveContestProblems;
+    lanes.base.practice.liveContestProblems = async () => new Set([problem["reserved-a2"]!]);
+    expect(await ok("GET", `${T}/attempts/${first}/problems/reserved-a2`, token["Asha"]!)).toMatchObject({ editorial: null, editorialLocked: true });
+    await refused(403, "editorial_locked", "GET", `${T}/attempts/${first}/problems/reserved-a2/visuals/walk`, token["Asha"]!);
+    lanes.base.practice.liveContestProblems = live;
     await refused(404, "not_found", "GET", `${S}/problems/reserved-a2`, token["Asha"]!);
     await refused(404, "not_found", "GET", `${T}/attempts/${first}/problems/reserved-b1`, token["Asha"]!);
   });

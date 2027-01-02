@@ -563,8 +563,10 @@ function SubmissionList({
 
 const statusKey = (status: string) => `code.status.${status}` as MessageKey;
 
-function Meta({ timeMs, memoryKb }: { readonly timeMs: number; readonly memoryKb: number | null | undefined }) {
+/** Nothing where the time is not told (a hidden test's, until every test has passed). */
+function Meta({ timeMs, memoryKb }: { readonly timeMs: number | null; readonly memoryKb: number | null | undefined }) {
   const { t } = usePreferences();
+  if (timeMs === null) return null;
   const used = memory(memoryKb);
   return (
     <p className="run-meta">
@@ -675,7 +677,7 @@ function SubmitView({ question, outcome }: { readonly question: CandidateCodeQue
   }
   const cases = outcome.cases;
   const failing = cases.find((c) => c.status !== "passed")?.status;
-  const slowest = Math.max(0, ...cases.map((c) => c.timeMs));
+  const slowest = cases.some((c) => c.timeMs !== null) ? Math.max(...cases.map((c) => c.timeMs ?? 0)) : null;
   const heaviest = Math.max(0, ...cases.map((c) => c.memoryKb ?? 0));
   const picked = cases[Math.min(at, cases.length - 1)];
   return (

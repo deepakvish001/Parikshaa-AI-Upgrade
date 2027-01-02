@@ -306,9 +306,16 @@ describe("solving", () => {
       ],
     });
     expect(wrong.payload).not.toContain("4000000000");
+    // What the hidden test took is told once every test has passed: until then the shown one's alone, kept so too.
+    const took = (v: { timeMs: number | null; memoryKb: number | null; cases: { timeMs: number | null; memoryKb: number | null }[] }) => v.cases.map((c) => [typeof c.timeMs, typeof c.memoryKb]);
+    expect(took(wrong.json())[1]).toEqual(["object", "object"]);
+    expect([wrong.json().timeMs, wrong.json().memoryKb]).toEqual([wrong.json().cases[0].timeMs, wrong.json().cases[0].memoryKb]);
+    const [kept] = (await call("GET", token, `/practice/nit-practice/problems/${sum.slug}/submissions`)).json().submissions;
+    expect([kept.timeMs, kept.memoryKb]).toEqual([wrong.json().timeMs, wrong.json().memoryKb]);
 
     const right = await submit(token, sum.slug, PYTHON_SUM, { language: "python" });
     expect(right.json()).toMatchObject({ status: "passed", passed: 2, total: 2, firstSolve: true });
+    expect(took(right.json()).map(([ms]) => ms)).toEqual(["number", "number"]);
     const [latest] = (await call("GET", token, `/practice/nit-practice/problems/${sum.slug}/submissions`)).json().submissions;
     expect(latest).toMatchObject({ language: "python", answer: PYTHON_SUM, status: "passed", inContest: false });
     expect((await call("GET", token, `/practice/nit-practice/problems/${sum.slug}`)).json().editorial).toBe("Python integers do not overflow.");

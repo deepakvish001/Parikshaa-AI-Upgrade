@@ -394,6 +394,33 @@ describe("the coin store", () => {
 });
 
 describe("ratings", () => {
+  it("count a try at a contest's problem while it runs wherever it was sent from, for those who take part and nobody else", async () => {
+    const start = clock - 5 * 60_000;
+    const contest = await ok("POST", owner, "/practice-admin/contests", {
+      title: "Weekly 0",
+      description: "",
+      startsAt: new Date(start).toISOString(),
+      endsAt: new Date(start + 90 * 60_000).toISOString(),
+      problemIds: [problems[0]!.id, problems[1]!.id],
+    });
+    const asha = await signUp("asha@example.com", "Asha");
+    const ravi = await signUp("ravi@example.com", "Ravi");
+    const at = `${S}/problems/${problems[0]!.slug}/submit`;
+    // On the problem's own page, outside the contest: two wrong tries of Asha's, and Ravi's solve.
+    for (let i = 0; i < 2; i++) await ok("POST", asha, at, { answer: "0" }, 200);
+    await ok("POST", ravi, at, { answer: "1" }, 200);
+    // Stamped by the database, at the real now: set to the test's clock.
+    await db.exec(`RESET ROLE; UPDATE practice_submissions SET created_at = '${new Date(clock).toISOString()}'; SET ROLE parikshaa_app`);
+    const board = async () => (await ok("GET", asha, `${S}/contests/${contest.slug}`)).scoreboard as { you: boolean; solved: number; penalty: number; problems: { minutes: number | null; wrong: number }[] }[];
+    expect(await board()).toEqual([]);
+    clock += 60_000;
+    await ok("POST", asha, at, { answer: "1", contest: contest.slug }, 200);
+    const rows = await board();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ you: true, solved: 1, problems: [{ wrong: 2 }, { wrong: 0, minutes: null }] });
+    expect(rows[0]!.penalty).toBe(rows[0]!.problems[0]!.minutes! + 40);
+  });
+
   it("rate a contest once it has ended, give titles and achievements, and do not rate it twice", async () => {
     // Submissions are stamped by the database, at the real now: the contest runs around it.
     const start = clock - 5 * 60_000;

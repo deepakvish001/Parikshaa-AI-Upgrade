@@ -178,7 +178,7 @@ export const verdict = z.object({
         number: z.number(),
         visible: z.boolean(),
         status: testStatus,
-        timeMs: z.number(),
+        timeMs: z.number().nullable().describe("Null for a hidden test until every test has passed, its memory too."),
         memoryKb: z.number().nullable(),
         input: z.string().nullable().describe("Null for a hidden test: its content never leaves the server."),
         expectedOutput: z.string().nullable(),

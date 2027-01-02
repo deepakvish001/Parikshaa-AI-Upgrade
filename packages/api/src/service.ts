@@ -66,7 +66,7 @@ import { assessReply, DEFAULT_MODEL, generateProbe, gradeWithRubric, measure, ty
 import { contestReadRule } from "./contest-access.js";
 import { can, refusalOf, refuseUnconfirmed, type Actor, type Permission } from "./staff-auth.js";
 import { JudgeQueue, type JudgeOptions } from "./judge-queue.js";
-import type { TestSets } from "./test-sets.js";
+import { hiddenCostTold, type TestSets } from "./test-sets.js";
 
 /**
  * The orchestration layer: everything the HTTP routes do, minus HTTP.
@@ -1272,6 +1272,7 @@ export class ExamService {
 
     const everything = (context.exam.policy.testFeedback ?? "all") === "all";
     const byId = new Map(result.tests.map((r) => [r.id, r]));
+    const told = hiddenCostTold(tests, result.tests);
     const reported = tests
       .map((test, i) => ({ test, number: i + 1, outcome: byId.get(test.id) }))
       .filter((t) => everything || !t.test.hidden);
@@ -1284,8 +1285,8 @@ export class ExamService {
         number,
         visible: !test.hidden,
         status: outcome?.status ?? "runtime_error",
-        timeMs: outcome?.timeMs ?? 0,
-        memoryKb: outcome?.memoryKb ?? null,
+        timeMs: test.hidden && !told ? null : (outcome?.timeMs ?? 0),
+        memoryKb: test.hidden && !told ? null : (outcome?.memoryKb ?? null),
         input: test.hidden ? null : test.input,
         expectedOutput: test.hidden ? null : test.expected,
         stdout: test.hidden ? null : (outcome?.stdout ?? ""),
@@ -2522,7 +2523,8 @@ export type CodeVerdict =
         /** False for a hidden test, reported by its verdict alone. */
         readonly visible: boolean;
         readonly status: TestResult["status"];
-        readonly timeMs: number;
+        /** Null for a hidden test until every test has passed; its memory too. */
+        readonly timeMs: number | null;
         readonly memoryKb: number | null;
         /** Null for a hidden test: its content never reaches the candidate. */
         readonly input: string | null;

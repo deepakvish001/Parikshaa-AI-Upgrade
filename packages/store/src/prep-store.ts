@@ -1046,17 +1046,21 @@ export class PrepStore {
   }
 
   /**
-   * What a learner sent for a problem: how many were wrong, and whether the accepted one counted in a contest; and
-   * whether they were told its answer somewhere else first (learn-answers-shown.ts).
+   * What a learner sent for a problem: how many were wrong, and whether the accepted one counted in a contest; whether
+   * they were told its answer somewhere else first (learn-answers-shown.ts); and whether a battle on it ended without
+   * their solving it, which opens its editorial to them.
    */
-  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly wrong: number; readonly inContest: boolean; readonly shown: boolean }> {
+  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly wrong: number; readonly inContest: boolean; readonly shown: boolean; readonly battled: boolean }> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const [r] = await tx.query<{ wrong: string; in_contest: boolean | null; shown: boolean }>(
-        `SELECT count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest, ${ANSWER_SHOWN} AS shown
+      const [r] = await tx.query<{ wrong: string; in_contest: boolean | null; shown: boolean; battled: boolean }>(
+        `SELECT count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest, ${ANSWER_SHOWN} AS shown,
+                EXISTS (SELECT 1 FROM prep_battle_players p JOIN prep_battles b ON b.org_id = p.org_id AND b.id = p.battle_id
+                         WHERE p.org_id = $1 AND p.learner_id = $2 AND b.problem_id = $3 AND b.status = 'over'
+                           AND NOT EXISTS (SELECT 1 FROM prep_battle_submissions t WHERE t.org_id = b.org_id AND t.battle_id = b.id AND t.side = p.side AND t.status = 'passed')) AS battled
            FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`,
         [orgId, learnerId, problemId],
       );
-      return { wrong: Number(r!.wrong), inContest: r!.in_contest === true, shown: r!.shown };
+      return { wrong: Number(r!.wrong), inContest: r!.in_contest === true, shown: r!.shown, battled: r!.battled };
     });
   }
 

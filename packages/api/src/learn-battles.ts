@@ -172,8 +172,8 @@ export class LearnBattles implements LaneService {
 
   /** A proctored contest runs: the judge is its own until it is over. */
   closed = (orgId: OrgId): Promise<boolean> => this.#closed(orgId);
-  async #closed(orgId: OrgId): Promise<boolean> {
-    return ((await this.base.practice.liveContestProblems?.(orgId))?.size ?? 0) > 0;
+  #closed(orgId: OrgId): Promise<boolean> {
+    return this.base.practice.contestLive(orgId);
   }
 
   async #mayPlay(site: PracticeSite, learner: Learner): Promise<void> {
@@ -468,7 +468,8 @@ export class LearnBattles implements LaneService {
     };
     let swap: BattleView["swap"] = null;
     if (over && them !== undefined) {
-      const both = me.swap && them.swap && them.learnerId !== null;
+      // Another learner's solution, as everywhere: shut while a contest with the problem runs.
+      const both = me.swap && them.swap && them.learnerId !== null && battle.problemId !== null && !(await this.base.practice.contestLocked(orgId, battle.problemId));
       const best = both ? [...(await this.store.codes(orgId, battle.id, them.side))].sort((a, b) => b.passed - a.passed || Number(b.status === "passed") - Number(a.status === "passed"))[0] : undefined;
       swap = { mine: me.swap, theirs: them.swap, code: best === undefined ? null : { language: best.language, answer: best.answer } };
     }
@@ -577,6 +578,7 @@ export class LearnBattles implements LaneService {
     const { orgId } = site;
     if (battle.status !== "running") throw over();
     await this.base.practice.refuseInLiveContest(orgId, problem.id);
+    await this.base.practice.refuseWhileAsked(learner);
     let refusal: PracticeError | null = null;
     const row = await this.store.receive(orgId, id, mySide, { language, answer }, at, (now, mine) => {
       const me = now.players.find((p) => p.side === mySide)!;

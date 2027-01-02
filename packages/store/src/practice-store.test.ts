@@ -378,6 +378,10 @@ describe("contests", () => {
     await store.addSubmission(practiceLearner(A, asha.id), sub(p1.id, "passed", contest!.id));
     await store.addSubmission(practiceLearner(A, asha.id), sub(p1.id, "passed"));
     expect((await store.contestSubmissions(A, contest!.id)).map((s) => s.name)).toEqual(["Asha"]);
+    // A wrong try at its problem from practice's own page is among them for one who takes part, and for nobody else.
+    await store.addSubmission(practiceLearner(A, asha.id), sub(p1.id, "wrong_answer"));
+    await store.addSubmission(practiceLearner(A, (await learner(A, "ravi@example.com", "Ravi")).id), sub(p1.id, "wrong_answer"));
+    expect((await store.contestSubmissions(A, contest!.id)).map((s) => [s.name, s.status, s.contestId])).toEqual([["Asha", "passed", contest!.id], ["Asha", "wrong_answer", null]]);
   });
 });
 

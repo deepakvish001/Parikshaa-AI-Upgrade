@@ -323,7 +323,7 @@ export class LearnContestsStore {
     );
   }
 
-  /** The titles of other contests, not over yet, that have one of these problems: a release would give it away. */
+  /** The titles of contests, not over yet, that have one of these problems, a copied multiple-choice question too: showing it would give it away. */
   async inUse(orgId: OrgId, ids: readonly string[], now: Date): Promise<readonly string[]> {
     return this.#staff(orgId, async (tx) =>
       (
@@ -331,6 +331,8 @@ export class LearnContestsStore {
           `SELECT DISTINCT title FROM (
              SELECT c.title FROM exam_contest_problems p JOIN exam_contests c ON c.org_id = p.org_id AND c.id = p.contest_id
               WHERE p.org_id = $1 AND p.source_problem_id = ANY($2::text[]) AND c.state IN ('draft', 'scheduled', 'live')
+             UNION ALL SELECT c.title FROM learn_contest_mcq_sources m JOIN exam_contests c ON c.org_id = m.org_id AND c.id = m.contest_id
+              WHERE m.org_id = $1 AND m.problem_id = ANY($2::text[]) AND c.state IN ('draft', 'scheduled', 'live')
              UNION ALL SELECT title FROM contests WHERE org_id = $1 AND problem_ids && $2::text[] AND ends_at > $3) x ORDER BY title LIMIT 5`,
           [orgId, [...ids], now],
         )
