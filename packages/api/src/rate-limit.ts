@@ -1,3 +1,5 @@
+import { addressKey } from "./address-key.js";
+
 /**
  * Token-bucket rate limits (ROADMAP §10).
  *
@@ -9,6 +11,8 @@
  * Held in memory, so each API instance limits on its own: behind N instances an
  * organisation gets up to N times the rate. That is the right failure mode for
  * a limit whose job is fairness under load, not billing.
+ *
+ * A key that is an address counts as its network does (address-key.ts): an IPv6 one by its /64.
  */
 export interface RateLimit {
   readonly perSecond: number;
@@ -23,8 +27,12 @@ export interface RateLimit {
 export const STAFF_SIGN_INS: RateLimit = { perSecond: 2, burst: 120 };
 export const LEARNER_SIGN_INS: RateLimit = { perSecond: 5, burst: 300 };
 
+/** Buckets held before the refilled ones are first looked for. */
+const SWEEP_FROM = 50_000;
+
 export class RateLimiter {
   readonly #limit: RateLimit;
+  #sweepAt = SWEEP_FROM;
   readonly #now: () => number;
   readonly #buckets = new Map<string, { tokens: number; at: number }>();
 
@@ -33,8 +41,9 @@ export class RateLimiter {
     this.#now = now;
   }
 
-  /** Spend one token for `key`. When there is none, how many seconds until there will be. */
-  take(key: string): { readonly ok: true } | { readonly ok: false; readonly retryAfterSeconds: number } {
+  /** Spend one token for `who`. When there is none, how many seconds until there will be. */
+  take(who: string): { readonly ok: true } | { readonly ok: false; readonly retryAfterSeconds: number } {
+    const key = addressKey(who);
     const now = this.#now();
     const { perSecond, burst } = this.#limit;
     const bucket = this.#buckets.get(key) ?? { tokens: burst, at: now };
@@ -46,16 +55,20 @@ export class RateLimiter {
     }
     bucket.tokens -= 1;
     this.#buckets.set(key, bucket);
-    if (this.#buckets.size > 50_000) this.#sweep(now);
+    if (this.#buckets.size > this.#sweepAt) {
+      this.#sweep(now);
+      // Not looked through again until there are twice as many: a full map costs a request no more than an empty one.
+      this.#sweepAt = Math.max(SWEEP_FROM, this.#buckets.size * 2);
+    }
     return { ok: true };
   }
 
   /**
-   * Give back a token `take` spent for `key`: the request turned out to cost nothing (a picture's 304, media-routes.ts),
+   * Give back a token `take` spent for `who`: the request turned out to cost nothing (a picture's 304, media-routes.ts),
    * so it is charged before its work and refunded after. Never above `burst`.
    */
-  refund(key: string): void {
-    const bucket = this.#buckets.get(key);
+  refund(who: string): void {
+    const bucket = this.#buckets.get(addressKey(who));
     if (bucket !== undefined) bucket.tokens = Math.min(this.#limit.burst, bucket.tokens + 1);
   }
 

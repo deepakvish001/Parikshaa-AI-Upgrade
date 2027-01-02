@@ -1826,7 +1826,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
 
     registerInvitationRoutes(routes, { invitations: options.invitations, throttle, staff });
     registerResultsRoutes(routes, { results: options.results, staff });
-    registerIntegrationRoutes(routes, { webhooks: options.webhooks, greenhouse: options.greenhouse, throttle, staff });
+    registerIntegrationRoutes(routes, { webhooks: options.webhooks, greenhouse: options.greenhouse, staff });
     if (options.ats !== undefined) registerAtsRoutes(routes, { ats: options.ats, throttle, staff });
     if (options.lti !== undefined) registerLtiRoutes(routes, { lti: options.lti, staff });
     registerInvigilationRoutes(routes, { invigilation: options.invigilation, service, staff, candidate: requireAttempt });

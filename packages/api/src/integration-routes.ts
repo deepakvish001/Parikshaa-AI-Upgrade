@@ -12,7 +12,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { GreenhouseService } from "./greenhouse.js";
 import * as S from "./schemas.js";
-import type { Actor, LoginThrottle, Permission } from "./staff-auth.js";
+import { LoginThrottle, type Actor, type Permission } from "./staff-auth.js";
 import { WEBHOOK_EVENTS, type WebhookService } from "./webhooks.js";
 
 type Routes = FastifyInstance<
@@ -26,7 +26,6 @@ type Routes = FastifyInstance<
 export interface IntegrationRouteDeps {
   readonly webhooks: WebhookService;
   readonly greenhouse: GreenhouseService;
-  readonly throttle: LoginThrottle;
   readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
 }
 
@@ -53,7 +52,7 @@ const withSecret = z.object({
 const endpoints = z.record(z.string(), z.string()).describe("The URLs to give Greenhouse's partnerships team.");
 
 export function registerIntegrationRoutes(routes: Routes, deps: IntegrationRouteDeps): void {
-  const { webhooks, greenhouse, throttle, staff } = deps;
+  const { webhooks, greenhouse, staff } = deps;
 
   // --- webhooks, managed by the organisation's owner ---------------------------
 
@@ -267,6 +266,8 @@ export function registerIntegrationRoutes(routes: Routes, deps: IntegrationRoute
 
   // --- Greenhouse's calls: Assessment Partner API ------------------------------
 
+  /** Its own, not the sign-ins': any header at all is a new key here, and a throttle that is full lets its oldest counts go. */
+  const throttle = new LoginThrottle();
   const partner = async (request: FastifyRequest, reply: FastifyReply): Promise<Actor | null> => {
     // Throttled by the credential presented, not the address alone: Greenhouse
     // calls every partner from the same few addresses, and one customer's

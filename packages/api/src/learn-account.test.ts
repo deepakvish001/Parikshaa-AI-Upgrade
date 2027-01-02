@@ -184,6 +184,14 @@ describe("the password", () => {
     expect(last).toBe(429);
   }, 60_000);
 
+  it("checks ten wrong ones and no more, however many are sent together", async () => {
+    await turnOn(["account"]);
+    const token = await signUp("Asha");
+    const tries = await Promise.all(Array.from({ length: 20 }, () => call("POST", token, `${S}/account/password`, { current: "guess after guess", next: "another long password" })));
+    expect(tries.filter((r) => r.statusCode === 403)).toHaveLength(10);
+    expect(tries.filter((r) => r.statusCode === 429)).toHaveLength(10);
+  }, 60_000);
+
   it("an account made with Google has none to change", async () => {
     await turnOn(["account"]);
     const token = await signUp("Asha");
@@ -195,6 +203,30 @@ describe("the password", () => {
 });
 
 describe("the download", () => {
+  it("keeps no place for one who left while it was looked up", async () => {
+    await turnOn(["account"]);
+    const url = await app.listen({ port: 0, host: "127.0.0.1" });
+    const tokens = [await signUp("Asha"), await signUp("Bina")];
+    const kept = lanes.base.practice.learner.bind(lanes.base.practice);
+    for (const token of tokens) {
+      // The connection ends after the request is in and before the learner is known.
+      const leave = new AbortController();
+      let seen = (): void => undefined;
+      const looked = new Promise<void>((resolve) => (seen = resolve));
+      lanes.base.practice.learner = async (site, bearer) => {
+        leave.abort();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        seen();
+        return kept(site, bearer);
+      };
+      await expect(fetch(`${url}${S}/account/export`, { headers: bearer(token), signal: leave.signal })).rejects.toThrow();
+      await looked;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    lanes.base.practice.learner = kept;
+    expect((await call("GET", await signUp("Chitra"), `${S}/account/export`)).statusCode).toBe(200);
+  }, 60_000);
+
   it("holds what is the learner's, no one else's, a few times an hour; and nothing is left once the account goes", async () => {
     await turnOn(["account"]);
     const token = await signUp("Asha");
