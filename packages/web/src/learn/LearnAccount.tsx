@@ -1,10 +1,11 @@
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { Check } from "lucide-react";
 import { useMedia } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
 import { leaveForGoogle } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { isNotFound, keepNext, safeNext, useLearnData, useSettings, useSignInOptions } from "./data.tsx";
+import { isNotFound, keepNext, safeNext, useLearnData, usePotd, useSettings, useSignInOptions } from "./data.tsx";
 import { Dots, DotsPanel, type DotShape } from "./dots.tsx";
 import { ArrowRight } from "./icons.tsx";
 import { LegalLinks } from "./legal-links.tsx";
@@ -31,7 +32,7 @@ import "./learn-account.css";
 
 export const W = {
   inTitle: ["Welcome back."],
-  inSub: ["Today is still open. Add one more to your year."],
+  inSub: ["Your plan and your streak are where you left them."],
   upTitle: ["Start with line one."],
   // The launch is free (owner, 3 Dec 2026; tracker row 142t); the tutor comes with the paid plan.
   upSub: ["Free. It takes under a minute."],
@@ -55,7 +56,19 @@ export const W = {
   adultNeeded: ["Tick “I am 18 or older” to make an account here."],
   adultWhy: ["This site is for adults. We keep only that you said so, not your age."],
   checkEmail: ["Account made. We sent a link to {email}: open it to confirm your address."],
+  // After signing up where the site asks for a confirmed address before submitting (docs/learn/mock-v8, `verify`).
+  mailTitle: ["Check your email."],
+  mailSub: ["We sent a link to {email}. Open it to confirm your address: submitting code opens once you do."],
+  mailHint: ["No mail after a minute? Look in spam, then ask for a new link."],
+  mailAgain: ["Send the link again"],
+  mailSent: ["Sent again"],
+  mailOn: ["Look around first"],
+  mailSay: ["Almost in."],
   // The panel beside the form.
+  potd: ["Problem of the day"],
+  gets: ["Run and submit code"],
+  getsPlan: ["Keep your plan and streak"],
+  getsBattle: ["Battle a friend"],
   inSay: ["One more today."],
   upSay: ["Day one. Line one."],
   help: ["Help"],
@@ -83,7 +96,7 @@ export interface AuthDots {
  * them a few large words over the dots; on a phone the dots stand above the form, without the words. The bar above
  * (LearnApp's) lies over the form's side (learn-account.css).
  */
-export function AuthPage({ dots, say, children }: { readonly dots: AuthDots; readonly say: string; readonly children: ReactNode }) {
+export function AuthPage({ dots, say, foot, children }: { readonly dots: AuthDots; readonly say: string; /** At the panel's foot, in place of what the dots show. */ readonly foot?: ReactNode; readonly children: ReactNode }) {
   const { t } = useLearn();
   const settings = useSettings();
   const wide = useMedia("(min-width: 1001px)");
@@ -101,7 +114,7 @@ export function AuthPage({ dots, say, children }: { readonly dots: AuthDots; rea
         </div>
       </div>
       {wide ? (
-        <DotsPanel shapes={dots.beside}>
+        <DotsPanel shapes={dots.beside} foot={foot}>
           <p className="la-say">
             {say.split(/(?<=[.!?])\s+/).map((line) => (
               <span key={line}>{line} </span>
@@ -110,6 +123,69 @@ export function AuthPage({ dots, say, children }: { readonly dots: AuthDots; rea
         </DotsPanel>
       ) : null}
     </div>
+  );
+}
+
+/** Today's problem, beside the form for signing in. It asks for it only where it is drawn: the panel is not there on a phone. */
+function TodaysProblem() {
+  const { t } = useLearn();
+  const settings = useSettings();
+  const today = usePotd(null).data?.today;
+  // Nothing in its place while it is read or where there is none: it is an extra.
+  if (today === undefined || today === null) return <span />;
+  return (
+    <div className="la-today">
+      <p>{t(W.potd)}</p>
+      <b>{today.title}</b>
+      <span>{settings.levelNames[today.difficulty]}</span>
+    </div>
+  );
+}
+
+/** What an account opens, beside the form for making one. */
+function WhatOpens() {
+  const { t } = useLearn();
+  const settings = useSettings();
+  return (
+    <ul className="la-gets">
+      {[W.gets, W.getsPlan, ...(screenOn(settings, "battles") ? [W.getsBattle] : [])].map((line) => (
+        <li key={line[0]}>
+          <Check aria-hidden="true" />
+          {t(line)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The account is made and its address is not confirmed yet: where to look, a new link, and the way on without it. */
+function CheckEmail({ email, on }: { readonly email: string; readonly on: () => void }) {
+  const { t } = useLearn();
+  const { client } = useLearnData();
+  const title = useRef<HTMLHeadingElement>(null);
+  // It takes the form's place: a screen reader hears what happened.
+  useEffect(() => title.current?.focus(), []);
+  const again = useMutation({ mutationFn: () => client.resendVerification() });
+  return (
+    <AuthPage dots={{ beside: ["tick", "code"], above: ["tick"] }} say={t(W.mailSay)}>
+      <h1 className="la-h" ref={title} tabIndex={-1}>
+        {t(W.mailTitle)}
+      </h1>
+      <p className="la-sub la-wrap">{fill(t(W.mailSub), { email })}</p>
+      <p className="la-sub">{t(W.mailHint)}</p>
+      {again.isError ? (
+        <p className="la-error" role="alert">
+          {t(refusal(again.error))}
+        </p>
+      ) : null}
+      <button type="button" className="ln-btn ln-btn-lg" disabled={again.isPending || again.isSuccess} onClick={() => again.mutate()}>
+        <span aria-live="polite">{t(again.isSuccess ? W.mailSent : W.mailAgain)}</span>
+      </button>
+      <button type="button" className="ln-btn ln-btn-pri ln-btn-lg la-on" onClick={on}>
+        {t(W.mailOn)}
+        <ArrowRight aria-hidden="true" />
+      </button>
+    </AuthPage>
   );
 }
 
@@ -133,6 +209,7 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
   const { t, go, site, notify } = useLearn();
   const { client, signedIn, signIn } = useLearnData();
   const options = useSignInOptions();
+  const settings = useSettings();
   const next = nextOf();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -146,13 +223,17 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
     // Once, on opening.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  /** The new account's address, once made, while the site waits for it to be confirmed. */
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
+  // From the plan page, with a goal already written: back to it, not to the questions that would ask the same.
+  const begin = () => go(next === "plan/ask" ? next : "onboarding");
   const send = useMutation({
     mutationFn: () => (mode === "signup" ? client.signUp(name.trim(), email.trim(), password, askAdult && adult) : client.signIn(email.trim(), password)),
     onSuccess: (session) => {
       signIn(session.token);
       if (mode === "signup") {
-        // From the plan page, with a goal already written: back to it, not to the questions that would ask the same.
-        go(next === "plan/ask" ? next : "onboarding");
+        if (options.data?.requireVerified === true && !session.learner.emailVerified) return setUnconfirmed(session.learner.email);
+        begin();
         notify({ tone: "info", text: fill(t(W.checkEmail), { email: session.learner.email }) });
       } else {
         go(next ?? "aaj");
@@ -166,12 +247,13 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
   // Only while this server sends mail; else the site's help address, when it has one.
   const forgot = mode === "signin" ? resetOffer(options.data) : null;
   if (already) return null;
+  if (unconfirmed !== null) return <CheckEmail email={unconfirmed} on={begin} />;
   const leave = () => {
     leaveForGoogle(site);
     keepNext(site, next);
   };
   return (
-    <AuthPage dots={mode === "signup" ? { beside: ["code", "tree", "cup", "tick"], above: ["code", "tick"] } : { beside: ["tick", "cup", "code", "tree"], above: ["tick", "cup"] }} say={t(mode === "signup" ? W.upSay : W.inSay)}>
+    <AuthPage dots={mode === "signup" ? { beside: ["code", "tree", "cup", "tick"], above: ["code", "tick"] } : { beside: ["tick", "cup", "code", "tree"], above: ["tick", "cup"] }} say={t(mode === "signup" ? W.upSay : W.inSay)} foot={mode === "signup" ? <WhatOpens /> : screenOn(settings, "potd") ? <TodaysProblem /> : undefined}>
       <h1 className="la-h">{t(mode === "signup" ? W.upTitle : W.inTitle)}</h1>
       <p className="la-sub">{t(mode === "signup" ? W.upSub : W.inSub)}</p>
       {options.data?.google === true ? (

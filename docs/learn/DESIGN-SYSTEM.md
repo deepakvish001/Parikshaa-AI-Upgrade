@@ -98,6 +98,12 @@ ke rang ka, neeche raat-neela hissa (`--night*`). Site ka naam "Parikshaa" se sh
 `learn-public-defaults.ts` me, jo live site par `landing-on` command se aate hain. FAANG style rounds wala card tabhi dikhta hai jab Study
 plans screen khuli ho.
 
+**Home, 2 Jan 2027 ([mock-v8](mock-v8/README.md), owner ki haan):** kram `core/src/learn-public.ts` me: hero, ginti, saat kism ke sawaal
+(tab), jaanch, plan, courses, agla kadam, company rounds, projects, labs, Work with AI, battles. Har hissa tabhi dikhta hai jab uski screen
+khuli ho aur content ho; "Coming soon" wali cheez home par nahi. Interface English me; sirf hero ("Log kya kahenge? “Selected.”") aur
+footer ("Unhe kehne do. Tum code karo.") Hinglish, do line me, `lang="hi-Latn"`. Bindu ka animation wahi, sirf uske neeche ke shabd naye.
+Upar ke menu me chaar naam: Problems, Courses, Projects, Mock Interview. Login ke panel me aaj ka sawaal, signup me kya khulta hai.
+
 ## 1. Reference kahan hai
 
 | Cheez | File (mock) | Code me kahan jaayega |

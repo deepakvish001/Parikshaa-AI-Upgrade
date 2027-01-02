@@ -8,7 +8,7 @@ import { LEGAL_DRAFTS } from "./learn-public-legal.js";
  * operator's command that loads these words (learn-landing-cli.ts). Nor are the legal pages (learn-public-legal.ts).
  *
  * The landing page speaks of Learn alone (owner, 24 Dec 2026), and each sentence is something Learn does today;
- * FAANG, MAANG and ICPC are named as where the learning leads (owner, 26 Dec 2026), never as anyone's backing. What
+ * its first and last lines are the owner's own, in Hinglish (2 Jan 2027). What
  * depends on a screen names it (`to`) and is drawn only while that screen is on; that Learn is free is said by a section
  * that goes away once the site sells a plan. No number, no price, no person: those are read from the site itself or not
  * shown. A section only the site's team can fill (companies) starts off and empty.
@@ -58,28 +58,52 @@ export const DEMO_SAMPLES: ReadonlyMap<string, readonly { readonly input: string
 export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
   landing: {
     seo: {
-      title: t("DSA, FAANG interviews and ICPC, from your first program"),
-      description: t("Learn to code from zero, then DSA for FAANG and MAANG interviews and ICPC: a plan for your date, timed rounds, and a judge that checks your code on hidden tests."),
+      title: t("DSA, system design, SQL, web and ML for every interview round"),
+      description: t("Practise every round of a tech interview: DSA, low-level and system design, SQL, web and ML. Projects, data labs, timed company rounds and a plan for your date."),
     },
     referral: null,
     sections: [
-      // The spaces that do not break keep "to final round." on one line.
-      section("hero", "First line to\u00a0final\u00a0round.", {
-        body: t("Win the offer. Reach the ICPC World Finals. Learn DSA in order, solve every day, and sit the round before the real one."),
+      // The owner's own line, and its answer at the foot (2 Jan 2027; docs/learn/mock-v8).
+      section("hero", "Log kya kahenge? “Selected.”", {
+        body: t("DSA, machine coding, system design, SQL, web and ML: learn each in order, from your first line of code. Then build projects, work in data labs, and sit timed company rounds."),
         buttons: [button("Start learning", "courses"), button("See the problems", "practice")],
       }),
       section("numbers", "What is here"),
+      section("tracks", "DSA is one round. There are more.", { body: t("Pick the round you are getting ready for. Each has its own path, from the first idea to the interview itself.") }),
+      section("courses", "New to code? Start with a blank file.", {
+        body: t("Each course is problems that grow one step at a time. The first one only asks you to print a line."),
+        buttons: [button("All courses", "courses")],
+      }),
+      section("moves", "Life happens. The plan moves.", {
+        body: t("Say your goal and your date, and get a plan, day by day. Then tell it about holidays or exams: it lays the rest out again and shows the new last day."),
+        buttons: [button("Make my plan", "plan/ask")],
+      }),
+      section("rounds", "Sit the round before the round.", { body: t("Same length, same number of problems, same clock. Written by us in the style of each company.") }),
+      section("projects", "Build it. We try to break it.", {
+        body: t("Small real systems to build, fix or design. Some checks you can see. The hidden ones send twenty people to three seats at once."),
+        buttons: [button("All projects", "build")],
+      }),
+      section("labs", "Ask a table, get an answer.", {
+        body: t("Labs in NumPy, pandas, SQL, statistics and machine learning. You write Python in a notebook that runs in your browser."),
+        buttons: [button("See the labs", "labs")],
+      }),
+      section("ai", "The AI wrote it. Is it right?", {
+        body: t("Interviews now look at how you work with an AI too. Practise finding its mistakes, mending tickets with it, and explaining its code."),
+        buttons: [button("Work with AI", "ai-track")],
+      }),
+      section("battles", "Two people. One clock.", {
+        body: t("Both of you get the same problem. Send a friend the link, play someone else here, or play the computer. The first to pass every test wins."),
+        buttons: [button("Start a battle", "battles")],
+      }),
+      section("subjects", "The half most people skip.", { body: t("Aptitude comes first in campus hiring, and core CS comes right after the code. Both are here, with every answer explained.") }),
+      section("contest", "Then find out where you stand.", { body: t("Everyone gets the same problems and the same clock, and each round has its own board.") }),
       section("plan", "Know the next problem. Always.", {
+        on: false,
         body: t("Say your goal and your date. You get a plan, day by day, as a board or as a sheet. Tick, star and note as you go."),
         buttons: [button("Make mine", "plan/ask")],
       }),
-      section("moves", "Life happens. The plan moves.", { body: t("Tell it about holidays, exams or a longer weekend. It lays the rest out again and shows you the new last day.") }),
-      section("courses", "Start with a blank file.", { body: t("Each chapter is one idea, then problems that grow one step at a time.") }),
-      section("sahayak", "Stuck? Get a hint, not the answer.", { body: t("Sahayak sits beside your code. It asks what you tried, gives one hint, and waits.") }),
-      section("rounds", "Sit the round before the round.", { body: t("Same length, same number of problems, same clock. Written by us in the style of each company.") }),
-      section("subjects", "The half most people skip.", { body: t("Aptitude comes first in campus hiring, and core CS comes right after the code. Both are here, with every answer explained.") }),
-      section("contest", "Then find out where you stand.", { body: t("Everyone gets the same problems and the same clock, and each round has its own board.") }),
-      section("stages", "Zero to ICPC, step by step.", { body: t("Stop at stage 8 for interviews. Keep climbing for the regionals."), buttons: [button("See the roadmap", "roadmap")] }),
+      section("sahayak", "Stuck? Get a hint, not the answer.", { on: false, body: t("Sahayak sits beside your code. It asks what you tried, gives one hint, and waits.") }),
+      section("stages", "Zero to ICPC, step by step.", { on: false, body: t("Stop at stage 8 for interviews. Keep climbing for the regionals."), buttons: [button("See the roadmap", "roadmap")] }),
       section("proof", "Learning here now", { on: false }),
       section("features", "What you get in Learn", {
         on: false,
@@ -118,12 +142,13 @@ export const DEFAULT_PAGES: Readonly<Record<PublicPageId, PublicPage>> = {
         items: [
           item("I have never written code. Where do I begin?", "At stage 0. The first problem only asks you to print a line, and each one after it adds one new idea.", { to: "courses" }),
           item("Which languages can I use?", "C, C++, Java, Python and JavaScript, and SQL for database problems.", { to: "practice" }),
-          item("Do I have to install anything?", "No. You write, run and submit code in the browser."),
+          item("Do I have to install anything?", "No. You write, run and submit code in the browser. Running code needs an account."),
           item("Are the company rounds real papers?", "No. We write them in the style of each company. The names belong to them.", { to: "interview" }),
+          item("Is there an AI tutor?", "Not yet. Sahayak, which gives a hint and not the answer, is coming. Until then, you can open written hints on a problem, one step at a time.", { to: "practice" }),
           item("What do others see of me?", "Your notes are yours alone, and other learners see your code only if you share it. You are not on the leaderboard unless you join it, under a name you choose for it. A comment says “Learner”, or your username if you made your profile public."),
         ],
       }),
-      section("cta", "The offer. The World Finals. Go get both.", { buttons: [button("Make my plan", "plan/ask"), button("Start learning", "courses")] }),
+      section("cta", "Unhe kehne do. Tum code karo.", { body: t("Solve one problem now. It runs in your browser, with nothing to install."), buttons: [button("Start free", "signup"), button("See the problems", "practice")] }),
     ],
   },
   blog: {
