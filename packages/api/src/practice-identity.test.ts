@@ -208,13 +208,54 @@ describe("verifying a learner's email", () => {
     expect(`${message!.text}${message!.html}`).not.toContain("Asha");
 
     expect((await call("POST", null, "/practice/nit-practice/verify", { token: `${linkIn(message!)}x` })).statusCode).toBe(422);
-    expect((await call("POST", null, "/practice/nit-practice/verify", { token: linkIn(message!) })).statusCode).toBe(200);
+    expect((await call("POST", token, "/practice/nit-practice/verify", { token: linkIn(message!) })).statusCode).toBe(200);
     expect((await call("GET", token, "/practice/nit-practice/me")).json()).toMatchObject({ emailVerified: true });
 
     // Verified: asking again sends nothing more.
     expect((await call("POST", token, "/practice/nit-practice/verify/resend")).statusCode).toBe(202);
     await worker.tick();
     expect(emails()).toHaveLength(1);
+  });
+
+  it("confirms an address only for whoever is signed in to its account", async () => {
+    const asha = await signUp("asha@example.com", "Asha");
+    await worker.tick();
+    const link = { token: linkIn(emails()[0]!) };
+    const ravi = await signUp("ravi@example.com", "Ravi");
+    const open = async (token: string | null) => {
+      const res = await call("POST", token, "/practice/nit-practice/verify", link);
+      return [res.statusCode, res.json().error];
+    };
+    const confirmed = async () => (await call("GET", asha, "/practice/nit-practice/me")).json().emailVerified;
+    expect(await open(null)).toEqual([403, "sign_in_to_confirm"]);
+    expect(await open("pl_not-a-session")).toEqual([403, "sign_in_to_confirm"]);
+    expect(await open(ravi)).toEqual([403, "other_account"]);
+    expect(await confirmed()).toBe(false);
+    expect((await call("GET", ravi, "/practice/nit-practice/me")).json().emailVerified).toBe(false);
+    // A session that was signed out is nobody's; signing in again is, and the same link then confirms. Twice says the same.
+    expect((await call("POST", asha, "/practice/nit-practice/signout")).statusCode).toBe(200);
+    expect(await open(asha)).toEqual([403, "sign_in_to_confirm"]);
+    const again = (await call("POST", null, "/practice/nit-practice/signin", { email: "asha@example.com", password: "a long enough password" })).json().token as string;
+    expect(await open(again)).toEqual([200, undefined]);
+    expect(await open(again)).toEqual([200, undefined]);
+    expect((await call("GET", again, "/practice/nit-practice/me")).json().emailVerified).toBe(true);
+  });
+
+  it("whose address another person gave sets a password of their own: the address is confirmed, and every session before it ends", async () => {
+    const first = await signUp("asha@example.com", "Not Asha");
+    await worker.tick();
+    const link = { token: linkIn(emails()[0]!) };
+    expect((await call("POST", null, "/practice/nit-practice/verify", link)).json().error).toBe("sign_in_to_confirm");
+    expect((await call("POST", null, "/practice/nit-practice/password-reset", { email: "asha@example.com" })).statusCode).toBe(202);
+    await worker.tick();
+    const reset = /reset-password#token=([0-9a-f]+)/.exec(emails().at(-1)!.text)![1]!;
+    const done = await call("POST", null, "/practice/nit-practice/password-reset/confirm", { token: reset, password: "asha chose this one" });
+    expect(done.statusCode, done.payload).toBe(200);
+    const asha = done.json().token as string;
+    expect((await call("GET", asha, "/practice/nit-practice/me")).json()).toMatchObject({ emailVerified: true });
+    expect((await call("GET", first, "/practice/nit-practice/me")).statusCode).toBe(401);
+    // The link this tab still holds says the same of it.
+    expect((await call("POST", asha, "/practice/nit-practice/verify", link)).statusCode).toBe(200);
   });
 
   it("when the site requires it, keeps an unverified learner from submitting and commenting — not from reading", async () => {
@@ -231,7 +272,7 @@ describe("verifying a learner's email", () => {
     expect((await call("POST", token, `/practice/nit-practice/problems/${slug}/comments`, { body: "hi" })).statusCode).toBe(403);
 
     await worker.tick();
-    await call("POST", null, "/practice/nit-practice/verify", { token: linkIn(emails()[0]!) });
+    await call("POST", token, "/practice/nit-practice/verify", { token: linkIn(emails()[0]!) });
     const accepted = await call("POST", token, `/practice/nit-practice/problems/${slug}/submit`, { answer: DIFFERENT, language: "python" });
     expect(accepted.statusCode, accepted.payload).toBe(200);
     expect(accepted.json().status).toBe("passed");

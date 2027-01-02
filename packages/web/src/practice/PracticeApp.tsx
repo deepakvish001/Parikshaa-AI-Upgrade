@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { lazy } from "../lazy-chunk.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, CircleDashed, Flame, Lock, LogIn, MailWarning, MessageSquare, Search, ShieldCheck, Trophy } from "lucide-react";
@@ -18,7 +18,7 @@ import {
   loadToken,
   PracticeClient,
   saveRef,
-  cameFromGoogle, leaveForGoogle, saveToken, watchSession,
+  cameFromGoogle, followLink, keepLink, leaveForGoogle, saveToken, watchSession,
   type Contest,
   type ContestSummary,
   type Difficulty,
@@ -226,6 +226,7 @@ function arrival(site: string): { session: string | null; verify: string | null;
     window.history.replaceState(null, "", `${window.location.pathname}${rest === "" ? "" : `?${rest}`}`);
   }
   if (found.session !== null) saveToken(site, found.session);
+  if (found.verify !== null) keepLink(site, found.verify);
   return found;
 }
 
@@ -281,22 +282,33 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
   const learner = me.data ?? null;
   const options = useQuery({ queryKey: ["practice", site, "sign-in-options"], queryFn: () => client.signInOptions(), retry: false });
 
-  // A confirmation link: follow it once, and say how it went.
-  const [notice, setNotice] = useState<{ readonly tone: "ok" | "error"; readonly text: string } | null>(
+  const [notice, setNotice] = useState<{ readonly tone: "ok" | "error"; readonly text: string; readonly signOut?: true } | null>(
     arrived.signinError === null ? null : { tone: "error", text: t("practice.googleFailed") },
   );
+  // A confirmation link: followed as it is opened, and the outcome said. It confirms the account signed in to, so where
+  // nobody is it waits on this tab, and is followed again once somebody signs in.
+  const linkOpened = useRef(arrived.verify !== null);
+  const toSignIn = () => {
+    nav.go("/signin");
+    setNotice({ tone: "ok", text: t("practice.confirmSignIn") });
+  };
   useEffect(() => {
-    if (arrived.verify === null) return;
-    client
-      .verify(arrived.verify)
-      .then(() => {
-        setNotice({ tone: "ok", text: t("practice.verified") });
-        void queryClient.invalidateQueries({ queryKey: ["practice", site, "me"] });
-      })
-      .catch(() => setNotice({ tone: "error", text: t("practice.verifyFailed") }));
-    // Once, on arrival.
+    if (!linkOpened.current && token === null) return;
+    let here = true;
+    void followLink(site, client).then((said) => {
+      if (!here || said === null) return;
+      linkOpened.current = false;
+      if (said === "sign_in") return toSignIn();
+      if (said === "other") return setNotice({ tone: "error", text: t("practice.confirmOther"), signOut: true });
+      setNotice(said === "confirmed" ? { tone: "ok", text: t("practice.verified") } : { tone: "error", text: t(said === "bad" ? "practice.verifyFailed" : "practice.confirmLater") });
+      if (said === "confirmed") void queryClient.invalidateQueries({ queryKey: ["practice", site, "me"] });
+    });
+    return () => {
+      here = false;
+    };
+    // By the session alone: another learner is another client.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [client]);
   const resend = useMutation({ mutationFn: () => client.resendVerification() });
 
   useEffect(() => watchSession(site, token), [site, token]);
@@ -422,7 +434,12 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
       <main className={wide ? "practice-main wide" : "practice-main"}>
         {notice === null ? null : (
           <p className={`practice-notice ${notice.tone}`} role={notice.tone === "error" ? "alert" : "status"}>
-            {notice.text}
+            {notice.text}{" "}
+            {notice.signOut === true ? (
+              <button type="button" className="secondary" onClick={() => void signOut().then(toSignIn)}>
+                {t("practice.signOut")}
+              </button>
+            ) : null}
           </p>
         )}
         {learner === null || learner.emailVerified ? null : (

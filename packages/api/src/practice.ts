@@ -140,6 +140,9 @@ export class PracticeError extends Error {
       | "too_many_runs"
       | "contest_not_started"
       | "email_not_verified"
+      /** A confirmation link opened where nobody is signed in, or where another account is (practice-identity.ts): 403, and nothing is confirmed. */
+      | "sign_in_to_confirm"
+      | "other_account"
       /** The site is for adults, and this person has not said they are one (0172): 403. */
       | "adult_needed"
       | "plus_required"

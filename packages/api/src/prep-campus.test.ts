@@ -74,7 +74,8 @@ async function verify(email: string) {
   await worker.tick();
   const message = mail.sent.filter((m): m is EmailMessage => "subject" in m && m.to === email).at(-1)!;
   const token = decodeURIComponent(/\?verify=([^\s"&]+)/.exec(message.text)![1]!);
-  await ok("POST", null, `${S}/verify`, { token }, 200);
+  const session = (await ok("POST", null, `${S}/signin`, { email, password: "a long enough password" }, 200)).token as string;
+  await ok("POST", session, `${S}/verify`, { token }, 200);
 }
 
 describe("reading a CSV of addresses", () => {

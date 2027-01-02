@@ -11,9 +11,9 @@ import { digest, hashPassword, WeakPassword } from "./staff-auth.js";
  * A practice learner's forgotten password (audit row 146(1); migration 0113): ask with an address, get a link by mail,
  * set a new password. Staff have their own (staff-security.ts); no staff member can set or see a learner's.
  *
- * The rule under it is the one practice-identity.ts already has: an account belongs to whoever holds its address. A
- * confirmation link says so, and signing in with Google does (the account with the address Google vouches for opens,
- * whichever way it was made). So the link goes only to the address stored with the account, and using it:
+ * The rule under it is the one practice-identity.ts already has: an account belongs to whoever holds its address. Signing
+ * in with Google says so (the account with the address Google vouches for opens, whichever way it was made); a
+ * confirmation link confirms it only for whoever is signed in to it, and sends anyone else here. So the link goes only to the address stored with the account, and using it:
  *
  * - confirms the address, as a confirmation link does. An account whose address was never confirmed may be reset: if
  *   someone else signed up with it, its owner takes it over, and that person's password and sessions end;

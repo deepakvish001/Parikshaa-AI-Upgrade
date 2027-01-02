@@ -46,6 +46,8 @@ export type SahayakAbout =
 export interface Notice {
   readonly tone: "ok" | "error" | "info";
   readonly text: string;
+  /** Signing out is offered beside it, and this follows. */
+  readonly signOut?: () => void;
 }
 
 const LearnContext = createContext<LearnState | null>(null);

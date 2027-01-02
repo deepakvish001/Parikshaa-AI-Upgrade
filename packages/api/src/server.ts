@@ -832,6 +832,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         too_many_friends: 409,
         questions_open: 409,
         email_not_verified: 403,
+        sign_in_to_confirm: 403,
+        other_account: 403,
         adult_needed: 403,
         plus_required: 402,
         no_credits: 402,

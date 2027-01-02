@@ -36,6 +36,7 @@ beforeEach(() => {
   window.scrollTo = () => undefined;
   calls = [];
   localStorage.clear();
+  sessionStorage.clear();
   routes = {
     "GET /practice/nit-practice": () => ({ body: site }),
     "GET /practice/nit-practice/problems": () => ({ body: { problems } }),
@@ -466,7 +467,31 @@ describe("who a learner is (ROADMAP §15)", () => {
     expect(await screen.findByText(/Signing in with Google did not work/)).toBeInTheDocument();
   });
 
+  it("asks for a sign-in to confirm an address where nobody is signed in, or another learner is, and then confirms by itself", async () => {
+    const SESSION = "parikshaa.practice.nit-practice.session";
+    routes["POST /practice/nit-practice/verify"] = (init) => {
+      const auth = new Headers(init.headers).get("authorization");
+      return auth === "Bearer pl_good" ? { body: { ok: true } } : { status: 403, body: { error: auth === null ? "sign_in_to_confirm" : "other_account" } };
+    };
+    routes["GET /practice/nit-practice/me"] = (init) => ({ body: { id: "l2", name: "Ravi", email: "ravi@example.com", emailVerified: true, auth: new Headers(init.headers).get("authorization") } });
+    routes["POST /practice/nit-practice/signout"] = () => ({ body: { ok: true } });
+    routes["POST /practice/nit-practice/signin"] = () => ({ body: { token: "pl_good", expiresAt: "2026-10-24T00:00:00.000Z", learner: { id: "l1", name: "Asha", email: "asha@example.com" } } });
+    localStorage.setItem(SESSION, "pl_ravi");
+    open("/practice/nit-practice?verify=l1.abc");
+    const said = await screen.findByText(/This link confirms the address of another account/);
+    await userEvent.click(within(said).getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByText(/Sign in to confirm your address/)).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/practice/nit-practice/signin");
+    expect(JSON.stringify(localStorage)).not.toContain("l1.abc");
+    await userEvent.type(await screen.findByLabelText("Email"), "asha@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "correct horse battery");
+    await userEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText(/Your email address is confirmed/)).toBeInTheDocument();
+    expect(sessionStorage).toHaveLength(0);
+  });
+
   it("follows a confirmation link once, and says so", async () => {
+    localStorage.setItem("parikshaa.practice.nit-practice.session", "pl_good");
     routes["POST /practice/nit-practice/verify"] = () => ({ body: { ok: true } });
     open("/practice/nit-practice?verify=l1.abc");
     expect(await screen.findByRole("status")).toHaveTextContent("Your email address is confirmed.");

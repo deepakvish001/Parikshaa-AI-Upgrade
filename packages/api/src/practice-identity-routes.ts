@@ -114,8 +114,8 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
       schema: {
         tags: PRACTICE,
         summary: "Confirm an email address from the emailed link",
-        description: "60 at once from one address, then 12 a minute: 429 with `Retry-After` past that.",
-        security: OPEN,
+        description: "With a session of the account the link was sent for. Without one, 403 `sign_in_to_confirm`; with another account's, 403 `other_account`; nothing is confirmed then, and the link stays good. 422: not a valid link. 60 at once from one address, then 12 a minute: 429 with `Retry-After` past that.",
+        security: LEARNER,
         params: siteParams,
         body: z.object({ token: z.string().min(10).max(300) }),
         response: { 200: S.okResponse, ...refusals },
@@ -124,7 +124,8 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
     async (request, reply) => {
       const allowed = verifies.take(request.ip);
       if (!allowed.ok) return reply.code(429).header("retry-after", String(allowed.retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${allowed.retryAfterSeconds}s` });
-      await identity.verify(await siteOf(request), request.body.token);
+      const site = await siteOf(request);
+      await identity.verify(site, request.body.token, await practice.learner(site, bearer(request) ?? undefined));
       return reply.send({ ok: true });
     },
   );

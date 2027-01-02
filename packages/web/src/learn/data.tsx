@@ -23,7 +23,7 @@ import {
   loadToken,
   PracticeClient,
   saveRef,
-  cameFromGoogle, saveToken, watchSession,
+  cameFromGoogle, keepLink, saveToken, watchSession,
   type CompanyCard,
   type CompanyTarget,
   type ContestSummary,
@@ -113,7 +113,7 @@ const DataContext = createContext<LearnData | null>(null);
 export interface Arrival {
   /** A session from signing in with Google, in the fragment (which no server logs). */
   readonly session: string | null;
-  /** An email confirmation link's token (`?verify=`), to follow once. */
+  /** An email confirmation link's token (`?verify=`), to follow; kept on this tab until its account is signed in to (practice/client.ts). */
   readonly verify: string | null;
   /** A Google sign-in that failed (`?signin_error=`). */
   readonly signinError: string | null;
@@ -192,6 +192,7 @@ export function arrival(site: string): Arrival {
     window.history.replaceState(null, "", `${window.location.pathname}${rest === "" ? "" : `?${rest}`}`);
   }
   if (session !== null) saveToken(site, session);
+  if (verify !== null) keepLink(site, verify);
   return { session, verify, signinError, next: session === null ? null : takeNext(site) };
 }
 
