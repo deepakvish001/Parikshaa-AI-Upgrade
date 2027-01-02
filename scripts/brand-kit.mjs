@@ -84,7 +84,7 @@ const covers = [
   // A phone cuts both sides off, so the words keep to the middle.
   { path: "facebook/cover-1702x630.png", shape: "fb", w: 851, h: 315, dsf: 2, title: LINE, art: ["first", "cp"] },
   // A phone shows only the middle 1235 × 338, a computer a 2560 × 423 strip, a television all of it.
-  { path: "youtube/banner-2560x1440.png", shape: "yt", w: 2560, h: 1440, dsf: 1, title: LINE.replace("\n", " "), art: ["first", "arrays", "tree", "cp"] },
+  { path: "youtube/banner-2560x1440.png", shape: "yt", w: 2560, h: 1440, dsf: 1, title: LINE.replaceAll("\n", " "), art: ["first", "arrays", "tree", "cp"] },
 ];
 
 /** Every claim here is one the live site makes; what it calls "Coming soon" is not in a post. */
@@ -155,7 +155,7 @@ pre b{font-weight:500}
 const webp = (name) => `<img alt="" src="data:image/webp;base64,${b64(`docs/brand/art/${name}.webp`)}">`;
 const middle = (c) => (c.code ? `<pre><code>${coloured(QUIZ)}</code></pre>` : c.art === "editor" ? "<canvas></canvas>" : `<div class="art">${c.art.map(webp).join("")}</div>`);
 const page = (c) =>
-  `<!doctype html><meta charset="utf-8"><style>${CSS}</style><body class="${c.shape} ${c.ground ?? "black"}"><div class="name"></div><h1>${c.title.replace("\n", "<br>")}</h1>${c.body ? `<p>${c.body}</p>` : ""}${middle(c)}<div class="site">${SITE}</div></body>`;
+  `<!doctype html><meta charset="utf-8"><style>${CSS}</style><body class="${c.shape} ${c.ground ?? "black"}"><div class="name"></div><h1>${c.title.replaceAll("\n", "<br>")}</h1>${c.body ? `<p>${c.body}</p>` : ""}${middle(c)}<div class="site">${SITE}</div></body>`;
 
 /** Runs in the page: the title as large as its box lets it be, and the code editor in dots, as the home page has it. */
 const draw = async (dsf) => {
