@@ -60,6 +60,17 @@ export const near = (expected: number, actual: number, tolerance: number): boole
   return difference <= tolerance || difference <= tolerance * Math.abs(expected);
 };
 
+/** How many arrays and objects deep a JSON value goes, looked into no further than `most`. */
+const depthOf = (value: unknown, most = Number.POSITIVE_INFINITY): number => {
+  if (value === null || typeof value !== "object" || most <= 0) return 0;
+  let deepest = 0;
+  for (const v of Object.values(value)) {
+    deepest = Math.max(deepest, depthOf(v, most - 1));
+    if (deepest >= most - 1) break;
+  }
+  return deepest + 1;
+};
+
 /** A canonical text for a JSON value, with every array sorted, so equal multisets read the same. */
 const canonical = (value: unknown, deep: boolean): string => {
   if (Array.isArray(value)) {
@@ -127,6 +138,10 @@ export function accepts(checker: Exclude<Checker, { kind: "custom" }>, expected:
     case "json": {
       const [e, a] = [parseJson(expected.trim()), parseJson(actual.trim())];
       if (!e.ok || !a.ok) return false;
+      // Equal values are as deep as each other. A deeper one is wrong, and is not put in order first: that looks at each
+      // level again for every level above it.
+      const depth = depthOf(e.value);
+      if (depthOf(a.value, depth + 1) > depth) return false;
       return jsonEqual(e.value, a.value, checker.tolerance, checker.unordered);
     }
   }
