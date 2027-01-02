@@ -1,8 +1,11 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { execute, measureRuntimes, readOnlyFilesKb, type RunRequest, type SandboxOptions } from "./execute.js";
+import { execute, measureRuntimes, readOnlyFilesKb, truncate, type RunRequest, type SandboxOptions } from "./execute.js";
+import { statusOf } from "./watch.js";
 
 /** The memory a learner is shown: what the program held, neither its runtime's own files nor the meter's share. */
 const root = process.getuid?.() === 0;
@@ -66,6 +69,79 @@ describe.skipIf(!root)("the memory shown", () => {
     const source = "#include <signal.h>\n#include <unistd.h>\n#include <thread>\n#include <cstdlib>\nstatic volatile int got;\nint main(){signal(SIGUSR1,[](int){got=1;});raise(SIGUSR1);if(!got)return 4;std::thread t([]{exit(0);});t.join();}";
     expect(await shown("cpp", source)).toBeLessThan(8 * MB);
   }, 30_000);
+});
+
+/** Programs that hold far more than their limit, none of it where the limits of one process or of a heap see it. */
+const TAKES: Readonly<Record<string, readonly [RunRequest["language"], string]>> = {
+  "buffers outside Node's heap": ["javascript", "const kept = []; for (;;) kept.push(Buffer.alloc(48 << 20, 1));"],
+  "many processes, each inside its limit": ["python", "import os, time\nfor _ in range(12):\n    if os.fork() == 0:\n        kept = b'x' * (80 << 20)\n        time.sleep(60)\ntime.sleep(60)"],
+};
+
+describe.skipIf(!root)("the memory of a whole run", () => {
+  it.each(Object.entries(TAKES))("is bounded, in one sandbox for all the tests or one for each: %s", async (_, [language, source]) => {
+    const limits = { timeMs: 10_000, memoryMb: 128 };
+    const tests = ["1", "2"].map((id) => ({ id, input: "", expected: "" }));
+    for (const apart of [false, true]) {
+      const r = await execute({ language, source, tests, limits }, { ...options, apart });
+      expect(r.compiled && r.tests.map((t) => t.status), JSON.stringify(r)).toEqual(["memory_limit", "memory_limit"]);
+      expect(r.compiled && r.tests[0]!.stderr).toContain("together. The memory limit is 128 MB.");
+    }
+  }, 60_000);
+
+  it("leaves one that fits its limit alone, whatever its runtime takes beside it, and judges the test after one that did not", async () => {
+    const source = "const n = +require('fs').readFileSync(0, 'utf8'); const kept = []; for (let i = 0; i < n; i++) kept.push(Buffer.alloc(16 << 20, i)); setTimeout(() => console.log('ok'), 300);";
+    const tests = ["4", "1000", "0"].map((input) => ({ id: input, input, expected: "ok" }));
+    const r = await execute({ language: "javascript", source, tests, limits: { timeMs: 10_000, memoryMb: 64 } }, options);
+    expect(r.compiled && r.tests.map((t) => t.status)).toEqual(["passed", "memory_limit", "passed"]);
+  }, 60_000);
+
+  it("counts what a program shares with what it forked once", async () => {
+    // 80 MB held once, by thirteen processes: as each has it, past the bound.
+    const source = "import os, time\nkept = b'x' * (80 << 20)\nids = []\nfor _ in range(12):\n    pid = os.fork()\n    if pid == 0:\n        time.sleep(1)\n        os._exit(0)\n    ids.append(pid)\nfor pid in ids: os.waitpid(pid, 0)\nprint('ok')";
+    const r = await execute({ language: "python", source, tests: [{ id: "t", input: "", expected: "ok" }], limits: { timeMs: 10_000, memoryMb: 128 } }, options);
+    expect(r.compiled && r.tests[0], JSON.stringify(r)).toMatchObject({ status: "passed" });
+  }, 30_000);
+
+  it("has no way around: memory that is in no process is refused", async () => {
+    const source = "import ctypes, os\nlibc = ctypes.CDLL(None)\ntry: print(os.memfd_create('x'))\nexcept OSError as e: print(e.errno)\nprint(libc.shmget(0, 1 << 20, 0o600), ctypes.CDLL('librt.so.1').mq_open(b'/x', os.O_CREAT | os.O_RDWR, 0o600, None))";
+    const r = await execute({ language: "python", source, tests: [{ id: "t", input: "", expected: "1\n-1 -1" }] }, options);
+    expect(r.compiled && r.tests[0]).toMatchObject({ status: "passed" });
+  }, 30_000);
+});
+
+describe("a process's status", () => {
+  it("says whose it is and what it holds, and that it has ended only when no thread of it runs on", () => {
+    const status = (state: string, threads: number, held = "VmRSS:\t    2048 kB\n") => `Name:\tx\nState:\t${state}\nUid:\t61000\t61000\t61000\t61000\n${held}Threads:\t${threads}\n`;
+    expect(statusOf(status("R (running)", 1))).toEqual({ uid: 61000, residentKb: 2048, ended: false });
+    expect(statusOf(status("Z (zombie)", 1, ""))).toEqual({ uid: 61000, residentKb: 0, ended: true });
+    expect(statusOf(status("Z (zombie)", 3, ""))?.ended).toBe(false);
+    expect(statusOf("")).toBeNull();
+  });
+});
+
+describe("a report's text", () => {
+  it("holds no more memory than its own length, cut or a part of what was printed", async () => {
+    setFlagsFromString("--expose-gc");
+    const gc = runInNewContext("gc") as () => void;
+    const held = async () => {
+      // A buffer's own memory is given back a turn after it is let go of.
+      for (let i = 0; i < 3; i++) {
+        gc();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const { heapUsed, external } = process.memoryUsage();
+      return heapUsed + external;
+    };
+    const before = await held();
+    const kept: string[] = [];
+    for (let i = 0; i < 60; i++) {
+      const printed = Buffer.alloc(1 << 20, 97 + (i % 26)).toString("latin1");
+      kept.push(truncate(printed), truncate(printed.slice(100, 400)));
+    }
+    expect((await held()) - before).toBeLessThan(10 << 20);
+    expect(kept[0]).toHaveLength(4096 + "\n… (1044480 more characters)".length);
+    expect(truncate("क😀".repeat(3), 5)).toBe("क😀क\ud83d\n… (4 more characters)");
+  });
 });
 
 describe("a process's read-only files", () => {

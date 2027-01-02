@@ -1,11 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { cpus, tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { execute as judge, loadedKb, meterReport, underFilter, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "./execute.js";
+import { execute as judge, loadedKb, meterReport, stopper, sweep, underFilter, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "./execute.js";
 import { normalise } from "./judge.js";
 import { SPECS } from "./languages.js";
 
@@ -719,6 +719,47 @@ describe("the run's seccomp filter", () => {
     expect(result.status).toBe(127);
     expect(result.stderr).toBe("seccomp: failed to execute ./no-such-program: No such file or directory\n");
   });
+});
+
+/** A program of ours as root, standing for what wraps a run. */
+const standIn = (source: string) => spawn("python3", ["-I", "-S", "-c", source], { detached: true, stdio: ["ignore", "pipe", "ignore"] });
+const firstWords = (child: ReturnType<typeof standIn>) => new Promise<string>((resolve) => child.stdout!.once("data", (d: Buffer) => resolve(d.toString())));
+const ended = (child: ReturnType<typeof standIn>) => new Promise<readonly [number | null, string | null]>((resolve) => child.once("close", (code, signal) => resolve([code, signal])));
+
+describe.skipIf(!isRoot)("the end of a slot's run", () => {
+  const slot = { uid: 61_451, gid: 61_451 };
+
+  it("leaves the wrapper to collect the run's first process, however long that one takes to go", async () => {
+    // One that is there again after each stop, for three and a half seconds, as one whose end takes that long.
+    const child = standIn("import os, time\nbegan = time.monotonic()\nwhile time.monotonic() - began < 3.5:\n    pid = os.fork()\n    if pid == 0:\n        time.sleep(3.5)\n        os._exit(0)\n    print('up', flush=True)\n    os.waitpid(pid, 0)\nos._exit(7)");
+    await firstWords(child);
+    const over = ended(child);
+    stopper(child, slot)();
+    expect(await over).toEqual([7, null]);
+  }, 20_000);
+
+  it("ends the wrapper too when it has no first process", async () => {
+    const child = standIn("import time\nprint('up', flush=True)\ntime.sleep(60)");
+    await firstWords(child);
+    const over = ended(child);
+    stopper(child, slot)();
+    expect(await over).toEqual([null, "SIGKILL"]);
+  }, 20_000);
+
+  it("is clean with a process that has ended and is not collected yet, and not while one runs", async () => {
+    const child = standIn(`import os, time\npid = os.fork()\nif pid == 0:\n    os.setuid(${slot.uid})\n    os._exit(0)\nos.waitid(os.P_PID, pid, os.WEXITED | os.WNOWAIT)\nprint('up', flush=True)\ntime.sleep(60)`);
+    await firstWords(child);
+    try {
+      await sweep(slot);
+    } finally {
+      child.kill("SIGKILL");
+    }
+    const running = standIn(`import os, time\nos.setuid(${slot.uid})\nprint('up', flush=True)\ntime.sleep(60)`);
+    await firstWords(running);
+    const over = ended(running);
+    await sweep(slot);
+    expect(await over).toEqual([null, "SIGKILL"]);
+  }, 20_000);
 });
 
 describe("stopping before the last test (StopRule)", () => {

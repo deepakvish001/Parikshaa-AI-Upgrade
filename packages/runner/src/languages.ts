@@ -7,8 +7,8 @@
  * Memory is capped differently per language, because it has to be. C, C++ and
  * Python run under a hard address-space limit. Node and the JVM reserve large
  * virtual ranges at start-up and cannot run under one at all, so they are
- * capped by their own heap flags instead — and, for every language, by the
- * cgroup limit on the runner's container, which is the backstop.
+ * capped by their own heap flags instead. What a run's processes hold together,
+ * inside a heap or not, is bounded for every language (watch.ts).
  *
  * SQL runs on SQLite, through the Python the runner already has: a test's input
  * is the SQL that makes and fills its tables, the answer is a query, and the

@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
 import { cpuSeconds, ORDINARY, OUTPUT_CAP, runEnvironment, sandboxed, signalName, stopper, type Limits, type Outcome, type Slot } from "./execute.js";
+import { watchMemory } from "./watch.js";
 
 /**
  * One sandbox for the tests of one submission, a program started afresh for each.
@@ -22,11 +23,10 @@ import { cpuSeconds, ORDINARY, OUTPUT_CAP, runEnvironment, sandboxed, signalName
  *                  let go on still knows how long the program had: past its limit it is late, however it ended.
  *   left running   After each test everything but the driver is killed, again until nothing is left.
  *   left on disk   What the run's places hold goes, and its directory is put back as it was built, byte for byte.
- *   shared memory  A System V segment, queue or semaphore outlives its maker: a test that leaves one ends the session.
+ *   left in the    A System V queue or semaphore outlives its maker: a test that leaves one ends the session. Its shared
+ *   kernel         memory and the POSIX queues would too: the run's filter refuses both.
  *
- * The driver ends itself where it cannot clear up; `run` then says null, and the next test gets a new session. What is
- * not looked for is a POSIX message queue (nothing lists them where /dev/mqueue is shut): one test of a submission could
- * leave a few bytes for the next of the same submission, which was never told an expected output either.
+ * The driver ends itself where it cannot clear up; `run` then says null, and the next test gets a new session.
  */
 const DRIVER = String.raw`
 import ctypes, json, os, resource, select, shutil, signal, stat, sys, time
@@ -122,7 +122,6 @@ def number(make, remove):
     if at >= 0: remove(at)
     return at
 kinds = [
-    (lambda: libc.shmget(0, 1, 0o600), lambda at: libc.shmctl(at, 0, None)),
     (lambda: libc.msgget(0, 0o600), lambda at: libc.msgctl(at, 0, None)),
     (lambda: libc.semget(0, 1, 0o600), lambda at: libc.semctl(at, 0, 0)),
 ]
@@ -277,6 +276,7 @@ export class Session {
   readonly #child: ChildProcess;
   readonly #closed: Promise<void>;
   readonly #limits: Limits;
+  readonly #slot: Slot | null;
   readonly #stop: () => void;
   #over = false;
   #chunks: Buffer[] = [];
@@ -287,6 +287,7 @@ export class Session {
   constructor(argv: readonly string[], options: SessionOptions) {
     const { limits, slot } = options;
     this.#limits = limits;
+    this.#slot = slot;
     // The limits that count per process, processor time and address space, are the program's: the driver sets them for it.
     const command = sandboxed([], { limits, addressSpace: false, slot, measure: true, driver: DRIVER, process: { ...ORDINARY, cpuSeconds: 3600 } });
     this.#child = spawn(command[0]!, command.slice(1), { cwd: options.cwd, env: runEnvironment(options.cwd), detached: true, stdio: ["pipe", "ignore", "ignore", "pipe"] });
@@ -322,9 +323,22 @@ export class Session {
     this.#child.stdin!.write(`${data.length}\n`);
     this.#child.stdin!.write(data);
     const timer = setTimeout(this.#stop, this.#limits.timeMs + SILENT_MS);
+    const began = performance.now();
+    let overMemory = false;
+    const unwatch =
+      this.#slot === null
+        ? () => undefined
+        : watchMemory(this.#slot, this.#limits, () => {
+            overMemory = true;
+            this.#stop();
+          });
     try {
       const report = await this.#read();
-      if (report === null) return null;
+      if (report === null) {
+        // Stopped with the whole sandbox, and the driver in it, who would have said the rest.
+        if (!overMemory) return null;
+        return { exitCode: null, signal: null, stdout: "", stderr: "", timeMs: Math.round(performance.now() - began), cpuMs: null, memoryKb: null, timedOut: false, outputExceeded: false, overMemory };
+      }
       const { how, stdout, stderr } = report;
       // Counted as `contained` counts: what is no text is a letter for each byte or so.
       const full = how.full || stdout.length + stderr.length > OUTPUT_CAP;
@@ -339,8 +353,11 @@ export class Session {
         memoryKb: ended && how.held !== 0 ? (how.held ?? null) : null,
         timedOut: how.late,
         outputExceeded: full,
+        // What it said came before the stop did: it ended by itself.
+        overMemory: false,
       };
     } finally {
+      unwatch();
       clearTimeout(timer);
     }
   }

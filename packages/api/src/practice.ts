@@ -94,7 +94,7 @@ import { courseHeadings, type CourseHeadings } from "./course-problems.js";
 import { familyHeadings } from "./problem-families.js";
 import { KeptStats, keyOf, WrittenLists, type ListAnswer, type Standing } from "./problem-list.js";
 import { publishedProblems, type PublishedProblems, type StampedCache } from "./published-content.js";
-import { CONTENT_LANE_DEFAULTS, JudgeQueue, WEB_JUDGE_DEFAULTS, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
+import { CONTENT_LANE_DEFAULTS, JudgeQueue, LEARNER_AT_ONCE, WEB_JUDGE_DEFAULTS, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { isPlainEmailAddress } from "./linear-text.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -1469,7 +1469,7 @@ export class PracticeService {
   /** Each learner's programs on the judge or waiting for it now. */
   readonly #atJudge = new Map<string, number>();
 
-  /** At most {@link AT_JUDGE} of one learner's at a time: the judge does a few programs at once, and everyone waits in one line. */
+  /** At most {@link AT_JUDGE} of one learner's at a time: the judge does a few programs at once, and has room for so many to wait. */
   async #inTurn<T>(learnerId: string, judge: () => Promise<T>): Promise<T> {
     const now = this.#atJudge.get(learnerId) ?? 0;
     if (now >= AT_JUDGE) throw new PracticeError("too_many_runs", "Your last ones are still being checked. Wait for them first");
@@ -1573,7 +1573,8 @@ export class PracticeService {
     }
   }
 
-  async #run(question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, options: { readonly ownInput?: boolean; readonly stop?: StopRule } = {}): Promise<RunResult> {
+  /** `learnerId`: whose program it is, for their turn in the judge's queue; null for staff's. */
+  async #run(learnerId: string | null, question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, options: { readonly ownInput?: boolean; readonly stop?: StopRule } = {}): Promise<RunResult> {
     if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     const prepared = runnable(question, answer);
     return (isWebQuestion(question) ? this.#webQueue! : this.#judge).run({
@@ -1585,7 +1586,7 @@ export class PracticeService {
       // The language's own time limit where the question gives one (P35g): the runner's request holds no other.
       ...(isWebQuestion(question) ? { limits: { timeMs: WEB_CHECK_LIMITS_MS } } : question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
       ...(options.stop === undefined ? {} : { stop: options.stop }),
-    }, lane);
+    }, lane, learnerId ?? undefined, LEARNER_AT_ONCE);
   }
 
   #lane(contest: Contest | null): JudgeLane {
@@ -1623,14 +1624,20 @@ export class PracticeService {
    * learner's own Run, at Run's rate; `submit`, one that is kept, whose rate was held as it came (`countSubmit`). Nothing is recorded.
    */
   async judgeProject(learner: Pick<Learner, "orgId" | "id">, source: string, tests: readonly { readonly id: string; readonly input: string }[], what: "run" | "submit"): Promise<RunResult> {
-    if (this.#webQueue === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
+    const queue = this.#webQueue;
+    if (queue === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     if (what === "run") {
       await this.#refuseWhileAsked(learner);
       this.#limit(this.#runs, learner.id);
     }
-    return this.#webQueue.run(
-      { language: WEB_LANGUAGE, source, tests: tests.map((t) => ({ ...t, expected: "" })), checker: { kind: "exact" }, limits: { timeMs: WEB_CHECK_LIMITS_MS }, stop: what === "run" ? SERVER_RUN_STOP : WEB_SUBMIT_STOP },
-      "contest",
+    // A submission past the learner's share is turned away as one the judge has no room for is: it stays kept, and is asked for again.
+    return this.#inTurn(learner.id, () =>
+      queue.run(
+        { language: WEB_LANGUAGE, source, tests: tests.map((t) => ({ ...t, expected: "" })), checker: { kind: "exact" }, limits: { timeMs: WEB_CHECK_LIMITS_MS }, stop: what === "run" ? SERVER_RUN_STOP : WEB_SUBMIT_STOP },
+        "contest",
+        learner.id,
+        LEARNER_AT_ONCE,
+      ),
     );
   }
 
@@ -1640,7 +1647,7 @@ export class PracticeService {
     await this.#refuseWhileAsked(learner);
     this.#limit(this.#submits, learner.id);
     const judge = this.#judge;
-    return this.#inTurn(learner.id, () => judge.run(request, "practice"));
+    return this.#inTurn(learner.id, () => judge.run(request, "practice", learner.id, LEARNER_AT_ONCE));
   }
 
   /** Run on the examples, or on the learner's own input. Records nothing. */
@@ -1670,7 +1677,7 @@ export class PracticeService {
     const samples = sampleTests(question);
     const tests =
       ask !== undefined ? [{ id: "custom", input: ask, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
-    const result = await this.#inTurn(learner.id, () => this.#run(question, source, tests, lane, { ownInput: input !== undefined, ...(isWebQuestion(question) ? { stop: SERVER_RUN_STOP } : {}) }));
+    const result = await this.#inTurn(learner.id, () => this.#run(learner.id, question, source, tests, lane, { ownInput: input !== undefined, ...(isWebQuestion(question) ? { stop: SERVER_RUN_STOP } : {}) }));
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
       compiled: true as const,
@@ -1703,7 +1710,7 @@ export class PracticeService {
     const judge = this.#judge;
     const { language } = code;
     const result = await this.#inTurn(learner.id, () =>
-      judge.run({ language, source: code.source, tests: [{ id: "own", input, expected: "" }], checker: { kind: "exact" }, limits: OWN_CODE_LIMITS }, "practice"),
+      judge.run({ language, source: code.source, tests: [{ id: "own", input, expected: "" }], checker: { kind: "exact" }, limits: OWN_CODE_LIMITS }, "practice", learner.id, LEARNER_AT_ONCE),
     );
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
@@ -1737,7 +1744,7 @@ export class PracticeService {
     const scope = practiceLearner(site.orgId, learner.id);
     const before = await this.#store.submissions(scope, { problemId: problem.id, limit: 500 });
     const solvedBefore = before.some((s) => s.status === "passed");
-    const { verdict, given } = await this.#inTurn(learner.id, () => this.#judged(site.orgId, problem, answer, language, running === null ? "practice" : "contest"));
+    const { verdict, given } = await this.#inTurn(learner.id, () => this.#judged(site.orgId, learner.id, problem, answer, language, running === null ? "practice" : "contest"));
     const saved = await this.#store.addSubmission(scope, { problemId: problem.id, contestId: running?.id ?? null, ...given }, running === null ? undefined : receivedAt);
     if (running !== null) this.#boards.delete(running.id);
     return { ...verdict, submissionId: saved.id, firstSolve: !solvedBefore && verdict.status === "passed" };
@@ -1750,10 +1757,10 @@ export class PracticeService {
    */
   async judgeOn(learner: Learner, problem: PracticeProblem, answer: string, language: string | null, { again = false }: { readonly again?: boolean } = {}): Promise<JudgedAnswer> {
     if (!again) this.#limit(this.#submits, learner.id);
-    return this.#inTurn(learner.id, () => this.#judged(learner.orgId, problem, answer, language, "contest"));
+    return this.#inTurn(learner.id, () => this.#judged(learner.orgId, learner.id, problem, answer, language, "contest"));
   }
 
-  async #judged(orgId: OrgId, problem: PracticeProblem, answer: string, language: string | null, lane: JudgeLane): Promise<JudgedAnswer> {
+  async #judged(orgId: OrgId, learnerId: string, problem: PracticeProblem, answer: string, language: string | null, lane: JudgeLane): Promise<JudgedAnswer> {
     const question = problem.question;
 
     let verdict: Omit<Verdict, "submissionId" | "firstSolve">;
@@ -1773,7 +1780,7 @@ export class PracticeService {
       if (tests.length === 0) throw new PracticeError("not_practicable", "This problem has no tests to check an answer against");
       // Stopped at the first failing test, or once the tests together take SUBMIT_WALL_MS (SUBMIT_STOP).
       const web = isWebQuestion(question);
-      const result = await this.#run(question, web ? { ...code, source: webSource(question, answer) } : code, tests, lane, { stop: web ? WEB_SUBMIT_STOP : SUBMIT_STOP });
+      const result = await this.#run(learnerId, question, web ? { ...code, source: webSource(question, answer) } : code, tests, lane, { stop: web ? WEB_SUBMIT_STOP : SUBMIT_STOP });
       verdict = this.#codeVerdict(tests, result);
     } else if (question.kind === "mcq" || question.kind === "numeric") {
       // A choice's numbers, or a number: kept as it was sent, so it is no longer than one.
@@ -2101,7 +2108,7 @@ export class PracticeService {
     if (programs.length === 0) return;
     const tests = (await this.#tests.testsOf(orgId, question)).map((t) => ({ id: t.id, input: t.input, expected: t.expected }));
     for (const program of programs) {
-      const result = await this.#run(question, { language: program.language, source: program.source }, tests, "practice");
+      const result = await this.#run(null, question, { language: program.language, source: program.source }, tests, "practice");
       const where = `The editorial's code block ${program.block} (${program.language})`;
       if (!result.compiled) throw new PracticeError("invalid", `${where} does not compile. Fix it, or mark the block no-check if it is only a fragment.`);
       const failed = result.tests.findIndex((r) => r.status !== "passed");

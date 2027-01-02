@@ -100,7 +100,7 @@ const ROOM = { tmp: 192, small: 16 } as const;
 
 export async function startBrowser(options: { readonly dir: string; readonly slot: Slot | null; readonly path: string }): Promise<Browser> {
   const argv = [options.path, ...FLAGS, `--user-data-dir=${options.dir}/profile`, `--crash-dumps-dir=${options.dir}/crash`, "about:blank"];
-  const command = sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: 1024 }, addressSpace: false, slot: options.slot, process: PROCESS, room: ROOM });
+  const command = sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: 1024 }, addressSpace: false, slot: options.slot, process: PROCESS, room: ROOM, sharesMemory: true });
   const child: ChildProcess = spawn(command[0]!, command.slice(1), {
     cwd: options.dir,
     // Nothing of the judge's own environment, its token least of all.

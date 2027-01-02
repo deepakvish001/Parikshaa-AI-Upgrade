@@ -3,15 +3,17 @@ import {
   CHECKER_LIMITS,
   clampLimits,
   crashVerdict,
+  StopTracker,
   truncate,
   type Limits,
   type RunRequest,
   type RunResult,
+  type StopReason,
   type TestCase,
   type TestResult,
   type TestStatus,
 } from "./execute.js";
-import { EXACT, accepts, splitResult } from "./judge.js";
+import { EXACT, accepts, splitResult, type Checker } from "./judge.js";
 import { SQL_DRIVER, type Language } from "./languages.js";
 
 /**
@@ -23,7 +25,9 @@ import { SQL_DRIVER, type Language } from "./languages.js";
  * question, and what each failure is called. So a verdict means the same
  * whichever backend gave it, and the parity suite can hold both to that.
  *
- * Each test is one submission, sent in batches and polled for by token. Judge0
+ * Each test is one submission, sent in batches and polled for by token; with a
+ * stop rule, a few at a time, for Judge0 takes back none that it was given.
+ * What a test printed is judged and cut as it comes, and not kept whole. Judge0
  * answers with callbacks off and waiting off (deploy/judge0/judge0.conf), so
  * nothing ever calls back into our network.
  *
@@ -55,6 +59,13 @@ const STATUS = {
   outputLimit: 8,
   internalError: 13,
 } as const;
+
+/** Tests sent at a time where the run may stop at any of them. */
+const STOP_BATCH = 8;
+
+/** This request, refused as it is (`RunnerUnavailable.status`): no word on how Judge0 does with others. */
+const refused = (message: string) => new RunnerUnavailable(message, 422);
+const ofTheRequest = (error: RunnerUnavailable) => error.status === 400 || error.status === 413 || error.status === 422;
 
 const FIELDS = "token,status,stdout,stderr,compile_output,message,exit_code,time,wall_time,memory";
 
@@ -93,6 +104,17 @@ interface Submission {
   readonly time?: string | null;
   readonly wall_time?: string | null;
   readonly memory?: number | null;
+}
+
+/** One request, and what every batch of its tests needs. */
+interface Asked {
+  readonly request: RunRequest;
+  readonly checker: Checker;
+  readonly limits: Limits;
+  readonly languageId: number;
+  readonly pythonId: number | undefined;
+  readonly source: string;
+  readonly deadline: number;
 }
 
 interface Job {
@@ -160,68 +182,124 @@ export class Judge0CodeRunner implements CodeRunner {
     const deadline = Date.now() + this.#timeoutMs;
     const languages = await this.#languageIds();
     const languageId = request.language === "web" ? undefined : languages[request.language];
-    if (languageId === undefined) throw new RunnerUnavailable(`Judge0 has no language for ${request.language}`);
+    if (languageId === undefined) throw refused(`Judge0 has no language for ${request.language}`);
     const limits = clampLimits(request.limits);
     const source = request.language === "sql" ? sqlProgram(request.source) : request.source;
 
-    const ran = await this.#execute(request.tests.map((test) => ({ languageId, source, stdin: test.input, limits })), deadline);
-    const broken = ran.find((s) => s.status?.id === STATUS.compilationError);
-    if (broken !== undefined) {
-      return { compiled: false, compileOutput: truncate(`${decode(broken.compile_output)}${decode(broken.message)}`.trim(), 8192) };
+    const checker = request.checker ?? EXACT;
+    if (checker.kind === "custom" && languages.python === undefined) throw refused("Judge0 has no Python for the question's checker");
+    const ask: Asked = { request, checker, limits, languageId, pythonId: languages.python, source, deadline };
+
+    if (request.stop === undefined) {
+      const tests: TestResult[] = [];
+      // A checker program needs each output whole: a batch of them at a time.
+      const size = checker.kind === "custom" ? this.#batchSize : Math.max(1, request.tests.length);
+      for (let at = 0; at < request.tests.length; at += size) {
+        const some = await this.#judged(ask, request.tests.slice(at, at + size));
+        if (!Array.isArray(some)) return some;
+        tests.push(...some);
+      }
+      return { compiled: true, tests };
     }
 
-    const checker = request.checker ?? EXACT;
+    // The rule as the in-house runner keeps it, but for its time: that is what the tests took, one after another, for the
+    // wait in Judge0's queue is not the program's.
+    const { wallMs = Number.POSITIVE_INFINITY, ...rule } = request.stop;
+    const tracker = new StopTracker(rule);
+    const tests: TestResult[] = [];
+    let spent = 0;
+    let stopped: StopReason | undefined;
+    for (let at = 0; at < request.tests.length && stopped === undefined; ) {
+      const some: number[] = [];
+      for (; at < request.tests.length && some.length < STOP_BATCH; at++) {
+        const step = tracker.next(at);
+        if (step === "stop") break;
+        if (step === "run") some.push(at);
+      }
+      const results = await this.#judged(ask, some.map((i) => request.tests[i]!));
+      if (!Array.isArray(results)) return results;
+      for (const [k, index] of some.entries()) {
+        // Those after the one it stops at, or in a group that has failed, were not to run.
+        const step = tracker.next(index);
+        if (step === "skip") continue;
+        if (step === "stop") break;
+        if (index > 0 && spent + limits.timeMs > wallMs) {
+          stopped = "wall";
+          break;
+        }
+        const result = results[k]!;
+        tests.push(result);
+        spent += result.timeMs;
+        tracker.record(index, result.status);
+      }
+      if (at < request.tests.length && stopped === undefined && tracker.next(at) === "stop") break;
+    }
+    stopped ??= tracker.stopped;
+    return { compiled: true, tests, stoppedEarly: tests.length < request.tests.length, ...(stopped === undefined ? {} : { stopped }) };
+  }
+
+  /** What these tests give, in their order; or that the program does not compile. */
+  async #judged(ask: Asked, tests: readonly TestCase[]): Promise<TestResult[] | Extract<RunResult, { compiled: false }>> {
+    const { request, checker, limits, languageId, source, deadline } = ask;
     const marker = request.resultMarker;
-    const judged = ran.map((s) => {
-      const stdout = decode(s.stdout);
-      const stderr = decode(s.stderr);
-      const { printed, result } = marker === undefined ? { printed: stdout, result: null } : splitResult(stdout, marker);
-      return { s, stdout, stderr, printed, result, output: marker === undefined ? stdout : result, status: failure(s, stderr, limits) };
-    });
+    const custom = checker.kind === "custom";
+
+    const ran = await this.#execute(
+      tests.map((test) => ({ languageId, source, stdin: test.input, limits })),
+      deadline,
+      (s, i) => {
+        if (s.status?.id === STATUS.compilationError) return { compileOutput: truncate(`${decode(s.compile_output)}${decode(s.message)}`.trim(), 8192) };
+        const stdout = decode(s.stdout);
+        const stderr = decode(s.stderr);
+        const { printed, result } = marker === undefined ? { printed: stdout, result: null } : splitResult(stdout, marker);
+        const output = marker === undefined ? stdout : result;
+        let status = failure(s, stderr, limits);
+        if (status === null) {
+          if (output === null) status = "wrong_answer";
+          else if (!custom) status = accepts(checker, tests[i]!.expected, output) ? "passed" : "wrong_answer";
+        }
+        const time = Number(s.wall_time ?? s.time ?? 0);
+        return {
+          // Null: for the question's own checker to say, which is given the output.
+          status,
+          ...(status === null ? { output: output! } : {}),
+          kept: {
+            id: tests[i]!.id,
+            timeMs: Number.isFinite(time) ? Math.round(time * 1000) : 0,
+            memoryKb: typeof s.memory === "number" ? s.memory : null,
+            stdout: request.fullOutput === true ? printed : truncate(printed),
+            stderr: truncate(stderr, 2048),
+            ...(marker === undefined ? {} : { result: result === null ? null : truncate(result) }),
+          },
+        };
+      },
+    );
+    const broken = ran.find((r) => r.compileOutput !== undefined);
+    if (broken?.compileOutput !== undefined) return { compiled: false, compileOutput: broken.compileOutput };
+    const judged = ran as Exclude<(typeof ran)[number], { compileOutput: string }>[];
 
     // A question's own checker runs only on the outputs it has to judge, as a second batch.
     const verdicts = new Map<number, { status: TestStatus; message: string }>();
-    if (checker.kind === "custom") {
-      const pythonId = languages.python;
-      if (pythonId === undefined) throw new RunnerUnavailable("Judge0 has no Python for the question's checker");
-      const due = judged.flatMap((j, i) => (j.status === null && j.output !== null ? [i] : []));
+    if (custom) {
+      const due = judged.flatMap((j, i) => (j.status === null ? [i] : []));
       const checked = await this.#execute(
         due.map((i) => ({
-          languageId: pythonId,
+          languageId: ask.pythonId!,
           source: CHECKER_WRAPPER,
-          stdin: JSON.stringify({ checker: checker.source, input: request.tests[i]!.input, expected: request.tests[i]!.expected, output: judged[i]!.output }),
+          stdin: JSON.stringify({ checker: checker.source, input: tests[i]!.input, expected: tests[i]!.expected, output: judged[i]!.output }),
           limits: CHECKER_LIMITS,
         })),
         deadline,
+        checkerVerdict,
       );
-      due.forEach((i, k) => verdicts.set(i, checkerVerdict(checked[k]!)));
+      due.forEach((i, k) => verdicts.set(i, checked[k]!));
     }
 
-    const tests: TestResult[] = judged.map((j, i) => {
-      const test: TestCase = request.tests[i]!;
-      let status = j.status;
-      let checkerMessage: string | undefined;
-      if (status === null) {
-        if (j.output === null) status = "wrong_answer";
-        else if (checker.kind === "custom") {
-          const verdict = verdicts.get(i)!;
-          status = verdict.status;
-          checkerMessage = verdict.message;
-        } else status = accepts(checker, test.expected, j.output) ? "passed" : "wrong_answer";
-      }
-      const time = Number(j.s.wall_time ?? j.s.time ?? 0);
-      return {
-        id: test.id,
-        status,
-        timeMs: Number.isFinite(time) ? Math.round(time * 1000) : 0,
-        memoryKb: typeof j.s.memory === "number" ? j.s.memory : null,
-        stdout: request.fullOutput === true ? j.printed : truncate(j.printed),
-        stderr: truncate(j.stderr, 2048),
-        ...(marker === undefined ? {} : { result: j.result === null ? null : truncate(j.result) }),
-        ...(checkerMessage === undefined || checkerMessage === "" ? {} : { checkerMessage: truncate(checkerMessage, 1024) }),
-      };
+    return judged.map(({ status, kept }, i) => {
+      const verdict = verdicts.get(i);
+      const message = verdict?.message ?? "";
+      return { ...kept, status: status ?? verdict!.status, ...(message === "" ? {} : { checkerMessage: truncate(message, 1024) }) };
     });
-    return { compiled: true, tests };
   }
 
   /** Read `/languages` once; a failed read is tried again on the next run. */
@@ -238,8 +316,8 @@ export class Judge0CodeRunner implements CodeRunner {
     return this.#languages;
   }
 
-  /** Submit jobs in batches, then poll until every one has finished; results in the jobs' order. */
-  async #execute(jobs: readonly Job[], deadline: number): Promise<Submission[]> {
+  /** Submit jobs in batches, then poll until every one has finished; what `take` makes of each as it comes, in the jobs' order. */
+  async #execute<T>(jobs: readonly Job[], deadline: number, take: (submission: Submission, job: number) => T): Promise<T[]> {
     const tokens: string[] = [];
     for (let at = 0; at < jobs.length; at += this.#batchSize) {
       const submissions = jobs.slice(at, at + this.#batchSize).map((job) => ({
@@ -255,12 +333,13 @@ export class Judge0CodeRunner implements CodeRunner {
       const answer = await this.#call<Submission[]>("/submissions/batch?base64_encoded=true", { method: "POST", body: JSON.stringify({ submissions }) }, deadline);
       if (!Array.isArray(answer) || answer.length !== submissions.length) throw new RunnerUnavailable("Judge0 did not take the whole batch");
       for (const s of answer) {
-        if (typeof s.token !== "string") throw new RunnerUnavailable(`Judge0 refused a submission: ${JSON.stringify(s).slice(0, 300)}`);
+        if (typeof s.token !== "string") throw refused(`Judge0 refused a submission: ${JSON.stringify(s).slice(0, 300)}`);
         tokens.push(s.token);
       }
     }
 
-    const done = new Map<string, Submission>();
+    const jobOf = new Map(tokens.map((token, i) => [token, i]));
+    const done = new Map<string, T>();
     let wait = this.#pollMs;
     while (done.size < tokens.length) {
       if (Date.now() >= deadline) throw new RunnerUnavailable("Judge0 did not finish in time");
@@ -278,7 +357,8 @@ export class Judge0CodeRunner implements CodeRunner {
           if (s === null || typeof s.token !== "string" || s.status === undefined) continue;
           if (s.status.id === STATUS.inQueue || s.status.id === STATUS.processing) continue;
           if (s.status.id === STATUS.internalError) throw new RunnerUnavailable(`Judge0 failed internally: ${decode(s.message).slice(0, 300)}`);
-          done.set(s.token, s);
+          const job = jobOf.get(s.token);
+          if (job !== undefined) done.set(s.token, take(s, job));
         }
       }
     }
@@ -297,7 +377,7 @@ export class Judge0CodeRunner implements CodeRunner {
       if (Date.now() >= deadline) throw new RunnerUnavailable("Judge0 did not finish in time");
       throw new RunnerUnavailable(`Judge0 could not be reached: ${error instanceof Error ? error.message : String(error)}`);
     }
-    if (!response.ok) throw new RunnerUnavailable(`Judge0 answered ${response.status}`);
+    if (!response.ok) throw new RunnerUnavailable(`Judge0 answered ${response.status}`, response.status);
     try {
       return (await response.json()) as T;
     } catch {
@@ -327,7 +407,8 @@ function checkerVerdict(s: Submission): { status: TestStatus; message: string } 
 /**
  * Judge0 first; when it cannot be reached, the in-house runner. After a
  * failure, Judge0 is left alone for a while rather than tried, and waited on,
- * for every run.
+ * for every run. A request that it only refuses as it is (a language it has
+ * not) goes to the in-house runner by itself, and the next is Judge0's again.
  */
 export class FallbackCodeRunner implements CodeRunner {
   readonly #primary: CodeRunner;
@@ -355,8 +436,10 @@ export class FallbackCodeRunner implements CodeRunner {
       return await this.#primary.run(request);
     } catch (error) {
       if (!(error instanceof RunnerUnavailable)) throw error;
-      this.#skipUntil = this.#now() + this.#cooldownMs;
-      this.#onFallback(error);
+      if (!ofTheRequest(error)) {
+        this.#skipUntil = this.#now() + this.#cooldownMs;
+        this.#onFallback(error);
+      }
       return this.#fallback.run(request);
     }
   }

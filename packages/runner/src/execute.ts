@@ -7,6 +7,7 @@ import { StringDecoder } from "node:string_decoder";
 import { accepts, EXACT, splitResult, type Checker } from "./judge.js";
 import { SPECS, WEB, type Language } from "./languages.js";
 import { Session } from "./session.js";
+import { readStatus, watchMemory, wholeRunMb } from "./watch.js";
 
 /**
  * Running untrusted code (ROADMAP §4).
@@ -31,6 +32,7 @@ import { Session } from "./session.js";
  *             candidate code has no use for.
  *
  * plus a wall-clock timeout that kills the process group, an output cap, a
+ * bound on the memory of all its processes together (watch.ts), a
  * clean environment, and a private 0700 working directory that is deleted
  * afterwards. Because each concurrent slot has its own uid, cleanup can kill
  * *every* process that uid owns — which catches a fork bomb that escaped its
@@ -308,8 +310,11 @@ export const clampLimits = (limits: Partial<Limits> | undefined): Limits => ({
   memoryMb: Math.min(Math.max(limits?.memoryMb ?? DEFAULT_LIMITS.memoryMb, 32), MAX_LIMITS.memoryMb),
 });
 
+/** A copy that stands alone: V8 keeps the whole of a long text in memory for as long as any slice of it is held. */
+const alone = (text: string): string => Buffer.from(text, "utf16le").toString("utf16le");
+
 export const truncate = (text: string, cap = REPORT_CAP): string =>
-  text.length <= cap ? text : `${text.slice(0, cap)}\n… (${text.length - cap} more characters)`;
+  text.length <= cap ? alone(text) : `${alone(text.slice(0, cap))}\n… (${text.length - cap} more characters)`;
 
 /** The run could not be given places of its own (ROOM), so its program was not started: the runner's fault, never the program's. */
 export class NoRoom extends Error {
@@ -332,6 +337,8 @@ export interface Outcome {
   readonly memoryKb: number | null;
   readonly timedOut: boolean;
   readonly outputExceeded: boolean;
+  /** Stopped because all its processes together held more than a run may (watch.ts). */
+  readonly overMemory: boolean;
 }
 
 /** Before a program's command, for the meter: read its peak memory as it ends, not what the kernel says after. */
@@ -479,25 +486,32 @@ export function meterReport(text: string, exitCode: number | null, signal: strin
  * glibc's threads and posix_spawn fall back to clone, whose flags the filter
  * can read. EPERM for the rest, and for any other architecture's calls.
  *
+ * It refuses three more, which no answer needs, for what they hold is neither
+ * in a process's memory as it is counted (watch.ts) nor in the run's places:
+ * memfd_create, shmget and mq_open. The web judge's browser shares memory
+ * between its processes, and keeps the first two (`sharesMemory`).
+ *
  * The numbers are each machine's own (x86_64 and aarch64, the runners' two).
  * A failure says "seccomp: …", as util-linux's tools name themselves.
  */
-const NO_NAMESPACES = [
+const filterOf = (sharesMemory: boolean): string => [
   "import ctypes, os, struct, sys",
   "def _filter():",
-  "    arch, clone, clone3, denied, ones, whose = {",
+  "    arch, clone, clone3, denied, shared, ones, whose = {",
   "        'x86_64': (0xC000003E, 56, 435, (272, 308, 165, 166, 155, 321, 298, 103, 179, 443, 170, 171, 300, 212,",
-  "                                         428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 248, 249, 250),",
+  "                                         428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 248, 249, 250, 240),",
+  "                   (29, 319, 447),",
   "                   (142, 144, 203, 314, 302), ((141, 0), (251, 1))),",
   "        'aarch64': (0xC00000B7, 220, 435, (97, 268, 40, 39, 41, 280, 241, 116, 60, 443, 161, 162, 262, 18,",
-  "                                           428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 217, 218, 219),",
+  "                                           428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 217, 218, 219, 180),",
+  "                    (194, 279, 447),",
   "                    (118, 119, 122, 274, 261), ((140, 0), (30, 1))),",
   "    }.get(os.uname().machine) or sys.exit('seccomp: no filter for this machine: ' + os.uname().machine)",
   "    LD, JEQ, JGE, JSET, RET = 0x20, 0x15, 0x35, 0x45, 0x06",
   "    ALLOW, EPERM, ENOSYS = 0x7FFF0000, 0x00050001, 0x00050026",
   "    prog = [(LD, 0, 0, 4), (JEQ, 1, 0, arch), (RET, 0, 0, EPERM), (LD, 0, 0, 0),",
   "            (JGE, 0, 1, 0x40000000), (RET, 0, 0, EPERM), (JEQ, 0, 1, clone3), (RET, 0, 0, ENOSYS)]",
-  "    for nr in denied:",
+  `    for nr in denied${sharesMemory ? "" : " + shared"}:`,
   "        prog += [(JEQ, 0, 1, nr), (RET, 0, 0, EPERM)]",
   "    # The limits and the processor's share of process 1, the meter or the driver, which has the program's uid: not the",
   "    # program's to change, by its number (the first argument) or as one of a group or a user's (setpriority, ioprio_set).",
@@ -515,6 +529,7 @@ const NO_NAMESPACES = [
   "        sys.exit('seccomp: could not install the filter: ' + os.strerror(ctypes.get_errno()))",
   "_filter()",
 ].join("\n");
+const NO_NAMESPACES = filterOf(false);
 
 /** The exit code of a run that ROOM refused. */
 const NO_ROOM = 125;
@@ -748,6 +763,8 @@ export interface WrapOptions {
   readonly join?: number;
   /** Megabytes of the run's own /tmp, and of its /var/tmp and /dev/shm each, where ROOM_MB does not do. */
   readonly room?: { readonly tmp: number; readonly small: number };
+  /** Its processes pass memory to each other (the web judge's browser): the filter leaves them the calls for it. */
+  readonly sharesMemory?: boolean;
 }
 
 /**
@@ -786,7 +803,7 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
       ? options.measure === true
         ? ["python3", "-I", "-S", "-c", meter]
         : []
-      : ["python3", "-I", "-S", "-c", `${NO_NAMESPACES}\n${options.measure === true ? meter : EXEC}`]),
+      : ["python3", "-I", "-S", "-c", `${options.sharesMemory === true ? filterOf(true) : NO_NAMESPACES}\n${options.measure === true ? meter : EXEC}`]),
     ...argv,
   ];
 }
@@ -798,8 +815,10 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
  */
 export const underFilter = (argv: readonly string[]): string[] => ["python3", "-I", "-S", "-c", `${NO_NAMESPACES}\n${EXEC}`, ...argv];
 
-/** How long a slot's run, stopped by its namespace's first process, has to end before it is stopped again, then whole. */
+/** How long a slot's run, stopped by its namespace's first process, has to end before it is stopped again. */
 const STOP_GRACE_MS = 1000;
+/** How many times that, while its first process is still there, before the whole group goes. */
+const STOP_ROUNDS = 20;
 
 /**
  * The environment of everything a run starts: nothing of the runner's own (no token, no proxy settings, no
@@ -813,8 +832,9 @@ export const runEnvironment = (cwd: string): NodeJS.ProcessEnv => ({ PATH: proce
  * and unshare reaps the first one and exits. Killed along with the rest of the group, unshare would leave that process
  * to the container's process 1, the runner itself, which reaps no orphan: its zombie, owned by the slot's uid, then
  * failed every later run's cleanup on that slot (`sweep`: "survived cleanup", a 500 for every request there; staging,
- * import run 46619167377, 1 Dec 2026). The whole group goes too when the run has not ended a while later: unshare had
- * not started that process yet, or it would not die.
+ * import run 46619167377, 1 Dec 2026). So unshare is left to it for as long as that process is there, which on a busy
+ * machine, with many processes to end, may be seconds. The whole group goes when unshare has none (it had not started
+ * it yet), or when it would not die.
  */
 export function stopper(child: ChildProcess, slot: Slot | null): () => void {
   let ended = false;
@@ -826,17 +846,20 @@ export function stopper(child: ChildProcess, slot: Slot | null): () => void {
       // Already gone.
     }
   };
-  const stopNamespace = () => {
-    if (child.pid !== undefined) spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
+  /** Whether there was one to stop. */
+  const stopNamespace = (): boolean => child.pid !== undefined && spawnSync("pkill", ["-KILL", "-P", String(child.pid)]).status === 0;
+  const again = (round: number) => {
+    setTimeout(() => {
+      if (ended) return;
+      // Twice at least: unshare may just be starting it.
+      if ((stopNamespace() || round === 1) && round < STOP_ROUNDS) again(round + 1);
+      else killWhole();
+    }, STOP_GRACE_MS).unref();
   };
   return () => {
     if (slot === null) return killWhole();
     stopNamespace();
-    setTimeout(() => {
-      if (ended) return;
-      stopNamespace();
-      setTimeout(() => ended || killWhole(), STOP_GRACE_MS).unref();
-    }, STOP_GRACE_MS).unref();
+    again(1);
   };
 }
 
@@ -874,6 +897,7 @@ function contained(
     let stderr = "";
     let timedOut = false;
     let outputExceeded = false;
+    let overMemory = false;
     /** How much the program had said on stderr when its run was stopped. */
     let stoppedAt: number | null = null;
     const stop = stopper(child, slot);
@@ -886,6 +910,13 @@ function contained(
       timedOut = true;
       killGroup();
     }, limits.timeMs + (slot === null ? 0 : ROOM_MS));
+    const unwatch =
+      slot === null
+        ? () => undefined
+        : watchMemory(slot, limits, () => {
+            overMemory = true;
+            killGroup();
+          });
 
     // A letter of several bytes may come in two chunks: each stream keeps the start of one for the next.
     const letters = { stdout: new StringDecoder("utf8"), stderr: new StringDecoder("utf8") };
@@ -911,6 +942,7 @@ function contained(
     });
     child.on("close", (exitCode, signal) => {
       clearTimeout(timer);
+      unwatch();
       stdout += letters.stdout.end();
       stderr += letters.stderr.end();
       // Once a slot's run is stopped, unshare's own word on it ("unshare: sigprocmask unblock failed", as it passes
@@ -925,7 +957,7 @@ function contained(
       }
       const report = measure ? meterReport(Buffer.concat(reported).toString("utf8"), exitCode, signal) : null;
       if (report === null) {
-        resolve({ exitCode, signal, stdout, stderr, timeMs: wall, cpuMs: null, memoryKb: null, timedOut, outputExceeded });
+        resolve({ exitCode, signal, stdout, stderr, timeMs: wall, cpuMs: null, memoryKb: null, timedOut, outputExceeded, overMemory });
         return;
       }
       resolve({
@@ -940,6 +972,7 @@ function contained(
         memoryKb: report.maxRssKb === 0 ? null : report.maxRssKb,
         timedOut,
         outputExceeded,
+        overMemory,
       });
     });
   });
@@ -992,13 +1025,14 @@ const nearCap = (outcome: Outcome, limits: Limits, fixedKb: number | null, cappe
 /**
  * How a run ended, before its output is judged; null when it ended normally.
  *
- * Time and output first: the runner itself stopped those. Then the program's
+ * Time, output and the run's whole memory first: the runner itself stopped those. Then the program's
  * own end: a non-zero exit or a death by any other signal (a division by zero,
  * an abort, a segfault) is a runtime error, or a memory limit when the program
  * said it ran out of memory or held nearly all it may.
  */
 function failure(outcome: Outcome, limits: Limits, fixedKb: number | null, capped: boolean): TestStatus | null {
   if (outcome.outputExceeded) return "output_limit";
+  if (outcome.overMemory) return "memory_limit";
   if (outcome.timedOut || atCpuLimit(outcome, limits)) return "time_limit";
   if (outcome.exitCode === 0 && outcome.signal === null) return null;
   return crashVerdict(outcome.stderr, nearCap(outcome, limits, fixedKb, capped));
@@ -1069,6 +1103,7 @@ const SIGNAL_MEANING: Readonly<Record<string, string>> = {
  * allocation, not a bad index. Empty for every other end.
  */
 function endNote(outcome: Outcome, status: TestStatus, limits: Limits, fixedKb: number | null, capped: boolean): string {
+  if (outcome.overMemory && !outcome.outputExceeded) return `Stopped: the program and all it started held more than ${wholeRunMb(limits)} MB together. The memory limit is ${limits.memoryMb} MB.`;
   if (outcome.timedOut || outcome.outputExceeded) return "";
   if (status === "time_limit") return `Stopped at the processor-time limit of ${cpuSeconds(limits)} s (${outcome.signal ?? "killed"}).`;
   if (status === "memory_limit") {
@@ -1106,6 +1141,9 @@ const withNote = (stderr: string, note: string): string => {
  * kills, and repeats until the uid has no processes left. The slot is not
  * reused until this returns, which is what keeps one run from leaking into the
  * next.
+ *
+ * One that has ended, and whose parent has not collected it, is not counted: it
+ * runs nothing and holds nothing.
  */
 export async function sweep(slot: Slot | null): Promise<void> {
   if (slot === null) return;
@@ -1113,7 +1151,10 @@ export async function sweep(slot: Slot | null): Promise<void> {
   for (let round = 0; round < 100; round++) {
     spawnSync("pkill", ["-STOP", "-u", uid]);
     spawnSync("pkill", ["-KILL", "-u", uid]);
-    if (spawnSync("pgrep", ["-u", uid]).status !== 0) return;
+    const left = spawnSync("pgrep", ["-u", uid], { encoding: "utf8" });
+    if (left.status !== 0) return;
+    const pids = left.stdout.split("\n").filter((pid) => pid !== "");
+    if (pids.length > 0 && pids.every((pid) => readStatus(pid)?.ended === true)) return;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   throw new SlotUnclean(slot.uid);
@@ -1161,7 +1202,7 @@ async function check(
     });
     await sweep(options.slot);
     const message = `${outcome.stdout}${outcome.stderr}`.trim();
-    if (outcome.timedOut || outcome.outputExceeded || outcome.signal !== null) return { status: "checker_error", message };
+    if (outcome.timedOut || outcome.outputExceeded || outcome.overMemory || outcome.signal !== null) return { status: "checker_error", message };
     if (outcome.exitCode === 0) return { status: "passed", message };
     if (outcome.exitCode === 1) return { status: "wrong_answer", message };
     return { status: "checker_error", message };
@@ -1245,8 +1286,8 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
         slot: options.slot,
       });
       await sweep(options.slot);
-      if (built.exitCode !== 0 || built.timedOut) {
-        const output = built.timedOut ? "Compilation took too long." : `${built.stderr}${built.stdout}`;
+      if (built.exitCode !== 0 || built.timedOut || built.overMemory) {
+        const output = built.overMemory ? "Compilation took too much memory." : built.timedOut ? "Compilation took too long." : `${built.stderr}${built.stdout}`;
         return { compiled: false, compileOutput: truncate(output.trim(), 8192) };
       }
     }
