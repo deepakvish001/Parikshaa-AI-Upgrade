@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import {
+  canonicalEmail,
   PROCTORING_PRESETS,
   anyContestCheck,
   attemptId as toAttemptId,
@@ -73,6 +74,7 @@ import type { Mailer } from "./delivery.js";
 import { CameraRequired, InvalidInvitation, OutsideWindow, type InvitationService } from "./invitation-service.js";
 import { InviteCodes } from "./invite-codes.js";
 import { OutsideNetwork, WaitingForStart, type LabService } from "./lab.js";
+import { isPlainEmailAddress, nameForMail } from "./linear-text.js";
 import { ConsentRequired, type Notice, type PrivacyService } from "./privacy.js";
 import { needsCamera } from "./proctoring.js";
 import { learnerMcqResult, type LearnerMcqResult } from "./contest-mcq-result.js";
@@ -1704,12 +1706,14 @@ export class ContestService {
     const { learner, contest, registration } = await this.#minor(access, slug);
     const orgId = access.site.orgId;
     const contact = body.contact.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)) throw new ContestError(422, "invalid_contact", "That is not an email address");
-    if (contact === learner.email.toLowerCase() || (await this.#contests.isLearnerContact(staffScope(orgId), contact))) {
-      throw new ContestError(422, "guardian_contact_is_learner", "That is a learner's own address: give your parent's or guardian's");
-    }
+    if (!isPlainEmailAddress(contact)) throw new ContestError(422, "invalid_contact", "That is not an email address");
     const before = await this.#contests.guardian(staffScope(orgId), registration.id);
     if (before?.state === "given") throw new ContestError(409, "already_given", "Your guardian has agreed already");
+    // One mailbox has many spellings (what follows a "+", Gmail's dots): a learner's own in any of them is their own.
+    const mailbox = canonicalEmail(contact);
+    if (mailbox === canonicalEmail(learner.email) || (await this.#contests.isLearnerContact(staffScope(orgId), contact)) || (await this.#contests.isLearnerContact(staffScope(orgId), mailbox))) {
+      throw new ContestError(422, "guardian_contact_is_learner", "That is a learner's own address: give your parent's or guardian's");
+    }
     const id = this.#newId();
     const secret = randomBytes(24).toString("base64url");
     const at = new Date(this.#now());
@@ -1718,6 +1722,7 @@ export class ContestService {
       { id, registrationId: registration.id, learnerId: learner.id, channel: body.channel, contact, guardianName: body.guardianName.trim(), codeHash: this.#guardianHash(id, secret), codeExpiresAt: new Date(at.getTime() + GUARDIAN_LINK_MS) },
       at,
     );
+    if (record === null) throw new ContestError(429, "too_many_guardian_links", "Too many links were sent today. Ask again tomorrow, or write to the contest's organisers");
     await this.#sendGuardianLink(access.site, contest, record.channel, contact, body.guardianName.trim(), learner.name, `${id}.${secret}`);
     const exam = await this.#exam(orgId, contest);
     return { ...guardianView(record), notice: await this.#guardianNotice(orgId, contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict) };
@@ -1741,7 +1746,9 @@ export class ContestService {
     return createHmacHex(this.#o.secret, `parikshaa-guardian.${id}.${secret}`);
   }
 
-  async #sendGuardianLink(site: PracticeSite, contest: ContestRecord, channel: "email" | "phone", contact: string, guardianName: string, learnerName: string, token: string): Promise<void> {
+  async #sendGuardianLink(site: PracticeSite, contest: ContestRecord, channel: "email" | "phone", contact: string, guardian: string, learner: string, token: string): Promise<void> {
+    // Both names are words a learner typed, and this goes to an address they typed too.
+    const [guardianName, learnerName] = [nameForMail(guardian, "parent or guardian"), nameForMail(learner, "A learner")];
     const url = `${this.#o.publicUrl.replace(/\/$/, "")}/practice/${encodeURIComponent(site.slug)}/contest/guardian/${token}`;
     if (channel === "email" && this.#o.mailer !== null) {
       await this.#o.mailer.send(

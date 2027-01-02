@@ -512,6 +512,12 @@ describe("a proctored contest, from its draft to its published results", () => {
     const second = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner, now: () => now, testBlobs: blobs, mailer: { send: async (m) => void mailed.push(m) } });
     const onSecond = (url: string, body: object) => second.app.inject({ method: "POST", url, headers: { ...bearer(attemptToken), ...withDevice(attemptToken) }, payload: body });
     try {
+      // A guardian who has agreed is not asked again, and the answer does not say whose an address is.
+      for (const contact of ["asha@example.com", "nobody@example.com"]) {
+        const again = await second.app.inject({ method: "POST", url: `${SITE}/proctored-contests/december-cup/guardian`, headers: bearer(learnerC), payload: { channel: "email", contact, guardianName: "Mum" } });
+        expect([again.statusCode, again.json().error]).toEqual([409, "already_given"]);
+      }
+
       // B has one Submit from the first process; at most three: a second and a third here, and a fourth is refused.
       await asOwner(`UPDATE exam_contests SET max_submits_per_problem = 3 WHERE id = $1`, [contestId]);
       const compileError = { letter: "B", language: "cpp", source: "COMPILE_ERROR" };
@@ -768,6 +774,9 @@ describe("a proctored contest, from its draft to its published results", () => {
     await ok("POST", `${SITE}/proctored-contests/weekly-3/guardian`, learnerE, { channel: "email", contact: "esha.parent@example.com", guardianName: "Ravi" }, 201);
     const link = /\/contest\/guardian\/([A-Za-z0-9._~-]+)/.exec(mailed.at(-1)!.text)![1]!;
     expect(await ok("POST", `${SITE}/guardian-consent/${link}/refuse`, null)).toMatchObject({ state: "refused" });
+    // Nor does another spelling of the learner's own mailbox, or two addresses in one.
+    await refused("POST", `${SITE}/proctored-contests/weekly-3/guardian`, learnerE, { channel: "email", contact: "esha+mum@example.com", guardianName: "Mum" }, 422, "guardian_contact_is_learner");
+    await refused("POST", `${SITE}/proctored-contests/weekly-3/guardian`, learnerE, { channel: "email", contact: "x,esha@example.com", guardianName: "Mum" }, 422, "invalid_contact");
     await refused("POST", registration, learnerE, { displayName: "Esha R", adult: true, rulesVersion }, 409, "age_locked");
     await refused("POST", registration, learnerE, { displayName: "Esha", adult: true, rulesVersion }, 409, "age_locked");
     // A change of year is saved, never answered as if it were.

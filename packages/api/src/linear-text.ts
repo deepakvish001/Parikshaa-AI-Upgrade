@@ -48,9 +48,34 @@ export function isBareEmailAddress(text: string): boolean {
  * One address and nothing that a mail program reads as more: none of what quotes, comments, routes and lists are written
  * with. `asha+<bob@example.com` has an address's shape, but the letter goes to what follows the `<`, while the account
  * is asha's. Every address someone types for an account or an invitation is held to this.
+ *
+ * Nor a letter that programs fold in different ways: the dotted capital I, which a database may keep as a plain `i` and a
+ * mail server as another domain, or a full-width `a`. An address in Hindi or Tamil letters is as good as any.
  */
 export function isPlainEmailAddress(text: string): boolean {
-  return isBareEmailAddress(text) && !/[()[\]:\\\u0000-\u001f\u007f]/.test(text);
+  return isBareEmailAddress(text) && !/[()[\]:\\\u0000-\u001f\u007f]/.test(text) && oneSpelling(text);
+}
+
+/** Whether lower case changes only A to Z in `text`, and no letter of it is another's look-alike by Unicode's own table. */
+function oneSpelling(text: string): boolean {
+  return text.normalize("NFKC") === text.normalize("NFC") && text.toLowerCase() === text.replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
+
+/**
+ * A name someone typed, for a mail to somebody else: letters, spaces and what names are written with, on one line. A
+ * name is any words at all, and a mail program makes a link or a number to call of what looks like one; here it is a
+ * name only. `instead` when nothing is left.
+ */
+export function nameForMail(name: string, instead: string, most = 60): string {
+  const plain = name
+    .slice(0, 400)
+    .replace(/[^\p{L}\p{M}\p{Zs}.'’-]+/gu, " ")
+    // "Dr.Sharma" as "Dr. Sharma": a dot between letters reads as a web address.
+    .replace(/\.+(?=[\p{L}\p{M}])/gu, ". ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const short = [...plain].slice(0, most).join("").trim();
+  return /\p{L}/u.test(short) ? short : instead;
 }
 
 /** Whether `text` has the shape of an https link to a name with a dot in it: what `/^https:\/\/[^\s/]+\.[^\s]+$/` tested. */

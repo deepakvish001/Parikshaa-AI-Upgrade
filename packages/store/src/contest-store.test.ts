@@ -281,6 +281,20 @@ describe("ContestStore: registrations", () => {
     expect(await contests.forgetLearner(staffScope(A), "l-3", at)).toBe(2);
     expect((await contests.registration(staffScope(A), "ct-1", "l-3"))?.displayName).toBe("Deleted rl3");
     expect(await contests.guardian(staffScope(A), "r-l-3")).toMatchObject({ contact: "", guardianName: "" });
+
+    // A decided request's page is there while its link was to work, and a replaced one's is not at all.
+    const week = new Date(at.getTime() + 7 * 86_400_000);
+    expect([await contests.checkGuardianCode(staffScope(A), "g-1", "3".repeat(64), at), await contests.checkGuardianCode(staffScope(A), "g-1", "3".repeat(64), week)]).toEqual(["decided", "expired"]);
+    const again = (n: number, contact = `p${n}@mail.in`, when = at) =>
+      contests.askGuardian(staffScope(A), { id: `g-3-${n}`, registrationId: "r-l-3", learnerId: "l-3", channel: "email", contact, guardianName: "P", codeHash: "6".repeat(64), codeExpiresAt: new Date(when.getTime() + 3600_000) }, when);
+    await again(1);
+    await again(2);
+    expect([await contests.checkGuardianCode(staffScope(A), "g-3-1", "6".repeat(64), at), await contests.checkGuardianCode(staffScope(A), "g-3-2", "6".repeat(64), at)]).toEqual(["wrong", "ok"]);
+    // Ten links in a day for one learner, however many requests they make of them: three by now.
+    for (let n = 3; n <= 9; n++) expect(await again(n), `ask ${n}`).not.toBeNull();
+    expect(await again(10)).toBeNull();
+    expect((await contests.guardian(staffScope(A), "r-l-3"))?.state).toBe("pending");
+    expect(await again(11, "p11@mail.in", week)).not.toBeNull();
   });
 });
 
