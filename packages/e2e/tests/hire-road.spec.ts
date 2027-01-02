@@ -320,6 +320,9 @@ test("one who withdraws is let go at once, on both sides", async ({ browser, bas
   await apply(home, link, "Zoya Khan", email);
   await expect(home.getByRole("heading", { level: 1, name: "Resume with the team" })).toBeVisible();
 
+  // The "Sent" line stands over this button, so it is put away first (WebKit in CI, 1 Jan 2027).
+  await home.getByRole("button", { name: "Dismiss" }).click();
+  await expect(home.getByText("Sent. We have written to your email too.")).toHaveCount(0);
   await home.getByRole("button", { name: "Withdraw application" }).click();
   await home.getByRole("dialog").getByRole("button", { name: "Withdraw", exact: true }).click();
   await expect(home.getByRole("heading", { level: 1, name: "Withdrawn" })).toBeVisible();
