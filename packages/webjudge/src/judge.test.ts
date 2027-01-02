@@ -47,13 +47,13 @@ const statuses = (tests: readonly TestResult[]) => tests.map((t) => t.status);
 const message = (t: TestResult | undefined): string => (JSON.parse(t?.stdout ?? "{}") as { message: { en: string } }).message.en;
 const page = (body: string, head = "") => `<!doctype html><html lang="en"><head><title>T</title>${head}</head><body>${body}</body></html>`;
 
-/** A page of a site that is a function here, each request answered when it says. */
+/** A page of a site that is a function here, each request answered when it says. It names its icon, which some builds of Chromium ask for by themselves. */
 const onSite = async (html: string, ask: (r: SiteRequest) => Promise<Partial<SiteAnswer> | null>, then: (page: OpenPage) => Promise<void>) => {
   const { dir, remove } = await runDirectory(workRoot, "site-", slot);
   const browser = await startBrowser({ dir, slot, path: chromium! });
   try {
     const answer = async (r: SiteRequest): Promise<SiteAnswer | null> => {
-      const said = r.path === "/" ? { headers: [["content-type", "text/html"]] as const, body: html } : await ask(r);
+      const said = r.path === "/" ? { headers: [["content-type", "text/html"]] as const, body: html.replace("<head>", '<head><link rel="icon" href="data:,">') } : await ask(r);
       return said === null ? null : { status: 200, headers: [], ...said, body: Buffer.from(said.body ?? "").toString("base64") };
     };
     const opened = await openPage(browser.cdp, { files: {}, modules: [], line: (_p, l) => l }, "", { width: 800, height: 600 }, { origin: "http://localhost:3000", path: "/", ask: answer });
