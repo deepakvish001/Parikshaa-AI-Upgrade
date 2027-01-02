@@ -370,7 +370,7 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
         const nth = input.on.nth;
         const picked = nth === undefined ? every : [every[nth < 0 ? every.length + nth : nth]].filter((el): el is Element => el !== undefined);
         const shown = picked.slice(0, 200);
-        return { kind: "found", all: shown.map(see), styles: input.style === undefined ? [] : shown.map((el) => getComputedStyle(el, input.pseudo ?? null).getPropertyValue(input.style!).trim()) };
+        return { kind: "found", all: shown.map(see), styles: input.style === undefined ? [] : shown.map((el) => getComputedStyle(el, input.pseudo ?? null).getPropertyValue(input.style!).trim().slice(0, 10_000)) };
       }
       case "page":
         return { kind: "page", scrollWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth ?? 0), clientWidth: document.documentElement.clientWidth, title: squash(document.title) };

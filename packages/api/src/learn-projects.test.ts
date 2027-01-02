@@ -181,6 +181,25 @@ describe("a run", () => {
     expect(await read("Asha", run)).toMatchObject({ runs: 1, submissions: [], files: run.files });
   });
 
+  it("has three of one learner's programs at the judge at most, and another's gets its turn between them", async () => {
+    const [mine, theirs] = [await start("Asha"), await start("Bala")];
+    let go = () => undefined as void;
+    held = new Promise((resolve) => (go = resolve));
+    const press = (who: string, run: { id: string }, mark: string) => call("POST", at(run, "/run"), token[who]!, { files: { "seats.js": `// ${mark}` } });
+    const answers: number[] = [];
+    const sent = ["one", "two", "three", "four", "five"].map((mark) => press("Asha", mine, mark).then((r) => answers.push(r.statusCode)));
+    await vi.waitFor(() => expect(answers).toEqual([429, 429]));
+    const last = press("Bala", theirs, "another learner's");
+    // Two of Asha's and Bala's wait behind the one that is judged.
+    await vi.waitFor(() => expect(lanes.projects.base.practice.projectsAhead()).toBe(4));
+    go();
+    held = null;
+    expect((await last).statusCode).toBe(200);
+    await Promise.all(sent);
+    expect(answers.sort()).toEqual([200, 200, 200, 429, 429]);
+    expect(asked.map((r) => r.source.includes("another learner's"))).toEqual([false, false, true, false]);
+  });
+
   it("gets a group's points when all its checks pass, and is told a hidden check's title and nothing more", async () => {
     const run = await start("Asha");
     expect((await submit("Asha", run, `${BASICS} second-409`)).submissions).toMatchObject([{ by: "learner", late: false }]);

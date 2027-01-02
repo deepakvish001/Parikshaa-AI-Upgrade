@@ -1,7 +1,7 @@
 import { accepts, normalise, type Checker, type RunRequest, type RunResult, type TestResult } from "@parikshaa/runner";
 import { encodeProject, projectLanguagesOf, projectSetup, projectTests, projectVerdicts, projectVersions, serverRunOf, WEB_LANGUAGE, type StoredTests, type WebFiles } from "@parikshaa/core";
 import type { ContentType, GateMode, GateProblem } from "@parikshaa/store";
-import { fillsWithin } from "./content-limits.js";
+import { fillsWithin, ITEM_LIMITS } from "./content-limits.js";
 import { bruteHeldTo, webCheck, webRun, webVersions } from "./content-rules.js";
 import { labGate, type LabBuilt } from "./content-lab.js";
 import type { ContentChecker, DesignItem, DsaItem, LabItem, LessonItem, McqItem, Project2Item, SqlItem, WebItem } from "./content/types.js";
@@ -114,6 +114,8 @@ export const NOT_CHECKED = {
 } as const;
 
 class NoRunner extends Error {}
+/** An item's programs printed more than the server can hold of one (ITEM_LIMITS.made). */
+class PrintedTooMuch extends Error {}
 
 const verdicts: Record<string, string> = { passed: "OK", wrong_answer: "WA", time_limit: "TLE", memory_limit: "MLE", runtime_error: "RE", output_limit: "OLE", checker_error: "CHECKER" };
 const lastLine = (text: string) => text.trim().split("\n").pop()?.slice(0, 200) ?? "";
@@ -154,6 +156,9 @@ export function defaultSet<T>(item: T): T {
  * tests, 40 MiB, about 90 seconds of running each), the results joined.
  */
 export class Runner {
+  /** Characters kept of what the item's programs printed: one runner goes with one item. */
+  #made = 0;
+
   constructor(
     readonly run: Run | null,
     readonly heartbeat: () => Promise<void> = async () => undefined,
@@ -182,6 +187,8 @@ export class Runner {
       await this.heartbeat();
       const r = await this.run({ ...request, tests, limits: { timeMs, memoryMb: Math.min(1024, Math.max(32, request.limits?.memoryMb ?? 256)) } });
       if (!r.compiled) return r;
+      if (request.fullOutput === true) for (const t of r.tests) this.#made += t.stdout.length;
+      if (this.#made > ITEM_LIMITS.made) throw new PrintedTooMuch();
       results.push(...r.tests);
     }
     return { compiled: true, tests: results };
@@ -520,7 +527,8 @@ async function mcq(item: McqItem, runner: Runner, out: GateOutcome) {
       continue;
     }
     const derived = got.values ?? {};
-    if (!fillsWithin([it.stem, it.explanation, ...(it.options ?? []), ...(it.passage === undefined ? [] : [it.passage.text])], derived)) {
+    const shortcut = (it as { shortcut?: string }).shortcut;
+    if (!fillsWithin([it.stem, it.explanation, ...(shortcut === undefined ? [] : [shortcut]), ...(it.options ?? []), ...(it.passage === undefined ? [] : [it.passage.text])], derived)) {
       problem(`the values the solver prints are too long for a question${tag}`);
       continue;
     }
@@ -618,6 +626,10 @@ export async function runGates(type: ContentType, item: unknown, run: Run | null
     else if (type === "system-design") await design(item as DesignItem, runner, out);
     else out.warnings.push(NOT_CHECKED.project);
   } catch (error) {
+    if (error instanceof PrintedTooMuch) {
+      out.problems.push({ gate: "size", message: `the item's programs print more than ${ITEM_LIMITS.made / MIB} MiB together (its tests' inputs and expected outputs): use fewer or smaller tests` });
+      return out;
+    }
     if (!(error instanceof NoRunner)) throw error;
     out.problems.push({
       gate: "runner",

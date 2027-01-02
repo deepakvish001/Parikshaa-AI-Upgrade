@@ -20,6 +20,7 @@ import type { ItemOutcome } from "./delivery.js";
 import { HireRefused } from "./hire.js";
 import { HELD_FOR_MS } from "./hire-apply.js";
 import { MAX_BULK } from "./hire-pipeline.js";
+import { withoutTrailing } from "./linear-text.js";
 import { Forbidden, SpendCapReached, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
 
@@ -56,7 +57,8 @@ const HOLD_MARGIN = 15;
 
 // --- what the model may read (S15, S16) -----------------------------------------------
 
-const COLLEGE = /\b(?:(?:[A-Z][\w.&'-]*|of|and|the|for)[ \t]+){0,7}(?:University|Vishwavidyalaya|Vidyapeeth|College|Institute|Institution|Polytechnic|School)\b(?:[ \t]+(?:of|for)(?:[ \t]+[A-Z][\w&'-]*)+)?(?:,[ \t]*[A-Z][a-z]+)?/g;
+// A word of a name has an end near: without one, a long unbroken word is read again from each capital in it.
+const COLLEGE = /\b(?:(?:[A-Z][\w.&'-]{0,60}|of|and|the|for)[ \t]+){0,7}(?:University|Vishwavidyalaya|Vidyapeeth|College|Institute|Institution|Polytechnic|School)\b(?:[ \t]+(?:of|for)(?:[ \t]+[A-Z][\w&'-]*)+)?(?:,[ \t]*[A-Z][a-z]+)?/g;
 const COLLEGE_SHORT = /\b(?:IIT|NIT|IIIT|BITS|IISc|IIM|VIT|SRM|DTU|NSUT|COEP|VJTI|JNTU|MIT|KIIT|LPU)\b(?:[ \t-]+[A-Z][a-z]+)?/g;
 const PERSONAL =
   /^.*\b(?:date of birth|d\.?o\.?b\.?|age|gender|sex|marital status|married|unmarried|father'?s? name|mother'?s? name|husband'?s? name|religion|caste|category|nationality|blood group|passport|aadhaar|pan (?:no|number|card))\b[ \t]*[:-].*$/gim;
@@ -112,6 +114,13 @@ const TO_AN_AI = [
   /\b(?:system prompt|note to (?:the )?(?:ai|model|llm)|instructions? (?:to|for) (?:the )?(?:ai|model|llm))\b/i,
 ];
 
+/** A word without the dots it starts and ends with. */
+function withoutDots(word: string): string {
+  let from = 0;
+  while (word[from] === ".") from++;
+  return withoutTrailing(word.slice(from), ".");
+}
+
 /** Things in a resume for a person to look at. Patterns, never proof: none of them changes the score. */
 export function resumeSigns(resume: string, skills: readonly string[]): ScreeningResult["signs"] {
   const signs: { code: "resume_injection" | "keyword_stuffing"; detail: string }[] = [];
@@ -122,9 +131,10 @@ export function resumeSigns(resume: string, skills: readonly string[]): Screenin
     break;
   }
   const words = resume.toLowerCase().split(/[^a-z0-9+#.]+/).filter((w) => w !== "");
+  const bare = words.map(withoutDots);
   for (const skill of skills) {
     const term = skill.toLowerCase().trim();
-    const n = term.includes(" ") ? resume.toLowerCase().split(term).length - 1 : words.filter((w) => w.replace(/^\.+|\.+$/g, "") === term).length;
+    const n = term.includes(" ") ? resume.toLowerCase().split(term).length - 1 : bare.filter((w) => w === term).length;
     if (n >= 10 && n / Math.max(words.length, 1) > 0.03) {
       signs.push({ code: "keyword_stuffing", detail: `"${skill}" appears ${n} times in ${words.length} words` });
       break;

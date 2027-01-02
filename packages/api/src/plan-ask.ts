@@ -96,7 +96,7 @@ export class PlanAsk {
 
   /** What the AI would cost this learner, when it would read their words now; null when the rules will. */
   async ai(site: PracticeSite, learner: Learner | null): Promise<{ readonly credits: number } | null> {
-    if (learner === null || this.#tutor === null) return null;
+    if (learner === null || !learner.emailVerified || this.#tutor === null) return null;
     if (!(await this.#tutor.readsPlans(site)) || (await this.#space.saidUnder18(site.orgId, learner.id))) return null;
     return { credits: PLAN_READ_CREDITS };
   }

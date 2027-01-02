@@ -29,6 +29,46 @@ describe.runIf(gvisor)("a server's limits under gVisor", { timeout: 60_000 }, ()
     expect(await stillWell()).toBe(true);
   });
 
+  it("is counted what it has written and then closed for writing, and is given no memory that nobody has mapped", async () => {
+    const closed = `
+import ctypes, os, sys, time
+libc = ctypes.CDLL(None)
+libc.mmap.restype = ctypes.c_void_p
+at = os.path.realpath(sys.executable)
+size = os.path.getsize(at) & ~4095
+fd = os.open(at, os.O_RDONLY)
+for _ in range(400_000_000 // size):
+    m = libc.mmap(None, ctypes.c_size_t(size), 3, 2, fd, ctypes.c_long(0))
+    ctypes.memset(m, 1, size)
+    libc.mprotect(ctypes.c_void_p(m), ctypes.c_size_t(size), 1)
+time.sleep(9)`;
+    const [hid] = await run({ ...server('spawn("python3", ["closed.js"], { stdio: "ignore" });', "await new Promise((r) => setTimeout(r, 4000)); res.end('ok')"), "closed.js": closed }, [OK]);
+    expect(said(hid)).toContain("over 192 MB of memory");
+    const unmapped = `
+import ctypes, os
+libc = ctypes.CDLL(None, use_errno=True)
+try: os.memfd_create("x"); print("GOT memfd")
+except OSError: print("NO memfd")
+print("NO shm" if libc.shmget(0, 4096, 0o1600) < 0 else "GOT shm")`;
+    const [none] = await run({ ...server('const out = spawnSync("python3", ["unmapped.js"], { encoding: "utf8" }); console.log(out.stdout + out.stderr);'), "unmapped.js": unmapped }, [OK]);
+    expect([none!.status, ...lines(none, "NO"), ...lines(none, "GOT")]).toEqual(["passed", "NO memfd", "NO shm"]);
+    expect(await stillWell()).toBe(true);
+  });
+
+  it("cannot fill the machine through its database, nor the judge through what the database tells it", async () => {
+    const db = `import { MongoClient } from "mongodb"; import { createServer } from "node:http"; const db = (await new MongoClient(process.env.MONGO_URL).connect()).db();`;
+    const more = { packages: ["mongodb"] as const, seed: { a: [{ n: 1 }] } };
+    const endless = `${db} createServer(async (q, r) => { r.end("ok"); for (;;) await db.collection("x").insertOne({ b: Buffer.alloc(15e6, 1) }).catch(() => new Promise((next) => setTimeout(next, 100))); }).listen(process.env.PORT);`;
+    const [full] = await run({ "server.js": endless }, [[...OK, { do: "wait", ms: 2000 }, { do: "wait", ms: 2000 }, { do: "wait", ms: 2000 }, { expect: "db", in: "a", count: 1 }]], more);
+    expect(full!.message).toContain("The database did not answer");
+    const wide = `${db} createServer(async (q, r) => { for (let i = 0; i < 12; i++) await db.collection("c" + i).insertOne({ t: "x".repeat(2_000_000) }); await db.collection("big").insertOne({ t: "x".repeat(6_000_000) }); r.end("ok"); }).listen(process.env.PORT);`;
+    const [big, small] = await run({ "server.js": wide }, [[...OK, { expect: "db", in: "big", count: 1 }], [...OK, { expect: "db", in: "a", count: 1 }]], more);
+    expect(big!.message).toContain("over 4 MB");
+    expect(small!.status).toBe("passed");
+    expect(JSON.stringify(small!.db).length).toBeLessThan(40_000);
+    expect(await stillWell()).toBe(true);
+  });
+
   it("may take most of its memory: Node's own program, the same for all, is not counted to it", async () => {
     const [much, hashes] = await run(server("globalThis.held = Buffer.alloc(9e7, 1);", `const { scryptSync } = await import("node:crypto"); for (let i = 0; i < 5; i++) scryptSync("sunday-rotis", "salt" + i, 32); res.end("ok")`), [[{ do: "wait", ms: 500 }, ...OK, { expect: "running" }], [...OK, ...OK, ...OK, { expect: "running" }]]);
     expect([much!.message, much!.log, hashes!.message, hashes!.log]).toEqual(["", "", "", ""]);

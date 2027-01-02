@@ -509,7 +509,9 @@ export class LearnPublic implements LaneService {
   // --- callbacks ------------------------------------------------------------------------------------------
 
   async pricing(site: PracticeSite, learner: Learner | null) {
-    const [page, mine] = await Promise.all([this.words(site.orgId, "pricing"), learner === null ? null : this.store.myCallback(site.orgId, learner.id)]);
+    const [words, { enabled, plans }, mine] = await Promise.all([this.words(site.orgId, "pricing"), this.#sale(site), learner === null ? null : this.store.myCallback(site.orgId, learner.id)]);
+    // While nothing is on sale the page says so itself, and of staff's words only the callback (public-html.ts `pricingHtml`).
+    const page = enabled && plans.length > 0 ? words : { ...words, sections: words.sections.filter((s) => s.id === "callback") };
     return { page, callback: mine === null ? null : { phone: mine.phone, askedAt: mine.askedAt } };
   }
 

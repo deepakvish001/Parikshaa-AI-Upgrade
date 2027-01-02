@@ -3,6 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pgliteExecutor } from "@parikshaa/store";
+import type { LearnLanes } from "./learn-lanes.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -20,6 +21,7 @@ const dayOf = (ms: number) => new Date(ms + 5.5 * 3_600_000).toISOString().slice
 let clock = Date.parse("2026-10-05T04:00:00Z");
 let db: PGlite;
 let app: FastifyInstance;
+let lanes: LearnLanes;
 let owner: string;
 let viewer: string;
 const problems: Record<string, { id: string; slug: string }> = {};
@@ -44,7 +46,7 @@ beforeEach(async () => {
   clock = Date.parse("2026-10-05T04:00:00Z");
   db = await freshDatabase();
   let identity;
-  ({ app, identity } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, now: () => clock }));
+  ({ app, identity, learnLanes: lanes } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, now: () => clock }));
   const org = await addOrganisation(identity, "org-a", "NIT Trichy");
   await addStaff(identity, org, "owner@nit.test", "owner", "Ravi Kumar");
   await addStaff(identity, org, "viewer@nit.test", "viewer");
@@ -202,6 +204,7 @@ describe("a shared solution", () => {
 
   it("is refused while a contest that includes the problem runs", async () => {
     const asha = await signUp();
+    const before = await ok("POST", asha, `${S}/problems/${problems.sum!.slug}/share`, { language: "python", source: "print(1)" });
     await ok("POST", owner, "/practice-admin/contests", {
       title: "Weekly 1",
       description: "",
@@ -210,8 +213,21 @@ describe("a shared solution", () => {
       problemIds: [problems.sum!.id],
     });
     expect((await call("POST", asha, `${S}/problems/${problems.sum!.slug}/share`, { language: "python", source: "print(1)" })).statusCode).toBe(422);
+    // Nor read at a link from before it.
+    const shut = await call("GET", null, `${S}/shares/${before.id}`);
+    expect([shut.statusCode, shut.json().error]).toEqual([409, "contest_running"]);
     clock += 2 * 3_600_000;
+    await ok("GET", null, `${S}/shares/${before.id}`);
     await ok("POST", asha, `${S}/problems/${problems.sum!.slug}/share`, { language: "python", source: "print(1)" });
+
+    // A proctored contest made from it shuts both as well, and so do contests that cannot be read.
+    const live = lanes.base.practice.liveContestProblems;
+    for (const ids of [async () => new Set([problems.sum!.id]), async () => Promise.reject(new Error("away"))]) {
+      lanes.base.practice.liveContestProblems = ids;
+      expect((await call("POST", asha, `${S}/problems/${problems.sum!.slug}/share`, { language: "python", source: "print(1)" })).statusCode).toBe(422);
+      expect((await call("GET", null, `${S}/shares/${before.id}`)).statusCode).toBe(409);
+    }
+    lanes.base.practice.liveContestProblems = live;
   });
 
   it("is twenty a day at most", async () => {

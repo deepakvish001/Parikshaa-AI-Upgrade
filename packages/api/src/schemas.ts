@@ -671,7 +671,7 @@ const submittedTest = z.object({
   number: z.number().describe("The test's position among the question's tests, from 1."),
   visible: z.boolean().describe("A visible test, shown in full; otherwise hidden, and reduced to its verdict."),
   status: testStatus,
-  timeMs: z.number(),
+  timeMs: z.number().nullable().describe("Null for a hidden test until every test has passed, its memory too."),
   memoryKb: z.number().nullable(),
   input: z.string().nullable().describe("A visible test's input. Null for a hidden test, whose content never reaches the candidate."),
   expectedOutput: z.string().nullable(),

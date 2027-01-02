@@ -11,6 +11,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { CandidateAccount } from "@parikshaa/store";
 import { CandidateRefused, type Candidates } from "./candidates.js";
+import { LEARNER_SIGN_INS, RateLimiter } from "./rate-limit.js";
 import { MAX_RESUME_BYTES, ResumeRefused } from "./resume.js";
 import * as S from "./schemas.js";
 import type { LoginThrottle } from "./staff-auth.js";
@@ -30,6 +31,8 @@ const refusals = { 401: S.errorResponse, 404: S.errorResponse, 413: S.errorRespo
 const CONTENT_TYPE = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } as const;
 
 const REFUSED = Symbol("refused");
+/** Resumes one account may send: each is read in a worker, which costs seconds when the file is slow to read. */
+const RESUME_UPLOADS = { perSecond: 1 / 180, burst: 10 } as const;
 
 const STATUS = { invalid: 422, too_many: 429, email_not_configured: 503, mail_failed: 503, sign_in_failed: 401, not_found: 404 } as const;
 
@@ -85,6 +88,11 @@ export function registerCandidateRoutes(
   deps: { readonly candidates: Candidates; readonly bearer: (request: FastifyRequest) => string | null; readonly throttle: LoginThrottle },
 ): void {
   const { candidates, bearer, throttle } = deps;
+  const uploads = new RateLimiter(RESUME_UPLOADS);
+  /** The accounts whose resume is being read: one at a time each, so none takes every turn (resume.ts). */
+  const uploading = new Set<string>();
+  /** Codes tried from one network, whatever addresses they are for, as a learner's sign-ins are. */
+  const tries = new RateLimiter(LEARNER_SIGN_INS);
 
   /** Runs `fn`, answering a refusal in the candidate's terms (and then returning REFUSED). */
   async function answer<T>(reply: FastifyReply, fn: () => Promise<T>): Promise<T | typeof REFUSED> {
@@ -97,13 +105,13 @@ export function registerCandidateRoutes(
     }
   }
 
-  /** As `answer`, and a resume that cannot be taken is answered with why: 413 when too large, else 422. */
+  /** As `answer`, and a resume that cannot be taken is answered with why: 413 when too large, 503 when the server reads many, else 422. */
   async function answerResume<T>(reply: FastifyReply, fn: () => Promise<T>): Promise<T | typeof REFUSED> {
     try {
       return await answer(reply, fn);
     } catch (error) {
       if (!(error instanceof ResumeRefused)) throw error;
-      await reply.code(error.code === "too_large" ? 413 : 422).send({ error: `resume_${error.code}`, message: error.message });
+      await reply.code(error.code === "too_large" ? 413 : error.code === "busy" ? 503 : 422).send({ error: `resume_${error.code}`, message: error.message });
       return REFUSED;
     }
   }
@@ -147,12 +155,12 @@ export function registerCandidateRoutes(
     },
     async (request, reply) => {
       const key = `candidate:${request.body.email.trim().toLowerCase()}`;
-      if (throttle.blocked(request.ip, key)) return reply.code(429).send({ error: "too_many", message: "Try again in a few minutes" });
+      const here = tries.take(request.ip);
+      if (!here.ok) return reply.code(429).header("retry-after", String(here.retryAfterSeconds)).send({ error: "too_many", message: "Too many sign-ins from this network. Try again in a minute" });
+      if (!throttle.take(request.ip, key)) return reply.code(429).send({ error: "too_many", message: "Try again in a few minutes" });
       const signed = await answer(reply, () => candidates.verify(request.body.email, request.body.code, request.body.keep));
-      if (signed === REFUSED) {
-        throttle.failed(request.ip, key);
-        return;
-      }
+      if (signed === REFUSED) return;
+      throttle.giveBack(request.ip, key);
       return reply.send({ ...signed, account: view(signed.account) });
     },
   );
@@ -262,7 +270,7 @@ export function registerCandidateRoutes(
         tags: APPLICANT,
         summary: "Put my resume on my profile",
         description:
-          "PDF or Word (.docx), at most 2 MB, as base64. The first ten pages are read for text; a file with a password, macros or no text is refused with the reason (`resume_unsupported`, `resume_encrypted`, `resume_unreadable`, `resume_timeout`; 413 `resume_too_large`). It replaces the one before. A company sees it only as it was when you applied.",
+          "PDF or Word (.docx), at most 2 MB, as base64. The first ten pages are read for text; a file with a password, macros or no text is refused with the reason (`resume_unsupported`, `resume_encrypted`, `resume_unreadable`, `resume_timeout`; 413 `resume_too_large`; 503 `resume_busy` when many are being read: try again in a minute). It replaces the one before; one account may send a few in a row, then one every three minutes (429). A company sees it only as it was when you applied.",
         security: SIGNED_IN,
         body: z.object({ name: z.string().max(200), file: z.string().max(Math.ceil((MAX_RESUME_BYTES * 4) / 3) + 4).describe("The file, base64.") }),
         response: { 200: profile, ...refusals },
@@ -271,7 +279,11 @@ export function registerCandidateRoutes(
     async (request, reply) => {
       const me = await signedIn(request, reply);
       if (me === null) return;
-      const saved = await answerResume(reply, () => candidates.uploadResume(me, request.body.name, Buffer.from(request.body.file, "base64")));
+      const turn = uploads.take(me.id);
+      if (!turn.ok) return reply.code(429).header("retry-after", String(turn.retryAfterSeconds)).send({ error: "too_many", message: "That is many resumes in a short time. Try again in a few minutes" });
+      if (uploading.has(me.id)) return reply.code(429).header("retry-after", "10").send({ error: "too_many", message: "Your resume is being read already. Try again in a moment" });
+      uploading.add(me.id);
+      const saved = await answerResume(reply, () => candidates.uploadResume(me, request.body.name, Buffer.from(request.body.file, "base64"))).finally(() => uploading.delete(me.id));
       if (saved === REFUSED) return;
       return reply.send(saved as z.infer<typeof profile>);
     },

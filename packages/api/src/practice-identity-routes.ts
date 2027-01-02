@@ -239,7 +239,7 @@ export function registerPracticeIdentityRoutes(routes: Routes, deps: PracticeIde
         tags: ADMIN,
         summary: "Learners whose code for a problem looks alike",
         description:
-          "Each learner's latest accepted answer (or latest, if none was), compared by winnowing once names, comments, layout and literals are set aside and the starter code taken out. For a person to read; it changes nothing a learner sees.",
+          "Each learner's latest accepted answer (or latest, if none was), compared by winnowing once names, comments, layout and literals are set aside and the starter code taken out. The most alike first, as many as one answer holds. For a person to read; it changes nothing a learner sees.",
         security: STAFF,
         params: z.object({ id: z.string().min(1) }),
         response: { 200: similarity, ...refusals },

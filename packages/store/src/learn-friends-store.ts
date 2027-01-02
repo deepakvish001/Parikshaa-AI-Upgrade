@@ -63,7 +63,9 @@ interface PersonSql {
   readonly agreed: boolean;
   readonly stopped: boolean;
 }
-const PERSON = "learner_id, code, seen_at, agreed_at IS NOT NULL AS agreed, stopped_at IS NOT NULL AS stopped";
+/** They told a contest that they are under 18: writing is closed for them, whatever they said here, before or after. */
+const SAID_UNDER_18 = (org: string, learner: string) => `EXISTS (SELECT 1 FROM contest_registrations c WHERE c.org_id = ${org} AND c.learner_id = ${learner} AND NOT c.adult_declared)`;
+const PERSON = `learner_id, code, seen_at, agreed_at IS NOT NULL AND NOT ${SAID_UNDER_18("learn_friend_people.org_id", "learn_friend_people.learner_id")} AS agreed, stopped_at IS NOT NULL AS stopped`;
 const toPerson = (r: PersonSql): FriendRow => ({ learnerId: r.learner_id, code: r.code, seenAt: isoOrNull(r.seen_at), agreed: r.agreed, stopped: r.stopped });
 interface MessageSql {
   readonly id: string;
@@ -133,8 +135,12 @@ export class LearnFriendsStore {
     await this.#staff(orgId, (tx) => tx.query(`UPDATE learn_friend_people SET seen_at = $3 WHERE org_id = $1 AND learner_id = $2 AND (seen_at IS NULL OR seen_at < $4)`, [orgId, learnerId, at, new Date(at.getTime() - every)]));
   }
 
-  async agree(orgId: OrgId, learnerId: string, version: number, at: Date): Promise<void> {
-    await this.#staff(orgId, (tx) => tx.query(`UPDATE learn_friend_people SET agreed_at = $3, notice_version = $4 WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId, at, version]));
+  /** False, and nothing kept, for one who told a contest that they are under 18. */
+  async agree(orgId: OrgId, learnerId: string, version: number, at: Date): Promise<boolean> {
+    const rows = await this.#staff(orgId, (tx) =>
+      tx.query(`UPDATE learn_friend_people SET agreed_at = $3, notice_version = $4 WHERE org_id = $1 AND learner_id = $2 AND NOT ${SAID_UNDER_18("$1", "$2")} RETURNING learner_id`, [orgId, learnerId, at, version]),
+    );
+    return rows.length > 0;
   }
 
   // --- who is whose friend ---------------------------------------------------------------------------------------------
@@ -158,17 +164,20 @@ export class LearnFriendsStore {
 
   /**
    * One learner asks another; where the other had asked already, that is a yes. Held to the limits under a lock on both
-   * learners' rows, so two presses at once count as they should.
+   * learners' rows, so two presses at once count as they should. `blocked`: the one who asks blocked the other. `unseen`:
+   * the other blocked them; the request is kept and waits as any does, and the one who blocked is shown none of it
+   * ({@link bell}, and `blocks` for the page) until they let them back.
    */
-  async ask(orgId: OrgId, from: string, to: string, at: Date): Promise<"asked" | "friends" | "blocked" | "full" | "theirs_full" | "waiting"> {
+  async ask(orgId: OrgId, from: string, to: string, at: Date): Promise<"asked" | "friends" | "blocked" | "unseen" | "full" | "theirs_full" | "waiting"> {
     const [a, b] = pair(from, to);
     return this.#staff(orgId, async (tx) => {
       await tx.query(`SELECT 1 FROM learn_friend_people WHERE org_id = $1 AND learner_id = ANY($2::text[]) ORDER BY learner_id FOR UPDATE`, [orgId, [a, b]]);
-      const [blocked] = await tx.query(`SELECT 1 FROM learn_friend_blocks WHERE org_id = $1 AND ((learner_id = $2 AND blocked_id = $3) OR (learner_id = $3 AND blocked_id = $2))`, [orgId, a, b]);
-      if (blocked !== undefined) return "blocked";
+      const blocks = await tx.query<{ learner_id: string }>(`SELECT learner_id FROM learn_friend_blocks WHERE org_id = $1 AND ((learner_id = $2 AND blocked_id = $3) OR (learner_id = $3 AND blocked_id = $2))`, [orgId, a, b]);
+      if (blocks.some((r) => r.learner_id === from)) return "blocked";
+      const asked = blocks.length > 0 ? "unseen" : "asked";
       const [tie] = await tx.query<{ asked_by: string; since: Moment | null }>(`SELECT asked_by, since FROM learn_friends WHERE org_id = $1 AND a = $2 AND b = $3`, [orgId, a, b]);
       if (tie !== undefined && tie.since !== null) return "friends";
-      if (tie !== undefined && tie.asked_by === from) return "asked";
+      if (tie !== undefined && (tie.asked_by === from || asked === "unseen")) return asked;
       const count = async (who: string) => (await tx.query<{ friends: number; out: number }>(`SELECT count(since)::int AS friends, count(*) FILTER (WHERE since IS NULL AND asked_by = $2)::int AS out FROM learn_friends WHERE org_id = $1 AND (a = $2 OR b = $2)`, [orgId, who]))[0]!;
       const mine = await count(from);
       if (mine.friends >= FRIEND_LIMITS.friends) return "full";
@@ -179,7 +188,7 @@ export class LearnFriendsStore {
       }
       if (mine.out >= FRIEND_LIMITS.asksOut) return "waiting";
       await tx.query(`INSERT INTO learn_friends (org_id, a, b, asked_by, asked_at) VALUES ($1, $2, $3, $4, $5)`, [orgId, a, b, from, at]);
-      return "asked";
+      return asked;
     });
   }
 
@@ -249,7 +258,8 @@ export class LearnFriendsStore {
   async bell(orgId: OrgId, me: string, options: { readonly chat: boolean; readonly invitedSince: Date; readonly hereSince: Date }): Promise<{ readonly asks: number; readonly unread: number; readonly battleId: string | null }> {
     return this.#staff(orgId, async (tx) => {
       const [row] = await tx.query<{ asks: number; unread: number; battle: string | null }>(
-        `SELECT (SELECT count(*)::int FROM learn_friends WHERE org_id = $1 AND (a = $2 OR b = $2) AND since IS NULL AND asked_by <> $2) AS asks,
+        `SELECT (SELECT count(*)::int FROM learn_friends WHERE org_id = $1 AND (a = $2 OR b = $2) AND since IS NULL AND asked_by <> $2
+                   AND NOT EXISTS (SELECT 1 FROM learn_friend_blocks k WHERE k.org_id = $1 AND k.learner_id = $2 AND k.blocked_id = learn_friends.asked_by)) AS asks,
                 (SELECT count(*)::int FROM learn_friend_messages m JOIN learn_friends f ON f.org_id = m.org_id AND f.a = least(m.from_id, m.to_id) AND f.b = greatest(m.from_id, m.to_id) AND f.since IS NOT NULL
                   WHERE $3 AND m.org_id = $1 AND m.to_id = $2 AND m.read_at IS NULL) AS unread,
                 (SELECT b.id FROM prep_battles b JOIN prep_battle_players p ON p.org_id = b.org_id AND p.battle_id = b.id AND p.side = 1
@@ -266,9 +276,9 @@ export class LearnFriendsStore {
     return this.#staff(orgId, async (tx) => (await tx.query(`UPDATE prep_battles SET declined_at = coalesce(declined_at, $4) WHERE org_id = $1 AND id = $2 AND invited = $3 AND status = 'waiting' RETURNING id`, [orgId, battleId, learnerId, at])).length > 0);
   }
 
-  /** To whom a battle was offered, and whether they said not now. */
+  /** To whom a battle that still waits was offered, and whether they said not now. Null once it waits no more. */
   async offered(orgId: OrgId, battleId: string): Promise<{ readonly learnerId: string; readonly declined: boolean } | null> {
-    const [row] = await this.#staff(orgId, (tx) => tx.query<{ invited: string | null; declined: boolean }>(`SELECT invited, declined_at IS NOT NULL AS declined FROM prep_battles WHERE org_id = $1 AND id = $2`, [orgId, battleId]));
+    const [row] = await this.#staff(orgId, (tx) => tx.query<{ invited: string | null; declined: boolean }>(`SELECT invited, declined_at IS NOT NULL AS declined FROM prep_battles WHERE org_id = $1 AND id = $2 AND status = 'waiting'`, [orgId, battleId]));
     return row?.invited == null ? null : { learnerId: row.invited, declined: row.declined };
   }
 

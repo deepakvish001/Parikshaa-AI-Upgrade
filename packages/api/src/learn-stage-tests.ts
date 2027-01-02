@@ -282,13 +282,18 @@ export class LearnStageTests implements LaneService {
   async problem(site: PracticeSite, learner: Learner, id: string, slug: string, reading: ReadingOptions = {}): Promise<ProblemView> {
     const { attempt, problem } = await this.#problem(site, learner, id, slug, { withTranslations: reading.textLang !== undefined, withExtras: true });
     const mine = await this.store.submissions(site.orgId, learner.id, attempt.id, problem.id);
-    return this.base.practice.testProblem(site, learner, problem, { over: attempt.finishedAt !== null, mine: mine.filter((s) => s.status !== STAGE_TEST_PENDING).map((s) => asSubmission(learner, s)) }, reading);
+    return this.base.practice.testProblem(site, learner, problem, { over: await this.#opened(site, attempt, problem), mine: mine.filter((s) => s.status !== STAGE_TEST_PENDING).map((s) => asSubmission(learner, s)) }, reading);
   }
 
   /** One of its visuals: its statement's scene, and its editorial's dry runs once the attempt is over. */
   async visual(site: PracticeSite, learner: Learner, id: string, slug: string, key: string, ifNoneMatch?: string): Promise<VisualAnswer> {
     const { attempt, problem } = await this.#problem(site, learner, id, slug);
-    return this.base.practice.visualOf(site.orgId, problem.id, key, attempt.finishedAt !== null, ifNoneMatch);
+    return this.base.practice.visualOf(site.orgId, problem.id, key, await this.#opened(site, attempt, problem), ifNoneMatch);
+  }
+
+  /** Whether the editorial is open: once the attempt is over, unless a contest with the problem runs now, as on the problem's own page. */
+  async #opened(site: PracticeSite, attempt: StageTestAttempt, problem: PracticeProblem): Promise<boolean> {
+    return attempt.finishedAt !== null && !(await this.base.practice.contestLocked(site.orgId, problem.id));
   }
 
   /** My judged submissions of it in this attempt, newest first, with their code. */
@@ -321,6 +326,7 @@ export class LearnStageTests implements LaneService {
     const { attempt, problem } = await this.#problem(site, learner, id, slug);
     const kept = (await this.store.pending(site.orgId, learner.id, attempt.id)).find((s) => s.problemId === problem.id && s.answer === answer && s.language === language);
     if (kept === undefined) this.#refuseOver(attempt, receivedAt);
+    if (problem.question.kind === "code") await this.base.practice.refuseWhileAsked(learner);
     await this.#mayContribute(site, learner);
     const before = await this.store.submissions(site.orgId, learner.id, attempt.id);
     const row = kept ?? (await this.store.receive(site.orgId, learner.id, attempt.id, { problemId: problem.id, language, answer }, receivedAt));

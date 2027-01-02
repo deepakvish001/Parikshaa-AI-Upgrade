@@ -31,10 +31,20 @@ export const passesBar = (metric: LabMetric, bar: number, value: number): boolea
 export const betterScore = (metric: LabMetric, a: number, b: number): boolean => (LAB_METRICS[metric].lower ? a < b : a > b);
 /** A score as it is told: errors as amounts, shares to three places. Rounded away from the bar, so one that is not enough never reads as if it were. */
 export function scoreText(metric: LabMetric, value: number): string {
+  const rounded = rough(metric, value);
+  return LAB_METRICS[metric].lower ? rounded.toLocaleString("en-IN") : rounded.toFixed(3);
+}
+
+function rough(metric: LabMetric, value: number): number {
   const { lower } = LAB_METRICS[metric];
   const unit = lower ? (Math.abs(value) >= 100 ? 1 : 100) : 1000;
-  const rounded = (lower ? Math.ceil(value * unit - 1e-9) : Math.floor(value * unit + 1e-9)) / unit;
-  return lower ? rounded.toLocaleString("en-IN") : rounded.toFixed(3);
+  return (lower ? Math.ceil(value * unit - 1e-9) : Math.floor(value * unit + 1e-9)) / unit;
+}
+
+/** A score as a learner is told it: no finer than their page shows, and on the side of the bar it is on. */
+export function scoreTold(metric: LabMetric, bar: number, value: number): number {
+  const told = rough(metric, value);
+  return passesBar(metric, bar, value) && !passesBar(metric, bar, told) ? bar : told;
 }
 
 const both = (en: string, hg: string): WebWords => ({ en, hg });

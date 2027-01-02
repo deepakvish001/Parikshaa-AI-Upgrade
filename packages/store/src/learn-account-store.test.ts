@@ -139,6 +139,16 @@ describe("a learner's rows", () => {
     expect(JSON.stringify(out)).not.toContain("Not mine");
   });
 
+  it("holds the newest of a learner's drafts with their code, and names the rest without it", async () => {
+    await sql.transaction(async (tx) => {
+      await tx.query(`INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty) SELECT 'org-a', 'd-' || n, 'draft-' || n, 'Draft', '{"kind": "code"}', 'easy' FROM generate_series(1, 42) n`);
+      await tx.query(`INSERT INTO learn_code_drafts (org_id, learner_id, problem_id, source, updated_at) SELECT 'org-a', 'l-1', 'd-' || n, repeat('x', 262144), timestamptz '2026-12-01' + n * interval '1 minute' FROM generate_series(1, 42) n`);
+    }, scope("org-a", "staff"));
+    const drafts = (await exportLearner(sql, A, "l-1")).parts["codeDrafts"] as { problem: string; source: string | null }[];
+    expect(drafts.map((d) => d.problem)).toEqual(Array.from({ length: 42 }, (_, i) => `draft-${42 - i}`));
+    expect(drafts.map((d) => d.source !== null)).toEqual(drafts.map((_, i) => i < 38));
+  });
+
   it("stops at its size with the newest rows, and names each list it cut", async () => {
     await sql.transaction(async (tx) => {
       await tx.query(`INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty) VALUES ('org-a', 'p-1', 'two-sum', 'Two sum', '{"kind": "code"}', 'easy')`);

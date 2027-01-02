@@ -199,6 +199,22 @@ int main() { ios::sync_with_stdio(0); cin.tie(0); int t = 1; cin >> t; while (t-
     expect(pairs.filter((p) => !ring.has(p.a) || !ring.has(p.b))).toEqual([]);
   });
 
+  it("still finds it when it was handed in to another problem too, without solving that one, or by one of them alone", () => {
+    for (const other of [{ verdict: "wrong_answer", by: 6 }, { verdict: "accepted", by: 1 }] as const) {
+      const leaked = program(88_888, 40);
+      const codes: ContestCode[] = [];
+      for (let i = 0; i < 40; i++) {
+        codes.push(code({ attemptId: `x-${i}`, letter: "A", source: i < 6 ? leaked : program(62_000 + i, 40) }));
+        codes.push(code({ attemptId: `x-${i}`, letter: "B", source: program(63_000 + i) }));
+        if (i < other.by) codes.push(code({ attemptId: `x-${i}`, letter: "B", verdict: other.verdict, source: leaked }));
+      }
+      const ring = new Set(codes.filter((c) => c.letter === "A" && Number(c.attemptId.slice(2)) < 6).map((c) => c.id));
+      const pairs = contestPairs(codes).filter((p) => p.letter === "A");
+      expect(pairs.filter((p) => ring.has(p.a) && ring.has(p.b)), other.verdict).toHaveLength(5);
+      expect(pairs.filter((p) => !ring.has(p.a) || !ring.has(p.b)), other.verdict).toEqual([]);
+    }
+  });
+
   it("finds a probe behind junk sent after it, and in answers too slow or crashing, not only wrong ones", () => {
     const answer = program(6000);
     const crowd = Array.from({ length: 10 }, (_, i) => code({ attemptId: `pj-${i}`, source: program(6100 + i) }));

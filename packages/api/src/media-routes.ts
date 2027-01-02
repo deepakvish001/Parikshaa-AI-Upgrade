@@ -2,6 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, RawReplyDefaultE
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { mediaBytesMatch, type MediaServed } from "@parikshaa/store";
+import { addressKey } from "./address-key.js";
 import type { LearnMedia, MediaPurge } from "./content-view.js";
 import { GUEST, MEDIA_SHA, mediaFile, parseMediaFile, type MediaSignature } from "./media-url.js";
 import { RateLimiter, type RateLimit } from "./rate-limit.js";
@@ -151,18 +152,18 @@ export class MediaServer {
     if (!request.signed) {
       // One address per picture: anything after it is not this route's.
       if (request.query !== null) return { kind: "gone" };
-      charge = { limiter: this.#addressRate, key: `a:${request.ip}` };
+      charge = { limiter: this.#addressRate, key: `a:${addressKey(request.ip)}` };
     } else {
       const signer = this.#media.signer;
       const signature: Partial<Record<keyof MediaSignature, unknown>> = request.query ?? {};
       if (signer === null || !signer.verify(file.sha256, signature)) {
         // A refused signature costs the address, so guessing is slow; it is the same 404 as any other.
-        return this.#spend(this.#addressRate, `a:${request.ip}`) ?? { kind: "gone" };
+        return this.#spend(this.#addressRate, `a:${addressKey(request.ip)}`) ?? { kind: "gone" };
       }
       privateSeconds = signer.secondsLeft(signature);
       if (privateSeconds <= 0) return { kind: "gone" };
       const reader = signature.u;
-      charge = reader === GUEST ? { limiter: this.#addressRate, key: `a:${request.ip}` } : { limiter: this.#signedRate, key: `u:${reader}` };
+      charge = reader === GUEST ? { limiter: this.#addressRate, key: `a:${addressKey(request.ip)}` } : { limiter: this.#signedRate, key: `u:${reader}` };
     }
     // Charged before the database is asked, whatever the headers, so a refused request costs nothing and no header
     // gets round the rate; a 304 (the browser's or the CDN's copy is this one) is given back below.

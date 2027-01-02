@@ -157,7 +157,7 @@ export function registerLearnProofRoutes(routes: LaneRoutes, deps: LaneRouteDeps
   );
   routes.post(
     "/practice/:site/proof/checks/:id/open",
-    { schema: { tags: LANE_PRACTICE, summary: "Show me the questions: their time begins", description: `Once. Run is closed (409 \`questions_open\`) until they are answered or their time is over. ${OFF}`, security: LANE_LEARNER, params: checkAt, response: { 200: check, ...refusals } } },
+    { schema: { tags: LANE_PRACTICE, summary: "Show me the questions: their time begins", description: `Once. Run and Submit are closed (409 \`questions_open\`) until they are answered or their time is over. ${OFF}`, security: LANE_LEARNER, params: checkAt, response: { 200: check, ...refusals } } },
     async (request, reply) => {
       const who = await mine(request, reply);
       return who === null ? undefined : reply.send(await lane.open(who.learner, request.params.id));

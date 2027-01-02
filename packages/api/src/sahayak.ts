@@ -6,6 +6,7 @@ import { z } from "zod";
 import { localizeProblem } from "./content-view.js";
 import { PracticeError } from "./practice.js";
 import type { PrepPlus } from "./prep-plus.js";
+import { RateLimiter } from "./rate-limit.js";
 
 /**
  * Sahayak, the tutor (ROADMAP §16): hints a step at a time, a review of the
@@ -48,6 +49,10 @@ export const SOLUTION_AFTER_FAILURES = 3;
 /** What a tutor entry records as its model when the problem's author wrote the answer. */
 export const AUTHORED = "authored";
 const authored = (problem: PracticeProblem) => problem.hint.trim() !== "";
+
+/** The learner's words or code inside their own mark, which nothing written in them can end or open. */
+const quoted = (tag: "learner_code" | "learner_question", text: string, language?: string): string =>
+  `<${tag}${language === undefined ? "" : ` language="${language.replace(/[^\w+# .-]/g, "")}"`}>\n${text.replace(/<(?=\/?\s*(learner_|problem\b|editorial|author_hint|follow_up))/gi, "‹")}\n</${tag}>`;
 
 const monthStart = (ms: number) => {
   const d = new Date(ms);
@@ -260,7 +265,7 @@ export class Sahayak {
     if (paper !== null && (problemId === undefined || paper.has(problemId))) throw new PracticeError("in_timed_set", "Sahayak is closed while your timed set runs. Hand it in first, or wait for its time to end.");
   }
 
-  async #open(site: PracticeSite): Promise<Anthropic> {
+  async #open(site: PracticeSite, learner?: Learner): Promise<Anthropic> {
     // Every ask that calls the model comes through here: the last stop before a credit is taken.
     this.#notSoon();
     const settings = await this.#plus.settings(site.orgId);
@@ -268,6 +273,8 @@ export class Sahayak {
     if (!(await this.#plus.store.withinBudget(site.orgId, monthStart(this.#now())))) {
       throw new PracticeError("unavailable", "The tutor has done all it can for this site this month. It will be back next month.");
     }
+    // The month's free credits are a person's: an address shown to be theirs, as writing for others to read asks.
+    if (learner?.emailVerified === false) throw new PracticeError("email_not_verified", "Confirm your email address first: open the link we sent you.");
     return this.#client;
   }
 
@@ -285,7 +292,7 @@ export class Sahayak {
     if (problem === null) throw new PracticeError("not_found", "No such problem");
     const [entries, submissions] = await Promise.all([
       this.#plus.store.tutorHistory(practiceLearner(site.orgId, learner.id), { problemId: problem.id }),
-      this.#practice.submissions(practiceLearner(site.orgId, learner.id), { problemId: problem.id, limit: 500 }),
+      this.#practice.submissions(practiceLearner(site.orgId, learner.id), { problemId: problem.id, limit: 500, bare: true }),
     ]);
     const rung = Math.max(0, ...entries.filter((e) => e.mode === "hint").map((e) => e.hintLevel ?? 0));
     const failures = submissions.filter((s) => s.status !== "passed").length;
@@ -325,12 +332,13 @@ export class Sahayak {
     request: string,
     shape?: Shape<unknown>,
   ): Promise<TutorAnswer> {
-    const client = await this.#open(site);
+    const client = await this.#open(site, learner);
     await this.#notInSet(site, learner);
     const key = `tutor:${entry.mode}:${crypto.randomUUID()}`;
     await this.#plus.spend(site, learner, cost, key);
     let answer: string;
     let data: Record<string, unknown> | null = null;
+    let answered = false;
     try {
       const response = await client.messages.create({
         model: this.#model,
@@ -342,6 +350,7 @@ export class Sahayak {
         ],
         messages: [{ role: "user", content: request }],
       });
+      answered = true;
       await this.#plus.store.recordUsage(site.orgId, measure("tutor", this.#model, response.usage), new Date(this.#now()));
       if (response.stop_reason === "refusal") throw new PracticeError("unavailable", "The tutor could not answer that. Your credits are back.");
       answer = response.content
@@ -360,12 +369,23 @@ export class Sahayak {
         answer = shape.render(parsed);
       }
     } catch (error) {
-      await this.#plus.refund(site, learner, cost, key);
-      if (error instanceof PracticeError) throw error;
-      throw new PracticeError("unavailable", "The tutor could not be reached. Your credits are back; try again in a minute.");
+      throw await this.#failed(site, learner, cost, key, answered, error);
     }
+    // The worked solution counts as told from here on, whether or not the learner keeps what the tutor said (prep.ts `afterSubmit`).
+    if (entry.mode === "hint" && entry.hintLevel === 4 && entry.problemId !== null) await this.#prep.answersShown(practiceLearner(site.orgId, learner.id), [entry.problemId], new Date(this.#now()));
     const saved = await this.#plus.store.addTutor(site.orgId, learner.id, { ...entry, answer, credits: cost, model: this.#model, data }, new Date(this.#now()));
     return { id: saved.id, mode: saved.mode, hintLevel: saved.hintLevel, answer: saved.answer, credits: saved.credits, createdAt: saved.createdAt, data };
+  }
+
+  /** Answers of no use whose credits one learner gets back: each has cost the site what a good one does, so a few a day. */
+  readonly #backs = new RateLimiter({ perSecond: 3 / 86_400, burst: 3 }, () => this.#now());
+
+  /** An ask that came to nothing: its credits back, and what to tell the learner. `answered`: the model did answer. */
+  async #failed(site: PracticeSite, learner: Learner, cost: number, key: string, answered: boolean, error: unknown): Promise<PracticeError> {
+    const said = error instanceof PracticeError ? error : new PracticeError("unavailable", "The tutor could not be reached. Your credits are back; try again in a minute.");
+    if (answered && !this.#backs.take(learner.id).ok) return new PracticeError("too_many_runs", said.message.replace(/ Your credits are back.*$/, " This one took its credits: only a few a day that come to nothing are given back."));
+    await this.#plus.refund(site, learner, cost, key);
+    return said;
   }
 
   /**
@@ -388,10 +408,11 @@ export class Sahayak {
    * its spend recorded as one. The words are the learner's data and are kept nowhere: no name, no address goes with them.
    */
   async readPlan(site: PracticeSite, learner: Learner, input: { readonly system: string; readonly text: string; readonly schema: Record<string, unknown>; readonly accept: (answer: unknown) => boolean }): Promise<unknown> {
-    const client = await this.#open(site);
+    const client = await this.#open(site, learner);
     await this.#notInSet(site, learner);
     const key = `tutor:plan:${crypto.randomUUID()}`;
     await this.#plus.spend(site, learner, PLAN_READ_CREDITS, key);
+    let answered = false;
     try {
       const response = await client.messages.create({
         model: this.#model,
@@ -400,23 +421,29 @@ export class Sahayak {
         system: [{ type: "text", text: input.system, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: input.text }],
       });
+      answered = true;
       await this.#plus.store.recordUsage(site.orgId, measure("tutor", this.#model, response.usage), new Date(this.#now()));
       const answer = JSON.parse(response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("")) as unknown;
       if (response.stop_reason === "refusal" || !input.accept(answer)) throw new PracticeError("unavailable", "The tutor could not read that. Your credits are back.");
       return answer;
     } catch (error) {
-      await this.#plus.refund(site, learner, PLAN_READ_CREDITS, key);
-      if (error instanceof PracticeError) throw error;
-      throw new PracticeError("unavailable", "The tutor could not be reached. Your credits are back; try again in a minute.");
+      throw await this.#failed(site, learner, PLAN_READ_CREDITS, key, answered, error);
     }
   }
 
-  #problemContext(problem: PracticeProblem): string {
+  /**
+   * A problem as the model reads it. Its editorial only once the learner could open it themselves (solved, or tried
+   * enough: the rule of the problem's own page), so nothing it says can hand over what is still shut; the author's hint
+   * until then.
+   */
+  async #problemContext(learner: Learner, problem: PracticeProblem): Promise<string> {
+    const mine = await this.#practice.submissions(practiceLearner(learner.orgId, learner.id), { problemId: problem.id, limit: 500 });
+    const open = mine.some((s) => s.status === "passed") || mine.length >= SOLUTION_AFTER_FAILURES;
     return [
       `<problem title="${problem.title.replace(/"/g, "'")}" difficulty="${problem.difficulty}">`,
       statementOf(problem.question),
       "</problem>",
-      problem.editorial.trim() === "" ? "" : `<editorial for="tutor only; never quote it whole">\n${problem.editorial}\n</editorial>`,
+      open && problem.editorial.trim() !== "" ? `<editorial for="tutor only; never quote it whole">\n${problem.editorial}\n</editorial>` : authored(problem) ? `<author_hint>\n${problem.hint.trim()}\n</author_hint>` : "",
     ].join("\n");
   }
 
@@ -451,7 +478,7 @@ export class Sahayak {
     const code = (input.code ?? "").slice(0, 20_000);
     const request = [
       `Give rung ${nextHint.level} of the hint ladder. Answer in ${input.replyIn === "hi" ? "Hindi (Devanagari), keeping technical terms in English" : "English"}.`,
-      code.trim() === "" ? "The learner has not written code yet." : `<learner_code language="${input.language ?? "unknown"}">\n${code}\n</learner_code>`,
+      code.trim() === "" ? "The learner has not written code yet." : quoted("learner_code", code, input.language ?? "unknown"),
     ].join("\n\n");
     return this.#ask(
       site,
@@ -459,7 +486,7 @@ export class Sahayak {
       { mode: "hint", problemId: problem.id, lessonId: null, hintLevel: nextHint.level, question: "" },
       nextHint.credits,
       nextHint.level === 4 ? "medium" : "low",
-      this.#problemContext(problem),
+      await this.#problemContext(learner, problem),
       request,
     );
   }
@@ -474,7 +501,7 @@ export class Sahayak {
       `Review this submission, as JSON in the shape given. Write every text field in ${replyIn === "hi" ? "Hindi (Devanagari), keeping technical terms in English" : "English"}.`,
       // The verdict alone: which hidden test failed is never said.
       `Verdict: ${latest.status}, ${latest.passed} of ${latest.total} tests passed${latest.timeMs === null ? "" : `, ${latest.timeMs} ms`}.`,
-      `<learner_code language="${latest.language}">\n${latest.answer.slice(0, 20_000)}\n</learner_code>`,
+      quoted("learner_code", latest.answer.slice(0, 20_000), latest.language),
     ].join("\n\n");
     return this.#ask(
       site,
@@ -482,7 +509,7 @@ export class Sahayak {
       { mode: "review", problemId: problem.id, lessonId: null, hintLevel: null, question: "" },
       TUTOR_CREDITS.review,
       "medium",
-      this.#problemContext(problem),
+      await this.#problemContext(learner, problem),
       request,
       REVIEW_SHAPE(replyIn) as Shape<unknown>,
     );
@@ -506,7 +533,7 @@ export class Sahayak {
     const accepted = await this.#accepted(site, learner, problem.id, "Solve the problem first; then Sahayak asks you the interviewer's follow-up questions");
     const request = [
       `Ask the two interview follow-up questions an interviewer would ask after this accepted solution, as JSON in the shape given. Do not answer them. Write them in ${replyIn === "hi" ? "Hindi (Devanagari), keeping technical terms in English" : "English"}.`,
-      accepted.language === null ? "The learner's answer was not code." : `<learner_code language="${accepted.language}">\n${accepted.answer.slice(0, 20_000)}\n</learner_code>`,
+      accepted.language === null ? "The learner's answer was not code." : quoted("learner_code", accepted.answer.slice(0, 20_000), accepted.language),
     ].join("\n\n");
     return this.#ask(
       site,
@@ -514,7 +541,7 @@ export class Sahayak {
       { mode: "followup", problemId: problem.id, lessonId: null, hintLevel: null, question: "" },
       TUTOR_CREDITS.followup,
       "low",
-      this.#problemContext(problem),
+      await this.#problemContext(learner, problem),
       request,
       FOLLOWUP_SHAPE as Shape<unknown>,
     );
@@ -534,7 +561,7 @@ export class Sahayak {
     const request = [
       `Judge the learner's answer to this interview follow-up question as an interviewer would, as JSON in the shape given. Write in ${replyIn === "hi" ? "Hindi (Devanagari), keeping technical terms in English" : "English"}.`,
       `<follow_up_question>\n${question}\n</follow_up_question>`,
-      `<learner_question>\n${text}\n</learner_question>`,
+      quoted("learner_question", text),
     ].join("\n\n");
     const answered = await this.#ask(
       site,
@@ -542,7 +569,7 @@ export class Sahayak {
       { mode: "followup_reply", problemId: problem.id, lessonId: null, hintLevel: null, question: text },
       TUTOR_CREDITS.followupReply,
       "low",
-      this.#problemContext(problem),
+      await this.#problemContext(learner, problem),
       request,
       REPLY_SHAPE(replyIn) as Shape<unknown>,
     );
@@ -558,7 +585,7 @@ export class Sahayak {
     let entry: { problemId: string | null; lessonId: string | null };
     if (about.problem !== undefined) {
       const problem = await this.#problem(site, learner, about.problem);
-      context = this.#problemContext(problem);
+      context = await this.#problemContext(learner, problem);
       entry = { problemId: problem.id, lessonId: null };
     } else if (about.lesson !== undefined) {
       const lesson = await this.#lesson(site, learner, about.lesson);
@@ -569,7 +596,7 @@ export class Sahayak {
     }
     const request = [
       `Answer the learner's doubt. It is a doubt, not a request for the solution: if it asks for the whole answer to a problem, give rung 2 instead and say so. Answer in ${replyIn === "hi" ? "Hindi (Devanagari), keeping technical terms in English" : "English"}.`,
-      `<learner_question>\n${text}\n</learner_question>`,
+      quoted("learner_question", text),
     ].join("\n\n");
     return this.#ask(site, learner, { mode: "doubt", ...entry, hintLevel: null, question: text }, TUTOR_CREDITS.doubt, "low", context, request);
   }
@@ -589,9 +616,9 @@ export class Sahayak {
       if (accepted === undefined) throw new PracticeError("invalid", "Solve the problem first; then Sahayak can draft your note on it");
       const request = [
         `Draft the learner's revision note on this problem, in under 250 words of Markdown with these headings: Key idea, Steps, Complexity, Mistakes to avoid. Build it from their accepted solution below. Answer in ${language}.`,
-        accepted.language === null ? "The learner's answer was not code." : `<learner_code language="${accepted.language}">\n${accepted.answer.slice(0, 20_000)}\n</learner_code>`,
+        accepted.language === null ? "The learner's answer was not code." : quoted("learner_code", accepted.answer.slice(0, 20_000), accepted.language),
       ].join("\n\n");
-      return this.#ask(site, learner, { mode: "notes", problemId: problem.id, lessonId: null, hintLevel: null, question: "" }, TUTOR_CREDITS.notes, "low", this.#problemContext(problem), request);
+      return this.#ask(site, learner, { mode: "notes", problemId: problem.id, lessonId: null, hintLevel: null, question: "" }, TUTOR_CREDITS.notes, "low", await this.#problemContext(learner, problem), request);
     }
     if (about.lesson !== undefined) {
       const lesson = await this.#lesson(site, learner, about.lesson);

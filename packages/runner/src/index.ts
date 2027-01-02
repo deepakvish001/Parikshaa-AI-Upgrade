@@ -6,3 +6,4 @@ export * from "./judge0.js";
 export * from "./backend.js";
 export * from "./selftest.js";
 export { buildRunnerServer, type RunnerServerOptions } from "./server.js";
+export { atOtherThread } from "./watch.js";

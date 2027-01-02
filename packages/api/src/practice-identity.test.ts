@@ -9,7 +9,7 @@ import type { FastifyInstance } from "fastify";
 import { SignJWT, exportJWK, generateKeyPair } from "jose";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { execute, type CodeRunner } from "@parikshaa/runner";
-import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor } from "@parikshaa/store";
+import { IdentityStore, InvitationStore, LedgerStore, OutboxStore, pgliteExecutor, PracticeStore } from "@parikshaa/store";
 import { DeliveryWorker, OutboxLog, type EmailMessage } from "./delivery.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire, type Wiring } from "./testing/harness.js";
 
@@ -105,7 +105,7 @@ beforeEach(async () => {
           .setProtectedHeader({ alg: "RS256", kid: "g1" })
           .setIssuer(issuer)
           .setAudience("google-client.apps.googleusercontent.com")
-          .setSubject("1234567890")
+          .setSubject((claims["sub"] as string | undefined) ?? "1234567890")
           .setIssuedAt()
           .setExpirationTime("5m")
           .sign(privateKey);
@@ -204,6 +204,8 @@ describe("verifying a learner's email", () => {
     const [message] = emails();
     expect(message!.to).toBe("asha@example.com");
     expect(message!.text).toContain("https://exam.test/practice/nit-practice?verify=");
+    // Whose address it is is not known yet, so nothing that was typed beside it is in the mail.
+    expect(`${message!.text}${message!.html}`).not.toContain("Asha");
 
     expect((await call("POST", null, "/practice/nit-practice/verify", { token: `${linkIn(message!)}x` })).statusCode).toBe(422);
     expect((await call("POST", null, "/practice/nit-practice/verify", { token: linkIn(message!) })).statusCode).toBe(200);
@@ -270,6 +272,23 @@ describe("verifying a learner's email", () => {
     await worker.tick();
     expect(emails()).toHaveLength(3);
   });
+
+  it("counts the links by mailbox: an account deleted and made again has none more, in no other spelling either", async () => {
+    for (const email of ["kiran@example.com", "kiran@example.com", "Kiran+1@example.com", "kiran+2@example.com", "kiran@example.com"]) {
+      const token = await signUp(email, "Kiran");
+      await worker.tick();
+      expect((await app.inject({ method: "DELETE", url: "/practice/nit-practice/me", headers: bearer(token) })).statusCode).toBe(200);
+    }
+    expect(emails()).toHaveLength(3);
+  });
+
+  it("keeps out an address whose letters a database and a mail server read differently", async () => {
+    for (const email of ["asha@\u0130nfo.example", "as\u212aa@example.com", "\uff41sha@example.com"]) {
+      const res = await call("POST", null, "/practice/nit-practice/signup", { name: "Asha", email, password: "a long enough password" });
+      expect(res.statusCode, email).toBe(422);
+    }
+    await signUp("\u0906\u0936\u093e@example.com", "Asha");
+  });
 });
 
 describe("signing in with Google", () => {
@@ -332,6 +351,33 @@ describe("signing in with Google", () => {
     // Signing in with Google again takes nothing from the account, which is confirmed now.
     await roundTrip();
     expect((await call("GET", hers, "/practice/nit-practice/me")).statusCode).toBe(200);
+  });
+
+  it("opens no account whose own address is another one, though the database takes the two for one", async () => {
+    await signUp("meera@gmail.test", "Meera");
+    await enableGoogle();
+    const byEmail = PracticeStore.prototype.learnerByEmail;
+    PracticeStore.prototype.learnerByEmail = async function (orgId, email) {
+      const found = await byEmail.call(this, orgId, email);
+      return found === null ? null : { ...found, email: "m\u0117era@gmail.test" };
+    };
+    try {
+      expect(await roundTrip()).toBe("/practice/nit-practice?signin_error=sign_in_failed");
+    } finally {
+      PracticeStore.prototype.learnerByEmail = byEmail;
+    }
+  });
+
+  it("knows a Google account by Google's number, not by an address that may pass to somebody else", async () => {
+    await enableGoogle();
+    const idOf = async (location: string) => (await call("GET", decodeURIComponent(location.split("#session=")[1]!), "/practice/nit-practice/me")).json().id as string;
+    const first = await idOf(await roundTrip());
+    // Another Google account that has her address now is not let in to her account.
+    claims = { ...claims, sub: "another-google-account" };
+    expect(await roundTrip()).toBe("/practice/nit-practice?signin_error=sign_in_failed");
+    // She is, when her address at Google has changed.
+    claims = { ...claims, sub: "1234567890", email: "meera.iyer@gmail.test" };
+    expect(await idOf(await roundTrip())).toBe(first);
   });
 
   it("refuses an address Google does not vouch for", async () => {

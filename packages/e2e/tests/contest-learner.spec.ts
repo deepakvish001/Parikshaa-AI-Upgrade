@@ -219,6 +219,8 @@ test("Google's sign-in comes back to the contest's brief, not Learn's home (§2.
   // What the contest's "Continue with Google" keeps before it leaves (routes.ts keepReturn).
   await page.goto(brief);
   await page.evaluate(([key, path]) => sessionStorage.setItem(key!, path!), [`parikshaa.contest.${contest.site}.return`, brief]);
+  // And that the learner went to Google from here: a session in a link is taken only then.
+  await page.evaluate((key) => localStorage.setItem(key, String(Date.now())), `parikshaa.practice.${contest.site}.left`);
   await page.goto(`/practice/${contest.site}#session=${encodeURIComponent(token)}`);
   await expect(page).toHaveURL(new RegExp(`${brief}$`));
   await expect(page.getByRole("form", { name: "Register for the contest" })).toBeVisible();

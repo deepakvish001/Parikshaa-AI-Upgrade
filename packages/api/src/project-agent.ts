@@ -289,8 +289,12 @@ export class ProjectAgent {
     if (mayOpen(run, await this.#projects.store.submissions(site.orgId, learner.id, run.id))) return "explain";
     if (await this.#busy.test(site, learner)) return "test";
     if (await this.#busy.contest(site.orgId)) return "contest";
+    return (await this.#withinMonth(site.orgId)) ? null : "month";
+  }
+
+  #withinMonth(orgId: OrgId): Promise<boolean> {
     const at = this.#at();
-    return (await this.#base.plus.store.withinBudget(site.orgId, new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 1)))) ? null : "month";
+    return this.#base.plus.store.withinBudget(orgId, new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 1)));
   }
 
   async #talk(site: PracticeSite, learner: Learner, run: ProjectRun, item: Project2Item): Promise<ProjectTalk> {
@@ -323,6 +327,8 @@ export class ProjectAgent {
   /** Takes a message and starts on it; the answer comes in the talk. */
   async ask(site: PracticeSite, learner: Learner, id: string, given: { readonly text: string; readonly saves: number }): Promise<ProjectTalk> {
     const { run, item } = await this.#own(site, learner, id);
+    // What a message costs is the site's to pay: it is for a person, by an address shown to be theirs.
+    if (!learner.emailVerified) throw new PracticeError("email_not_verified", "Confirm your email address first: open the link we sent you.");
     const shut = await this.#shut(site, learner, run);
     if (shut !== null) throw SHUT[shut]();
     const got = taken(await this.#projects.store.ask(site.orgId, learner.id, id, { ask: given.text, saves: given.saves, model: this.#model }, this.#limits(), this.#at()));
@@ -386,6 +392,8 @@ export class ProjectAgent {
     for (let step = 1; step <= PROJECT_AGENT.steps; step++) {
       // The last call has to be the answer: whatever it has by then.
       const last = step === PROJECT_AGENT.steps || cost >= COST.message || this.#base.now() - began > WORK_MS;
+      // Others ask at the same moment: the month's money is looked at before each call, not once a message.
+      if (step > 1 && !(await this.#withinMonth(site.orgId))) return null;
       const response = await client.messages.create(
         { model, max_tokens: MAX_TOKENS, output_config: { effort: "medium" }, system, tools, tool_choice: { type: last ? "none" : "auto" }, cache_control: { type: "ephemeral" }, messages },
         { timeout: CALL_MS, maxRetries: 1 },

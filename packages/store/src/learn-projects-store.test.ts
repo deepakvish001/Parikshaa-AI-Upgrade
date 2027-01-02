@@ -350,6 +350,10 @@ describe("what is asked of Sahayak", () => {
     expect([before.withAi, after.withAi]).toEqual([false, true]);
     expect(await store.ownBest(A, "l-1", "prj-seat-hold")).toMatchObject({ points: 40 });
     expect(await store.unpaid(A, at(0))).toEqual([{ learnerId: "l-1", projectId: "prj-seat-hold", withAi: true }]);
+    // In another run of the project too: what the answer said goes along with the learner.
+    done(await store.end(A, "l-1", run.id, at(5)));
+    const again = await start("l-1", at(10));
+    expect(done(await store.submit(A, "l-1", again.id, { files: { "seats.js": "c" }, saves: 0 }, at(11))).withAi).toBe(true);
   });
 
   it("is the learner's alone to read, nobody's to write but the service's, and goes with the account", async () => {

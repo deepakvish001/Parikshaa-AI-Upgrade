@@ -7,6 +7,8 @@ import {
   LAB_METRICS,
   betterScore,
   layCells,
+  passesBar,
+  scoreTold,
   type LabActivity,
   type LabActivityView,
   type LabAtHand,
@@ -30,6 +32,7 @@ import type { LabItem } from "./content/types.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import type { StreakEngine } from "./learn-streak.js";
 import { assertMayContribute, istDay, PracticeError } from "./practice.js";
+import { RateLimiter } from "./rate-limit.js";
 
 /**
  * Labs (docs/learn/DATA-LABS.md DL2): a real table and activities on it, done in a notebook in the learner's browser.
@@ -191,6 +194,9 @@ export class LearnLabs implements LaneService {
 
   #at = (): Date => new Date(this.base.now());
 
+  /** Checks of a scored activity, for one learner: an evening's work at once, then one in ten minutes. */
+  readonly #scored = new RateLimiter({ perSecond: 1 / 600, burst: 60 }, () => this.base.now());
+
   /** Holds an activity's answer against ours, and counts the try. What cannot be a try (an empty cell, a judge with no room) counts none. */
   async check(site: PracticeSite, learner: Learner, slug: string, id: string, given: LabGiven, want?: TextLanguage): Promise<LabVerdict> {
     const { row, item, built } = await this.#find(site, slug);
@@ -203,6 +209,8 @@ export class LearnLabs implements LaneService {
     let held: Pick<LabHeld, "right" | "say" | "error" | "score"> & { readonly tables: LabHeld["tables"] | null };
     if (activity.kind === "variable") {
       if (given.cells === undefined) throw new PracticeError("invalid", "The notebook's cells are needed to check a variable");
+      // Each score says a little of the second table's answers, so they are not told without end.
+      if (activity.score !== undefined && !this.#scored.take(`${learner.id}:${row.id}:${id}`).ok) throw new PracticeError("too_many_runs", "That is a lot of models for one day. Try this one again in a while");
       held = await this.#held(learner, item, built, activity, cells);
     } else {
       const answer = activity.kind === "number" ? given.number : given.choice;
@@ -215,7 +223,7 @@ export class LearnLabs implements LaneService {
     const { step, finishedAt } = await this.#step(site, learner, row, item, id, { check: held.right, score: scoreOf(item, activity, held.score?.other ?? null) }, cells);
     // One done with our answer keeps no day by itself, but may finish the lab, which does.
     if (held.right) await this.#keepDay(site, learner, step.rightAt!);
-    return { ...held, step: stepView(item, activity, own, step), finished: finishedAt !== null };
+    return { ...held, score: told(activity, held.score), step: stepView(item, activity, own, step), finished: finishedAt !== null };
   }
 
   async #held(learner: Learner, item: LabItem, built: LabBuilt, activity: LabVariable, cells: readonly LabCell[]): Promise<LabHeld> {
@@ -263,14 +271,15 @@ export class LearnLabs implements LaneService {
     const rankOf = (score: number) => sorted.findIndex((x) => x.score === score) + 1;
     const open = sorted.length >= BOARD_LEAST;
     const best = bestOf(item, steps.find((s) => s.activityId === activity.id));
+    const say = (score: number) => scoreTold(metric, bar, score);
     const placed = sorted.some((x) => x.learnerId === learner.id);
     return {
       metric,
       bar,
       people: open ? sorted.length : null,
-      rows: open ? sorted.slice(0, BOARD_PLACES).map((x) => ({ rank: rankOf(x.score), score: x.score, you: x.learnerId === learner.id })) : [],
-      middle: open ? sorted[Math.ceil(sorted.length / 2) - 1]!.score : null,
-      me: best === null ? null : { score: best, rank: open && placed ? rankOf(best) : null },
+      rows: open ? sorted.slice(0, BOARD_PLACES).map((x) => ({ rank: rankOf(x.score), score: say(x.score), you: x.learnerId === learner.id })) : [],
+      middle: open ? say(sorted[Math.ceil(sorted.length / 2) - 1]!.score) : null,
+      me: best === null ? null : { score: say(best), rank: open && placed ? rankOf(best) : null },
     };
   }
 
@@ -340,9 +349,21 @@ function scoreKey(item: LabItem): string {
   keys.set(item, made);
   return made;
 }
-/** A check's score as it is kept: the second table's, which no code can be fitted to. */
+/** What a learner is told of a check's scores: roughly, and the second table's only once their own passes the bar. */
+const told = (a: LabActivity, score: LabHeld["score"]): LabHeld["score"] => {
+  if (score === null || a.kind !== "variable" || a.score === undefined) return null;
+  const { metric, bar } = a.score;
+  const say = (value: number | null) => (value === null ? null : scoreTold(metric, bar, value));
+  return { shown: say(score.shown)!, other: passesBar(metric, bar, score.shown) ? say(score.other) : null };
+};
+/** A check's score as it is kept: the second table's, exactly. */
 const scoreOf = (item: LabItem, a: LabActivity, value: number | null) => (value === null || a.kind !== "variable" || a.score === undefined ? undefined : { value, key: scoreKey(item), lower: LAB_METRICS[a.score.metric].lower });
 const bestOf = (item: LabItem, s: LabStepRow | undefined): number | null => (s?.score == null || scoredOf(item)?.id !== s.activityId || s.scoreKey !== scoreKey(item) ? null : s.score);
+
+const bestTold = (item: LabItem, a: LabActivity, s: LabStepRow): number | null => {
+  const best = bestOf(item, s);
+  return best === null || a.kind !== "variable" || a.score === undefined ? null : scoreTold(a.score.metric, a.score.bar, best);
+};
 
 /** Where a learner stands in an activity, with what of it is open to them. `shown`: the activity in their language. */
 function stepView(item: LabItem, a: LabActivity, shown: LabActivity, s: LabStepRow): LabStep {
@@ -357,7 +378,7 @@ function stepView(item: LabItem, a: LabActivity, shown: LabActivity, s: LabStepR
     hints: shown.hints.slice(0, s.hints),
     explain: open ? shown.explain : null,
     answer: told ? { source: a.solution ?? null, number: a.kind === "number" ? a.answer : null, choice: a.kind === "choice" ? a.correct : null } : null,
-    best: bestOf(item, s),
+    best: bestTold(item, a, s),
   };
 }
 

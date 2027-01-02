@@ -89,6 +89,7 @@ export const EXPORT_NOT_IN_IT: readonly { readonly what: string; readonly why: s
   { what: "Your college's roster", why: "It is the college's own record. Ask your college, or write to us." },
   { what: "Your answers in proctored contests", why: "They are kept with the contest. Your registrations, ratings and appeals are in the file. To ask for the rest, write to us." },
   { what: "What a contest review looked at", why: "It could show how cheating is found. You are told each decision, and may appeal it. To ask for more, write to us." },
+  { what: "The code of your oldest drafts and tries, where there is very much of it", why: "A file holds so much. Each is named in it, with no code: open it on its own page, or write to us." },
   { what: "The team's own notes on your reports", why: "They are about the work on a report. Your messages and our replies are in the file." },
 ];
 

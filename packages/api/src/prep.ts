@@ -94,6 +94,8 @@ const MILESTONES = ["module", "track", "streak", "milestone", "experience", "sto
 export const LESSON_QUIZ_MAX = 10;
 /** Solutions one learner may share in a day. */
 export const SHARES_PER_DAY = 20;
+/** Tasks of their own a learner may put in one plan, done ones among them. */
+const OWN_TASKS = 500;
 /** Cards shown for revision in a day, oldest first; the rest wait. */
 export const REVISE_PER_DAY = 15;
 /** Cards named ahead of their day, and the days counted. */
@@ -657,6 +659,15 @@ export class PrepService {
     if (locked !== undefined && quiz.some((p) => locked.has(p.id))) throw new PracticeError("contest_running", "A contest with one of these questions is running. The quiz opens again when it ends");
   }
 
+  /** Solutions are neither shared nor read while a contest with the problem runs, practice or proctored; nor when the contests cannot be read. */
+  async #solutionsShut(orgId: OrgId, problemId: string): Promise<boolean> {
+    try {
+      return (await this.lockedProblems?.(orgId))?.has(problemId) ?? false;
+    } catch {
+      return true;
+    }
+  }
+
   /** The problems of the contests running now, practice and proctored, set where the practice service is made. Null: none are looked for. */
   lockedProblems: ((orgId: OrgId) => Promise<ReadonlySet<string>>) | null = null;
 
@@ -763,8 +774,8 @@ export class PrepService {
   /**
    * After a submission is judged: a first solve pays coins (and the day's
    * problem a bonus), completes its plan task and becomes a revision card.
-   * A solve that came once the solution was open pays half: the tutor's worked one, or the editorial after enough
-   * wrong tries. A question with one answer pays a little, and only when its first answer is right and nothing told the learner
+   * A solve that came once the solution was open pays half: the tutor's worked one, the editorial after enough wrong
+   * tries or once a battle on the problem is over, or a past contest's released one that they read. A question with one answer pays a little, and only when its first answer is right and nothing told the learner
    * that answer before (a lesson's or a sprint's quiz, a set handed in, a contest's result or its released editorial, the tutor's worked one).
    */
   async afterSubmit(site: PracticeSite, learner: Learner, problemSlug: string, verdict: { readonly status: string; readonly firstSolve: boolean }): Promise<Reward> {
@@ -783,8 +794,8 @@ export class PrepService {
     const quiz = problem.question.kind !== "code";
     const tries = await this.#store.tries(site.orgId, learner.id, problem.id);
     // The editorial's own lock (practice.ts #editorialOpen): shut while a contest runs.
-    const read = !quiz && problem.editorial.trim() !== "" && tries.wrong >= EDITORIAL_AFTER_FAILURES && !tries.inContest;
-    const shown = read || (this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4));
+    const read = !quiz && problem.editorial.trim() !== "" && (tries.battled || (tries.wrong >= EDITORIAL_AFTER_FAILURES && !tries.inContest));
+    const shown = read || (!quiz && tries.shown) || (this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4));
     const { coins } = await this.#rules(site);
     const full = { easy: coins.solveEasy, medium: coins.solveMedium, hard: coins.solveHard }[problem.difficulty];
     const solve = shown ? Math.floor(full / 2) : full;
@@ -992,6 +1003,7 @@ export class PrepService {
     const score = Object.values(results).filter(Boolean).length;
     const passed = isPass(score, asked.length);
     const first = !sprints || !(await this.#store.sprintQuizzes(scope, plan.id)).some((q) => q.sprint === sprint);
+    const before = passed && first ? await this.#store.passedQuestions(scope, QUIZ_PASS_PERCENT) : new Set<string>();
     await this.#store.addSprintQuiz(scope, plan.id, { sprint, score, total: asked.length, results }, new Date(this.#now()));
     // It names the ones got wrong, and may be taken again: which answer is right is known from here.
     await this.#store.answersShown(scope, asked.map((p) => p.id), new Date(this.#now()));
@@ -1011,9 +1023,9 @@ export class PrepService {
         revise++;
       }
     }
-    // The same questions pay once, whatever plan they come in: a plan can be made again, and its answers are known by then.
+    // The same questions pay once, whatever plan they come in and whichever of them: a plan can be made again, and its answers are known by then.
     const key = `quiz:set:${createHash("sha256").update(asked.map((p) => p.id).sort().join("|")).digest("hex").slice(0, 32)}`;
-    const reward = passed && first ? await this.#pay(site, learner, "quiz", (await this.#rules(site)).coins.quiz, key) : NONE;
+    const reward = passed && first && asked.some((p) => !before.has(p.id)) ? await this.#pay(site, learner, "quiz", (await this.#rules(site)).coins.quiz, key) : NONE;
     const shown = await Promise.all(asked.map(async (own) => ({ slug: own.slug, right: results[own.id]!, ...(await this.#checked(site, own, want)) })));
     return { score, total: asked.length, passed, wrong: wrong.map((p) => p.slug), revise, reward, results: shown };
   }
@@ -1337,6 +1349,7 @@ export class PrepService {
     if (!DAY.test(day) || day < today) throw new PracticeError("invalid", "A task is for today or a day to come");
     if (day > addDays(today, PLANNER_LIMITS.maxDays)) throw new PracticeError("invalid", "Choose a day within three years");
     const tasks = await this.#store.tasks(scope, plan.id);
+    if (tasks.filter((t) => t.kind === "custom").length >= OWN_TASKS) throw new PracticeError("limit_reached", `A plan holds ${OWN_TASKS} tasks of your own, and yours has them`);
     const sameDay = tasks.filter((t) => t.day === day);
     const sprint = sameDay[0]?.sprint ?? tasks.filter((t) => t.day <= day).at(-1)?.sprint ?? 1;
     await this.#store.addTask(scope, plan.id, { day, sprint, position: sameDay.length, kind: "custom", itemId: null, title, estMinutes: input.estMinutes });
@@ -1675,8 +1688,7 @@ export class PrepService {
     const source = input.source;
     if (source.trim() === "" || source.length > 65_536) throw new PracticeError("invalid", "Share 1 to 65,536 characters of code");
     const now = this.#now();
-    const running = (await this.#practice.contests(practiceStaff(site.orgId))).some((c) => c.problemIds.includes(problem.id) && Date.parse(c.startsAt) <= now && now < Date.parse(c.endsAt));
-    if (running) throw new PracticeError("invalid", "Code for this problem cannot be shared while a contest that includes it runs");
+    if (await this.#solutionsShut(site.orgId, problem.id)) throw new PracticeError("invalid", "Code for this problem cannot be shared while a contest that includes it runs");
     if ((await this.#store.sharesSince(site.orgId, learner.id, new Date(now - 86_400_000))) >= SHARES_PER_DAY) throw new PracticeError("too_many_runs", `Share up to ${SHARES_PER_DAY} solutions a day`);
     const id = randomBytes(9).toString("base64url");
     await this.#store.addShare(site.orgId, { id, learnerId: learner.id, problemId: problem.id, language: input.language.slice(0, 40), source }, new Date(now));
@@ -1698,10 +1710,11 @@ export class PrepService {
     if (!(await this.#store.deleteShare(site.orgId, learner.id, id))) throw new PracticeError("not_found", "No such shared solution");
   }
 
-  /** A shared solution, as anyone with its link reads it. */
+  /** A shared solution, as anyone with its link reads it: shut, as every solution is, while a contest with its problem runs. */
   async sharedCode(site: PracticeSite, id: string) {
     const share = /^[A-Za-z0-9_-]{10,24}$/.test(id) ? await this.#store.share(site.orgId, id) : null;
     if (share === null) throw new PracticeError("not_found", "No such shared solution");
+    if (await this.#solutionsShut(site.orgId, share.problemId)) throw new PracticeError("contest_running", "A contest that includes this problem is running. Its solutions open again when it ends");
     const [[problem], author, people] = await Promise.all([
       this.#practice.problemBriefsByIds(practiceStaff(site.orgId), [share.problemId]),
       share.listed ? null : this.#practice.learnerById(site.orgId, share.learnerId),

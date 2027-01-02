@@ -410,21 +410,40 @@ const cut = (s: string, n = 160): string => (s.length > n ? `${s.slice(0, n - 1)
 const shown = (v: unknown): string => (v === undefined ? "nothing" : cut(JSON.stringify(v) ?? "nothing"));
 const wanted = (what: string, want: string, got: string): WebWords => words(`${what}: expected ${want}, got ${got}.`, `${what}: ${want} chahiye tha, mila ${got}.`);
 
+/** The most that saved values may put into one step, in letters: as much as one answer may hold. */
+const FILLED = 1024 * 1024;
+/** What saved values have put into a step so far. */
+interface Filled {
+  size: number;
+}
+class FilledTooLong extends Error {}
+const count = (filled: Filled, size: number): void => {
+  if ((filled.size += size) > FILLED) throw new FilledTooLong();
+};
+
 /** `value` with every `{{name}}` filled: a text that is one alone becomes the saved value itself, number or whatever it is. */
-function fill<T>(value: T, saved: ReadonlyMap<string, unknown>): T {
+function fill<T>(value: T, saved: ReadonlyMap<string, unknown>, filled: Filled): T {
   if (typeof value === "string") {
     const whole = /^\{\{(\w+)\}\}$/.exec(value);
-    if (whole !== null && saved.has(whole[1]!)) return saved.get(whole[1]!) as T;
-    return text(value, saved) as T;
+    if (whole !== null && saved.has(whole[1]!)) {
+      const v = saved.get(whole[1]!);
+      // Written out as often as it is named, once the step is sent.
+      count(filled, typeof v === "string" ? v.length : JSON.stringify(v).length);
+      return v as T;
+    }
+    return text(value, saved, filled) as T;
   }
-  if (Array.isArray(value)) return value.map((v: unknown) => fill(v, saved)) as T;
-  if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v, saved)])) as T;
+  if (Array.isArray(value)) return value.map((v: unknown) => fill(v, saved, filled)) as T;
+  if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v, saved, filled)])) as T;
   return value;
 }
-const text = (value: string, saved: ReadonlyMap<string, unknown>): string =>
+const text = (value: string, saved: ReadonlyMap<string, unknown>, filled: Filled): string =>
   value.replace(SAVED, (all, name: string) => {
     const v = saved.get(name);
-    return v === undefined ? all : typeof v === "string" ? v : JSON.stringify(v);
+    if (v === undefined) return all;
+    const said = typeof v === "string" ? v : JSON.stringify(v);
+    count(filled, said.length);
+    return said;
   });
 
 /** The value at a place; undefined when it is not there. After `[*]` it is the list of what each element has there. */
@@ -513,16 +532,31 @@ function valueProblem(what: string, got: unknown, step: Value): Bad {
   return null;
 }
 
+/** What stands between the first `open` and the `close` after it. Each is looked for once: an answer may be 1 MB of anything. */
+function within(body: string, open: RegExp, close: RegExp): string | null {
+  const from = open.exec(body);
+  if (from === null) return null;
+  const rest = body.slice(from.index + from[0].length);
+  const to = rest.search(close);
+  return to < 0 ? null : rest.slice(0, to);
+}
+/** How far into that the first line is read: what is shown of it is far shorter. */
+const PAGE_SAYS = 10_000;
 /** What a web page says, for an answer that should have been JSON: Express puts its error in a <pre>, with the stack below. */
 function pageSays(body: string): string | null {
   if (!/^\s*<(?:!doctype|html)/i.test(body)) return null;
-  const inside = /<pre>([\s\S]*?)<\/pre>/i.exec(body)?.[1] ?? /<title>([\s\S]*?)<\/title>/i.exec(body)?.[1] ?? "";
-  const plain = inside.split(/<br|\n/i)[0]!.replace(/<[^>]*>/g, "").replace(/&(lt|gt|quot|#39|amp);/g, (_, e: string) => ({ lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" })[e]!);
-  return plain.trim();
+  const inside = within(body, /<pre>/i, /<\/pre>/i) ?? within(body, /<title>/i, /<\/title>/i) ?? "";
+  const plain = inside.slice(0, PAGE_SAYS).split(/<br|\n/i)[0]!;
+  return withoutTags(plain).replace(/&(lt|gt|quot|#39|amp);/g, (_, e: string) => ({ lt: "<", gt: ">", quot: '"', "#39": "'", amp: "&" })[e]!).trim();
 }
+/** The text between the tags; a `<` that no `>` follows before the next one is text. */
+const withoutTags = (html: string): string => html.split("<").map((part, i) => (i === 0 ? part : part.includes(">") ? part.slice(part.indexOf(">") + 1) : `<${part}`)).join("");
 
-/** Without the spaces at the ends of lines, and the empty lines at the end: no one sees them. */
-const tidy = (s: string): string => s.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").replace(/\n+$/, "");
+/**
+ * Without the spaces at the ends of lines, and the empty lines at the end: no one sees them. A run of either is read from
+ * its first letter alone: read again from each of them, a long one would hold the judge for hours.
+ */
+const tidy = (s: string): string => s.replace(/\r\n/g, "\n").replace(/(?<![ \t])[ \t]+$/gm, "").replace(/(?<!\n)\n+$/, "");
 const quoted = (s: string): string => (s === "" ? "nothing" : JSON.stringify(cut(s, 300)));
 
 function textProblem(what: string, got: string, step: Text): Bad {
@@ -589,18 +623,25 @@ class Jar {
 }
 
 function ready(r: ServerRequest, saved: ReadonlyMap<string, unknown>, jar: Jar | null): ServerSent {
+  const filled: Filled = { size: 0 };
   // An address holds plain characters alone: a space or a letter with a mark is written as a browser writes it.
-  const path = text(r.path, saved).replace(/[^\x21-\x7e]+/g, (s) => [...new TextEncoder().encode(s)].map((b) => `%${b.toString(16).toUpperCase().padStart(2, "0")}`).join(""));
-  const headers: [string, string][] = Object.entries(r.headers ?? {}).map(([n, v]) => [n.toLowerCase(), text(v, saved)]);
+  const path = text(r.path, saved, filled).replace(/[^\x21-\x7e]+/g, (s) => [...new TextEncoder().encode(s)].map((b) => `%${b.toString(16).toUpperCase().padStart(2, "0")}`).join(""));
+  const headers: [string, string][] = Object.entries(r.headers ?? {}).map(([n, v]) => [n.toLowerCase(), text(v, saved, filled)]);
   const add = (name: string, value: string) => headers.some(([n]) => n === name) || headers.push([name, value]);
   let body: string | undefined;
-  if ("json" in r) (body = JSON.stringify(fill(r.json, saved))), add("content-type", "application/json");
-  else if (r.form !== undefined) (body = new URLSearchParams(Object.entries(r.form).map(([k, v]) => [k, text(v, saved)])).toString()), add("content-type", "application/x-www-form-urlencoded");
-  else if (r.body !== undefined) body = text(r.body, saved);
+  if ("json" in r) (body = JSON.stringify(fill(r.json, saved, filled))), add("content-type", "application/json");
+  else if (r.form !== undefined) (body = new URLSearchParams(Object.entries(r.form).map(([k, v]) => [k, text(v, saved, filled)])).toString()), add("content-type", "application/x-www-form-urlencoded");
+  else if (r.body !== undefined) body = text(r.body, saved, filled);
   const cookies = jar?.header(path) ?? "";
   if (cookies !== "") add("cookie", cookies);
   return { method: r.method ?? "GET", path, headers, ...(body === undefined ? {} : { body }) };
 }
+
+/** What `seen` keeps of each text: far more than is ever shown of one, and far less than forty steps of whole answers. */
+const SEEN_TEXT = 20_000;
+/** A copy: a piece of a long text would keep the whole of it in memory. */
+const kept = (s: string): string => (s.length > SEEN_TEXT ? JSON.parse(JSON.stringify(s.slice(0, SEEN_TEXT))) as string : s);
+const brief = <T extends { readonly body?: string }>(of: T): T => (of.body === undefined || of.body.length <= SEEN_TEXT ? of : { ...of, body: kept(of.body) });
 
 const line = (r: ServerSent): string => `${r.method} ${cut(r.path, 80)}`;
 const SILENCE: Readonly<Record<ServerSilence["failed"], (r: string, detail: string) => WebWords>> = {
@@ -632,10 +673,10 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
     sent.forEach((request, i) => {
       const answer = got[i]!;
       if ("failed" in answer) {
-        seen.push({ step, request, failed: answer.failed });
+        seen.push({ step, request: brief(request), failed: answer.failed });
         wrong ??= SILENCE[answer.failed](line(request), answer.detail);
       } else {
-        seen.push({ step, request, answer });
+        seen.push({ step, request: brief(request), answer: brief(answer) });
         jar?.take(answer, request.path);
       }
     });
@@ -658,10 +699,11 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
     if (step.do === "together") return ask(i, step.requests);
     if (step.do === "restart") return host.restart();
     if (step.do === "wait") return await host.sleep(step.ms), null;
-    const args = (step.args ?? []).map((a) => text(a, saved));
-    const stdin = text(step.stdin ?? "", saved);
+    const filled: Filled = { size: 0 };
+    const args = (step.args ?? []).map((a) => text(a, saved, filled));
+    const stdin = text(step.stdin ?? "", saved, filled);
     ran = await host.run(args, stdin);
-    seen.push({ step: i, run: { args, stdin }, ran });
+    seen.push({ step: i, run: { args, stdin: kept(stdin) }, ran: { ...ran, stdout: kept(ran.stdout), stderr: kept(ran.stderr) } });
     if (ran.stopped === "slow") return words(`The program did not end in ${SERVER_PROGRAM_MS / 1000} seconds.`, `Program ${SERVER_PROGRAM_MS / 1000} second me khatam nahi hua.`);
     if (ran.stopped === "large") return words("The program wrote over 1 MB.", "Program ne 1 MB se zyada likha.");
     return null;
@@ -753,16 +795,16 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
     }
   };
 
-  for (const [i, raw] of check.steps.entries()) {
+  const take = async (i: number, raw: ServerStep): Promise<Bad> => {
     let wrong: Bad;
     if (!isServerStep(raw)) {
       if (host.other === undefined) throw new Error("This check looks at a page, and there is no browser here");
       const { say: _say, ...rest } = raw;
-      wrong = await host.other(fill(rest, saved));
+      wrong = await host.other(fill(rest, saved, { size: 0 }));
     } else if ("do" in raw) wrong = await act(i, raw as ServerAction);
     else {
       const { say: _say, ...rest } = raw;
-      const step = fill(rest as ServerExpectation, saved);
+      const step = fill(rest as ServerExpectation, saved, { size: 0 });
       // A program has ended, and all it wrote is there.
       const late = step.expect === "log" || ((step.expect === "file" || step.expect === "db") && ran === null);
       // What should not be there may still be on its way, too.
@@ -774,6 +816,14 @@ export async function runServerCheck(check: ServerCheck, host: ServerHost, files
         wrong = await look(step, true);
       }
     }
+    return wrong;
+  };
+
+  for (const [i, raw] of check.steps.entries()) {
+    const wrong = await take(i, raw).catch((error: unknown): Bad => {
+      if (!(error instanceof FilledTooLong)) throw error;
+      return words("With the saved values filled in, this step is over 1 MB.", "Saved values bharne ke baad ye step 1 MB se bada ho jaata hai.");
+    });
     if (wrong !== null) return { ok: false, step: i, message: raw.say ?? wrong, seen };
   }
   return { ok: true, seen };

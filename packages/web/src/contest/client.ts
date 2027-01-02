@@ -24,7 +24,7 @@ export type FeedbackMode = "first_failure" | "all_verdicts" | "samples_only";
 export type ProctoringPreset = "standard" | "strict" | "maximum" | "classroom" | "custom";
 export type RegistrationState = "registered" | "withdrawn" | "disqualified";
 export type AttemptState = "created" | "in_progress" | "submitted" | "graded" | "void";
-export type Verdict = "pending" | "accepted" | "partial" | "wrong_answer" | "time_limit" | "memory_limit" | "runtime_error" | "compile_error" | "judge_error";
+export type Verdict = "pending" | "accepted" | "partial" | "wrong_answer" | "time_limit" | "memory_limit" | "runtime_error" | "compile_error" | "judge_error" | "samples_passed";
 export type EligibilityKind = "open" | "domains" | "list" | "class";
 export type GuardianState = "none" | "pending" | "given" | "refused" | "expired" | "revoked";
 export type EyeLinkState = "none" | "waiting" | "claimed" | "paired" | "lost" | "revoked" | "expired";
@@ -508,9 +508,9 @@ export interface ContestVerdict {
   /** all_verdicts: a letter per test (A, W, T, M, R, E). */
   readonly statuses?: string;
   readonly samples?: readonly SampleResult[];
-  /** The slowest test, rounded down to 100 ms. */
+  /** Once accepted: the slowest test, rounded down to 100 ms. */
   readonly maxTimeBucket?: number | null;
-  /** The most memory a test took, rounded down to 4 MB, in MB. */
+  /** Once accepted: the most memory a test took, rounded down to 4 MB, in MB. */
   readonly maxMemoryBucket?: number | null;
   readonly penaltyMinutes?: number | null;
   readonly compileOutput?: string | null;

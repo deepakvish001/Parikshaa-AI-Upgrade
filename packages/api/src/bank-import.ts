@@ -42,7 +42,7 @@ export type ImportResult =
 /** Most a single import may carry; larger banks go in several files. */
 export const MAX_IMPORT_ROWS = 2000;
 /** Columns in the header row: far more than a file has something to say in. */
-const MAX_IMPORT_COLUMNS = 200;
+export const MAX_IMPORT_COLUMNS = 200;
 /** Options of one imported question: as many as there are letters to name them by. */
 const MAX_OPTIONS = 26;
 

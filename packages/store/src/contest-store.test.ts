@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { CodeCounterStore } from "./code-counter-store.js";
 import {
+  ContestFull,
   ContestSlugTaken,
   ContestStore,
   DisplayNameTaken,
@@ -199,6 +200,24 @@ describe("ContestStore: the contest", () => {
 });
 
 describe("ContestStore: registrations", () => {
+  it("takes a place of a contest with a capacity while one is left, in the staff scope alone; its own holder takes no second", async () => {
+    await make();
+    const draft = (learnerId: string, displayName: string) => ({ id: `r-${learnerId}`, contestId: "ct-1", learnerId, displayName, adultDeclared: true, birthYear: null, rulesVersion: "a".repeat(64), eligibilityBasis: "open" });
+    await contests.register(practiceStaff(A), draft("l-1", "Coder One"), 1);
+    await contests.register(practiceStaff(A), draft("l-1", "Coder Uno"), 1);
+    await expect(contests.register(practiceStaff(A), draft("l-2", "Coder Two"), 1)).rejects.toBeInstanceOf(ContestFull);
+    expect(await contests.registration(practiceStaff(A) as never, "ct-1", "l-2")).toBeNull();
+    await expect(contests.register(practiceLearner(A, "l-2"), draft("l-2", "Coder Two"), 9)).rejects.toThrow(/staff scope/);
+  });
+
+  it("says whether any contest is live, made from practice problems or not", async () => {
+    await make();
+    const staff = staffScope(A);
+    expect([await contests.anyLive(staff), (await contests.liveSourceProblems(staff)).size]).toEqual([false, 0]);
+    await sql.transaction((tx) => tx.query(`UPDATE exam_contests SET state = 'live' WHERE id = 'ct-1'`), { "parikshaa.org_id": A, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
+    expect([await contests.anyLive(staff), (await contests.liveSourceProblems(staff)).size, await contests.anyLive(staffScope(B))]).toEqual([true, 0, false]);
+  });
+
   it("registers a learner once, by a name nobody else in the contest has, and lets them withdraw and come back", async () => {
     await make();
     const one = await register("l-1", "Coder One");
@@ -281,6 +300,20 @@ describe("ContestStore: registrations", () => {
     expect(await contests.forgetLearner(staffScope(A), "l-3", at)).toBe(2);
     expect((await contests.registration(staffScope(A), "ct-1", "l-3"))?.displayName).toBe("Deleted rl3");
     expect(await contests.guardian(staffScope(A), "r-l-3")).toMatchObject({ contact: "", guardianName: "" });
+
+    // A decided request's page is there while its link was to work, and a replaced one's is not at all.
+    const week = new Date(at.getTime() + 7 * 86_400_000);
+    expect([await contests.checkGuardianCode(staffScope(A), "g-1", "3".repeat(64), at), await contests.checkGuardianCode(staffScope(A), "g-1", "3".repeat(64), week)]).toEqual(["decided", "expired"]);
+    const again = (n: number, contact = `p${n}@mail.in`, when = at) =>
+      contests.askGuardian(staffScope(A), { id: `g-3-${n}`, registrationId: "r-l-3", learnerId: "l-3", channel: "email", contact, guardianName: "P", codeHash: "6".repeat(64), codeExpiresAt: new Date(when.getTime() + 3600_000) }, when);
+    await again(1);
+    await again(2);
+    expect([await contests.checkGuardianCode(staffScope(A), "g-3-1", "6".repeat(64), at), await contests.checkGuardianCode(staffScope(A), "g-3-2", "6".repeat(64), at)]).toEqual(["wrong", "ok"]);
+    // Ten links in a day for one learner, however many requests they make of them: three by now.
+    for (let n = 3; n <= 9; n++) expect(await again(n), `ask ${n}`).not.toBeNull();
+    expect(await again(10)).toBeNull();
+    expect((await contests.guardian(staffScope(A), "r-l-3"))?.state).toBe("pending");
+    expect(await again(11, "p11@mail.in", week)).not.toBeNull();
   });
 });
 

@@ -63,6 +63,8 @@ test("a Maximum contest's lobby pairs a phone by its code, asks the laptop first
   const brief = `/practice/${contest.site}/contest/${contest.slug}`;
   await page.goto(brief);
   await page.evaluate(([key, path]) => sessionStorage.setItem(key!, path!), [`parikshaa.contest.${contest.site}.return`, brief]);
+  // And that the learner went to Google from here: a session in a link is taken only then.
+  await page.evaluate((key) => localStorage.setItem(key, String(Date.now())), `parikshaa.practice.${contest.site}.left`);
   await page.goto(`/practice/${contest.site}#session=${encodeURIComponent(chitra!.token)}`);
   await expect(page).toHaveURL(new RegExp(`${brief}$`));
   await page.getByRole("link", { name: "Enter the lobby" }).click();

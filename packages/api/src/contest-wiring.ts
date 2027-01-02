@@ -288,17 +288,9 @@ export function contestServices(base: ContestBase): ContestServices {
   // A learner who deletes their account (practice.ts deleteAccount, §8.4 #10): names and guardians' contacts go at once,
   // attempts once their contest's review no longer rests on them; the sweep finishes what waits.
   base.practice.erasedLearner = (orgId, learnerId) => services.integrity!.eraseLearner(orgId, learnerId);
-  // While a proctored contest runs, practice refuses its source problems (§8.4 #9), read at most every 5 s per organisation.
-  const liveProblems = new Map<string, { readonly at: number; readonly ids: Promise<ReadonlySet<string>> }>();
-  base.practice.liveContestProblems = (orgId) => {
-    const at = Date.now();
-    const kept = liveProblems.get(orgId);
-    if (kept !== undefined && at - kept.at < LIVE_PROBLEMS_KEEP_MS) return kept.ids;
-    const ids = base.stores.contests.liveSourceProblems(staffScope(orgId));
-    liveProblems.set(orgId, { at, ids });
-    ids.catch(() => liveProblems.delete(orgId));
-    return ids;
-  };
+  // While a proctored contest runs, practice refuses its source problems (§8.4 #9), and battles and messages close.
+  base.practice.liveContestProblems = keptWhileLive((orgId) => base.stores.contests.liveSourceProblems(staffScope(orgId)));
+  base.practice.liveContest = keptWhileLive((orgId) => base.stores.contests.anyLive(staffScope(orgId)));
   // The review's part of the contest sweep (C1b's ContestSweep.use): rules while live and at the end, similarity at the
   // end, notices, final cases, erased learners.
   services.sweep.use(services.integrity.sweepHook());
@@ -386,6 +378,20 @@ export function contestServices(base: ContestBase): ContestServices {
   services.mcq = new ContestMcqService({ contests: base.stores.contests, exams: base.exams, practiceStore: base.practiceStore, ...(base.now === undefined ? {} : { now: base.now }) });
   // ---- end contest CB ----
   return services;
+}
+
+/** What the live contests say of an organisation, read at most every {@link LIVE_PROBLEMS_KEEP_MS}. */
+function keptWhileLive<T>(read: (orgId: OrgId) => Promise<T>): (orgId: OrgId) => Promise<T> {
+  const kept = new Map<OrgId, { readonly at: number; readonly value: Promise<T> }>();
+  return (orgId) => {
+    const at = Date.now();
+    const last = kept.get(orgId);
+    if (last !== undefined && at - last.at < LIVE_PROBLEMS_KEEP_MS) return last.value;
+    const value = read(orgId);
+    kept.set(orgId, { at, value });
+    value.catch(() => kept.delete(orgId));
+    return value;
+  };
 }
 
 /** The whole contest's download with checks.csv beside its tables (P3), for a contest that has any of its own checks on. */

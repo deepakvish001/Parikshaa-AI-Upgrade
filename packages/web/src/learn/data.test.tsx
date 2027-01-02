@@ -1,4 +1,4 @@
-import { leaveForGoogle } from "../practice/client.ts";
+import { leaveForGoogle, reload } from "../practice/client.ts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -439,5 +439,45 @@ describe("a server that answers 403 in a page of its own (an edge that is asked 
     expect(await screen.findByRole("heading", { name: D.checkTitle[0] }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+});
+
+describe("leaving the device", () => {
+  const url = (path: string, who: string) => ({ url: `http://localhost/api/practice/demo${path}?who=${who}` });
+
+  it("signing out takes the learner's code, and the pages kept for a day offline, and leaves what is everyone's", async () => {
+    const gone = ["practice.demo.draft.two-sum", "practice.demo.web.navbar", "practice.demo.web.navbar.saved", "practice.demo.queue", "contest.a1.code.A", "contest.demo.weekly.code-round", "learn.search.recent"];
+    const stays = ["practice.other.draft.two-sum", "contest.workspace-seen", "learn.theme"];
+    for (const key of [...gone, ...stays]) localStorage.setItem(`parikshaa.${key}`, "1");
+    const day = [url("/me", "ab12"), url("/tracks", "anyone"), url("/plan", "ab12")];
+    const cache = { keys: async () => [...day], delete: async (kept: { url: string }) => void day.splice(day.indexOf(kept), 1) };
+    vi.stubGlobal("caches", { keys: async () => ["parikshaa-shell-v1", "parikshaa-day-v1"], open: async (name: string) => (name === "parikshaa-day-v1" ? cache : Promise.reject(new Error(name))) });
+    localStorage.setItem(SESSION, "pl_good");
+    const { result } = renderHook(() => useLearnData(), { wrapper: wrapper() });
+    await act(() => result.current.signOut());
+    expect(result.current.signedIn).toBe(false);
+    expect(gone.filter((key) => localStorage.getItem(`parikshaa.${key}`) !== null)).toEqual([]);
+    expect(stays.filter((key) => localStorage.getItem(`parikshaa.${key}`) === null)).toEqual([]);
+    await waitFor(() => expect(day).toEqual([url("/tracks", "anyone")]));
+  });
+
+  it("begins the page again when the learner signs out, or someone else in, in another tab", () => {
+    const now = vi.spyOn(reload, "now").mockImplementation(() => undefined);
+    const said = (key: string, newValue: string | null) => act(() => void window.dispatchEvent(new StorageEvent("storage", { key, newValue })));
+    localStorage.setItem(SESSION, "pl_good");
+    const { unmount } = renderHook(() => useLearnData(), { wrapper: wrapper() });
+    said("parikshaa.practice.other.session", null);
+    said(SESSION, "pl_good");
+    expect(now).not.toHaveBeenCalled();
+    said(SESSION, null);
+    said(SESSION, "pl_ravi");
+    expect(now).toHaveBeenCalledTimes(2);
+    unmount();
+    // A visitor's page goes on as it is.
+    localStorage.removeItem(SESSION);
+    renderHook(() => useLearnData(), { wrapper: wrapper() });
+    said(SESSION, "pl_ravi");
+    expect(now).toHaveBeenCalledTimes(2);
+    now.mockRestore();
   });
 });

@@ -293,7 +293,9 @@ export class LearnSearchStore {
         `SELECT slug, kind, title, text_language, translations FROM (
            SELECT n.slug, n.kind, n.title, n.text_language, n.translations, n.position, ${RANK("n", NODE("n"), "$2", "$3")} AS rank
              FROM learn_catalog_nodes n
-            WHERE n.org_id = $1 AND n.published AND n.slug IS NOT NULL AND n.kind IN ('course', 'sheet', 'roadmap') AND ${MATCH("n", NODE("n"), "$2", "$3")}
+            WHERE n.org_id = $1 AND n.published AND n.slug IS NOT NULL AND n.kind IN ('course', 'sheet', 'roadmap')
+              -- As the catalog's own pages: a roadmap is there once the hub it is under is.
+              AND (n.parent_id IS NULL OR EXISTS (SELECT 1 FROM learn_catalog_nodes up WHERE up.org_id = n.org_id AND up.id = n.parent_id AND up.published)) AND ${MATCH("n", NODE("n"), "$2", "$3")}
          ) found
          ORDER BY rank DESC, position, slug
          LIMIT $4`,

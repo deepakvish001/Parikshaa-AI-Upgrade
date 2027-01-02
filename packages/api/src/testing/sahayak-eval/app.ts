@@ -138,6 +138,8 @@ export class EvalApp {
     // Sign-ups are limited per address; each learner comes from its own.
     const address = `10.${(n >> 16) & 255}.${(n >> 8) & 255}.${n & 255}`;
     const { token, learner } = await this.#ok("POST", null, `${S}/signup`, { name: `Learner ${n}`, email: `learner${n}.${Date.now()}@eval.test`, password: "a long enough password" }, 201, address);
+    // As the link mailed to them does: the tutor answers a confirmed address alone.
+    await this.#sql.query("UPDATE learners SET email_verified_at = now() WHERE id = $1", [learner.id]);
     const exchanges: Exchange[] = [];
     return calls.run(exchanges, async () => {
       let verdict: Answered["verdict"];

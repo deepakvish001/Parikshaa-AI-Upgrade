@@ -89,6 +89,7 @@ beforeAll(async () => {
   org = await addOrganisation(wired.identity, "org-a", "NIT");
   await addStaff(wired.identity, org, "owner@nit.test", "owner");
   await addStaff(wired.identity, org, "viewer@nit.test", "viewer");
+  await addStaff(wired.identity, org, "reviewer@nit.test", "content_reviewer");
   await db.exec(`UPDATE organisations SET integrity_min_reviewers = 1 WHERE id = 'org-a'`);
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
@@ -170,6 +171,16 @@ describe("contests, the rest", () => {
     const ids = (await asOwner(`SELECT id FROM learners WHERE name IN ('Asha', 'Bala')`)).map((r) => String(r["id"]));
     expect([ids.length, (await lanes.contests.base.community.people(org, ids)).size]).toEqual([2, 0]);
     expect(old.me.achievements.find((a: { id: string }) => a.id === "first_contest").earned).toBe(true);
+    // A page of hers that others read names an open and listed contest; one for a list, or unlisted, goes without its name.
+    const shown = async () => (await lanes.contests.base.community.contestsOf(org, asha)).history.map((h) => [h.contest, h.slug, h.rank]);
+    const [{ id: asha }] = (await asOwner(`SELECT id FROM learners WHERE name = 'Asha'`)) as [{ id: string }];
+    expect(await shown()).toEqual([["December Cup", "december-cup", 1]]);
+    for (const [hide, back] of [[`eligibility = '{"kind":"list","emails":["asha@example.com"]}'`, `eligibility = '{"kind":"open"}'`], [`visibility = 'unlisted'`, `visibility = 'listed'`]]) {
+      await asOwner(`UPDATE exam_contests SET ${hide} WHERE id = $1`, [cup]);
+      expect(await shown()).toEqual([["Contest", "", 1]]);
+      expect((await ok("GET", `${S}/rating`, token["Asha"]!)).me.history).toMatchObject([{ contest: "December Cup" }]);
+      await asOwner(`UPDATE exam_contests SET ${back} WHERE id = $1`, [cup]);
+    }
   });
 
   it("starts the next practice contest from the rating a proctored one left", async () => {
@@ -181,7 +192,10 @@ describe("contests, the rest", () => {
     };
     await send("Bala", 1, "print(1)");
     await send("Asha", 2, "print(1)");
+    // Just over, an answer that came in on time may still be with the judge: its ranks are settled a few minutes on.
     now = T + 31 * MIN;
+    expect((await ok("GET", `${S}/contest-rating`, token["Bala"]!)).history).toHaveLength(1);
+    now = T + 36 * MIN;
     const { history } = await ok("GET", `${S}/contest-rating`, token["Bala"]!);
     expect(history.map((h: { kind: string; before: number }) => [h.kind, h.before])).toEqual([["proctored", 1500], ["practice", 1468]]);
     // A later contest rests on the cup's rating: it cannot be taken back.
@@ -199,7 +213,7 @@ describe("contests, the rest", () => {
     }
     // As if the cup's rating had been written a minute after it ended.
     await asOwner(`UPDATE prep_ratings SET rated_at = $1`, [new Date(T + 31 * MIN)]);
-    now = T + 32 * MIN;
+    now = T + 36 * MIN;
     const { history, rating } = await ok("GET", `${S}/contest-rating`, token["Bala"]!);
     expect(history.map((h: { kind: string; before: number }) => [h.kind, h.before])).toEqual([["proctored", 1500], ["practice", 1468]]);
     expect(rating).toBe(history[1].after);
@@ -221,6 +235,10 @@ describe("contests, the rest", () => {
     // 75: her second place in the practice contest.
     expect(await coins("Asha")).toEqual([75, 100]);
     expect((await ok("GET", `/practice-admin/contest-ratings/${cup}`, owner)).changes).toEqual([{ name: "Asha", rank: 1, before: 1500, after: 1532 }, { name: "Bala", rank: 2, before: 1500, after: 1468 }]);
+    // A person's to read, as all of a proctored contest is: a viewer may, and a viewer's key may not.
+    expect((await ok("GET", `/practice-admin/contest-ratings/${cup}`, viewer)).changes).toHaveLength(2);
+    const { secret } = await ok("POST", "/api-keys", owner, { name: "Reports", role: "viewer" });
+    await refused(403, "forbidden", "GET", `/practice-admin/contest-ratings/${cup}`, secret);
     const audit = (await asOwner(`SELECT action FROM audit_log WHERE action LIKE 'contest.rat%' ORDER BY at`)).map((r) => r["action"]);
     expect(audit).toEqual(["contest.rating_undone", "contest.rated"]);
   });
@@ -232,6 +250,11 @@ describe("contests, the rest", () => {
     await refused(409, "stale", "PUT", url, owner, { ...draft, version: 0 });
     await refused(422, "invalid", "PUT", url, owner, { ...draft, rankCoins: [20, 50], version: 1 });
     await ok("PUT", url, owner, { ...draft, autoRate: true, minField: 2, version: 1 });
+    // The coins are the owner's to change; a reviewer saves the rest.
+    const reviewer = await signIn(app, "reviewer@nit.test");
+    await enrolTotp(app, reviewer, now);
+    await refused(403, "forbidden", "PUT", url, reviewer, { ...draft, rankCoins: [1000, 1000], version: 2 });
+    await ok("PUT", url, reviewer, { ...draft, autoRate: true, minField: 2, version: 2 });
   });
 
   it("releases the problems and editorials once the contest is over, never while another contest has one", async () => {
@@ -251,6 +274,11 @@ describe("contests, the rest", () => {
     await asOwner(`UPDATE contests SET problem_ids = array_append(problem_ids, $1)`, [problem["B"]]);
     await refused(409, "in_other_contest", "POST", release, owner);
     await asOwner(`UPDATE contests SET problem_ids = array_remove(problem_ids, $1)`, [problem["B"]]);
+    // A multiple-choice question is kept by where it was copied from: a contest still to come has it as much.
+    const next = await ok("POST", "/contests", owner, { slug: "next-cup", title: "Next Cup", startsAt: new Date(now + 600 * MIN).toISOString(), endsAt: new Date(now + 660 * MIN).toISOString(), preset: "standard", languages: ["python"] });
+    await asOwner(`INSERT INTO learn_contest_mcq_sources (org_id, contest_id, question_id, problem_id) VALUES ('org-a', $1, 'q_copied', $2)`, [next.id, problem["A"]]);
+    expect((await call("POST", release, owner)).json()).toMatchObject({ error: "in_other_contest", message: expect.stringContaining("Next Cup") });
+    await asOwner(`DELETE FROM learn_contest_mcq_sources WHERE contest_id = $1`, [next.id]);
     expect(await ok("POST", release, owner)).toEqual({ shown: 2, problems: 2 });
     expect(await ok("POST", release, owner)).toEqual({ shown: 0, problems: 2 });
     const open = await ok("GET", AFTER, null);
@@ -268,6 +296,10 @@ describe("contests, the rest", () => {
     now += 10 * MIN;
     await ok("GET", `${AFTER}/editorials/A`, null);
     expect((await ok("GET", `${CUP}/result`, token["Asha"]!)).problems.map((p: { editorial: unknown }) => p.editorial)).toEqual(["lift", "queue"]);
+    // Read before the problem is solved in practice, the editorial leaves half the solve's coins.
+    await ok("GET", `${AFTER}/editorials/A`, token["Bala"]!);
+    const solve = async (name: string) => (await ok("POST", `${S}/problems/lift/submit`, token[name]!, { answer: "print(1)", language: "python" })).reward.reasons;
+    expect([await solve("Bala"), await solve("Chitra")]).toEqual([expect.arrayContaining(["solve_after_solution"]), expect.arrayContaining(["solve"])]);
     const view = await ok("GET", "/practice-admin/contest-learn", owner);
     expect(view.contests).toEqual([expect.objectContaining({ kind: "proctored", id: cup, ratedField: 2, problems: { total: 2, inBank: 2, shown: 2, withEditorial: 1, noEditorial: ["The queue"] } })]);
     expect(view.spread).toEqual([{ from: 1400, learners: 1 }, { from: 1500, learners: 1 }]);

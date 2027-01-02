@@ -20,7 +20,7 @@ trap 'rm -rf "$logs"' EXIT
 failed=0
 ended=0
 at_once=$(nproc)
-for part in "finds no token|early" "gives a problem" "is stopped" "cannot reach|gets a verdict"; do
+for part in "finds no token|early" "gives a problem|gives a fresh" "is stopped" "cannot reach|gets a verdict"; do
   # The oldest first: its end is waited for before another begins.
   if ((${#pids[@]} - ended >= at_once)); then wait "${pids[ended]}" || failed=1; ended=$((ended + 1)); fi
   try -t "$part" >"$logs/${#pids[@]}" 2>&1 & pids+=($!)

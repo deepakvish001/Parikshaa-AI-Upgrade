@@ -339,6 +339,13 @@ describe("function questions, as on LeetCode", () => {
     expect(verdict.cases[0]).toMatchObject({ input: "[2,7,11,15]\n9", expectedOutput: "[0,1]", result: "[1,0]" });
     expect(verdict.cases[1]).toMatchObject({ input: null, expectedOutput: null, stdout: null, result: null, stderr: null });
     expect(res.payload).not.toContain("31337");
+    // What a hidden test took: told once every test has passed, and not before.
+    const times = (v: { cases: { timeMs: number | null }[] }) => v.cases.map((c) => typeof c.timeMs);
+    expect(times(verdict)).toEqual(["number", "number", "number"]);
+    const first = "class Solution:\n    def twoSum(self, nums, target):\n        return [0, 1] if len(nums) == 4 else []\n";
+    const wrong = (await call("POST", token, "/attempts/me/code/submit", { questionId: "two-sum", language: "python", source: first })).json();
+    expect(wrong).toMatchObject({ passed: 1, total: 3 });
+    expect(wrong.cases.map((c: { timeMs: number | null; memoryKb: number | null }) => [typeof c.timeMs, c.memoryKb === null])).toEqual([["number", false], ["object", true], ["object", true]]);
 
     // The receipt opens once the attempt closes.
     await call("POST", token, "/attempts/me/submit");

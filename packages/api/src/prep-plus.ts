@@ -186,13 +186,15 @@ export class PrepPlus {
   }
 
   /**
-   * A learner's free trial of Plus: once each, from today, for as many days
-   * as the site gives. Not for one who holds Plus already.
+   * A learner's free trial of Plus: once for each mailbox, from today, for as
+   * many days as the site gives. Not for one who holds Plus already, nor
+   * before their address is confirmed: an account alone is not a person.
    */
   async startTrial(site: PracticeSite, learner: Learner): Promise<PlusStatus> {
     const settings = await this.#store.settings(practiceLearner(site.orgId, null));
     if (!settings.plusEnabled || settings.trialDays <= 0) throw new PracticeError("not_found", "This site has no free trial");
     if ((await this.status(site, learner)).active) throw new PracticeError("limit_reached", "You have Plus already");
+    if (!learner.emailVerified) throw new PracticeError("email_not_verified", "Confirm your email address first, then start your trial: open the link we sent you");
     if (!(await this.#store.startTrial(site.orgId, learner.id, settings.trialDays, new Date(this.#now())))) {
       throw new PracticeError("limit_reached", "You have had your free trial");
     }
@@ -516,7 +518,7 @@ export class PrepPlus {
   async refundOrder(orgId: OrgId, orderId: string, reason: string) {
     const why = reason.trim();
     if (why.length < 5 || why.length > 300) throw new PracticeError("invalid", "Say why, in 5 to 300 characters");
-    const order = (await this.#store.orders(practiceStaff(orgId))).find((o) => o.id === orderId);
+    const [order] = await this.#store.orders(practiceStaff(orgId), orderId);
     if (order === undefined || order.status === "created") throw new PracticeError("not_found", "No such paid order");
     if (order.status !== "refunded") {
       const gateway = this.#gatewayOrRefuse();

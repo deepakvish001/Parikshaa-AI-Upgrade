@@ -261,6 +261,53 @@ describe("a run on Judge0", () => {
   });
 });
 
+describe("a stop rule on Judge0", () => {
+  const many = Array.from({ length: 40 }, (_, i) => ({ id: `t${i + 1}`, input: `${i} 1\n`, expected: `${i + 1}\n` }));
+  const wrongAt = (...at: number[]) => many.map((t, i) => (at.includes(i + 1) ? { ...t, expected: "no" } : t));
+
+  it("is sent a few tests at a time, and no more once the run has stopped", async () => {
+    const fake = await fakeJudge0(adder);
+    const first = await judge0(fake).run({ ...sum, tests: wrongAt(3, 5), stop: { afterFailures: 1 } });
+    expect(first).toMatchObject({ compiled: true, stopped: "failures", stoppedEarly: true });
+    expect(statuses(first)).toEqual(["passed", "passed", "wrong_answer"]);
+    expect(fake.sent).toHaveLength(8);
+
+    const slow = await fakeJudge0(() => ({ status: 5, time: "2.0" }));
+    expect(statuses(await judge0(slow).run({ ...sum, tests: many, stop: { wallMs: 60_000 } }))).toEqual(["time_limit", "time_limit"]);
+    expect(slow.sent).toHaveLength(8);
+  });
+
+  it("gives every test's result where nothing stopped it, and passes over the rest of a failed group", async () => {
+    const fake = await fakeJudge0(adder);
+    const all = await judge0(fake).run({ ...sum, tests: many, stop: { afterFailures: 1, wallMs: 60_000 } });
+    expect(all.compiled && all.tests.map((t) => t.id)).toEqual(many.map((t) => t.id));
+    expect(all).toMatchObject({ stoppedEarly: false });
+    expect("stopped" in all).toBe(false);
+    const last = await judge0(fake).run({ ...sum, tests: wrongAt(40), stop: { afterFailures: 1 } });
+    expect(last).toMatchObject({ stoppedEarly: false });
+    expect("stopped" in last).toBe(false);
+    const groups = await judge0(fake).run({ ...sum, tests: wrongAt(2), stop: { groups: [{ from: 1, to: 30 }, { from: 31, to: 40 }] } });
+    expect(groups.compiled && groups.tests.map((t) => t.id)).toEqual(["t1", "t2", ...many.slice(30).map((t) => t.id)]);
+    expect(groups).toMatchObject({ stoppedEarly: true });
+    expect("stopped" in groups).toBe(false);
+  });
+
+  it("counts the time its tests took, and starts none whose limit no longer fits", async () => {
+    const fake = await fakeJudge0((source, stdin) => ({ ...adder(source, stdin), time: "0.9" }));
+    const result = await judge0(fake).run({ ...sum, tests: many, limits: { timeMs: 1000 }, stop: { wallMs: 10_000 } });
+    expect(result).toMatchObject({ stopped: "wall", stoppedEarly: true });
+    // Eleven take 9.9 s: after ten, 9 s, one more still fits; after eleven none does.
+    expect(statuses(result)).toEqual(Array(11).fill("passed"));
+    expect(fake.sent).toHaveLength(16);
+  });
+
+  it("asks a question's own checker about the tests that ran", async () => {
+    const fake = await fakeJudge0((source, stdin) => (source === CHECKER_WRAPPER ? { status: 11, exit_code: stdin.includes('"output":"3') ? 1 : 0 } : adder(source, stdin)));
+    const result = await judge0(fake).run({ ...sum, tests: many.slice(2), checker: { kind: "custom", source: "x" }, stop: { afterFailures: 1 } });
+    expect(statuses(result)).toEqual(["wrong_answer"]);
+  });
+});
+
 describe("Judge0 counts as unavailable", () => {
   it("when it cannot be reached", async () => {
     const fake = await fakeJudge0(adder);
@@ -315,6 +362,18 @@ describe("falling back to the in-house runner", () => {
     await runner.run(sum);
     expect(primary.run).toHaveBeenCalledTimes(2);
     expect(fallback.run).toHaveBeenCalledTimes(3);
+  });
+
+  it("happens for a request Judge0 refuses as it is, and the next one is Judge0's again", async () => {
+    const fake = await fakeJudge0(adder);
+    const fallback = stub(() => Promise.resolve(ok));
+    const onFallback = vi.fn();
+    const runner = new FallbackCodeRunner(judge0(fake), fallback, { onFallback });
+    expect(await runner.run({ ...sum, language: "bash", source: "echo" })).toBe(ok);
+    expect(fallback.run).toHaveBeenCalledTimes(1);
+    expect(onFallback).not.toHaveBeenCalled();
+    expect(statuses(await runner.run(sum))).toEqual(["passed", "passed", "wrong_answer"]);
+    expect(fallback.run).toHaveBeenCalledTimes(1);
   });
 
   it("does not happen for any other error, or when Judge0 answers", async () => {

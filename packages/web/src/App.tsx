@@ -136,7 +136,9 @@ const session = {
 function takeFromUrl(name: string, key: string): string | null {
   const params = new URLSearchParams(window.location.search);
   const value = params.get(name);
-  if (value === null) return session.get(key);
+  if (value === null) return params.has("token") ? null : session.get(key);
+  // Another person's link on a computer they share: nothing of whoever was here before stays beside it.
+  if (value !== session.get(key)) for (const k of [TOKEN_KEY, INVITE_KEY]) session.set(k, null);
   session.set(key, value);
   params.delete(name);
   const query = params.toString();

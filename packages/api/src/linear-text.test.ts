@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importCandidates } from "./candidate-import.js";
-import { isBareEmailAddress, isEmailAddress, isHttpsLink, isPlainEmailAddress, newlinesAsSpaces, withoutTrailing, withoutTrailingSlashes } from "./linear-text.js";
+import { isBareEmailAddress, isEmailAddress, isHttpsLink, isPlainEmailAddress, nameForMail, newlinesAsSpaces, withoutTrailing, withoutTrailingSlashes } from "./linear-text.js";
 import { slugOf } from "./practice.js";
 import { cohortEmails } from "./prep-campus.js";
 import { importStudents } from "./student-import.js";
@@ -163,5 +163,16 @@ describe("a CSV of addresses, read in time linear in its cells", () => {
   it("takes one address and nothing a mail program reads as more", () => {
     for (const fine of ["asha@example.com", "asha.verma+jobs@mail.example.co.in", "o'neil_1@example.com"]) expect(isPlainEmailAddress(fine), fine).toBe(true);
     for (const more of ["asha+<bob@example.com", "asha@example.com,bob@example.com", "(asha)bob@example.com", "friends:asha@example.com", "\"asha\"@example.com", "asha\\@b@example.com", "asha@[10.0.0.1].x", "asha\u0000@example.com"]) expect(isPlainEmailAddress(more), more).toBe(false);
+    // Letters that programs fold differently; an address in an Indian script is as good as any.
+    for (const other of ["asha@\u0130nfo.example", "as\u212aa@example.com", "\uff41sha@example.com", "\u00c9va@example.com"]) expect(isPlainEmailAddress(other), other).toBe(false);
+    for (const fine of ["Asha@Example.COM", "\u0906\u0936\u093e@\u0921\u093e\u0915.\u092d\u093e\u0930\u0924", "\u00e9va@example.com"]) expect(isPlainEmailAddress(fine), fine).toBe(true);
+  });
+
+  it("keep a name in a mail a name: no address of a page, no number, one line", () => {
+    for (const fine of ["Asha Rao", "K. R. Sharma", "D'Souza", "Anne-Marie", "\u0906\u0936\u093e \u0936\u0930\u094d\u092e\u093e"]) expect(nameForMail(fine, "x"), fine).toBe(fine);
+    expect(nameForMail("Dr.Sharma", "x")).toBe("Dr. Sharma");
+    expect(nameForMail("Sir,\n\nsee https://a.example/b or call 98765 43210", "x")).toBe("Sir see https a. example b or call");
+    expect(nameForMail("12345 // ", "parent or guardian")).toBe("parent or guardian");
+    expect(nameForMail("a".repeat(300), "x")).toHaveLength(60);
   });
 });

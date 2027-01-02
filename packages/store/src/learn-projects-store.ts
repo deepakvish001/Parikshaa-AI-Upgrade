@@ -1,3 +1,4 @@
+import { newestText } from "./learn-export-text.js";
 import type { OrgId, ProjectCheckResult, ProjectDifficulty, ProjectEdit, ProjectKind, ProjectLook, TextLanguage } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
 import { BOARD_FROM, BOARD_SHOWN } from "./learn-social-store.js";
@@ -267,7 +268,8 @@ export class LearnProjectsStore {
       `INSERT INTO learn_project_submissions (org_id, id, run_id, learner_id, created_at, sent_by, files, late, after_reference, with_ai)
        VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8,
          EXISTS (SELECT 1 FROM learn_project_runs WHERE org_id = $1 AND learner_id = $4 AND project_id = $9 AND reference_at IS NOT NULL),
-         EXISTS (SELECT 1 FROM learn_project_asks WHERE org_id = $1 AND run_id = $3 AND state = 'answered' AND answered_at <= $5)) RETURNING ${SUBMISSION}`,
+         EXISTS (SELECT 1 FROM learn_project_asks a JOIN learn_project_runs r ON r.org_id = a.org_id AND r.id = a.run_id
+                  WHERE r.org_id = $1 AND r.learner_id = $4 AND r.project_id = $9 AND a.state = 'answered' AND a.answered_at <= $5)) RETURNING ${SUBMISSION}`,
       [orgId, this.#newId(), run.id, learnerId, at, by, JSON.stringify(run.files), run.finished_at !== null, run.project_id],
     );
     await this.#step(tx, orgId, learnerId, run.id, at, "submit", { by });
@@ -669,7 +671,7 @@ export const LEARN_PROJECTS_DATA: LearnerDataPart = {
   read: async (tx, orgId, learnerId) => {
     const mine = [orgId, learnerId];
     const runs = await tx.query<RunSql & { title: string }>(`SELECT r.*, p.title FROM learn_project_runs r JOIN learn_projects p ON p.org_id = r.org_id AND p.id = r.project_id WHERE r.org_id = $1 AND r.learner_id = $2 ORDER BY r.started_at LIMIT 2000`, mine);
-    const sent = await tx.query<SubmissionSql>(`SELECT ${SUBMISSION} FROM learn_project_submissions WHERE org_id = $1 AND learner_id = $2 ORDER BY created_at LIMIT 5000`, mine);
+    const sent = await tx.query<SubmissionSql>(`SELECT ${SUBMISSION.replace("files", `${newestText("files", "created_at DESC")} AS files`)} FROM learn_project_submissions WHERE org_id = $1 AND learner_id = $2 ORDER BY created_at LIMIT 5000`, mine);
     const steps = await tx.query<{ run_id: string; at: string | Date; kind: string }>(`SELECT run_id, at, kind FROM learn_project_steps WHERE org_id = $1 AND learner_id = $2 ORDER BY n LIMIT 20000`, mine);
     const words = await tx.query<{ run_id: string; question: number; answer: string; mark: number | null }>(`SELECT run_id, question, answer, mark FROM learn_project_words WHERE org_id = $1 AND learner_id = $2 ORDER BY run_id, question`, mine);
     const asks = await tx.query<AskSql & { run_id: string }>(`SELECT run_id, ${ASK} FROM learn_project_asks WHERE org_id = $1 AND learner_id = $2 ORDER BY run_id, n LIMIT 5000`, mine);

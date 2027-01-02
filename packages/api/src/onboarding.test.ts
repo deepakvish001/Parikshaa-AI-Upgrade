@@ -165,6 +165,8 @@ describe("confirming a new owner's address", () => {
     const verify = sent.find((m) => m.to === "asha@nalanda.test")!;
     expect(verify.subject).toBe("Confirm your email for Parikshaa");
     expect(verify.text).toContain("Nalanda Institute of Technology");
+    // To an address nobody has confirmed: no name that was typed beside it.
+    expect(verify.text).not.toContain("Asha");
     const notice = sent.find((m) => m.to === "ops@parikshaa.test")!;
     expect(notice.subject).toBe("New institution: Nalanda Institute of Technology");
     expect(notice.text).toContain("Asha Rao <asha@nalanda.test>");

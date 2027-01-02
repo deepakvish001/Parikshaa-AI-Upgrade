@@ -213,12 +213,15 @@ export class LearnDiscussionStore {
     });
   }
 
-  /** Every learner in each thread, in the order they first wrote there, those of deleted and hidden posts too. */
+  /**
+   * Every learner who wrote in each thread without their name, in the order they first did, those of deleted and hidden
+   * posts too. Posts under a name are left out: they would hold a place, and the place would say whose the others are.
+   */
   async #authors(tx: SqlExecutor, orgId: OrgId, ids: readonly string[]): Promise<ReadonlyMap<string, readonly string[]>> {
     if (ids.length === 0) return new Map();
     const rows = await tx.query<{ thread: string; learner_id: string }>(
       `SELECT coalesce(c.parent_id, c.id) AS thread, c.learner_id FROM practice_comments c
-        WHERE c.org_id = $1 AND c.learner_id IS NOT NULL AND (c.id = ANY($2::text[]) OR c.parent_id = ANY($2::text[]))
+        WHERE c.org_id = $1 AND c.learner_id IS NOT NULL AND NOT c.as_profile AND (c.id = ANY($2::text[]) OR c.parent_id = ANY($2::text[]))
         GROUP BY 1, 2 ORDER BY min(c.created_at), min(c.id)`,
       [orgId, [...ids]],
     );

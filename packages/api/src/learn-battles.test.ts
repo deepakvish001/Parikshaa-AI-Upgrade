@@ -530,6 +530,82 @@ describe("the rest of Learn", () => {
     } finally {
       lanes.base.practice.liveContestProblems = kept;
     }
+    // Whatever its questions were made from: one of questions written in the contest has no practice problem to name.
+    const any = lanes.base.practice.liveContest;
+    lanes.base.practice.liveContest = async () => true;
+    try {
+      expect((await lobby(a)).closed).toBe(true);
+      await refused(403, "battles_closed", "POST", B, token[a]!, { kind: "computer", level: "easy", minutes: 10 });
+    } finally {
+      lanes.base.practice.liveContest = any;
+    }
+    expect((await lobby(a)).closed).toBe(false);
+  });
+
+  it("while a battle runs, its problem is submitted in the battle alone, and its editorial's dry runs are shut on every page", async () => {
+    const { a, id } = await pair();
+    const { slug } = (await read(a, id)).problem!;
+    const at = `${S}/problems/${slug}`;
+    const problem = (await practice.problemBySlug(practiceStaff(org), slug))!;
+    for (let i = 0; i < 3; i++) await practice.addSubmission({ orgId: org, actor: "learner", learnerId: learnerId[a]! }, { problemId: problem.id, contestId: null, language: "python", answer: "x", status: "wrong_answer", passed: 0, total: 4, timeMs: null, memoryKb: null });
+    await refused(409, "battle_running", "POST", `${at}/submit`, token[a]!, { answer: "print(1)", language: "python" });
+    await refused(403, "editorial_locked", "GET", `${at}/visuals/walk`, token[a]!);
+    await act(a, id, "quit");
+    // Over, three wrong tries open it as ever: there is just no dry run by that name.
+    await refused(404, "not_found", "GET", `${at}/visuals/walk`, token[a]!);
+    await ok("POST", `${at}/submit`, token[a]!, { answer: "print(1)", language: "python" });
+  });
+
+  it("a problem whose battle was given up pays half when it is solved after, as one whose editorial was open", async () => {
+    const coins = async (who: string, slug: string) => (await ok("POST", `${S}/problems/${slug}/submit`, token[who]!, { answer: "print(1)", language: "python" })).reward as { coins: number; reasons: string[] };
+    const a = await learner("Asha");
+    const battle = await start(a, { kind: "computer" });
+    after(6);
+    const { slug } = (await read(a, battle.id)).problem!;
+    await act(a, battle.id, "quit");
+    const given = await coins(a, slug);
+    const plain = await coins(await learner("Bala"), slug);
+    expect(given.reasons).toContain("solve_after_solution");
+    expect(plain.reasons).toContain("solve");
+    // Solved in the battle, it pays as any solve.
+    const c = await learner("Chitra");
+    const won = await start(c, { kind: "computer" });
+    after(6);
+    await read(c, won.id);
+    expect((await submit(c, won.id)).json().reward.reasons).toContain("solve");
+  });
+
+  it("the other one's solution is shut while a contest with the problem runs", async () => {
+    const { a, b, id } = await pair();
+    await submit(a, id, "print('mine')");
+    await act(a, id, "swap");
+    expect((await act(b, id, "swap")).swap).toMatchObject({ code: { answer: "print('mine')" } });
+    const problem = (await practice.problemBySlug(practiceStaff(org), (await read(b, id)).problem!.slug))!;
+    const kept = lanes.base.practice.liveContestProblems;
+    lanes.base.practice.liveContestProblems = async () => new Set([problem.id]);
+    try {
+      expect((await read(b, id)).swap).toEqual({ mine: true, theirs: true, code: null });
+    } finally {
+      lanes.base.practice.liveContestProblems = kept;
+    }
+    expect((await read(b, id)).swap!.code).not.toBeNull();
+  });
+
+  it("while questions on my code are open, no program of mine runs: not in a battle, nor on a problem's page", async () => {
+    const { a, id } = await pair();
+    const kept = lanes.base.practice.questionsOpen;
+    lanes.base.practice.questionsOpen = async (_org, who) => who === learnerId[a];
+    try {
+      const code = { source: "print(1)", language: "python" };
+      await refused(409, "questions_open", "POST", `${B}/${id}/run`, token[a]!, code);
+      await refused(409, "questions_open", "POST", `${B}/${id}/submit`, token[a]!, { answer: "print(1)", language: "python" });
+      await refused(409, "questions_open", "POST", `${S}/problems/medium-1/run`, token[a]!, code);
+      await refused(409, "questions_open", "POST", `${S}/problems/medium-1/submit`, token[a]!, { answer: "print(1)", language: "python" });
+    } finally {
+      lanes.base.practice.questionsOpen = kept;
+    }
+    // Refused before it was kept: it cost no try, and no wait.
+    expect((await submit(a, id)).statusCode).toBe(200);
   });
 
   it("a deleted account leaves the other one's battle, without name or code; the download has the learner's own", async () => {

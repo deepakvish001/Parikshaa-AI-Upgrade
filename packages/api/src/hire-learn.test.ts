@@ -229,6 +229,19 @@ describe("signing out", () => {
     expect((await call(inLearn.token, "GET", `${LEARN}/me`)).statusCode).toBe(401);
   });
 
+  it("of Jobs ends the Learn it was opened from too, so the next person at the device cannot go on with either", async () => {
+    for (const way of ["/candidate/signout", "/candidate/signout-everywhere"]) {
+      const learner = await google("asha@example.com");
+      const other = await google("asha@example.com");
+      const inJobs = await ok(learner.token, "POST", "/candidate/from-learn", { keep: false });
+      await ok(inJobs.token, "POST", way);
+      expect((await call(learner.token, "GET", `${LEARN}/me`)).statusCode, way).toBe(401);
+      expect((await call(learner.token, "POST", "/candidate/from-learn", { keep: false })).statusCode, way).toBe(401);
+      // Learn on another device of theirs goes on.
+      expect((await call(other.token, "GET", `${LEARN}/me`)).statusCode, way).toBe(200);
+    }
+  });
+
   it("stays signed out after the old session's row is swept away", async () => {
     const candidate = await jobs("asha@example.com");
     const inLearn = await ok(candidate, "POST", "/candidate/learn/session", { name: "Asha" });

@@ -212,6 +212,14 @@ export class DisplayNameTaken extends Error {
   }
 }
 
+/** Every place of a contest with a capacity is taken. */
+export class ContestFull extends Error {
+  constructor() {
+    super("Every place in this contest is taken");
+    this.name = "ContestFull";
+  }
+}
+
 /** A change made from a contest as it was before someone else changed it. */
 export class StaleContest extends Error {
   constructor() {
@@ -594,6 +602,8 @@ function submissionOf(row: Record<string, unknown>): ContestSubmissionRecord {
 /** The most sends and wrong codes a guardian's request takes (0092). */
 export const GUARDIAN_MAX_SENDS = 5;
 export const GUARDIAN_MAX_TRIES = 5;
+/** The most guardians' links sent in a day, across requests: for one learner, and to one address (a parent of several). */
+export const GUARDIAN_MAILS_A_DAY = { learner: 10, contact: 20 } as const;
 
 /** Two HMACs, hex, compared in constant time. */
 const sameHash = (a: string | null, b: string): boolean => a !== null && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -975,10 +985,23 @@ export class ContestStore {
    * on the same row. In the learner's scope a registration made again changes only its state and name; one with
    * another age, rules or basis is made in the service's staff scope, after its checks (the trigger of 0092 refuses a
    * learner's scope that tries). Throws {@link DisplayNameTaken} when the name is someone else's in the contest.
+   *
+   * `capacity`, in the staff scope alone (a learner's own sees no other registration): a place is counted and taken in
+   * one step, one registration of the contest at a time. Throws {@link ContestFull} when none is left.
    */
-  async register(scope: PracticeScope, draft: RegistrationDraft): Promise<RegistrationRecord> {
+  async register(scope: PracticeScope, draft: RegistrationDraft, capacity: number | null = null): Promise<RegistrationRecord> {
+    if (capacity !== null && scope.actor !== "staff") throw new Error("A contest's places are counted in the staff scope");
     try {
       return await run(this.#sql, scope, async (tx) => {
+        if (capacity !== null) {
+          await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`contest-places:${scope.orgId}:${draft.contestId}`]);
+          const [others] = await tx.query(`SELECT count(*) AS n FROM contest_registrations WHERE org_id = $1 AND contest_id = $2 AND state = 'registered' AND learner_id <> $3`, [
+            scope.orgId,
+            draft.contestId,
+            draft.learnerId,
+          ]);
+          if (num(others!["n"]) >= capacity) throw new ContestFull();
+        }
         const [before] = await tx.query(`SELECT ${REGISTRATION_COLUMNS} FROM contest_registrations r WHERE r.org_id = $1 AND r.contest_id = $2 AND r.learner_id = $3`, [
           scope.orgId,
           draft.contestId,
@@ -1108,9 +1131,19 @@ export class ContestStore {
     return row === undefined ? null : guardianOf(row);
   }
 
-  /** Ask a guardian, revoking any request still pending for the registration (a new contact, a new code). */
-  async askGuardian(scope: Scope, draft: GuardianConsentDraft, at: Date): Promise<GuardianConsentRecord> {
+  /**
+   * Ask a guardian, revoking any request still pending for the registration (a new contact, a new code). Null, and
+   * nothing changed, once {@link GUARDIAN_MAILS_A_DAY} links of this learner's, or to this address, went out in a day:
+   * a request's own count starts again with each new one.
+   */
+  async askGuardian(scope: Scope, draft: GuardianConsentDraft, at: Date): Promise<GuardianConsentRecord | null> {
     return run(this.#sql, scope, async (tx) => {
+      const [sent] = await tx.query(
+        `SELECT coalesce(sum(sends) FILTER (WHERE learner_id = $2), 0)::int AS mine, coalesce(sum(sends) FILTER (WHERE contact = $3), 0)::int AS theirs
+           FROM contest_guardian_consents WHERE org_id = $1 AND last_sent_at > $4 AND (learner_id = $2 OR contact = $3)`,
+        [scope.orgId, draft.learnerId, draft.contact, new Date(at.getTime() - 86_400_000)],
+      );
+      if (num(sent!["mine"]) >= GUARDIAN_MAILS_A_DAY.learner || num(sent!["theirs"]) >= GUARDIAN_MAILS_A_DAY.contact) return null;
       await tx.query(
         `UPDATE contest_guardian_consents SET state = 'revoked', code_hash = NULL, decided_at = $3
           WHERE org_id = $1 AND registration_id = $2 AND state = 'pending'`,
@@ -1137,20 +1170,25 @@ export class ContestStore {
     return row === undefined ? null : guardianOf(row);
   }
 
-  /** Check a code without using it (the guardian's page opened): a wrong one uses one of the request's tries. */
+  /**
+   * Check a code without using it (the guardian's page opened): a wrong one uses one of the request's tries. Once agreed
+   * to or refused, the code is gone and the page says so for as long as the link was to work; a request replaced by a
+   * newer one opens nothing.
+   */
   async checkGuardianCode(scope: Scope, id: string, codeHash: string, at: Date): Promise<GuardianCodeCheck> {
     return run(this.#sql, scope, async (tx) => {
       const [row] = await tx.query(`SELECT * FROM contest_guardian_consents WHERE org_id = $1 AND id = $2 FOR UPDATE`, [scope.orgId, id]);
       if (row === undefined) return "wrong";
-      if (row["state"] !== "pending") return sameHash(textOrNull(row["code_hash"]), codeHash) || row["state"] !== "pending" ? "decided" : "wrong";
+      const expires = row["code_expires_at"];
+      const late = expires !== null && new Date(iso(expires)).getTime() <= at.getTime();
+      if (row["state"] === "given" || row["state"] === "refused") return late ? "expired" : "decided";
+      if (row["state"] !== "pending") return "wrong";
       if (num(row["tries"]) >= GUARDIAN_MAX_TRIES) return "locked";
       if (!sameHash(textOrNull(row["code_hash"]), codeHash)) {
         const [after] = await tx.query(`UPDATE contest_guardian_consents SET tries = tries + 1 WHERE org_id = $1 AND id = $2 RETURNING tries`, [scope.orgId, id]);
         return num(after!["tries"]) >= GUARDIAN_MAX_TRIES ? "locked" : "wrong";
       }
-      const expires = row["code_expires_at"];
-      if (expires !== null && new Date(iso(expires)).getTime() <= at.getTime()) return "expired";
-      return "ok";
+      return late ? "expired" : "ok";
     });
   }
 
@@ -1470,6 +1508,18 @@ export class ContestStore {
       ),
     );
     return new Set(rows.map((r) => String(r["source_problem_id"])));
+  }
+
+  /** Whether any proctored contest of the organisation is live, whatever its questions were made from. */
+  async anyLive(scope: Scope): Promise<boolean> {
+    const rows = await run(this.#sql, scope, (tx) => tx.query(`SELECT 1 FROM exam_contests WHERE org_id = $1 AND state = 'live' LIMIT 1`, [scope.orgId]));
+    return rows.length > 0;
+  }
+
+  /** The practice question each of a contest's copied multiple-choice questions came from, by the question's id. */
+  async mcqSources(scope: Scope, contestId: string): Promise<ReadonlyMap<string, string>> {
+    const rows = await run(this.#sql, scope, (tx) => tx.query(`SELECT question_id, problem_id FROM learn_contest_mcq_sources WHERE org_id = $1 AND contest_id = $2`, [scope.orgId, contestId]));
+    return new Map(rows.map((r) => [String(r["question_id"]), String(r["problem_id"])]));
   }
 
   /** Where a contest's multiple-choice questions were copied from: adds these, and with `only` forgets those of questions no longer in it. */

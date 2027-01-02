@@ -5,7 +5,7 @@ import { OfflineBanner } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
 import type { ProctorTransport } from "../proctor/transport.ts";
 import { ContestClient, type ContestBrief, type ContestNotice } from "./client.ts";
-import { attemptSessionKey, contestKey, useContest } from "./context.tsx";
+import { attemptSessionKey, contestKey, forgetCode, useContest } from "./context.tsx";
 import { ContestWorkspace, preloadEditor } from "./ContestWorkspace.tsx";
 import { ConsentStep, DevicesStep, EyeStep, GuardianStep, IdentityStep, LobbyFrame, RulesStep, type Step } from "./Lobby.tsx";
 import { AutoSubmitOverlay, SupersededScreen } from "./overlays.tsx";
@@ -232,6 +232,11 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
   const mediaReady = (!needsCamera(policy) || media.camera !== null) && (policy.screenShare !== true || media.screen !== null) && (policy.audio !== true || media.mic !== null);
   const started = view?.started === true;
   const finished = view !== undefined && (view.state === "submitted" || view.state === "graded");
+  /** Handed in: what this device kept of the attempt goes. */
+  const handedIn = () => {
+    proctor.closed();
+    if (session !== null) forgetCode(session.attemptId);
+  };
   const guardian = registration?.guardian ?? null;
   const steps: Step[] = [];
   if (guardian?.required === true) steps.push({ id: "guardian", label: "Guardian's consent", done: wasLive || guardian.state === "given" || guardianDone || session !== null });
@@ -292,7 +297,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
         }
       }
       if (stopped) return;
-      proctor.closed();
+      handedIn();
       void queryClient.invalidateQueries({ queryKey: contestKey(site) });
       if (document.fullscreenElement != null) void document.exitFullscreen?.().catch(() => undefined);
       navigate(`contest/${slug}/result`, { replace: true });
@@ -328,7 +333,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
 
   useEffect(() => {
     if (finished) {
-      proctor.closed();
+      handedIn();
       if (document.fullscreenElement != null) void document.exitFullscreen?.().catch(() => undefined);
       navigate(`contest/${slug}/result`, { replace: true });
     }
@@ -425,7 +430,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
           autoSubmit={autoSubmit}
           flushCode={flushCode}
           onFinished={() => {
-            proctor.closed();
+            handedIn();
             void queryClient.invalidateQueries({ queryKey: contestKey(site) });
             navigate(`contest/${slug}/result`, { replace: true });
           }}

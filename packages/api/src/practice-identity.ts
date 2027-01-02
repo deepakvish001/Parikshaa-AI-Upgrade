@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import type { OrgId } from "@parikshaa/core";
+import { canonicalEmail, type OrgId } from "@parikshaa/core";
 import type { Learner, OutboxItem, PracticeSite, PracticeStore } from "@parikshaa/store";
 import type { ItemHandler, Mailer } from "./delivery.js";
 import { withoutTrailingSlashes } from "./linear-text.js";
@@ -44,7 +44,7 @@ export class PracticeIdentity {
   readonly #now: () => number;
   readonly #key: Buffer;
   readonly #onVerified: (orgId: OrgId, learner: { readonly id: string; readonly email: string }) => Promise<unknown>;
-  /** Three verification emails an hour per learner: enough for a typo'd spam filter, not a mail bomb. */
+  /** Three verification emails an hour for one mailbox, on whichever account or site: enough for a typo'd spam filter, and an account made again is no fresh start. */
   readonly #resends = new RateLimiter({ perSecond: 1 / 1200, burst: 3 });
 
   constructor(options: {
@@ -91,7 +91,7 @@ export class PracticeIdentity {
   /** Send the link, unless the address is verified already or too many were sent lately. */
   async sendVerification(learner: Learner): Promise<boolean> {
     if (learner.emailVerified) return false;
-    if (!this.#resends.take(learner.id).ok) return false;
+    if (!this.#resends.take(canonicalEmail(learner.email)).ok) return false;
     await this.#store.queueVerification(learner.orgId, learner.id, new Date(this.#now()));
     return true;
   }
@@ -123,12 +123,13 @@ export class PracticeIdentity {
     const site = await this.#practice.siteFor(learner.orgId);
     if (site === null) return { skip: "The site is gone" };
     const link = `${this.#publicUrl}/practice/${site.slug}?verify=${encodeURIComponent(this.verificationToken(learner))}`;
-    const hello = learner.name.trim() === "" ? "Hello," : `Hello ${learner.name},`;
+    // No name: nobody has shown yet that whoever typed it is the one this goes to.
+    const hello = "Hello,";
     await this.#mailer.send({
       to: learner.email,
       subject: `Confirm your email for ${site.title}`,
       text: [hello, "", `Confirm this is your address for ${site.title}:`, link, "", "If you did not sign up, ignore this email."].join("\n"),
-      html: `<p>${escape(hello)}</p><p>Confirm this is your address for ${escape(site.title)}:</p><p><a href="${escape(link)}">Confirm my email</a></p><p>If you did not sign up, ignore this email.</p>`,
+      html: `<p>${hello}</p><p>Confirm this is your address for ${escape(site.title)}:</p><p><a href="${escape(link)}">Confirm my email</a></p><p>If you did not sign up, ignore this email.</p>`,
     });
     return "sent";
   };
@@ -232,9 +233,9 @@ export class PracticeIdentity {
       if (error instanceof OidcError) throw fail("Google did not complete the sign-in");
       throw error;
     }
-    if (claims.email === null || claims.emailVerified !== true) throw fail("Google did not confirm an email address");
+    if (claims.subject === "" || claims.email === null || claims.emailVerified !== true) throw fail("Google did not confirm an email address");
 
-    const { created: _, ...session } = await this.signInProven(site, { email: claims.email, name: claims.name ?? null }, from === undefined ? undefined : { ...from, method: "google" });
+    const { created: _, ...session } = await this.signInProven(site, { email: claims.email, name: claims.name ?? null, google: claims.subject }, from === undefined ? undefined : { ...from, method: "google" });
     return session;
   }
 
@@ -242,29 +243,43 @@ export class PracticeIdentity {
    * Sign in someone who has shown that an address is theirs, by Google's word or a code mailed to it for Jobs
    * (hire-learn.ts), making the account the first time. An account in that address that nobody had confirmed is taken from
    * whoever opened it: their password and their sessions end.
+   *
+   * A Google account is known by Google's number for it (0173), its address only the first time: an address may pass to
+   * somebody else, who is then another Google account, and is not let in to what the first one made.
    */
   async signInProven(
     site: PracticeSite,
-    who: { readonly email: string; readonly name: string | null },
+    who: { readonly email: string; readonly name: string | null; readonly google?: string },
     from?: SignInFrom,
     how: Pick<SessionHow, "root" | "until" | "proved"> = {},
   ): Promise<LearnerSession & { readonly created: boolean }> {
-    const existing = await this.#store.learnerByEmail(site.orgId, who.email);
+    const theirs = who.google === undefined ? null : await this.#store.learnerByGoogle(site.orgId, who.google);
+    const existing = theirs ?? (await this.#store.learnerByEmail(site.orgId, who.email));
     let learner: Learner;
     if (existing === null) {
       const name = (who.name ?? who.email.split("@")[0] ?? "Learner").slice(0, 80);
       // No password: this account signs in with Google, or from Jobs. "!" is no argon2 hash, so no password matches it.
       learner = await this.#store.createLearner({ orgId: site.orgId, email: who.email, name, passwordHash: "!", verified: true });
+      if (who.google !== undefined) await this.#store.tieGoogle(site.orgId, learner.id, who.google);
+    } else if (theirs !== null) {
+      const { passwordHash: _, ...rest } = theirs;
+      learner = rest;
     } else {
+      // The database's lower case may take another address for theirs: only the same one, letter for letter, is.
+      if (!same(existing.email, who.email)) throw new PracticeError("sign_in_failed", "There is another account here with an address like yours. Write to the site's team");
+      if (who.google !== undefined && !(await this.#store.tieGoogle(site.orgId, existing.id, who.google))) {
+        throw new PracticeError("sign_in_failed", "This address has an account that another Google account opens. Sign in with its password, or reset it");
+      }
       await this.#store.claimAddress(site.orgId, existing.id, existing.email);
       const { passwordHash: _, ...rest } = existing;
       learner = { ...rest, emailVerified: true };
     }
     await this.#onVerified(site.orgId, learner);
-    return { ...(await this.#practice.sessionFor(learner, from, { proved: true, ...how })), created: existing === null };
+    return { ...(await this.#practice.sessionFor(learner, from, { proved: same(learner.email, who.email), ...how })), created: existing === null };
   }
 }
 
+const same = (one: string, other: string): boolean => one.trim().toLowerCase() === other.trim().toLowerCase();
 const digest = (value: string): string => createHash("sha256").update(value).digest("base64url");
 
 const escape = (text: string) =>

@@ -40,7 +40,7 @@ files are served from memory at an origin that exists only there. `runWebCheck` 
 | Reach the API or the code runner | The same namespace; the judge has an internal network of its own, with the API alone on it |
 | Loop for ever, at load or on a click | Told by processor time burned while a question waits (2.5 s), browser killed, the next check starts a new one. A judge that is only slow gives no verdict: the learner is asked to try again |
 | Stay alive | Process namespace and slot uid killed after each submission; no worker or service worker |
-| Take the memory | 192 MB of JavaScript heap a page, 1 GB the container; a crash is that check's verdict |
+| Take the memory | 192 MB of JavaScript heap a page, 640 MB all the browser's processes make their own (`memory.ts`), 1 GB the container; a crash is that check's verdict. A page check may take 40 s, a Next.js one 45 s |
 | Read a file, open a page, hold it with `alert` | CSP and an unprivileged uid; opened pages are closed; dialogs are answered |
 
 The kernel boundary is gVisor, as for the runner; Chromium's own sandbox is off because each run is refused the namespaces it needs. What stays true: a
@@ -336,7 +336,7 @@ What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLE
 - **One sandbox a submission** (`sandbox.ts`), four namespaces: network, processes, IPC, mounts. Every process joins it, each with a session of its own; every program has also a process and an IPC namespace of its own
   inside, so ending its first process ends all it started. `/tmp` is a disk of 64 MB in memory that goes with the submission; `/proc` shows only what is in there.
 - **Uids:** the slot's for the program, +1000 for the caller, +2000 for the database. The judge tells the caller what to send, one line at a time, and asks the database by a pipe of its own.
-- **Limits:** 192 MB that the program and all its children make their own, 128 MB of heap a process (Node's own program, some 110 MB, is one copy in memory and is not counted; looked at ten times a second, so a burst may pass it for a moment; read as the learner's uid by a helper outside its namespaces, for the container may not read another uid's memory map), 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
+- **Limits:** 192 MB that the program and all its children make their own, 128 MB of heap a process (Node's own program, some 110 MB, is one copy in memory and is not counted; looked at ten times a second, so a burst may pass it for a moment; read as the learner's uid by a helper outside its namespaces, for the container may not read another uid's memory map), 320 MB for the database, 64 processes, 10 s of processor time, 10 s to start, 5 s a request, 25 s a check,
   60 s a submission, 1 MB of an answer or a log, 16 MB a file.
 - **Ports** are not the usual ones (3000, 27017), so an answer that writes its own in place of `process.env.PORT` fails, and is told which port it listens on.
 - **`packages/webjudge/src/server/stage.ts`** has the other stage, without any sandbox, for whoever writes a problem.

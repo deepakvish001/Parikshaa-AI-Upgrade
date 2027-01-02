@@ -2,6 +2,7 @@ import type { OrgId, TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import { moveTimeout } from "./inline-tests.js";
 import { ANSWER_SHOWN, markAnswersShown } from "./learn-answers-shown.js";
+import { takeDownShare } from "./peer-solution-store.js";
 import { hasSeoColumn, practiceStaff, readSeo, readTextTitles, type PageSeo, type PracticeScope, type TextTitles } from "./practice-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
@@ -791,6 +792,13 @@ export class PrepStore {
     );
   }
 
+  /** Every question of the sprint quizzes a learner has passed, in any plan. */
+  async passedQuestions(scope: PracticeScope, passPercent: number): Promise<ReadonlySet<string>> {
+    return scoped(this.#sql, scope, async (tx) =>
+      new Set((await tx.query<{ id: string }>(`SELECT DISTINCT q.id FROM prep_sprint_quizzes s, jsonb_object_keys(CASE WHEN jsonb_typeof(s.results) = 'object' THEN s.results ELSE '{}'::jsonb END) AS q(id) WHERE s.org_id = $1 AND s.learner_id = $2 AND s.score * 100 >= $3::int * s.total`, [scope.orgId, own(scope), passPercent])).map((r) => r.id)),
+    );
+  }
+
   async addSprintQuiz(scope: PracticeScope, planId: string, quiz: Omit<SprintQuiz, "takenAt">, at: Date): Promise<void> {
     await scoped(this.#sql, scope, (tx) =>
       tx.query(`INSERT INTO prep_sprint_quizzes (org_id, id, learner_id, plan_id, sprint, score, total, results, taken_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [
@@ -933,7 +941,7 @@ export class PrepStore {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const rows = await tx.query<{ learner_id: string; problem_id: string; language: string; source: string; created_at: string | Date; listed: boolean }>(
         `SELECT learner_id, problem_id, language, source, created_at, listed FROM prep_code_shares
-          WHERE org_id = $1 AND id = $2 AND NOT (listed AND hidden_at IS NOT NULL)`,
+          WHERE org_id = $1 AND id = $2 AND hidden_at IS NULL`,
         [orgId, id],
       );
       const r = rows[0];
@@ -946,7 +954,7 @@ export class PrepStore {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
       (
         await tx.query<{ id: string; problem_id: string; language: string; created_at: string | Date }>(
-          `SELECT id, problem_id, language, created_at FROM prep_code_shares WHERE org_id = $1 AND learner_id = $2 ORDER BY created_at DESC, id LIMIT 500`,
+          `SELECT id, problem_id, language, created_at FROM prep_code_shares WHERE org_id = $1 AND learner_id = $2 AND (listed OR hidden_at IS NULL) ORDER BY created_at DESC, id LIMIT 500`,
           [orgId, learnerId],
         )
       ).map((r) => ({ id: r.id, problemId: r.problem_id, language: r.language, createdAt: iso(r.created_at) })),
@@ -955,9 +963,7 @@ export class PrepStore {
 
   /** Take a shared solution down: only its own learner's. False when there was none. */
   async deleteShare(orgId: OrgId, learnerId: string, id: string): Promise<boolean> {
-    return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
-      (await tx.query<{ id: string }>(`DELETE FROM prep_code_shares WHERE org_id = $1 AND learner_id = $2 AND id = $3 RETURNING id`, [orgId, learnerId, id])).length > 0,
-    );
+    return scoped(this.#sql, practiceStaff(orgId), (tx) => takeDownShare(tx, orgId, learnerId, id));
   }
 
   /** How many a learner shared since a moment: shares are capped per day. */
@@ -1046,17 +1052,21 @@ export class PrepStore {
   }
 
   /**
-   * What a learner sent for a problem: how many were wrong, and whether the accepted one counted in a contest; and
-   * whether they were told its answer somewhere else first (learn-answers-shown.ts).
+   * What a learner sent for a problem: how many were wrong, and whether the accepted one counted in a contest; whether
+   * they were told its answer somewhere else first (learn-answers-shown.ts); and whether a battle on it ended without
+   * their solving it, which opens its editorial to them.
    */
-  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly wrong: number; readonly inContest: boolean; readonly shown: boolean }> {
+  async tries(orgId: OrgId, learnerId: string, problemId: string): Promise<{ readonly wrong: number; readonly inContest: boolean; readonly shown: boolean; readonly battled: boolean }> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const [r] = await tx.query<{ wrong: string; in_contest: boolean | null; shown: boolean }>(
-        `SELECT count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest, ${ANSWER_SHOWN} AS shown
+      const [r] = await tx.query<{ wrong: string; in_contest: boolean | null; shown: boolean; battled: boolean }>(
+        `SELECT count(*) FILTER (WHERE status <> 'passed') AS wrong, bool_or(contest_id IS NOT NULL) FILTER (WHERE status = 'passed') AS in_contest, ${ANSWER_SHOWN} AS shown,
+                EXISTS (SELECT 1 FROM prep_battle_players p JOIN prep_battles b ON b.org_id = p.org_id AND b.id = p.battle_id
+                         WHERE p.org_id = $1 AND p.learner_id = $2 AND b.problem_id = $3 AND b.status = 'over'
+                           AND NOT EXISTS (SELECT 1 FROM prep_battle_submissions t WHERE t.org_id = b.org_id AND t.battle_id = b.id AND t.side = p.side AND t.status = 'passed')) AS battled
            FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3`,
         [orgId, learnerId, problemId],
       );
-      return { wrong: Number(r!.wrong), inContest: r!.in_contest === true, shown: r!.shown };
+      return { wrong: Number(r!.wrong), inContest: r!.in_contest === true, shown: r!.shown, battled: r!.battled };
     });
   }
 

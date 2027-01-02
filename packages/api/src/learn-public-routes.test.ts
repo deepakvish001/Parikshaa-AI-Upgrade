@@ -75,6 +75,7 @@ beforeAll(async () => {
   org = await addOrganisation(wired.identity, "org-a", "NIT");
   await addStaff(wired.identity, org, "owner@nit.test", "owner");
   await addStaff(wired.identity, org, "editor@nit.test", "content_editor");
+  await addStaff(wired.identity, org, "reviewer@nit.test", "content_reviewer");
   const orgB = await addOrganisation(wired.identity, "org-b", "Other");
   await addStaff(wired.identity, orgB, "owner@other.test", "owner");
   await db.exec(`SET ROLE parikshaa_app`);
@@ -119,6 +120,10 @@ describe("while everything is off", () => {
     expect(saved).toMatchObject({ version: 1, live: null });
     expect((await call("POST", editor, "/practice-admin/public/pages/pricing/live", { live: true, version: 1 })).statusCode).toBe(403);
     expect((await call("GET", editor, "/practice-admin/referral")).statusCode).toBe(403);
+    // What changes every invite code's discount takes the right the coupons take.
+    const reviewer = await signIn(app, "reviewer@nit.test");
+    await enrolTotp(app, reviewer, clock);
+    for (const live of [true, false]) expect(await refused("POST", reviewer, "/practice-admin/public/pages/referral/live", { live, version: 0 })).toEqual([403, "forbidden"]);
     // Another organisation sees its own, which it never saved.
     expect(await ok("GET", other, "/practice-admin/public/pages/pricing")).toMatchObject({ version: 0 });
     expect((await ok("GET", other, "/practice-admin/public/pages")).pages).toEqual([]);
@@ -347,6 +352,8 @@ describe("pricing", () => {
     expect(await refused("PUT", asha.token, `${S}/pricing/callback`, { ...ask, phone: "12345 67890" })).toEqual([422, "invalid"]);
     await ok("PUT", asha.token, `${S}/pricing/callback`, ask);
     await ok("PUT", asha.token, `${S}/pricing/callback`, ask);
+    // While no plan is on sale, of staff's words only the callback is sent.
+    expect((await ok("GET", null, `${S}/pricing`)).page.sections.map((s: { id: string }) => s.id)).toEqual(["callback"]);
     expect((await ok("GET", asha.token, `${S}/pricing`)).callback).toMatchObject({ phone: "+919876543210" });
     expect((await ok("GET", null, `${S}/pricing`)).callback).toBeNull();
     expect((await call("GET", editor, "/practice-admin/callbacks")).statusCode).toBe(403);
@@ -515,6 +522,9 @@ describe("referral", () => {
     await turnOn(["referral"]);
     await scoped(`INSERT INTO prep_settings (org_id, plus_enabled) VALUES ($1, true) ON CONFLICT (org_id) DO UPDATE SET plus_enabled = true`, [org]);
     const product = (await ok("POST", owner, "/practice-admin/plus/products", { title: "Plus, 6 months", kind: "plus", days: 180, credits: 0, pricePaise: 118_000, active: true })).id as string;
+    await turnOn(["referral", "pricing"]);
+    const sold = (await ok("GET", null, `${S}/pricing`)).page.sections as { id: string; on: boolean }[];
+    expect([sold.every((s) => s.on), sold.some((s) => s.id === "plans")]).toEqual([true, true]);
     expect(await ok("GET", null, `${S}/referral`)).toMatchObject({ code: null, link: null, example: { listPaise: 118_000, friendPaysPaise: 106_200, withoutGstPaise: 90_000, rewardPaise: 9_000 } });
     expect(await refused("POST", null, `${S}/referral`)).toEqual([401, "sign_in_required"]);
     // Plus off with its plan still listed: nothing can be bought, so nothing is promised and no link is made.

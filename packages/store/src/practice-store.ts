@@ -362,6 +362,9 @@ export class EmailTaken extends Error {
   }
 }
 
+/** Characters of submitted text one read returns, at most. */
+const SUBMISSIONS_CHARS = 8_000_000;
+
 const iso = (value: string | Date) => new Date(value).toISOString();
 
 /**
@@ -672,6 +675,26 @@ export class PracticeStore {
     return rows[0] === undefined ? null : toLearner(rows[0]);
   }
 
+  /** The account this Google account signs in to (0173), whatever its address is now. */
+  async learnerByGoogle(orgId: OrgId, subject: string): Promise<LearnerWithSecret | null> {
+    const rows = await this.#sql.query<LearnerRow>(`SELECT ${LEARNER_COLUMNS} FROM learners WHERE org_id = $1 AND google_sub = $2 AND erased_at IS NULL`, [orgId, subject]);
+    return rows[0] === undefined ? null : toLearner(rows[0]);
+  }
+
+  /** Ties an account to the Google account that signed in to it. False when it is tied to another one. */
+  async tieGoogle(orgId: OrgId, id: string, subject: string): Promise<boolean> {
+    try {
+      const rows = await this.#sql.query<{ id: string }>(
+        `UPDATE learners SET google_sub = $3 WHERE org_id = $1 AND id = $2 AND erased_at IS NULL AND (google_sub IS NULL OR google_sub = $3) RETURNING id`,
+        [orgId, id, subject],
+      );
+      return rows.length === 1;
+    } catch (error) {
+      if (isUnique(error)) return false;
+      throw error;
+    }
+  }
+
   /**
    * `passwordHash`: the one the sign-in was checked against. False, and no session, when it is no longer the account's:
    * a password changed or reset while the sign-in was checked ends every session, so it must not leave this one behind
@@ -802,7 +825,7 @@ export class PracticeStore {
   async eraseLearner(orgId: OrgId, learnerId: string): Promise<void> {
     await this.#sql.transaction(async (tx) => {
       await tx.query(
-        `UPDATE learners SET name = 'Deleted account', email = id || '@erased.invalid', password_hash = '!', adult_at = NULL, erased_at = now()
+        `UPDATE learners SET name = 'Deleted account', email = id || '@erased.invalid', password_hash = '!', adult_at = NULL, google_sub = NULL, erased_at = now()
           WHERE org_id = $1 AND id = $2 AND erased_at IS NULL`,
         [orgId, learnerId],
       );
@@ -946,6 +969,14 @@ export class PracticeStore {
           scope.orgId,
         ])
       ).map((r) => ({ id: r.id, slug: r.slug, position: Number(r.position) })),
+    );
+  }
+
+  /** The titles of the problems at these addresses, of those the scope may read. */
+  async titlesAt(scope: PracticeScope, slugs: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    if (slugs.length === 0) return new Map();
+    return scoped(this.#sql, scope, async (tx) =>
+      new Map((await tx.query<{ slug: string; title: string }>(`SELECT slug, title FROM practice_problems WHERE org_id = $1 AND slug = ANY($2::text[])`, [scope.orgId, [...new Set(slugs)]])).map((r) => [r.slug, r.title])),
     );
   }
 
@@ -1339,20 +1370,38 @@ export class PracticeStore {
     });
   }
 
-  /** Submissions, newest first: a learner's own, or — for staff — anyone's they name. */
-  async submissions(scope: PracticeScope, filter: { learnerId?: string; problemId?: string; limit?: number } = {}): Promise<readonly Submission[]> {
+  /**
+   * Submissions, newest first: a learner's own, or — for staff — anyone's they name. 500 at most, and with their text no
+   * more than `SUBMISSIONS_CHARS` of it, the newest. `bare`: how each went alone, its `answer` empty.
+   */
+  async submissions(scope: PracticeScope, filter: { learnerId?: string; problemId?: string; id?: string; limit?: number; bare?: boolean } = {}): Promise<readonly Submission[]> {
     if (scope.actor === "learner" && scope.learnerId === null) return [];
+    const columns = (answer: string) => `id, learner_id, problem_id, contest_id, language, ${answer}, status, passed, total, time_ms, memory_kb, created_at`;
+    const newest = `SELECT ${columns(filter.bare === true ? "'' AS answer" : "answer")}
+             FROM practice_submissions
+            WHERE org_id = $1 AND ($2::text IS NULL OR learner_id = $2) AND ($3::text IS NULL OR problem_id = $3) AND ($5::text IS NULL OR id = $5)
+            ORDER BY created_at DESC LIMIT $4`;
     return scoped(this.#sql, scope, async (tx) =>
       (
         await tx.query<SubmissionRow>(
-          `SELECT id, learner_id, problem_id, contest_id, language, answer, status, passed, total, time_ms, memory_kb, created_at
-             FROM practice_submissions
-            WHERE org_id = $1 AND ($2::text IS NULL OR learner_id = $2) AND ($3::text IS NULL OR problem_id = $3)
-            ORDER BY created_at DESC LIMIT $4`,
-          [scope.orgId, whose(scope, filter.learnerId), filter.problemId ?? null, Math.min(filter.limit ?? 50, 500)],
+          filter.bare === true
+            ? newest
+            : `SELECT ${columns("answer")} FROM (SELECT n.*, sum(length(answer)) OVER (ORDER BY created_at DESC ROWS UNBOUNDED PRECEDING) AS so_far FROM (${newest}) n) s WHERE so_far <= ${SUBMISSIONS_CHARS} ORDER BY created_at DESC`,
+          [scope.orgId, whose(scope, filter.learnerId), filter.problemId ?? null, Math.min(filter.limit ?? 50, 500), filter.id ?? null],
         )
       ).map(toSubmission),
     );
+  }
+
+  /** How many submissions a learner has sent since `since`, and the room their text takes as it is stored. */
+  async submittedSince(scope: PracticeScope & { actor: "learner" }, since: Date): Promise<{ readonly count: number; readonly bytes: number }> {
+    return scoped(this.#sql, scope, async (tx) => {
+      const [row] = await tx.query<{ n: string; bytes: string }>(
+        `SELECT count(*) AS n, coalesce(sum(pg_column_size(answer)), 0) AS bytes FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND created_at >= $3`,
+        [scope.orgId, scope.learnerId, since],
+      );
+      return { count: Number(row!.n), bytes: Number(row!.bytes) };
+    });
   }
 
   /** A learner's progress: their own, or — for staff — the one they name. */
@@ -1457,7 +1506,10 @@ export class PracticeStore {
     );
   }
 
-  /** Every submission made during a contest, oldest first, with who made it. */
+  /**
+   * Every submission made in a contest, oldest first, with who made it: those sent to it, and the wrong ones that those
+   * who take part sent to its problems from practice's own pages while it ran, so a wrong try costs wherever it was made.
+   */
   async contestSubmissions(orgId: OrgId, contestId: string): Promise<readonly (Submission & { readonly name: string })[]> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) =>
       (
@@ -1465,7 +1517,15 @@ export class PracticeStore {
           `SELECT s.id, s.learner_id, s.problem_id, s.contest_id, s.language, '' AS answer, s.status, s.passed, s.total, s.time_ms, s.memory_kb, s.created_at, l.name
              FROM practice_submissions s JOIN learners l ON l.id = s.learner_id
             WHERE s.org_id = $1 AND s.contest_id = $2
-            ORDER BY s.created_at`,
+           UNION ALL
+           SELECT s.id, s.learner_id, s.problem_id, s.contest_id, s.language, '', s.status, s.passed, s.total, s.time_ms, s.memory_kb, s.created_at, l.name
+             FROM contests c
+             JOIN (SELECT DISTINCT learner_id FROM practice_submissions WHERE org_id = $1 AND contest_id = $2) took ON true
+             JOIN practice_submissions s ON s.org_id = c.org_id AND s.learner_id = took.learner_id AND s.created_at >= c.starts_at AND s.created_at < c.ends_at
+              AND s.contest_id IS NULL AND s.status <> 'passed' AND s.problem_id = ANY(c.problem_ids)
+             JOIN learners l ON l.id = s.learner_id
+            WHERE c.org_id = $1 AND c.id = $2
+            ORDER BY created_at`,
           [orgId, contestId],
         )
       ).map((r) => ({ ...toSubmission(r), name: r.name })),

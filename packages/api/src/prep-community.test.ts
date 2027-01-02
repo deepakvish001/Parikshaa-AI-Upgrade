@@ -1,10 +1,11 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { pgliteExecutor } from "@parikshaa/store";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pgliteExecutor, PrepCommunityStore } from "@parikshaa/store";
 import { achievementCard } from "./achievement-card.js";
 import { prizeOrder, rateContest, titleOf } from "./prep-community.js";
+import { OPEN_READS } from "./prep-community-routes.js";
 import type { FakeRazorpay } from "./razorpay.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -393,7 +394,45 @@ describe("the coin store", () => {
   });
 });
 
+describe("the open pages", () => {
+  it("are read so often from one address, and a learner apart from it", async () => {
+    const asha = await signUp("asha@example.com", "Asha");
+    let last = 200;
+    for (let i = 0; i <= OPEN_READS.burst && last === 200; i++) last = (await call("GET", null, `${S}/rating`)).statusCode;
+    expect(last).toBe(429);
+    for (const path of ["companies", "experiences", "stories", "u/asha"]) expect((await call("GET", null, `${S}/${path}`)).statusCode, path).toBe(429);
+    expect((await call("GET", asha, `${S}/companies`)).statusCode).toBe(200);
+  });
+});
+
 describe("ratings", () => {
+  it("count a try at a contest's problem while it runs wherever it was sent from, for those who take part and nobody else", async () => {
+    const start = clock - 5 * 60_000;
+    const contest = await ok("POST", owner, "/practice-admin/contests", {
+      title: "Weekly 0",
+      description: "",
+      startsAt: new Date(start).toISOString(),
+      endsAt: new Date(start + 90 * 60_000).toISOString(),
+      problemIds: [problems[0]!.id, problems[1]!.id],
+    });
+    const asha = await signUp("asha@example.com", "Asha");
+    const ravi = await signUp("ravi@example.com", "Ravi");
+    const at = `${S}/problems/${problems[0]!.slug}/submit`;
+    // On the problem's own page, outside the contest: two wrong tries of Asha's, and Ravi's solve.
+    for (let i = 0; i < 2; i++) await ok("POST", asha, at, { answer: "0" }, 200);
+    await ok("POST", ravi, at, { answer: "1" }, 200);
+    // Stamped by the database, at the real now: set to the test's clock.
+    await db.exec(`RESET ROLE; UPDATE practice_submissions SET created_at = '${new Date(clock).toISOString()}'; SET ROLE parikshaa_app`);
+    const board = async () => (await ok("GET", asha, `${S}/contests/${contest.slug}`)).scoreboard as { you: boolean; solved: number; penalty: number; problems: { minutes: number | null; wrong: number }[] }[];
+    expect(await board()).toEqual([]);
+    clock += 60_000;
+    await ok("POST", asha, at, { answer: "1", contest: contest.slug }, 200);
+    const rows = await board();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ you: true, solved: 1, problems: [{ wrong: 2 }, { wrong: 0, minutes: null }] });
+    expect(rows[0]!.penalty).toBe(rows[0]!.problems[0]!.minutes! + 40);
+  });
+
   it("rate a contest once it has ended, give titles and achievements, and do not rate it twice", async () => {
     // Submissions are stamped by the database, at the real now: the contest runs around it.
     const start = clock - 5 * 60_000;
@@ -426,6 +465,13 @@ describe("ratings", () => {
 
     const again = await ok("GET", null, `${S}/rating`);
     expect(again).toEqual({ board: [], closed: true, me: null });
+    // Once it is rated, nobody's visit reads more than their own rows of everyone's ratings.
+    const reads = vi.spyOn(PrepCommunityStore.prototype, "ratings");
+    await ok("GET", null, `${S}/rating`);
+    expect(reads).not.toHaveBeenCalled();
+    await ok("GET", asha, `${S}/rating`);
+    expect(reads.mock.calls.map(([, filter]) => filter)).toEqual([{ learnerId: expect.any(String) }]);
+    reads.mockRestore();
 
     // The top ten who solved something get coins for their rank, once.
     const rankCoins = async (token: string) =>
@@ -490,6 +536,13 @@ describe("profiles and cards", () => {
       url: "https://exam.test/practice/nit-practice/u/asha_r",
     });
     expect(shown.payload).not.toContain("asha@example.com");
+    // What she keeps back on Learn's own page is not told here either.
+    const keep = (sections: readonly string[]) => db.exec(`RESET ROLE; INSERT INTO learn_profiles (org_id, learner_id, body) SELECT org_id, id, '{"keptBack": ${JSON.stringify(sections)}}' FROM learners WHERE email = 'asha@example.com'
+      ON CONFLICT (org_id, learner_id) DO UPDATE SET body = excluded.body; SET ROLE parikshaa_app`);
+    await keep(["contests", "progress", "consistency", "badges"]);
+    expect(await ok("GET", null, `${S}/u/asha_r`)).toMatchObject({ name: "Asha", title: "Unrated", rating: null, contests: [], solved: { easy: 0, medium: 0, hard: 0 }, streak: { current: 0, longest: 0 }, achievements: [] });
+    await keep([]);
+    expect(await ok("GET", null, `${S}/u/asha_r`)).toMatchObject({ achievements: ["first_solve"] });
     // Private again: gone.
     await ok("PUT", asha, `${S}/profile`, { username: "asha_r", public: false }, 200);
     expect((await call("GET", null, `${S}/u/asha_r`)).statusCode).toBe(404);
@@ -558,6 +611,10 @@ describe("community v2", () => {
     expect((await call("POST", viewer, `/practice-admin/experiences/${id}/flags`, { keep: true })).statusCode).toBe(403);
     expect((await call("POST", owner, `/practice-admin/experiences/${id}/flags`, { keep: true })).statusCode).toBe(204);
     expect((await ok("GET", d!, `${S}/experiences`)).experiences.map((e: { id: string }) => e.id)).toEqual([id]);
+    // So many in a day, each learner.
+    const many = [];
+    for (let i = 0; i < 11; i++) many.push((await call("POST", d!, `${S}/experiences/none-${i}/flag`, { reason: "fake" })).statusCode);
+    expect(many).toEqual([...Array<number>(10).fill(404), 429]);
     expect((await call("POST", owner, `/practice-admin/experiences/${id}/flags`, { keep: true })).statusCode).toBe(404);
   });
 

@@ -187,8 +187,8 @@ describe("the coding workspace", () => {
       total: 3,
       cases: [
         { number: 1, visible: true, status: "passed", timeMs: 20, memoryKb: 9000, input: "[2,7,11,15]\n9", expectedOutput: "[0,1]", stdout: "", result: "[0,1]", stderr: "" },
-        { number: 2, visible: false, status: "passed", timeMs: 25, memoryKb: 9100, input: null, expectedOutput: null, stdout: null, result: null, stderr: null },
-        { number: 3, visible: false, status: "time_limit", timeMs: 2000, memoryKb: 9100, input: null, expectedOutput: null, stdout: null, result: null, stderr: null },
+        { number: 2, visible: false, status: "passed", timeMs: null, memoryKb: null, input: null, expectedOutput: null, stdout: null, result: null, stderr: null },
+        { number: 3, visible: false, status: "time_limit", timeMs: null, memoryKb: null, input: null, expectedOutput: null, stdout: null, result: null, stderr: null },
       ],
     };
     const onSubmit = vi.fn(async () => outcome);
@@ -201,6 +201,8 @@ describe("the coding workspace", () => {
     expect(results).toHaveTextContent("2/3 tests passed");
     await userEvent.click(within(results).getByRole("button", { name: /Hidden test 3/ }));
     expect(results).toHaveTextContent("only whether it passed is shown");
+    // What it took is not told (null): the shown test's alone is in the line under the verdict.
+    expect(results.textContent!.match(/Runtime: [^·]*/g)).toEqual(["Runtime: 20 ms "]);
   });
 
   it("says when the exam keeps hidden results until afterwards", async () => {

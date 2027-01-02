@@ -5,12 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { encodeWebFiles, type WebCheck, type WebFiles, type WebStep } from "@parikshaa/core";
-import { runDirectory, type RunRequest, type TestResult } from "@parikshaa/runner";
+import { runDirectory, sweep, type RunRequest, type TestResult } from "@parikshaa/runner";
 import type { Project } from "./build.js";
 import { chromiumPath, startBrowser } from "./browser.js";
 import { PageHung } from "./cdp.js";
 import { webJudge } from "./judge.js";
-import { openPage, type OpenPage } from "./page.js";
+import { openPage, type OpenPage, type SiteAnswer, type SiteRequest } from "./page.js";
 
 /**
  * The web judge in a real Chromium. The second half is written as a hostile learner would write it: each test is one
@@ -46,6 +46,83 @@ const judge = async (files: WebFiles, checks: readonly (WebCheck | string)[], st
 const statuses = (tests: readonly TestResult[]) => tests.map((t) => t.status);
 const message = (t: TestResult | undefined): string => (JSON.parse(t?.stdout ?? "{}") as { message: { en: string } }).message.en;
 const page = (body: string, head = "") => `<!doctype html><html lang="en"><head><title>T</title>${head}</head><body>${body}</body></html>`;
+
+/** A page of a site that is a function here, each request answered when it says. It names its icon, which some builds of Chromium ask for by themselves. */
+const onSite = async (html: string, ask: (r: SiteRequest) => Promise<Partial<SiteAnswer> | null>, then: (page: OpenPage) => Promise<void>) => {
+  const { dir, remove } = await runDirectory(workRoot, "site-", slot);
+  const browser = await startBrowser({ dir, slot, path: chromium! });
+  try {
+    const answer = async (r: SiteRequest): Promise<SiteAnswer | null> => {
+      const said = r.path === "/" ? { headers: [["content-type", "text/html"]] as const, body: html.replace("<head>", '<head><link rel="icon" href="data:,">') } : await ask(r);
+      return said === null ? null : { status: 200, headers: [], ...said, body: Buffer.from(said.body ?? "").toString("base64") };
+    };
+    const opened = await openPage(browser.cdp, { files: {}, modules: [], line: (_p, l) => l }, "", { width: 800, height: 600 }, { origin: "http://localhost:3000", path: "/", ask: answer });
+    await then(opened);
+    await opened.close();
+  } finally {
+    await browser.stop();
+    await sweep(slot);
+    await remove();
+  }
+};
+const textOf = async (page: OpenPage, css: string, until: RegExp): Promise<string> => {
+  for (let i = 0; ; i++) {
+    const found = await page.probe({ op: "find", on: { css } });
+    const text = found.kind === "found" ? (found.all[0]?.text ?? "") : "";
+    if (until.test(text) || i === 200) return text;
+    await page.sleep(50);
+  }
+};
+
+describe.skipIf(chromium === null)("a page's requests to its site", { timeout: 60_000 }, () => {
+  it("are asked sixteen at a time, in their order, and every one is answered", async () => {
+    const asked: number[] = [];
+    let [now, most] = [0, 0];
+    const html = page(`<p></p><script>Promise.all(Array.from({ length: 60 }, (_, i) => fetch("/n/" + i).then((r) => r.text()))).then((all) => { document.querySelector("p").textContent = "sum " + all.reduce((n, t) => n + Number(t), 0); })</script>`);
+    await onSite(html, async (r) => {
+      most = Math.max(most, (now += 1));
+      asked.push(Number(r.path.slice(3)));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      now -= 1;
+      return { body: r.path.slice(3) };
+    }, async (opened) => expect(await textOf(opened, "p", /sum/)).toBe("sum 1770"));
+    expect(most).toBe(16);
+    expect(asked).toEqual(Array.from({ length: 60 }, (_, i) => i));
+  });
+
+  it("carry a body of 1 MB, and are refused one far over it, or too many at once", async () => {
+    const sizes: number[] = [];
+    const html = page(`<p></p><script>
+      const send = (n) => fetch("/in", { method: "POST", body: "x".repeat(n) }).then(() => "sent", () => "refused");
+      (async () => { const one = await send(1e6), big = await send(4e6); const many = await Promise.all(Array.from({ length: 12 }, () => send(1.5e6)));
+        document.querySelector("p").textContent = [one, big, many.filter((m) => m === "sent").length, await send(5)].join(" ") + " done"; })();</script>`);
+    await onSite(html, async (r) => {
+      sizes.push(Buffer.from(r.body ?? "", "base64").length);
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      return {};
+    }, async (opened) => expect(await textOf(opened, "p", /done/)).toBe("sent refused 5 sent done"));
+    expect(sizes).toEqual([1e6, ...Array<number>(5).fill(1.5e6), 5]);
+  });
+
+  it("are not asked once the page is closed", async () => {
+    let asked = 0;
+    await onSite(page(`<p>ok</p><script>for (let i = 0; i < 50; i++) fetch("/" + i)</script>`), () => ((asked += 1), new Promise((resolve) => setTimeout(() => resolve({}), 700))), async (opened) => void (await textOf(opened, "p", /ok/)));
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+    expect(asked).toBe(16);
+  });
+
+  it("bring scripts that are kept once each, and no more of them than a site could need", async () => {
+    const js = [["content-type", "text/javascript"]] as const;
+    const html = page(`<p></p><script>(async () => { for (let i = 0; i < 30; i++) await fetch("/same.js"); let n = 0; for (; n < 30; n++) try { await fetch("/big-" + n + ".js"); } catch { break; } document.querySelector("p").textContent = n + " done"; })()</script>`);
+    await onSite(html, async (r) => ({ headers: js, body: r.path === "/same.js" ? "const same = 1;" : `// ${r.path}\n${"x".repeat(1_000_000)}` }), async (opened) => {
+      expect(await textOf(opened, "p", /done/)).toBe("16 done");
+      const all = opened.scripts();
+      expect(all.split("const same").length).toBe(2);
+      expect(all).toContain("// /big-15.js");
+      expect(all).not.toContain("// /big-16.js");
+    });
+  });
+});
 
 describe.skipIf(chromium === null)("the web judge", { timeout: 60_000 }, () => {
   it("waits for a page a link opens before it acts on it, and finds what the last page kept", async () => {
@@ -386,6 +463,23 @@ Promise.all([fetch("http://${at}/fetch").then(() => "open", () => "blocked"), so
       const got = await judge(files, [check({ do: "click", on: { role: "button" } }, { do: "wait", ms: 1500 }, { expect: "count", on: { css: "p" }, is: 7 }), check({ expect: "visible", on: { css: "p" } })], { timeLimits: 9 });
       expect(got[0]!.status).not.toBe("passed");
       expect(got[1]!.status).toBe("passed");
+    });
+
+    it.runIf(isRoot)("is ended when it takes too much beside the script's own heap, and the next check has a browser", async () => {
+      const files = { "index.html": page(`<button onclick="const a = []; setInterval(() => a.push(new Uint8Array(3e7).fill(1)), 20)">Go</button><p>ok</p>`) };
+      const got = await judge(files, [check({ do: "click", on: { role: "button" } }, { do: "wait", ms: 2000 }, { do: "wait", ms: 2000 }, { expect: "visible", on: { css: "p" } }), check({ expect: "visible", on: { css: "p" } })], { timeLimits: 9 });
+      expect([...statuses(got), message(got[0])]).toEqual(["runtime_error", "passed", "The page crashed the browser."]);
+    });
+
+    it("is given up after a check's whole time, though it answers every question, and the next check is judged", async () => {
+      // Each key is answered slowly, and none so slowly that the page looks hung.
+      const files = { "index.html": page(`<label>Name <input></label><p>ok</p><script>document.querySelector("input").addEventListener("keydown", () => { for (const t = Date.now(); Date.now() - t < 300; ); })</script>`) };
+      const typed = check({ do: "type", on: { label: "Name" }, text: "a".repeat(100) }, { expect: "visible", on: { css: "p" } });
+      const began = performance.now();
+      const got = await judge(files, [typed], { wallMs: 4_000 });
+      expect([...statuses(got), message(got[0])]).toEqual(["time_limit", "This check took over 4 seconds in all."]);
+      expect(performance.now() - began).toBeLessThan(12_000);
+      expect(statuses(await judge(files, [check({ expect: "visible", on: { css: "p" } })]))).toEqual(["passed"]);
     });
   });
 });

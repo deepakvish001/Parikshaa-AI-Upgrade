@@ -794,6 +794,9 @@ const plainWords = (text: string) =>
     .split(/\s+/)
     .filter(Boolean);
 
+/** Changed words the measure below follows: far over 20% of any text we have, so more of them is a text rewritten. */
+const MOST_EDITS = 10_000;
+
 /**
  * F1-A2's measure of change: the share of the two texts' words that the other
  * keeps, in order (2 × their longest common run of words, in order, over all
@@ -801,19 +804,22 @@ const plainWords = (text: string) =>
  * a fifth of the words changed keeps 80%. Word 3-grams (`jaccard`) would score
  * that one word at 78% and block a typo fix, which F1-A2 never does. The diff
  * stops once more than 20% has changed, so a rewritten lesson costs no more
- * than that.
+ * than that; and after MOST_EDITS words, so two very long texts do not cost
+ * the square of their length.
  */
+
 export function textKept(before: string, after: string): number {
   const a = plainWords(before);
   const b = plainWords(after);
   const total = a.length + b.length;
   if (total === 0) return 1;
   const limit = Math.min(total, Math.ceil(total * (1 - CHANGED_BELOW)) + 1);
+  const most = Math.min(limit, MOST_EDITS);
   // One is longer by more than may change: that alone says it, and the diff would only count to it.
   if (Math.abs(a.length - b.length) > limit) return 1 - (limit + 1) / total;
-  const offset = limit + 1;
-  const furthest = new Int32Array(2 * limit + 3);
-  for (let d = 0; d <= limit; d++) {
+  const offset = most + 1;
+  const furthest = new Int32Array(2 * most + 3);
+  for (let d = 0; d <= most; d++) {
     for (let k = -d; k <= d; k += 2) {
       let x = k === -d || (k !== d && furthest[offset + k - 1]! < furthest[offset + k + 1]!) ? furthest[offset + k + 1]! : furthest[offset + k - 1]! + 1;
       let y = x - k;

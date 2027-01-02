@@ -15,6 +15,8 @@ const browserOf = (slot: Slot | null): Slot | null => (slot === null ? null : { 
 export const HUNG = { en: "The page stopped answering: look for a loop that never ends.", hg: "Page ne jawab dena band kar diya: aisa loop dekho jo kabhi khatam nahi hota." };
 export const CRASHED = { en: "The page crashed the browser.", hg: "Page ne browser ko crash kar diya." };
 
+export const tooLong = (ms: number) => ({ en: `This check took over ${Math.round(ms / 1000)} seconds in all.`, hg: `Is check me kul ${Math.round(ms / 1000)} second se zyada lage.` });
+
 /** One browser for a submission, started when a check first looks at a page. */
 export class SiteBrowser {
   readonly #chromium: string;

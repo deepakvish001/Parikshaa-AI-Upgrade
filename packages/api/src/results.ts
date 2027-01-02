@@ -11,6 +11,7 @@ import {
   type Question,
   type RoundRules,
   resultOf,
+  pairsWithin,
   similarPairs,
   type AttemptId,
   type CodeSubmission,
@@ -435,7 +436,7 @@ export class ResultsService {
           id: question.id,
           stem: question.stem,
           answered: submissions.length,
-          pairs: similarPairs(submissions, question.kind === "code" ? (question.starter ?? null) : null).map((p) => ({
+          pairs: pairsWithin(similarPairs(submissions, question.kind === "code" ? (question.starter ?? null) : null), (key) => given.get(key)!.source.length).map((p) => ({
             a: side(p.a),
             b: side(p.b),
             similarity: p.similarity,

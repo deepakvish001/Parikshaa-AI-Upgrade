@@ -69,21 +69,26 @@ function notUp(log: string, exit: number | null | undefined, port: string): WebW
 /** What a learner is shown of their database: so many collections, so many documents of each, and for no longer than this. */
 const VIEW = { collections: 12, docs: 20, bytes: 30_000, ms: 2_000 } as const;
 /** The database as a check left it; undefined when it does not say. A problem's own verdict never hangs on it. */
-async function viewOf(db: Database): Promise<ServerDatabaseView | undefined> {
-  const look = async (): Promise<ServerDatabaseView> => {
+export async function viewOf(db: Database): Promise<ServerDatabaseView | undefined> {
+  const look = async (): Promise<ServerDatabaseView | undefined> => {
     const batch = (r: Record<string, unknown>) => (r["cursor"] as { firstBatch: unknown[] }).firstBatch;
+    const long = (what: unknown): boolean => JSON.stringify(what).length > VIEW.bytes;
     const names = batch(await db.command({ listCollections: 1, nameOnly: true })).map((c) => String((c as { name: unknown }).name)).sort();
     const all: [string, { count: number; docs: unknown[] }][] = [];
     for (const name of names.slice(0, VIEW.collections)) {
       const { n } = await db.command({ count: name });
-      all.push([name, { count: Number(n), docs: batch(await db.command({ find: name, limit: VIEW.docs, singleBatch: true })) }]);
+      const found = await db.command({ find: name, limit: VIEW.docs, singleBatch: true });
+      // Too much to be told at all: the count alone. And no more of one is kept than may be shown, before the next is asked for.
+      const docs = found["ok"] === 1 ? batch(found) : [];
+      while (docs.length > 0 && long(docs)) docs.length = Math.floor(docs.length / 2);
+      all.push([name, { count: Number(n), docs }]);
     }
     // Too long: fewer of each, down to the counts alone.
-    for (let most: number = VIEW.docs; most > 0 && JSON.stringify(all).length > VIEW.bytes; ) {
+    for (let most: number = VIEW.docs; most > 0 && long(all); ) {
       most = Math.floor(most / 2);
       for (const [, c] of all) c.docs.length = Math.min(c.docs.length, most);
     }
-    return Object.fromEntries(all);
+    return long(all) ? undefined : Object.fromEntries(all);
   };
   let timer: NodeJS.Timeout | undefined;
   const late = new Promise<undefined>((resolve) => (timer = setTimeout(() => resolve(undefined), VIEW.ms)));

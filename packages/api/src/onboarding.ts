@@ -5,7 +5,7 @@ import type { OutboxItem } from "@parikshaa/store";
 import { CS_FUNDAMENTALS } from "./content/cs-fundamentals.js";
 import { DSA_STARTER } from "./content/dsa-starter.js";
 import type { ItemHandler, Mailer } from "./delivery.js";
-import { isPlainEmailAddress, withoutTrailingSlashes } from "./linear-text.js";
+import { isPlainEmailAddress, nameForMail, withoutTrailingSlashes } from "./linear-text.js";
 import type { Operators } from "./operator.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { dsaQuestion } from "./starter-packs.js";
@@ -213,17 +213,19 @@ export class Onboarding {
       if (state.disabled) return { skip: "The account is disabled" };
       if (this.#o.secrets === null) return { skip: "Links cannot be made" };
       const link = `${this.#o.publicUrl}/console/?verify=${encodeURIComponent(this.#o.secrets.emailToken(userId, state.email))}`;
-      const hello = state.name.trim() === "" ? "Hello," : `Hello ${state.name},`;
+      // Neither name is known to be true yet, nor this address to be the one's who typed them.
+      const hello = "Hello,";
+      const institution = nameForMail(orgName, "your institution", 120);
       const text = [
         hello,
         "",
-        `You made a Parikshaa account for ${orgName}. Confirm this is your address:`,
+        `You made a Parikshaa account for ${institution}. Confirm this is your address:`,
         link,
         "",
         "Until you do, you can write exams and try them, but not invite candidates or colleagues. If you did not sign up, ignore this email.",
       ].join("\n");
       const html = `<p>${escape(hello)}</p>
-<p>You made a Parikshaa account for ${escape(orgName)}. <a href="${escape(link)}">Confirm this is your address</a>.</p>
+<p>You made a Parikshaa account for ${escape(institution)}. <a href="${escape(link)}">Confirm this is your address</a>.</p>
 <p>Until you do, you can write exams and try them, but not invite candidates or colleagues. If you did not sign up, ignore this email.</p>`;
       await this.#o.mailer.send({ to: state.email, subject: "Confirm your email for Parikshaa", text, html });
       return "sent";

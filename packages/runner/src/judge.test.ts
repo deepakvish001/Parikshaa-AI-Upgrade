@@ -74,6 +74,19 @@ describe("the time a judgement takes", () => {
     expect(accepts({ kind: "numbers", tolerance: 0 }, "1", `${"1".repeat(n)}x`)).toBe(false);
     expect(performance.now() - start).toBeLessThan(3_000);
   });
+  it("does not grow with how deep a result goes: one deeper than the right answer is wrong", () => {
+    const nested = (depth: number, inside: string) => `${"[".repeat(depth)}${inside}${"]".repeat(depth)}`;
+    const start = performance.now();
+    for (const unordered of ["none", "top", "deep"] as const) {
+      const checker = { kind: "json", tolerance: 0, unordered } as const;
+      expect(accepts(checker, "[1]", nested(200_000, ""))).toBe(false);
+      expect(accepts(checker, "[[1]]", nested(1_000, `"${"x".repeat(300_000)}"`))).toBe(false);
+      expect(accepts(checker, "1", nested(200_000, "1"))).toBe(false);
+      expect(accepts(checker, nested(30, "1"), nested(30, "1"))).toBe(true);
+      expect(accepts(checker, '[[],{"a":[1]}]', '[[],{"a":[1]}]')).toBe(true);
+    }
+    expect(performance.now() - start).toBeLessThan(3_000);
+  });
   it("reads the same numbers as before", () => {
     for (const right of ["1", "1.", "1.0", ".1e1", "+1", "1e0", "10E-1"]) expect(accepts({ kind: "numbers", tolerance: 0 }, "1", right), right).toBe(true);
     for (const wrong of [".", "1..0", "1e", "e1", "1.0.0", "--1", "0x1"]) expect(accepts({ kind: "numbers", tolerance: 0 }, "1", wrong), wrong).toBe(false);

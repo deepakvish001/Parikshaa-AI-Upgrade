@@ -6,6 +6,9 @@ import { bundleMediaProblems, imgMarkers, mediaRefProblems } from "./content-med
 import { inlineLinks } from "./content-markdown.js";
 import { importDocx } from "./docx-import.js";
 import { importQuestions } from "./bank-import.js";
+import { importCandidates } from "./candidate-import.js";
+import { editorialPrograms } from "./editorial-code.js";
+import { seedArgument } from "./contest-reseed.js";
 import { bracketMarkers, imageInLine, withoutFences } from "./linear-text.js";
 import { textKept } from "./content-text.js";
 import { starterRules, unusedPythonImports } from "./content-starters.js";
@@ -48,6 +51,12 @@ describe("an item's size", () => {
     expect(items[1]!.problems).toEqual([]);
     expect(schemaProblems("mcq", { stem: "a".repeat(200_000) })).toEqual(["stem: 200,000 characters; a text may have at most 100,000"]);
     expect(manifestProblems({ schema: "parikshaa.content/bundle@1", manifest: { title: "a".repeat(200_000) } })).toEqual([{ gate: "manifest", message: "manifest: title: 200,000 characters; a text may have at most 100,000" }]);
+  });
+
+  it("holds what stands beside a manifest to the same limits", () => {
+    const doc = { schema: "parikshaa.content/bundle@1", manifest: {} };
+    expect(manifestProblems({ ...doc, items: Array.from({ length: 100_001 }, () => 1) })).toEqual([{ gate: "manifest", message: "manifest: 100001 items beside it; at most 600" }]);
+    expect(manifestProblems({ ...doc, more: Array.from({ length: 100_001 }, () => 1) })).toEqual([{ gate: "manifest", message: "manifest: the item has more than 100,000 values: split it" }]);
   });
 
   it("reads a file many fields name once, counts what it fills, and keeps its complaints few", () => {
@@ -95,6 +104,25 @@ describe("each reading in one pass", () => {
     for (const text of [`\`\`\`${" ".repeat(n)}!`, `#${" ".repeat(n)}x\u2028`, `|${"a|".repeat(200)}\n|${"-|".repeat(200)}\n${"|\n".repeat(n / 2)}`]) expect(took(() => inlineLinks(text)), text.slice(0, 6)).toBeLessThan(SOON);
     expect(took(() => bundleMediaProblems([{ type: "mcq", item: { stem: "[[img:".repeat(n / 6) }, file: "items[0]" }] as never, new Map()))).toBeLessThan(SOON);
     expect(took(() => textKept("a ".repeat(400_000), "b"))).toBeLessThan(SOON);
+    // As long as each other, and nothing the same.
+    expect(took(() => expect(textKept("a ".repeat(400_000), "b ".repeat(400_000))).toBeLessThan(0.8))).toBeLessThan(SOON);
+  });
+
+  it("reads an editorial's programs in one pass, closed by their own fence or a shorter one", () => {
+    const old = (md: string) => [...md.matchAll(/^(`{3,}|~{3,})[ \t]*([^\n]*)\n([\s\S]*?)^\1[ \t]*$/gm)].flatMap((m, i) => (m[2]!.trim().split(/\s+/)[0] === "c" ? [{ block: i + 1, language: "c", source: m[3]! }] : []));
+    for (let i = 0; i < 20_000; i++) {
+      const md = letters("FFTcx \n\n\n", 2 + (i % 30), i + 1).replaceAll("F", "```").replaceAll("T", "`");
+      expect(editorialPrograms(md, ["c"]), JSON.stringify(md)).toEqual(old(md));
+    }
+    const n = 200_000;
+    for (const md of [`${"`".repeat(n / 2)}\n${"a".repeat(n / 2)}`, "```c\n".repeat(n / 5), `${"`".repeat(300)}\n`.repeat(n / 300), `\`\`\`${" ".repeat(n)}x\n`]) expect(took(() => editorialPrograms(md, ["c"])), md.slice(0, 6)).toBeLessThan(SOON);
+  });
+
+  it("looks for a generator's seed in one pass", () => {
+    const n = 300_000;
+    const uses = "\nrng = random.Random(seed)\n";
+    for (const src of [`# seed(${" ".repeat(n)}x`, "seed(".repeat(n / 5), `"""\n${"seed,\n".repeat(n / 6)}"""${uses}`, `seed, n = ${",".repeat(n)}${uses}`, `${"seed, ".repeat(n / 6)}${uses}`, `seed${" ".repeat(n)}x${uses}`]) expect(took(() => seedArgument(src)), src.slice(0, 10)).toBeLessThan(SOON);
+    expect(seedArgument(`seed, n = int(args[1]), max(int(args[0]), 2)${uses}`)).toBe(1);
   });
 
   it("reads a starter's imports as before, and a hostile one in time", () => {
@@ -147,5 +175,9 @@ describe("a question file", () => {
     expect(importQuestions(`${head}mcq,Which?,a|b|c,A and  C`)).toMatchObject({ ok: true, drafts: [{ question: { correctIndices: [0, 2] } }] });
     expect(importQuestions(`${head}mcq,Which?,${Array.from({ length: 30 }, (_, i) => `o${i}`).join("|")},A`)).toMatchObject({ ok: false, problems: [{ message: "The question has 30 options; at most 26." }] });
     expect(importQuestions(`${Array(500).fill("kind").join(",")}\n`)).toMatchObject({ ok: false, problems: [{ message: "The header row has 500 columns; at most 200." }] });
+  });
+
+  it("refuses a candidate list with more columns than one has", () => {
+    expect(importCandidates(`ref,name${",x".repeat(500)}\nA1,Asha\n`, null, new Set())).toEqual({ drafts: [], problems: [{ row: 1, message: "The header row has 502 columns; at most 200." }], warnings: [] });
   });
 });

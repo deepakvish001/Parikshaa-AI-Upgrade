@@ -12,8 +12,8 @@ import type { Program, Room, Stage } from "./server/stage.js";
  * A learner's Next.js project (docs/content/NEXT-PROBLEM.md): their files laid over ours (`next-kit/base`), built once with
  * `next build`, then served by `next start` for its checks. It runs on a server problem's stage (server/stage.ts), with more room.
  *
- * A fresh start is what the build left, put back, and the server started again (`next-kit/run.cjs`): a fraction of a second,
- * never a second build.
+ * A fresh start is what the build left, put back (`Stage.again`), and the server started again: a fraction of a second, never a
+ * second build.
  */
 export const NEXT_KIT = process.env["NEXT_KIT"] || fileURLToPath(new URL("../next-kit", import.meta.url));
 /** The address a learner's page sees: a secure one to a browser, so `secure` cookies work. */
@@ -21,6 +21,8 @@ export const NEXT_ORIGIN = "http://localhost:3000";
 /** Where a project stands in the sandbox. The build's cache holds paths, so it is made for this one. */
 const DIR = "/tmp/project";
 const CACHE = join(NEXT_KIT, "cache");
+/** Where a build has it. */
+const CACHE_AT = ".next/cache";
 
 const BUILD_MS = 90_000;
 const START_MS = 20_000;
@@ -34,7 +36,7 @@ export const nextRoom = (local?: Room["local"]): Room => ({
   heapMb: 512,
   process: { files: 2048, processes: 128, fileBytes: 64 * 1024 * 1024, cpuSeconds: 60 },
   modules: join(NEXT_KIT, "node_modules"),
-  ...(existsSync(CACHE) ? { copy: [CACHE, ".next/cache"] as const } : {}),
+  ...(existsSync(CACHE) ? { copy: [CACHE, CACHE_AT] as const } : {}),
   ...(local === undefined ? {} : { local }),
 });
 
@@ -135,7 +137,9 @@ export class NextSite {
     program.kill();
     if (program.over() === "memory") return "The project took too much memory to build.";
     if (late || program.child.signalCode === "SIGXCPU" || program.child.signalCode === "SIGKILL") return "The project took too long to build. Look for a page that never ends while it is drawn, or a type that names itself without end.";
-    return code === 0 ? null : nextErrors(this.#log, this.#stage.dir);
+    if (code !== 0) return nextErrors(this.#log, this.#stage.dir);
+    await this.#stage.keep(CACHE_AT);
+    return null;
   }
 
   /** What the program printed since `clearLog`. */
@@ -165,15 +169,19 @@ export class NextSite {
   }
 
   /** The site as the build left it, in a new process: nothing an earlier check wrote, cached or kept in memory. */
-  fresh = (): Promise<WebWords | null> => this.#start("fresh");
+  fresh = async (): Promise<WebWords | null> => {
+    await this.stop();
+    await this.#stage.again();
+    return this.#start();
+  };
   /** A new process over the same files: memory is gone, what is on the disk stays. */
   restart = (): Promise<WebWords | null> => this.#start();
 
-  async #start(...how: string[]): Promise<WebWords | null> {
+  async #start(): Promise<WebWords | null> {
     await this.stop();
     this.#exit = undefined;
     this.#stuck = false;
-    const program = (this.#program = this.#run("start", ...how));
+    const program = (this.#program = this.#run("start"));
     void closed(program).then((code) => {
       if (program === this.#program) this.#exit = code;
     });

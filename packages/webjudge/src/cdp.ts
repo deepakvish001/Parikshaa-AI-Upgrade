@@ -28,6 +28,25 @@ export class PageHung extends BrowserGone {
   }
 }
 
+/** A check went on past its time, though the page answered each question. */
+export class TooLate extends BrowserGone {
+  constructor() {
+    super("The check took too long in all");
+    this.name = "TooLate";
+  }
+}
+/** Work on a page, given up after so long in all. It goes on until its browser is ended, and what comes of it is heard no more. */
+export async function inTime<T>(ms: number, work: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_resolve, reject) => (timer = setTimeout(() => reject(new TooLate()), ms)));
+  work.catch(() => undefined);
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Most the browser may send in one message: a page's text and styles fit many times over. */
 const MAX_MESSAGE = 16 * 1024 * 1024;
 /** Processor seconds the browser may burn while one question waits: a probe takes milliseconds. */

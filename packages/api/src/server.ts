@@ -1,5 +1,7 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { BlockList, isIPv4, isIPv6 } from "node:net";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 import { z } from "zod";
 import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
@@ -471,6 +473,12 @@ export interface AttemptSessionLock {
     ip: string,
     userAgent: string | undefined,
   ): Promise<{ readonly status: 403 | 409; readonly error: string; readonly message: string } | null>;
+}
+
+/** The API's own document as it is sent: its text, packed, and a mark that moves with it. */
+async function documentOf(document: unknown): Promise<{ readonly text: string; readonly packed: Buffer; readonly tag: string }> {
+  const text = JSON.stringify(document);
+  return { text, packed: await promisify(gzip)(text), tag: `"${createHash("sha256").update(text).digest("hex").slice(0, 32)}"` };
 }
 
 /** One value of a header, however the client sent it. */
@@ -973,16 +981,28 @@ export function buildServer(options: ServerOptions): FastifyInstance {
 
     // --- the contract itself --------------------------------------------------
 
+    let document: ReturnType<typeof documentOf> | undefined;
+    const documents = new RateLimiter({ perSecond: 0.5, burst: 30 });
     routes.get(
       "/openapi.json",
       {
+        compress: false,
         schema: {
           tags: INSTITUTION,
           summary: "This API's OpenAPI document",
           description: "Served from the same schemas the routes validate against, so it cannot drift from them.",
         },
       },
-      async (_request, reply) => reply.send(app.swagger()),
+      async (request, reply) => {
+        const got = documents.take(request.ip);
+        if (!got.ok) return reply.code(429).header("retry-after", String(got.retryAfterSeconds)).send({ error: "too_many_requests", message: `Too many requests; try again in ${got.retryAfterSeconds}s` });
+        // It is some megabytes and the same until the next start: put together and packed once.
+        const { text, packed, tag } = await (document ??= documentOf(app.swagger()));
+        void reply.header("etag", tag).header("cache-control", "public, max-age=300").header("vary", "accept-encoding").type("application/json; charset=utf-8");
+        if (request.headers["if-none-match"] === tag) return reply.code(304).send();
+        if (!/\bgzip\b/.test(String(request.headers["accept-encoding"] ?? ""))) return reply.send(text);
+        return reply.header("content-encoding", "gzip").send(packed);
+      },
     );
 
     // --- institution routes ---------------------------------------------------
@@ -1826,7 +1846,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
 
     registerInvitationRoutes(routes, { invitations: options.invitations, throttle, staff });
     registerResultsRoutes(routes, { results: options.results, staff });
-    registerIntegrationRoutes(routes, { webhooks: options.webhooks, greenhouse: options.greenhouse, throttle, staff });
+    registerIntegrationRoutes(routes, { webhooks: options.webhooks, greenhouse: options.greenhouse, staff });
     if (options.ats !== undefined) registerAtsRoutes(routes, { ats: options.ats, throttle, staff });
     if (options.lti !== undefined) registerLtiRoutes(routes, { lti: options.lti, staff });
     registerInvigilationRoutes(routes, { invigilation: options.invigilation, service, staff, candidate: requireAttempt });

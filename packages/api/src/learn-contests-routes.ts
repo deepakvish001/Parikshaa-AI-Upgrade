@@ -2,12 +2,13 @@ import type { FastifyReply } from "fastify";
 import { z } from "zod";
 import { CONTEST_KINDS, RANK_COINS_MAX, RANK_COINS_MAX_PLACES } from "@parikshaa/core";
 import { ContestSettingsChanged } from "@parikshaa/store";
+import { contestStaff, type StaffGate } from "./contest-access.js";
 import { embedsQuery, mediaListSchema, sendVisual, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { LearnContests } from "./learn-contests.js";
 import { RateLimiter } from "./rate-limit.js";
 import { errorResponse } from "./schemas.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
-import { LoginThrottle } from "./staff-auth.js";
+import { can, LoginThrottle } from "./staff-auth.js";
 
 const kind = z.enum(CONTEST_KINDS);
 const id = z.string().min(1).max(80);
@@ -289,7 +290,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
       schema: {
         tags: LANE_ADMIN,
         summary: "Save the contests' heading, rating rules and coins",
-        description: "409 `stale` when someone saved since `version`.",
+        description: "409 `stale` when someone saved since `version`. Changing `rankCoins` takes `org:manage` too.",
         security: LANE_STAFF,
         body: z.object({
           title: z.string().trim().min(1).max(60),
@@ -306,9 +307,13 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
       const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const { version, ...draft } = request.body;
+      // Coins buy Plus and coupons, so what the first places are paid is set by whoever sets the site's other coins.
+      if (JSON.stringify(draft.rankCoins) !== JSON.stringify((await lane.store.settings(actor.orgId)).rankCoins) && !can(actor, "org:manage")) {
+        return reply.code(403).send({ error: "forbidden", message: "The coins for the first places are the owner's to change. Save the rest without them" });
+      }
       try {
         const saved = await lane.saveSettings(actor.orgId, draft, version, actor.name);
-        await base.service.recordAudit(actor, "contest.learn_settings_saved", actor.orgId, { autoRate: saved.autoRate, minField: saved.minField, places: saved.rankCoins.length });
+        await base.service.recordAudit(actor, "contest.learn_settings_saved", actor.orgId, { autoRate: saved.autoRate, minField: saved.minField, rankCoins: saved.rankCoins.join(", ") });
         return reply.send(saved);
       } catch (error) {
         if (!(error instanceof ContestSettingsChanged)) throw error;
@@ -352,6 +357,8 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
   );
 
   const proctoredAt = z.object({ id });
+  // A proctored contest's records: for people who may see contests, never an API key (contest-access.ts).
+  const contestPeople = contestStaff(staff as StaffGate);
   routes.get(
     "/practice-admin/contest-ratings/:id",
     {
@@ -364,7 +371,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "contest:read");
+      const actor = await contestPeople(request, reply, "contest:read");
       if (actor === null) return;
       return mine(reply).send({ changes: await lane.changes(actor.orgId, request.params.id) });
     },
@@ -374,7 +381,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
     "/practice-admin/contest-ratings/:id/rate",
     { schema: { tags: LANE_ADMIN, summary: "Rate a published contest now", description: "Also one that was taken back. Coins are paid once a learner and contest, whatever is rated again.", security: LANE_STAFF, params: proctoredAt, response: { 200: z.object({ field: z.number() }), ...laneRefusals } } },
     async (request, reply) => {
-      const actor = await staff(request, reply, "content:publish");
+      const actor = await contestPeople(request, reply, "content:publish");
       if (actor === null) return;
       const done = await lane.rateNow(actor.orgId, request.params.id);
       await base.service.recordAudit(actor, "contest.rated", request.params.id, done);
@@ -395,7 +402,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "content:publish");
+      const actor = await contestPeople(request, reply, "content:publish");
       if (actor === null) return;
       const done = await lane.undoRating(actor.orgId, request.params.id);
       await base.service.recordAudit(actor, "contest.rating_undone", request.params.id, done);

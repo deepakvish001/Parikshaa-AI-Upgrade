@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { Readable, Writable } from "node:stream";
 import { sandboxed, type Slot } from "@parikshaa/runner";
 import { BrowserGone, Cdp } from "./cdp.js";
+import { watchMemory } from "./memory.js";
 
 /**
  * One Chromium for one submission, started inside the code runner's own sandbox (`sandboxed`, packages/runner): network
@@ -95,12 +96,21 @@ export interface Browser {
   stop(): Promise<void>;
 }
 
+/**
+ * Megabytes a browser's processes may make their own (memory.ts): the heap of a page has a limit of its own, what it keeps
+ * beside it (buffers, pictures, canvases) has this one.
+ */
+export const BROWSER_MB = 640;
+/** How often a browser that is to end is told so again, and after how long the rest of its group is ended with it. */
+const AGAIN_MS = 1_000;
+const WHOLE_MS = 15_000;
+
 /** Megabytes of the browser's own /tmp, where it keeps what its processes share, and of its other places (`sandboxed`). */
 const ROOM = { tmp: 192, small: 16 } as const;
 
 export async function startBrowser(options: { readonly dir: string; readonly slot: Slot | null; readonly path: string }): Promise<Browser> {
   const argv = [options.path, ...FLAGS, `--user-data-dir=${options.dir}/profile`, `--crash-dumps-dir=${options.dir}/crash`, "about:blank"];
-  const command = sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: 1024 }, addressSpace: false, slot: options.slot, process: PROCESS, room: ROOM });
+  const command = sandboxed(argv, { limits: { timeMs: 60_000, memoryMb: 1024 }, addressSpace: false, slot: options.slot, process: PROCESS, room: ROOM, sharesMemory: true });
   const child: ChildProcess = spawn(command[0]!, command.slice(1), {
     cwd: options.dir,
     // Nothing of the judge's own environment, its token least of all.
@@ -118,13 +128,18 @@ export async function startBrowser(options: { readonly dir: string; readonly slo
     });
   });
   const cdp = new Cdp(child.stdio[3] as Writable, child.stdio[4] as Readable, () => cpuSecondsOf(options.slot !== null ? { uid: options.slot.uid } : { group: child.pid ?? -1 }));
+  const first = () => spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
+  // Ended so, it is gone for whoever waits for a page: that check's verdict. Maps that cannot be read say nothing against a page.
+  const unwatch = options.slot === null ? () => undefined : watchMemory(options.slot, BROWSER_MB, first, "nothing");
+  void ended.then(unwatch);
   void ended.then(() => cdp.close(`The browser stopped: ${said.trim().split("\n").slice(-3).join(" | ") || "it said nothing"}`));
 
   const stop = async () => {
     cdp.close("The browser was stopped");
     if (child.pid !== undefined) {
-      // As the runner ends a slot's run: the first process of the namespace first, so unshare reaps it (execute.ts).
-      if (options.slot !== null) spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
+      // As the runner ends a slot's run: the first process of the namespace, so unshare reaps it (execute.ts). A browser that
+      // holds much takes a while to end on a busy machine, and unshare is left alone meanwhile: nobody else would reap it.
+      if (options.slot !== null) first();
       const whole = () => {
         try {
           process.kill(-child.pid!, "SIGKILL");
@@ -133,8 +148,10 @@ export async function startBrowser(options: { readonly dir: string; readonly slo
         }
       };
       if (options.slot === null) whole();
-      const late = setTimeout(whole, 1_000);
+      const again = setInterval(options.slot === null ? whole : first, AGAIN_MS);
+      const late = setTimeout(whole, WHOLE_MS);
       await ended;
+      clearInterval(again);
       clearTimeout(late);
     }
   };

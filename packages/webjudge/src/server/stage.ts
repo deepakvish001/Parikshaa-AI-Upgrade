@@ -59,6 +59,12 @@ export interface Stage {
   readonly dir: string;
   /** For the next check: nothing of the last one runs or is kept, and the folder holds these files and packages. */
   fresh(files: WebFiles, packages: readonly ServerPackage[]): Promise<void>;
+  /**
+   * Puts the project's folder away as it stands, all but `but` (a build's cache), where no program can change it: once a build
+   * is done. `again` lays it out as it was then, whatever a program has done to it or left in it since. Nothing may run at either.
+   */
+  keep(but: string): Promise<void>;
+  again(): Promise<void>;
   /** A file of the project's folder as it is now; null when there is none. */
   read(path: string): Promise<string | null>;
   spawn(argv: readonly string[], env: Readonly<Record<string, string>>): Program;
@@ -159,7 +165,9 @@ export async function localStage(workRoot: string, room?: Room): Promise<Stage> 
       await rename(join(dir, keep), kept).catch(() => undefined);
     }
     await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+    await rm(`${dir}.built`, { recursive: true, force: true, maxRetries: 3 });
   };
+  let apart = "";
   const port = () => claimed?.port ?? 0;
   return {
     get port() {
@@ -189,6 +197,19 @@ export async function localStage(workRoot: string, room?: Room): Promise<Stage> 
       }
       await mkdir(join(dir, "node_modules"));
       for (const [name, folder] of Object.entries(packageLinks(packages))) await symlink(folder, join(dir, "node_modules", name), "dir");
+    },
+    async keep(but) {
+      apart = but;
+      await rm(`${dir}.built`, { recursive: true, force: true });
+      await cp(dir, `${dir}.built`, { recursive: true, verbatimSymlinks: true, filter: (from) => from !== join(dir, but) });
+    },
+    async again() {
+      // The cache is the next build's, and stays.
+      const cache = `${dir}.cache`;
+      const there = await rename(join(dir, apart), cache).then(() => true, () => false);
+      await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+      await cp(`${dir}.built`, dir, { recursive: true, verbatimSymlinks: true });
+      if (there) await rename(cache, join(dir, apart));
     },
     async read(path) {
       let handle;

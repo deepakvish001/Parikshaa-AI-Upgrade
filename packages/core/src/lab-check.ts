@@ -288,7 +288,7 @@ export function holdLab(kit: Pick<LabKit, "activities">, activity: LabVariable, 
   return other ? { right: true, tables: { shown: true, other: true }, say: null, error: null, score: null } : { right: false, tables: { shown: true, other: false }, say: second === null ? (STOPPED[runs.other?.status ?? ""] ?? OTHER) : OTHER, error: null, score: null };
 }
 
-/** Guesses held to the bar on both tables. Both scores are told: the second is the one that counts, and nothing can be read back from it. */
+/** Guesses held to the bar on both tables: the second is the one that counts. Both scores are exact here; a learner is told them roughly (learn-labs.ts). */
 function holdScore(name: string, scoring: NonNullable<LabVariable["score"]>, shown: number, second: LabRunSaid | null, ended: string): LabHeld {
   const { metric, bar } = scoring;
   const { lower, name: called } = LAB_METRICS[metric];
