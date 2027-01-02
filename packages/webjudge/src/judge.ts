@@ -107,6 +107,7 @@ export function webJudge(chromium: () => string, server?: (options: SandboxOptio
             // The judge itself was too slow, or a fault of its own: no verdict on the learner's page.
             if (error instanceof CdpTimeout || !(error instanceof BrowserGone)) throw error;
             const late = error instanceof TooLate ? tooLong(checkMs) : error instanceof PageHung ? HUNG : null;
+            if (!(error instanceof TooLate || error instanceof PageHung)) process.stderr.write(`A page took its browser down: ${error.message}\n`);
             // Hung, late, or its page took the browser down with it (memory): a new browser for what is left.
             found = late !== null ? result("time_limit", JSON.stringify({ message: late })) : result("runtime_error", JSON.stringify({ message: CRASHED }));
             await end();

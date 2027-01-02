@@ -14,6 +14,13 @@ export class BrowserGone extends Error {
     this.name = "BrowserGone";
   }
 }
+/** It never started: the judge's own fault, whoever asked for it, and no verdict on a page. So it is no `BrowserGone`. */
+export class BrowserNotStarted extends Error {
+  constructor(why: string) {
+    super(`Chromium did not start: ${why}`);
+    this.name = "BrowserNotStarted";
+  }
+}
 export class CdpTimeout extends BrowserGone {
   constructor(method: string) {
     super(`The browser did not answer ${method} in time`);

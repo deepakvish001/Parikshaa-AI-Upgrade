@@ -266,6 +266,7 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
     if (error instanceof CdpTimeout || !(error instanceof BrowserGone)) throw error;
     page = null;
     await browser.end();
+    if (!(error instanceof PageHung)) process.stderr.write(`A page took its browser down: ${error.message}\n`);
     return { ok: false, message: error instanceof PageHung ? HUNG : CRASHED, seen: [] };
   });
   let outcome: ServerOutcome;

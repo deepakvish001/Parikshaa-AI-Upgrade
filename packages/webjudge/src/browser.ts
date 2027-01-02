@@ -2,7 +2,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { Readable, Writable } from "node:stream";
 import { sandboxed, type Slot } from "@parikshaa/runner";
-import { BrowserGone, Cdp } from "./cdp.js";
+import { BrowserNotStarted, Cdp } from "./cdp.js";
 import { watchMemory } from "./memory.js";
 
 /**
@@ -159,7 +159,7 @@ export async function startBrowser(options: { readonly dir: string; readonly slo
     await cdp.send("Browser.getVersion", {}, { timeoutMs: 20_000 });
   } catch (error) {
     await stop();
-    throw new BrowserGone(`Chromium did not start: ${said.trim().slice(-600) || (error as Error).message}`);
+    throw new BrowserNotStarted(said.trim().slice(-600) || (error as Error).message);
   }
   return { cdp, stop };
 }
