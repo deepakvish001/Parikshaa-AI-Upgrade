@@ -6,6 +6,7 @@ import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.ts
 import { refusal, W } from "./LearnAccount.tsx";
 import { PW, strength } from "./password-field.tsx";
 import { ApiError } from "../api.ts";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { D, T } from "./text.ts";
 
 /**
@@ -278,6 +279,27 @@ describe("signing up", () => {
     expect(screen.getByText(/We sent a link to asha@example.com/)).toBeInTheDocument();
   });
 
+  it("says where the link went, where the site waits for it, sends another, and goes on without it", async () => {
+    api.routes["GET /practice/demo/sign-in-options"] = () => ({ body: { google: false, requireVerified: true } });
+    api.routes["POST /practice/demo/verify/resend"] = () => ({ body: { ok: true } });
+    at("/signup");
+    const { container } = renderLearn();
+    await userEvent.type(await screen.findByLabelText(en(W.name)), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signUp) }));
+    const title = await screen.findByRole("heading", { level: 1, name: en(W.mailTitle) });
+    expect(title).toHaveFocus();
+    expect(screen.getByText(/We sent a link to asha@example.com/)).toBeInTheDocument();
+    expect(localStorage.getItem(SESSION)).toBe("pl_made");
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: en(W.mailAgain) }));
+    expect(await screen.findByRole("button", { name: en(W.mailSent) })).toBeDisabled();
+    expect(api.calls.find((c) => c.method === "POST" && c.path === "/practice/demo/verify/resend")?.auth).toBe("Bearer pl_made");
+    await userEvent.click(screen.getByRole("button", { name: en(W.mailOn) }));
+    await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/onboarding`));
+  });
+
   it("says when the address has an account already", async () => {
     api.routes["POST /practice/demo/signup"] = () => ({ status: 409, body: { error: "email_taken" } });
     at("/signup");
@@ -289,5 +311,39 @@ describe("signing up", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(en(W.taken));
     await act(async () => undefined);
     expect(within(screen.getByRole("main")).getByRole("link", { name: en(W.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin`);
+  });
+});
+
+describe("the panel beside the form, on a wide screen", () => {
+  beforeEach(() => {
+    window.matchMedia = vi.fn((query: string) => ({ matches: query.includes("min-width"), media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false }) as unknown as MediaQueryList);
+  });
+
+  it("has today's problem beside signing in, and nothing in its place where there is none", async () => {
+    const today = { day: "2026-11-27", slug: "range-sums", title: "Range sums", difficulty: "easy", solved: false, solvedThatDay: false };
+    api.routes["GET /practice/demo/potd"] = () => ({ body: { today, calendar: [], monthly: null } });
+    at("/signin");
+    const { container, unmount } = renderLearn();
+    expect(await screen.findByText("Range sums")).toBeInTheDocument();
+    expect(screen.getByText(en(W.potd))).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    unmount();
+    api.routes["GET /practice/demo/potd"] = () => ({ status: 500, body: { error: "failed" } });
+    at("/signin");
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: en(W.inTitle) })).toBeInTheDocument();
+    expect(screen.queryByText(en(W.potd))).toBeNull();
+  });
+
+  it("says what an account opens beside making one: a battle only where there are battles", async () => {
+    at("/signup");
+    const { unmount } = renderLearn();
+    expect(await screen.findByText(en(W.getsBattle))).toBeInTheDocument();
+    unmount();
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: { ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: s.id === "battles" ? "off" : "on" })) } });
+    at("/signup");
+    renderLearn(SITE, { launch: "switch" });
+    expect(await screen.findByText(en(W.gets))).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(en(W.getsBattle))).toBeNull());
   });
 });

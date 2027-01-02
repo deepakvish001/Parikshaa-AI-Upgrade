@@ -71,7 +71,8 @@ const flat = [
 
 /* ---------- covers and posts: one page, laid out for each shape ---------- */
 
-const LINE = "First line\nto final round.";
+/** The home page's own line (api learn-public-defaults.ts). */
+const LINE = "Log kya kahenge?\n“Selected.”";
 const SITE = "www.parikshaa.org";
 /** The line above, in pictures: the first program, the learning, the prize. */
 const WAY = ["first", "tree", "cp"];
@@ -89,7 +90,7 @@ const covers = [
 
 /** Every claim here is one the live site makes; what it calls "Coming soon" is not in a post. */
 const POSTS = {
-  "1-intro": { title: LINE, body: "Learn DSA in order, solve every day, and sit the round before the real one.", art: "editor", ground: "black" },
+  "1-intro": { title: LINE, body: "DSA, system design, SQL, web and ML. Learn in order, then sit the round before the real one.", art: "editor", ground: "black" },
   "2-zero": { title: "Start with\na blank file.", body: "C++, Java, Python or JavaScript, from your first program.", art: ["first"], ground: "paper" },
   "3-plan": { title: "Know the next\nproblem. Always.", body: "Say your goal and your date. You get a plan, day by day.", art: ["cal30"], ground: "black" },
   "4-rounds": { title: "Sit the round\nbefore the round.", body: "Same length, same number of problems, same clock.", art: ["clock"], ground: "blue" },
@@ -146,7 +147,7 @@ pre b{font-weight:500}
 .story .name{left:84px;top:270px;width:330px}.story h1{left:84px;top:396px;--w:912px;--max:180px}.story .art,.story canvas{left:110px;top:790px;width:860px;height:590px}.story p{left:84px;top:1430px;width:912px;font-size:46px}.story .site{left:84px;top:1572px;font-size:37px}.story pre{left:84px;right:84px;top:810px;height:540px;padding:0 56px;font-size:47px}
 .wide .name{left:5.4vw;top:9.4vh;width:17.5vw}.wide h1{left:5.4vw;top:25vh;--w:47vw;--max:8.6vw}.wide .art{left:57vw;top:13vh;width:37vw;height:74vh}.wide canvas{left:54.5vw;top:10vh;width:41vw;height:80vh}.wide p{left:5.4vw;bottom:17vh;width:44vw;font-size:2.4vw}.wide .site{left:5.4vw;bottom:9.4vh;font-size:2vw}.wide pre{left:52vw;right:4.6vw;top:17vh;height:66vh;padding:0 2.8vw;font-size:2.35vw;border-radius:16px}
 .strip .name,.strip .site,.person .site,.fb .site,.yt .site{display:none}
-.strip h1{left:24vw;top:50%;transform:translateY(-50%);--w:30vw;--max:5.6vw}.strip .art{left:54vw;top:11%;width:43vw;height:78%;justify-content:space-around}
+.strip h1{left:24vw;top:50%;transform:translateY(-50%);--w:27.5vw;--max:5.6vw}.strip .art{left:54vw;top:11%;width:43vw;height:78%;justify-content:space-around}
 .person .name{left:30vw;top:14%;width:17vw}.person h1{left:30vw;top:37%;--w:30vw;--max:6.4vw}.person .art{left:62.5vw;top:20%;width:34.5vw;height:60%;justify-content:space-between}
 .fb .name{left:38vw;top:15%;width:24vw}.fb h1{left:20vw;right:20vw;top:37%;text-align:center;--w:60vw;--max:9.4vw}.fb .art{left:1.5vw;right:1.5vw;top:28%;height:44%;justify-content:space-between}.fb .art img{max-width:14.5vw}
 .yt .name{left:1075px;top:566px;width:410px}.yt h1{left:662px;right:662px;top:692px;text-align:center;--w:1215px;--max:150px}.yt .art{left:60px;right:60px;top:580px;height:280px;justify-content:space-between;gap:0}.yt .art img{width:250px;height:250px}.yt .art img:nth-child(2){margin-right:1290px}

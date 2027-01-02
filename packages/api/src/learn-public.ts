@@ -80,13 +80,13 @@ export interface HtmlAnswer {
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => `INV-${Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")}`;
 
-/** The links at the top of the outside pages, each while its screen is on. */
-/** The bar at the top: four doors (owner, 1 Jan 2027: "important 3-4 bas"); every other page is at the foot and in Learn's own menu. */
-const NAV: readonly (readonly [LearnScreenId, string])[] = [["practice", "DSA Problems"], ["courses", "Courses"], ["study-plans", "Study Plans"], ["contests", "Contests"]];
+/** The bar at the top: four doors (owner, 1 Jan 2027: "important 3-4 bas"; which four, 2 Jan 2027, mock-v8); every other page is at the foot and in Learn's own menu. */
+const NAV: readonly (readonly [LearnScreenId, string])[] = [["practice", "Problems"], ["courses", "Courses"], ["build", "Projects"], ["interview", "Mock Interview"]];
 /** The links at the foot, by column: Learn's screens, each while it is on. */
 const FOOT: readonly (readonly [string, readonly (readonly [LearnScreenId, string])[]])[] = [
-  ["Practise", [["practice", "DSA Problems"], ["ml", "ML Problems"], ["web", "Web Problems"], ["fde", "FDE Problems"], ["lld", "LLD Problems"], ["hld", "HLD Problems"], ["study-plans", "Study Plans"], ["sql", "SQL"], ["interview", "Mock Interview"], ["contests", "Contests"], ["leaderboard", "Leaderboard"]]],
-  ["Learn", [["courses", "Courses"], ["core-cs", "Core CS"], ["aptitude", "Aptitude"], ["build", "Projects"], ["roadmap", "Roadmap"], ["ide", "Code editor"]]],
+  ["Practise", [["practice", "DSA"], ["lld", "Low-level design"], ["hld", "System design"], ["sql", "SQL"], ["web", "Web"], ["ml", "Machine learning"], ["fde", "Forward deployed"]]],
+  ["Learn", [["courses", "Courses"], ["study-plans", "Study Plans"], ["roadmap", "Roadmap"], ["aptitude", "Aptitude"], ["core-cs", "Core CS"], ["ai-track", "Work with AI"], ["ide", "Code editor"]]],
+  ["Build and test", [["build", "Projects"], ["labs", "Labs"], ["interview", "Mock Interview"], ["battles", "Battles"], ["contests", "Contests"], ["potd", "Problem of the day"], ["leaderboard", "Leaderboard"]]],
 ];
 
 const screenIsOn = (config: LearnConfig, id: LearnScreenId) => config.screens.some((s) => s.id === id && s.state === "on");

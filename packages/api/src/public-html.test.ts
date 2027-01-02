@@ -7,7 +7,7 @@ import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { codeLines } from "./public-code.js";
 import { CODE_FONT, HEADLINE_FONT, PUBLIC_FACES, publicFont, TEXT_FONT } from "./public-fonts.js";
 import { blogHtml, hallHtml, landingHtml, legalHtml, missingHtml, postHtml, pricingHtml, PUBLIC_CSS, sitemapXml, widths, type LandingLive, type PublicFrame } from "./public-html.js";
-import { EMPTY_HOME, laidOut, MOVE_DAYS, MOVES, SHAPES, type HomeLive } from "./public-home.js";
+import { AI_CODE, AI_WRONG, BATTLE_TESTS, EMPTY_HOME, LAB_ROWS, laidOut, MOVE_DAYS, MOVES, SEAT_CHECKS, SHAPES, type HomeLive } from "./public-home.js";
 import { ICON_PATHS } from "./public-icons.js";
 import { SCENE_CODE, SCENE_CSS, SCENE_MARKS, sceneHtml, sceneSteps } from "./public-scene.js";
 
@@ -18,10 +18,18 @@ const live: LandingLive = { sheets: [], learners: null, problemsSolved: null, st
 const card1 = { title: "Learn <C++>", sub: "From a line.", href: "/practice/demo/course/learn-cpp", picture: "cpp", tone: "blue" as const, note: "460 problems" };
 /** Everything a site may have for the home page. */
 const full: HomeLive = {
-  numbers: [{ n: 6453, what: "problems, in learning order", tone: "blue" }],
+  numbers: [{ n: 6453, what: "problems to solve", tone: "blue" }],
   plan: { title: "Interview 75", picture: "p75", total: 75, href: "/practice/demo/sheet/interview-75", rows: [{ title: "Pair <sum>", href: "/practice/demo/problems/pair", level: "easy" }] },
   courses: [card1],
-  rounds: [{ name: "Acme & Co", href: "/practice/demo/interview/acme-co" }],
+  rounds: [{ name: "Acme & Co", href: "/practice/demo/interview/acme-co", minutes: [90, 60] }],
+  tracks: [
+    { id: "dsa", name: "DSA", href: "/practice/demo/practice", tone: "blue", asked: "Online tests", line: "Arrays.", total: 560, path: [{ title: "Getting <started>", problems: 40 }, { title: "Foundations 1", problems: 520 }], rows: [{ title: "Pair <sum>", href: "/practice/demo/problems/pair", level: "easy" }] },
+    { id: "lld", name: "Low-level design", href: "/practice/demo/lld", tone: "navy", asked: "Design rounds", line: "Classes.", total: 40, path: [{ title: "OOP", problems: 40 }], rows: [] },
+  ],
+  projects: { total: 30, href: "/practice/demo/build", lead: { title: "Seat Hold", summary: "Hold a <seat>.", href: "/practice/demo/build/seat-hold" }, cards: [{ title: "Slow <report>", summary: "Mend it.", href: "/practice/demo/build/slow-report", kind: "fix", minutes: 60, level: "medium" }] },
+  labs: { total: 36, sample: "/practice/demo/labs/mandi-prices" },
+  ai: true,
+  battles: true,
   subjects: [{ ...card1, title: "DBMS", href: "/practice/demo/core-cs", picture: "dbms", note: "132 questions" }],
   contest: { title: "Round 10", startsAt: "2026-12-27T10:00:00Z", endsAt: "2026-12-27T12:00:00Z", problems: 4, href: "/practice/demo/contests" },
   stages: [{ title: "Getting started", problems: 40 }, { title: "Foundations 1", problems: 520 }],
@@ -29,7 +37,7 @@ const full: HomeLive = {
   sahayak: "soon",
   now: Date.parse("2026-12-20T06:00:00Z"),
 };
-const HOME = ["numbers", "plan", "moves", "courses", "sahayak", "rounds", "subjects", "contest", "stages"];
+const HOME = ["numbers", "tracks", "projects", "labs", "ai", "battles", "plan", "moves", "courses", "sahayak", "rounds", "subjects", "contest", "stages"];
 const item = (tag: string, title: string, more: Partial<PublicItem> = {}): PublicItem => ({ tag: { en: tag }, title: { en: title }, body: { en: "" }, to: "", code: "", free: "", plus: "", asked: "", ...more });
 /** What the landing page of another site might have: a table and questions under two groups, which the starter has not. */
 const compareItems = DEFAULT_PAGES.pricing.sections.find((s) => s.id === "compare")!.items;
@@ -69,7 +77,7 @@ describe("the landing page", () => {
 });
 
 describe("the home page's own blocks", () => {
-  const drawn = (home: HomeLive, opens: PublicFrame["opens"] = () => true) => landingHtml({ ...f, opens }, DEFAULT_PAGES.landing, { ...live, home });
+  const drawn = (home: HomeLive, opens: PublicFrame["opens"] = () => true) => landingHtml({ ...f, opens }, allOn(), { ...live, home });
   const between = (html: string, id: string) => html.slice(html.indexOf(`<section id="${id}"`)).split("</section>")[0]!;
 
   it("draw what the site has, escaped, each a link to it", () => {
@@ -127,11 +135,85 @@ describe("the home page's own blocks", () => {
   });
 });
 
+describe("what the home page shows of Learn's parts is Learn's own", () => {
+  const content = join(__dirname, "../../../content");
+  const between = (html: string, id: string) => html.split(`<section id="${id}"`)[1]!.split("</section>")[0]!;
+  const html = landingHtml(f, DEFAULT_PAGES.landing, { ...live, home: full });
+  const script = readFileSync(join(__dirname, "../../web/public/home.js"), "utf8");
+
+  it("gives each kind of problem a tab and its path, escaped, and no section for one kind alone", () => {
+    const tracks = between(html, "tracks");
+    expect(tracks.match(/role="tab"/g)).toHaveLength(2);
+    expect(tracks.match(/role="tabpanel"/g)).toHaveLength(2);
+    expect(tracks).toContain("Getting &lt;started&gt;");
+    expect(tracks).toContain('<a href="/practice/demo/problems/pair">Pair &lt;sum&gt;</a>');
+    // The tabs and the path need the script: without it each kind stands whole, its button and problems with it.
+    expect(tracks).toContain('<div class="tkl js" role="tablist"');
+    expect(landingHtml(f, DEFAULT_PAGES.landing, { ...live, home: { ...full, tracks: full.tracks.slice(0, 1) } })).not.toContain('<section id="tracks"');
+  });
+
+  it("names Seat Hold's own checks, and which of them a learner sees", () => {
+    const item = JSON.parse(readFileSync(join(content, "projects/seat-hold/item.json"), "utf8")) as { groups: { checks: { title: { en: string }; hidden: boolean }[] }[] };
+    const checks = new Map(item.groups.flatMap((g) => g.checks.map((c) => [c.title.en, !c.hidden] as const)));
+    for (const [title, shown] of SEAT_CHECKS) expect([title, checks.get(title)]).toEqual([title, shown]);
+    expect(between(html, "projects")).toContain("Slow &lt;report&gt;");
+    const none = landingHtml(f, DEFAULT_PAGES.landing, { ...live, home: { ...full, projects: { ...full.projects!, lead: null } } });
+    expect(between(none, "projects")).not.toContain("Hidden check");
+  });
+
+  it("asks the lab's own table, and answers what it holds", () => {
+    const rows = readFileSync(join(content, "labs/mandi-prices/mandi.csv"), "utf8").trim().split(/\r?\n/).map((l) => l.split(","));
+    const at = (name: string) => rows[0]!.indexOf(name);
+    const body = rows.slice(1);
+    expect(body).toHaveLength(LAB_ROWS.total);
+    expect(body.slice(0, LAB_ROWS.first.length).map((r) => [r[at("mandi")], r[at("crop")], Number(r[at("price")]), Number(r[at("arrivals")])])).toEqual(LAB_ROWS.first);
+    const sums = new Map<string, number>();
+    for (const r of body) if (r[at("crop")] === "Onion") sums.set(r[at("mandi")]!, (sums.get(r[at("mandi")]!) ?? 0) + Number(r[at("arrivals")]));
+    expect([...sums].sort((a, b) => b[1] - a[1])).toEqual(LAB_ROWS.onions);
+  });
+
+  it("says an AI's line is wrong where it is, and runs the same code for the answer", () => {
+    const run = (code: readonly string[]) => new Function(`${code.join("\n")} return hottest;`)() as (days: readonly number[]) => number;
+    const cold = [-9, -4, -12];
+    expect([run(AI_CODE)([31, 40, 38]), run(AI_CODE)(cold)]).toEqual([40, 0]);
+    expect(run(AI_CODE.map((line, i) => (i === AI_WRONG ? line.replace("0", "days[0]") : line)))(cold)).toBe(-4);
+    const flat = (code: string) => code.replace(/\s+/g, "");
+    expect(flat(script)).toContain(flat(AI_CODE.slice(1, 3).join("")));
+    expect(script).toContain(`line.dataset.bug === "${AI_WRONG}"`);
+    expect(between(html, "ai").match(/data-bug/g)).toHaveLength(AI_CODE.length);
+  });
+
+  it("calls the battle a sample, and ends it as the script does", () => {
+    const battle = between(html, "battles");
+    expect(battle).toContain("A sample battle.");
+    expect(script).toContain(`[21, ${BATTLE_TESTS}, 13]];`);
+    expect(battle.match(/class="f"/g)).toHaveLength(BATTLE_TESTS + 13);
+    expect(battle).toContain("<b>05:54</b>");
+  });
+
+  it("is not there for a part that is off or empty", () => {
+    const none = landingHtml(f, DEFAULT_PAGES.landing, { ...live, home: { ...full, tracks: [], projects: null, labs: null, ai: false, battles: false } });
+    for (const id of ["tracks", "projects", "labs", "ai", "battles"]) expect(none).not.toContain(`<section id="${id}"`);
+  });
+
+  it("counts beside the links at the foot", () => {
+    const own = landingHtml({ ...f, foot: [{ title: "Practise", links: [{ label: "DSA", href: "/practice/demo/practice" }, { label: "Help", href: "/practice/demo/help" }] }] }, DEFAULT_PAGES.landing, { ...live, home: full });
+    expect(own.split("<footer>")[1]).toContain('<a href="/practice/demo/practice">DSA <small>560</small></a>');
+    expect(own.split("<footer>")[1]).toContain('<a href="/practice/demo/help">Help</a>');
+  });
+
+  it("gives each sentence of the first line a line, in its own language", () => {
+    expect(between(html, "hero")).toContain('<h1 class="two" lang="hi-Latn"><span class="ln1">Log kya kahenge?</span> <span class="ln1">“Selected.”</span></h1>');
+    const page = { ...DEFAULT_PAGES.landing, sections: DEFAULT_PAGES.landing.sections.map((s) => (s.id === "hero" ? { ...s, title: { en: "One <line>" } } : s)) };
+    expect(between(landingHtml(f, page, live), "hero")).toContain("<h1>One &lt;line&gt;</h1>");
+  });
+});
+
 describe("the starter landing page", () => {
   const starter = DEFAULT_PAGES.landing;
   const drawn = (on: readonly string[], more: Partial<LandingLive> = {}) =>
     landingHtml({ ...f, nav: [], foot: [], opens: (to) => !(LEARN_SCREEN_IDS as readonly string[]).includes(to.split("/")[0]!) || on.includes(to.split("/")[0]!) }, starter, { ...live, home: full, ...more });
-  const all = ["courses", "practice", "roadmap", "contests", "plan", "interview"];
+  const all = ["courses", "practice", "contests", "plan", "interview"];
 
   it("can go out as it is, and speaks of Learn alone", () => {
     expect(unfilled(starter)).toEqual([]);
@@ -142,7 +224,7 @@ describe("the starter landing page", () => {
   });
 
   it("says nothing of a part of Learn that is off", () => {
-    const words: Readonly<Record<string, RegExp>> = { practice: /SQL for database problems/, roadmap: /See the roadmap/, contests: /Round 10/, plan: /Plan it|Make my plan/, interview: /company rounds real/ };
+    const words: Readonly<Record<string, RegExp>> = { practice: /SQL for database problems/, contests: /Round 10/, plan: /Plan it|Make my plan/, interview: /company rounds real/ };
     const html = drawn(all);
     for (const [screen, said] of Object.entries(words)) {
       expect(html, screen).toMatch(said);
@@ -186,7 +268,7 @@ describe("the look, v7 (DESIGN-SYSTEM §0)", () => {
   it("asks only for drawings the web app has, each with its size", () => {
     const html = landingHtml({ ...f, siteTitle: "Parikshaa" }, DEFAULT_PAGES.landing, { ...live, home: full });
     const asked = new Set([...html.matchAll(/\/art\/[\w.-]+/g)].map((m) => m[0]));
-    expect([...asked].sort()).toEqual(["/art/cpp.webp", "/art/dbms.webp", "/art/icpc.webp", "/art/p75.webp", "/art/sahayak.webp"]);
+    expect([...asked].sort()).toEqual(["/art/cpp.webp", "/art/dbms.webp", "/art/icpc.webp"]);
     for (const file of asked) expect(readFileSync(join(art, file)).length, file).toBeLessThan(110_000);
     for (const [img] of html.matchAll(/<img [^>]*>/g)) expect(img).toMatch(/ width="\d+" height="\d+"/);
   });
@@ -211,7 +293,7 @@ describe("the look, v7 (DESIGN-SYSTEM §0)", () => {
 
   it("gives each sentence of the closing line, at the foot, a line", () => {
     const html = landingHtml(f, DEFAULT_PAGES.landing, live);
-    expect(html.split("<footer>")[1]).toContain('<h2 class="big"><span class="ln1">The offer.</span> <span class="ln1">The World Finals.</span> <span class="ln1">Go get both.</span></h2>');
+    expect(html.split("<footer>")[1]).toContain('<h2 class="big two" lang="hi-Latn"><span class="ln1">Unhe kehne do.</span> <span class="ln1">Tum code karo.</span></h2>');
     expect(pricingHtml(f, DEFAULT_PAGES.pricing, [], "free")).not.toContain('class="big"');
   });
 });

@@ -1,6 +1,10 @@
 # Mock v8: home, sign in, sign up (launch ke hisaab se)
 
-Status: **owner ki haan ka intezaar** (2 Jan 2027). Product ka code nahi badla. Tracker row 232.
+Status: **owner ne haan kahi, product me lag gaya** (2 Jan 2027, "Site me laga do"). Tracker row 232. Ab sach product ka code hai
+(`packages/api/src/public-home.ts`, `packages/web/src/learn/LearnAccount.tsx`); yeh folder sirf yaad ke liye hai.
+
+Product me mock se alag: chhatha course sirf Pandas; battles ki heading "Two people. One clock."; SQL ka raasta topic ki jagah module
+dikhata hai; phone par sign in / sign up ke bindu bina shabdon ke; password bhoolne ka page jaisa tha waisa hi.
 
 Owner: "home page ko launch ke feature ke hisab se change karo, content and all; uska home ka login signup ka mock do;
 animation rehne dena, baki sab".
@@ -13,7 +17,7 @@ phir `node docs/learn/mock-v8/tools/build.mjs`.
 
 ## Kya badla
 
-| Hissa | Aaj live | Mock |
+| Hissa | Pehle | Mock |
 |---|---|---|
 | Hero | Bindu, "First line to final round.", DSA aur ICPC ki baat | Bindu wahi. Naye shabd (owner, 2 Jan: "animation rakho ... hero section and footer ka content change karke do"): "Log kya kahenge? “Selected.”" (owner ne 30 se zyada lines me se chuni), neeche launch ke saare hisse English me, aur bindu ke neeche Code it / Design it / Win it / See it Accepted |
 | Footer | Bindu, "The offer. The World Finals. Go get both.", teen list | Bindu wahi. "Unhe kehne do. Tum code karo.", chaar list me sab khule page, ginti ke saath |

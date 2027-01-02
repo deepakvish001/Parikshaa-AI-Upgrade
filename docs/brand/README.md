@@ -33,7 +33,8 @@ file: [`scripts/brand-kit.mjs`](../../scripts/brand-kit.mjs). Shabd live site ke
 ## Captions
 
 **1-intro**
-> Parikshaa is open. Start from your first line of code, learn DSA in order, and practise the round before the real one.
+> Log kya kahenge? "Selected." Unhe kehne do. Tum code karo.
+> Parikshaa is open: DSA, system design, SQL, web and ML, from your first line of code to the round before the real one.
 > www.parikshaa.org
 > #DSA #CodingInterview #CampusPlacement
 
