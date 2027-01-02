@@ -1392,6 +1392,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 2 Jan 2027 | [#285](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/285) | **Brand kit** (row 231): logo, favicon, LinkedIn / Facebook / Instagram / YouTube ke cover aur 8 post, har size me, caption ke saath |
 | 2 Jan 2027 | [#282](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/282) | **Security jaanch ka teesra daur: Learn aur judge** (row 230): 188 findings jaanchi, asli wali test ke saath theek; #281 production par live aur jaancha |
 | 2 Jan 2027 | [#281](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/281) | **Site band ho to email, aur judge par recursion wala Python tez** (row 229); #279 production par live aur jaancha |
 | 1 Jan 2027 | [#280](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/280) | **Sirf 18+ ki setting, aur Terms / Privacy / Refund ka draft vakeel ke liye** (row 228): "Only for adults" (default band), legal draft me Battles aur message, 8 panne ki Word file. Kuch chhapa nahi |
