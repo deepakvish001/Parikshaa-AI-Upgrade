@@ -119,6 +119,7 @@ const registration = (over: Partial<StaffRegistrationRecord>): StaffRegistration
   attemptState: null,
   device: null,
   guardianState: null,
+  guardianAskAgain: false,
   ...over,
 });
 

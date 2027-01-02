@@ -155,6 +155,8 @@ export interface StaffRegistrationRecord extends RegistrationRecord {
   } | null;
   /** The latest guardian's request's state; null when none was asked. */
   readonly guardianState: GuardianConsentState | null;
+  /** That request was refused, and staff have since let the learner ask once more (0174). */
+  readonly guardianAskAgain: boolean;
 }
 
 /** A contest with what its list shows beside it (§3.3 A1). */
@@ -232,6 +234,14 @@ export class StaleContest extends Error {
 
 export type GuardianConsentState = "pending" | "given" | "refused" | "expired" | "revoked";
 
+/** The registration's guardian refused, and no staff have let the learner ask again since (0174). */
+export class GuardianRefused extends Error {
+  constructor() {
+    super("The guardian refused: staff let the learner ask again first");
+    this.name = "GuardianRefused";
+  }
+}
+
 export interface GuardianConsentRecord {
   readonly id: string;
   readonly registrationId: string;
@@ -247,6 +257,8 @@ export interface GuardianConsentRecord {
   readonly noticeVersion: number | null;
   readonly noticeHash: string | null;
   readonly decidedAt: string | null;
+  /** When staff let the learner ask again after this refusal (0174); null: they have not. */
+  readonly askAgainAt: string | null;
 }
 
 export interface GuardianConsentDraft {
@@ -566,6 +578,7 @@ function guardianOf(row: Record<string, unknown>): GuardianConsentRecord {
     noticeVersion: numOrNull(row["notice_version"]),
     noticeHash: textOrNull(row["notice_hash"]),
     decidedAt: isoOrNull(row["decided_at"]),
+    askAgainAt: isoOrNull(row["ask_again_at"]),
   };
 }
 
@@ -892,7 +905,9 @@ export class ContestStore {
                 CASE WHEN r.attempt_id IS NULL THEN NULL ELSE ${lifecycleSql("r.org_id", "r.attempt_id")} END AS lifecycle,
                 d.state AS device_state, d.last_seen_at AS device_seen, d.ip_hmac AS device_ip, d.origin_sealed AS device_origin,
                 (SELECT g.state FROM contest_guardian_consents g WHERE g.org_id = r.org_id AND g.registration_id = r.id
-                  ORDER BY g.created_at DESC, g.id DESC LIMIT 1) AS guardian_state
+                  ORDER BY g.created_at DESC, g.id DESC LIMIT 1) AS guardian_state,
+                (SELECT g.ask_again_at IS NOT NULL FROM contest_guardian_consents g WHERE g.org_id = r.org_id AND g.registration_id = r.id
+                  ORDER BY g.created_at DESC, g.id DESC LIMIT 1) AS guardian_ask_again
            FROM contest_registrations r
            JOIN learners l ON l.id = r.learner_id AND l.org_id = r.org_id
            LEFT JOIN LATERAL (SELECT * FROM contest_devices cd WHERE cd.org_id = r.org_id AND cd.attempt_id = r.attempt_id
@@ -923,6 +938,7 @@ export class ContestStore {
                   originSealed: textOrNull(row["device_origin"]),
                 },
           guardianState: (textOrNull(row["guardian_state"]) as GuardianConsentState | null) ?? null,
+          guardianAskAgain: row["guardian_ask_again"] === true,
         })),
         total: num(count!["n"]),
       };
@@ -1134,7 +1150,8 @@ export class ContestStore {
   /**
    * Ask a guardian, revoking any request still pending for the registration (a new contact, a new code). Null, and
    * nothing changed, once {@link GUARDIAN_MAILS_A_DAY} links of this learner's, or to this address, went out in a day:
-   * a request's own count starts again with each new one.
+   * a request's own count starts again with each new one. Throws {@link GuardianRefused}, and changes nothing, while a
+   * refusal stands.
    */
   async askGuardian(scope: Scope, draft: GuardianConsentDraft, at: Date): Promise<GuardianConsentRecord | null> {
     return run(this.#sql, scope, async (tx) => {
@@ -1149,6 +1166,9 @@ export class ContestStore {
           WHERE org_id = $1 AND registration_id = $2 AND state = 'pending'`,
         [scope.orgId, draft.registrationId, at],
       );
+      // Read after the line above, which waits for a guardian answering at this moment.
+      const [refused] = await tx.query(`SELECT 1 FROM contest_guardian_consents WHERE org_id = $1 AND registration_id = $2 AND state = 'refused' AND ask_again_at IS NULL LIMIT 1`, [scope.orgId, draft.registrationId]);
+      if (refused !== undefined) throw new GuardianRefused();
       const [row] = await tx.query(
         `INSERT INTO contest_guardian_consents (org_id, id, registration_id, learner_id, channel, contact, guardian_name, code_hash, code_expires_at, sends, last_sent_at, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 1, $10, $10) RETURNING *`,
@@ -1222,6 +1242,18 @@ export class ContestStore {
       ),
     );
     return rows.length > 0;
+  }
+
+  /** Staff let the learner ask once more after a refusal (0174): the request it was of, or null when none stands. A later refusal stands again. */
+  async allowGuardianAgain(scope: Scope, registrationId: string, by: string, at: Date): Promise<string | null> {
+    const [row] = await run(this.#sql, scope, (tx) =>
+      tx.query(
+        `UPDATE contest_guardian_consents SET ask_again_at = $3, ask_again_by = $4
+          WHERE org_id = $1 AND registration_id = $2 AND state = 'refused' AND ask_again_at IS NULL RETURNING id`,
+        [scope.orgId, registrationId, at, by],
+      ),
+    );
+    return row === undefined ? null : String(row["id"]);
   }
 
   // --- erasure (§7.4, §7.5) ---------------------------------------------------------------------------------------------------

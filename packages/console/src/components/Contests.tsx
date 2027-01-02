@@ -705,6 +705,12 @@ function Registrations({ api, contest, can, onOpenCandidate }: { api: ContestApi
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(0);
   const [disqualifying, setDisqualifying] = useState<StaffRegistration | null>(null);
+  const askAgain = useMutation({
+    mutationFn: (r: StaffRegistration) => api.letGuardianBeAsked(contest.id, r.id),
+    onSuccess: (_, r) => toast(`${r.displayName} may ask a guardian once more`, "success"),
+    onError: (error) => toast(failureText(error), "error"),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["contest", contest.id, "registrations"] }),
+  });
   const list = useQuery({
     queryKey: ["contest", contest.id, "registrations", state, page],
     queryFn: () => api.registrations(contest.id, { page, ...(state === "all" ? {} : { state }) }),
@@ -789,7 +795,24 @@ function Registrations({ api, contest, can, onOpenCandidate }: { api: ContestApi
                         </span>
                       )}
                     </td>
-                    <td className="small">{r.adultDeclared ? "18+" : `Under 18 · guardian ${GUARDIAN_WORDS[r.guardian]}`}</td>
+                    <td className="small">
+                      {r.adultDeclared ? "18+" : `Under 18 · guardian ${GUARDIAN_WORDS[r.guardian]}`}
+                      {r.guardian !== "refused" || r.state !== "registered" ? null : r.guardianAskAgain === true ? (
+                        <div className="notice">May ask once more</div>
+                      ) : can.void ? (
+                        <div>
+                          <button
+                            type="button"
+                            className="quiet"
+                            aria-label={`Let ${r.displayName} ask a guardian again`}
+                            disabled={askAgain.isPending}
+                            onClick={() => window.confirm(`The guardian refused. Let ${r.displayName} ask a parent or guardian once more?`) && askAgain.mutate(r)}
+                          >
+                            Let them ask again
+                          </button>
+                        </div>
+                      ) : null}
+                    </td>
                     <td>
                       <span className={`pill${r.state === "disqualified" ? " bad" : ""}`}>{REGISTRATION_WORDS[r.state]}</span>
                       {r.attemptState === null ? null : <div className="notice small">Attempt: {r.attemptState.replace("_", " ")}</div>}

@@ -1,9 +1,9 @@
 import { lazy, Suspense, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, BookOpen, Plus, Route, Trash2 } from "lucide-react";
-import { ConsoleError, type ConsoleClient, type PlusProduct, type PrepLesson, type PrepTrack } from "../api.ts";
+import { ConsoleError, type ConsoleClient, type PlusProduct, type PrepLesson, type PrepTrack, type TutorMonth } from "../api.ts";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
-import { CONFIRMED_EMAIL, Gate, NEEDS, showingNote, TWO_STEP, waitsOnTwoStep, type Allowed, type ContentCan } from "./content-kit.tsx";
+import { CONFIRMED_EMAIL, Gate, liveNote, NEEDS, saveStep, showingNote, TWO_STEP, waitsOnTwoStep, type ContentCan } from "./content-kit.tsx";
 
 /**
  * Prep content (ROADMAP §16): the tracks a practice site's learners follow,
@@ -252,9 +252,9 @@ export function Lessons({ client, can }: { client: ConsoleClient; can: ContentCa
   const [quizOf, setQuizOf] = useState<PrepLesson | null>(null);
   return (
     <>
-      {quizOf !== null ? <LessonQuizForm key={quizOf.id} client={client} lesson={quizOf} onDone={() => setQuizOf(null)} /> : null}
+      {quizOf !== null ? <LessonQuizForm key={quizOf.id} client={client} lesson={quizOf} can={can} onDone={() => setQuizOf(null)} /> : null}
       {editing !== null ? (
-        <LessonForm client={client} lesson={editing === "new" ? null : editing} publish={can.publish} onDone={() => setEditing(null)} />
+        <LessonForm client={client} lesson={editing === "new" ? null : editing} can={can} onDone={() => setEditing(null)} />
       ) : (
         <div className="row">
           <Gate allowed={can.edit} needs={NEEDS.edit} onClick={() => setEditing("new")}>
@@ -312,7 +312,8 @@ export function Lessons({ client, can }: { client: ConsoleClient; can: ContentCa
   );
 }
 
-function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient; lesson: PrepLesson | null; publish: Allowed; onDone: () => void }) {
+function LessonForm({ client, lesson, can, onDone }: { client: ConsoleClient; lesson: PrepLesson | null; can: ContentCan; onDone: () => void }) {
+  const { publish } = can;
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(lesson?.title ?? "");
   const [body, setBody] = useState(lesson?.body ?? "");
@@ -321,6 +322,7 @@ function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient
   // A new lesson is shown at once only by someone who may publish; anyone else saves a draft (P06).
   const [published, setPublished] = useState(lesson?.published ?? publish === "yes");
   const why = showingNote(publish);
+  const live = lesson?.published === true ? liveNote(publish) : null;
   const save = useMutation({
     mutationFn: () => client.saveLesson(lesson?.id ?? null, { title: title.trim(), body, videoUrl: videoUrl.trim(), estMinutes, published }),
     onSuccess: () => {
@@ -340,6 +342,7 @@ function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient
       <div className="bar">
         <strong>{lesson === null ? "New lesson" : `Edit ${lesson.title}`}</strong>
       </div>
+      {live === null ? null : <p className="notice">{live}</p>}
       <label>
         Title
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} required />
@@ -379,9 +382,9 @@ function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient
         </p>
       ) : null}
       <div className="row">
-        <button type="submit" disabled={save.isPending}>
+        <Gate {...saveStep(can, published || lesson?.published === true)} type="submit" disabled={save.isPending}>
           Save lesson
-        </button>
+        </Gate>
         <button type="button" className="quiet" onClick={onDone}>
           Cancel
         </button>
@@ -395,7 +398,7 @@ function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient
  * end of the lesson and checked at once. What a learner gets wrong goes to
  * their revision.
  */
-function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; lesson: PrepLesson; onDone: () => void }) {
+function LessonQuizForm({ client, lesson, can, onDone }: { client: ConsoleClient; lesson: PrepLesson; can: ContentCan; onDone: () => void }) {
   const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
   const current = useQuery({ queryKey: ["prep", "lesson-quiz", lesson.id], queryFn: () => client.lessonQuiz(lesson.id) });
   const [chosen, setChosen] = useState<readonly string[] | null>(null);
@@ -404,6 +407,7 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
     mutationFn: () => client.setLessonQuiz(lesson.id, picked),
     onSuccess: onDone,
   });
+  const live = lesson.published ? liveNote(can.publish) : null;
   const askable = (problems.data ?? []).filter((p) => p.reserved !== true && (p.question.kind === "mcq" || p.question.kind === "numeric"));
   const toggle = (id: string) => setChosen(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
   return (
@@ -419,6 +423,7 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
         <strong>Quiz for {lesson.title}</strong>
         <span className="notice">{picked.length} of 10 at most</span>
       </div>
+      {live === null ? null : <p className="notice">{live}</p>}
       <p className="notice">
         Multiple-choice and number problems only: they are checked the moment a learner hands the quiz in. A wrong answer goes to the learner's revision. A hidden
         problem stays in the quiz but is not asked until it is shown to learners.
@@ -445,9 +450,9 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
         </p>
       ) : null}
       <div className="row">
-        <button type="submit" disabled={save.isPending || current.isPending}>
+        <Gate {...saveStep(can, lesson.published)} type="submit" disabled={save.isPending || current.isPending}>
           Save quiz
-        </button>
+        </Gate>
         <button type="button" className="quiet" onClick={onDone}>
           Cancel
         </button>
@@ -593,6 +598,54 @@ export function TutorEvals({ client }: { client: ConsoleClient }) {
   );
 }
 
+const dollars = (usd: number) => `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** What the tutor and its helper in projects may spend in a month, what they have spent, and why they answer nobody, when they do not. */
+function TutorCeiling({ ceiling, month, canManage, saving, onSave }: { ceiling: number | null; month: TutorMonth | undefined; canManage: boolean; saving: boolean; onSave: (usd: number) => void }) {
+  const [typed, setTyped] = useState(ceiling === null ? "" : String(ceiling));
+  const usd = Number(typed);
+  const budget = month?.budgetUsd ?? null;
+  return (
+    <div role="group" aria-label="The tutor's monthly ceiling">
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSave(usd);
+        }}
+      >
+        <label>
+          Most the tutor may spend in a month, US$
+          <input type="number" min={0.01} max={100000} step={0.01} required value={typed} disabled={!canManage} aria-describedby="tutor-ceiling-help" onChange={(e) => setTyped(e.target.value)} />
+        </label>
+        {canManage ? (
+          <button type="submit" className="secondary" disabled={saving || typed.trim() === "" || usd === ceiling}>
+            Save ceiling
+          </button>
+        ) : null}
+      </form>
+      <p className="notice" id="tutor-ceiling-help">
+        {ceiling === null
+          ? "None is set, so the tutor and its helper in projects answer nobody. Set one first, then turn them on. An author's own first hint is still given."
+          : month === undefined
+            ? ""
+            : `${dollars(month.spentUsd)} of ${dollars(ceiling)} spent this month. ${
+                month.stop === "ceiling"
+                  ? "That is all of it: learners get no answers until next month, or a higher ceiling."
+                  : month.stop === "budget"
+                    ? "The organisation's whole budget for the month is spent, so learners get no answers until next month, or a higher budget."
+                    : ""
+              }`}
+      </p>
+      {ceiling !== null && budget !== null && ceiling >= budget ? (
+        <p className="notice" role="status">
+          This is no less than the organisation's whole budget of {dollars(budget)}: learners' questions could use up what exams need. Set it lower, or the budget higher.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function PlusAdmin({ client, canManage }: { client: ConsoleClient; canManage: boolean }) {
   const queryClient = useQueryClient();
   const admin = useQuery({ queryKey: ["prep", "plus"], queryFn: () => client.plusAdmin() });
@@ -626,6 +679,7 @@ export function PlusAdmin({ client, canManage }: { client: ConsoleClient; canMan
 
   if (admin.data === undefined) return <p className="notice">Loading…</p>;
   const s = admin.data.settings;
+  const unfunded = s.tutorCeilingUsd === null;
   return (
     <>
       <section className="card prep-card" aria-label="Plus and the tutor">
@@ -634,17 +688,18 @@ export function PlusAdmin({ client, canManage }: { client: ConsoleClient; canMan
         </div>
         <p className="notice">
           With Plus off, everything on the site is free. With it on, the problem set and each track's first modules stay free; the rest of the lessons and a study plan
-          need Plus, which learners buy here or you give them. The tutor answers in credits; every learner gets the monthly credits, and its spend counts in this
-          organisation's monthly model budget.
+          need Plus, which learners buy here or you give them. The tutor answers in credits; every learner gets the monthly credits. Its spend, with its helper's in
+          projects, stops at a ceiling of its own, so that grading in exams keeps the rest of this organisation's monthly model budget.
         </p>
         <label className="check">
           <input type="checkbox" checked={s.plusEnabled} disabled={!canManage || settings.isPending} onChange={(e) => settings.mutate({ plusEnabled: e.target.checked })} /> Sell
           Plus on this site
         </label>
         <label className="check">
-          <input type="checkbox" checked={s.tutorEnabled} disabled={!canManage || settings.isPending} onChange={(e) => settings.mutate({ tutorEnabled: e.target.checked })} />{" "}
+          <input type="checkbox" checked={s.tutorEnabled} disabled={!canManage || settings.isPending || (unfunded && !s.tutorEnabled)} {...(unfunded ? { "aria-describedby": "tutor-ceiling-help" } : {})} onChange={(e) => settings.mutate({ tutorEnabled: e.target.checked })} />{" "}
           The tutor (Sahayak) answers learners
         </label>
+        {s.tutorCeilingUsd === undefined ? null : <TutorCeiling key={String(s.tutorCeilingUsd)} ceiling={s.tutorCeilingUsd} month={admin.data.tutorMonth} canManage={canManage} saving={settings.isPending} onSave={(tutorCeilingUsd) => settings.mutate({ tutorCeilingUsd })} />}
         <div className="row">
           <label>
             Free modules in each track

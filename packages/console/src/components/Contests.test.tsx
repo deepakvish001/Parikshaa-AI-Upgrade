@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { App } from "../App.tsx";
 import { ConsoleError, type ConsoleClient, type Dashboard, type WhoAmI } from "../api.ts";
 import type { ContestApi } from "../contest-api.ts";
-import { contest, fakeApi, fakeClient, summary, violations, who, type Role } from "./contest-fixtures.tsx";
+import { registrations, contest, fakeApi, fakeClient, summary, violations, who, type Role } from "./contest-fixtures.tsx";
 import { allowedOf, canOf, ist } from "./ContestKit.tsx";
 import { ContestsPanel } from "./Contests.tsx";
 
@@ -229,6 +229,27 @@ describe("registrations (A4)", () => {
     await userEvent.type(within(dialog).getByLabelText("Reason"), "The same person registered twice");
     await userEvent.click(within(dialog).getByRole("button", { name: "Disqualify" }));
     await waitFor(() => expect(api.disqualify).toHaveBeenCalledWith("c1", "r1", "The same person registered twice"));
+  });
+
+  it("lets those who disqualify let a learner ask a guardian again, once refused, beside where that is said", async () => {
+    const list = { ...registrations, registrations: registrations.registrations.map((r) => (r.id === "r2" ? { ...r, guardian: "refused" as const, guardianAskAgain: false } : r)) };
+    const api = fakeApi({ registrations: vi.fn(async () => list) });
+    const { view } = await openContest("invigilator", api);
+    await userEvent.click(pages().getByRole("tab", { name: "Registrations" }));
+    expect(await screen.findByText("Under 18 · guardian refused")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /ask a guardian again/ })).toBeNull();
+    view.unmount();
+    await openContest("reviewer", api);
+    await userEvent.click(pages().getByRole("tab", { name: "Registrations" }));
+    const asked = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
+    const button = await screen.findByRole("button", { name: "Let meena ask a guardian again" });
+    await userEvent.click(button);
+    expect(api.letGuardianBeAsked).not.toHaveBeenCalled();
+    list.registrations[1] = { ...list.registrations[1]!, guardianAskAgain: true };
+    await userEvent.click(button);
+    await waitFor(() => expect(api.letGuardianBeAsked).toHaveBeenCalledWith("c1", "r2"));
+    expect(await screen.findByText("May ask once more")).toBeInTheDocument();
+    asked.mockRestore();
   });
 
   it("opens a candidate's record from a registration", async () => {

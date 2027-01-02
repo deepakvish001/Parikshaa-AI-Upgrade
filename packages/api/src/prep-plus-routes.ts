@@ -64,7 +64,7 @@ const overview = z.object({
   ai: z
     .enum(["on", "soon", "off"])
     .describe(
-      "Sahayak's AI. soon: a paid-plan feature not open yet, so every ask of it is refused with 403 coming_soon and nothing is spent (the author's own first hint is still given), and no credits pack is sold; on: open; off: this site has turned the tutor off.",
+      "Sahayak's AI. soon: a paid-plan feature not open yet, so every ask of it is refused with 403 coming_soon and nothing is spent (the author's own first hint is still given), and no credits pack is sold; on: open; off: this site has turned the tutor off, or not said what it may spend.",
     ),
 });
 const tutorAnswer = z.object({
@@ -146,9 +146,17 @@ const settings = z.object({
   plusEnabled: z.boolean(),
   freeModules: z.number().int(),
   monthlyCredits: z.number().int(),
-  tutorEnabled: z.boolean(),
+  tutorEnabled: z.boolean().describe("422 to turn it on with no `tutorCeilingUsd` set."),
+  tutorCeilingUsd: z.number().nullable().describe("The most the tutor and its helper in projects spend in a calendar month, in US dollars, within the organisation's whole budget. Null: none set yet, and neither answers."),
   trialDays: z.number().int().describe("Days of free Plus each learner may start once; 0 for no trial."),
 });
+const tutorMonth = z
+  .object({
+    spentUsd: z.number(),
+    budgetUsd: z.number().nullable().describe("The organisation's whole budget for the month; null, none."),
+    stop: z.enum(["unset", "ceiling", "budget"]).nullable().describe("Why learners' AI answers nobody now: no ceiling set, its own reached, or the whole budget. Null: it may."),
+  })
+  .describe("What the tutor and its helper in projects spent this calendar month.");
 const staffProduct = product.extend({ active: z.boolean(), position: z.number() });
 const productBody = z.object({
   title: z.string().min(1).max(120),
@@ -239,8 +247,8 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
     { schema: { tags: PREP, summary: "What this site sells, and whether I hold Plus", security: OPEN, params: siteParams, response: { 200: overview, ...refusals } } },
     async (request, reply) => {
       const site = await siteOf(request);
-      const view = await plus.overview(site, await practice.learner(site, bearer(request) ?? undefined));
-      return reply.send({ ...view, ai: tutor.soon ? "soon" : view.tutor ? "on" : "off" });
+      const { funded, ...view } = await plus.overview(site, await practice.learner(site, bearer(request) ?? undefined));
+      return reply.send({ ...view, ai: tutor.soon ? "soon" : view.tutor && funded ? "on" : "off" });
     },
   );
 
@@ -615,16 +623,16 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
     },
   );
 
-  routes.get("/practice-admin/plus", { schema: { tags: ADMIN, summary: "Plus and the tutor: settings and plans", security: STAFF, response: { 200: z.object({ settings, products: z.array(staffProduct).readonly() }), ...refusals } } }, async (request, reply) => {
+  routes.get("/practice-admin/plus", { schema: { tags: ADMIN, summary: "Plus and the tutor: settings and plans", security: STAFF, response: { 200: z.object({ settings, products: z.array(staffProduct).readonly(), tutorMonth }), ...refusals } } }, async (request, reply) => {
     const actor = await staff(request, reply, "exam:read");
     if (actor === null) return;
-    const [s, products] = await Promise.all([plus.settings(actor.orgId), plus.staffProducts(actor.orgId)]);
-    return reply.send({ settings: s, products });
+    const [s, products, month] = await Promise.all([plus.settings(actor.orgId), plus.staffProducts(actor.orgId), plus.tutorMonth(actor.orgId)]);
+    return reply.send({ settings: s, products, tutorMonth: month });
   });
 
   routes.put(
     "/practice-admin/plus",
-    { schema: { tags: ADMIN, summary: "Turn Plus and the tutor on or off, and set what is free", security: STAFF, body: settings.partial(), response: { 200: settings, ...refusals } } },
+    { schema: { tags: ADMIN, summary: "Turn Plus and the tutor on or off, and set what is free", security: STAFF, body: settings.extend({ tutorCeilingUsd: z.number() }).partial(), response: { 200: settings, ...refusals } } },
     async (request, reply) => {
       const actor = await staff(request, reply, "org:manage");
       if (actor === null) return;

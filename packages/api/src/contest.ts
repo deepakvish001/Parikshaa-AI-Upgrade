@@ -45,6 +45,7 @@ import {
   DisplayNameTaken,
   ExamFrozen,
   GuardianConsentRequired,
+  GuardianRefused,
   Judging,
   StaleContest,
   practiceLearner,
@@ -980,6 +981,7 @@ export class ContestService {
         adultDeclared: r.adultDeclared,
         birthYear: r.birthYear,
         guardian: r.adultDeclared ? ("none" as const) : (r.guardianState ?? "none"),
+        guardianAskAgain: !r.adultDeclared && r.guardianState === "refused" && r.guardianAskAgain,
         eligibilityBasis: r.eligibilityBasis,
         registeredAt: r.registeredAt,
         withdrawnAt: r.withdrawnAt,
@@ -1024,6 +1026,21 @@ export class ContestService {
     if (registration.invitationId !== null) await this.#o.invitations.revokeSystem(actor.orgId, registration.invitationId);
     this.#boards.forget(`${contest.id}:`);
     await this.#o.exams.recordAudit(actor, "contest.disqualified", contest.id, { registrationId, attemptId: registration.attemptId, reason });
+  }
+
+  /**
+   * Let a learner whose guardian refused ask once more (§12.2): whoever may set a registration aside decides it too. The
+   * next refusal stands again.
+   */
+  async letGuardianBeAsked(actor: Actor, id: string, registrationId: string): Promise<void> {
+    this.#require(actor, "attempt:void");
+    const contest = await this.#get(actor, id);
+    const scope = this.#scope(actor);
+    const registration = await this.#contests.registrationById(scope, registrationId);
+    if (registration === null || registration.contestId !== contest.id) throw new ContestError(404, "not_found", "No such registration");
+    const request = registration.state !== "registered" || registration.adultDeclared ? null : await this.#contests.allowGuardianAgain(scope, registrationId, actor.id, new Date(this.#now()));
+    if (request === null) throw new ContestError(409, "nothing_refused", "No guardian's refusal stands for this registration");
+    await this.#o.exams.recordAudit(actor, "contest.guardian_ask_again", contest.id, { registrationId, request });
   }
 
   // --- staff: board, submissions, judge ----------------------------------------------------------------------------------------------
@@ -1713,6 +1730,7 @@ export class ContestService {
     if (!isPlainEmailAddress(contact)) throw new ContestError(422, "invalid_contact", "That is not an email address");
     const before = await this.#contests.guardian(staffScope(orgId), registration.id);
     if (before?.state === "given") throw new ContestError(409, "already_given", "Your guardian has agreed already");
+    if (before?.state === "refused" && before.askAgainAt === null) throw guardianRefused();
     // One mailbox has many spellings (what follows a "+", Gmail's dots): a learner's own in any of them is their own.
     const mailbox = canonicalEmail(contact);
     if (mailbox === canonicalEmail(learner.email) || (await this.#contests.isLearnerContact(staffScope(orgId), contact)) || (await this.#contests.isLearnerContact(staffScope(orgId), mailbox))) {
@@ -1721,11 +1739,15 @@ export class ContestService {
     const id = this.#newId();
     const secret = randomBytes(24).toString("base64url");
     const at = new Date(this.#now());
-    const record = await this.#contests.askGuardian(
-      staffScope(orgId),
-      { id, registrationId: registration.id, learnerId: learner.id, channel: body.channel, contact, guardianName: body.guardianName.trim(), codeHash: this.#guardianHash(id, secret), codeExpiresAt: new Date(at.getTime() + GUARDIAN_LINK_MS) },
-      at,
-    );
+    const record = await this.#contests
+      .askGuardian(
+        staffScope(orgId),
+        { id, registrationId: registration.id, learnerId: learner.id, channel: body.channel, contact, guardianName: body.guardianName.trim(), codeHash: this.#guardianHash(id, secret), codeExpiresAt: new Date(at.getTime() + GUARDIAN_LINK_MS) },
+        at,
+      )
+      .catch((error: unknown) => {
+        throw error instanceof GuardianRefused ? guardianRefused() : error;
+      });
     if (record === null) throw new ContestError(429, "too_many_guardian_links", "Too many links were sent today. Ask again tomorrow, or write to the contest's organisers");
     await this.#sendGuardianLink(access.site, contest, record.channel, contact, body.guardianName.trim(), learner.name, `${id}.${secret}`);
     const exam = await this.#exam(orgId, contest);
@@ -2375,7 +2397,7 @@ export function guardianNoticeOf(contest: ContestRecord, policy: ProctoringPolic
 }
 
 function guardianView(record: Awaited<ReturnType<ContestStores["contests"]["guardian"]>>) {
-  if (record === null) return { required: true, state: "none" as const, channel: null, contactMasked: null, guardianName: null, codeExpiresAt: null, sendsLeft: 5, triesLeft: 5, decidedAt: null };
+  if (record === null) return { required: true, state: "none" as const, channel: null, contactMasked: null, guardianName: null, codeExpiresAt: null, sendsLeft: 5, triesLeft: 5, decidedAt: null, mayAsk: true };
   return {
     required: true,
     state: record.state,
@@ -2386,8 +2408,12 @@ function guardianView(record: Awaited<ReturnType<ContestStores["contests"]["guar
     sendsLeft: Math.max(0, 5 - record.sends),
     triesLeft: Math.max(0, 5 - record.tries),
     decidedAt: record.decidedAt,
+    /** A refusal stands until staff let them ask again. */
+    mayAsk: record.state !== "given" && (record.state !== "refused" || record.askAgainAt !== null),
   };
 }
+
+const guardianRefused = () => new ContestError(409, "guardian_refused", "Your parent or guardian did not agree. To ask again, write to the contest's organisers: they can let you");
 
 /** Enough of a contact to recognise it: a…@gmail.com, ••••••4321. */
 export function maskContact(channel: "email" | "phone", contact: string): string | null {

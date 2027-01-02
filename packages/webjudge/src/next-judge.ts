@@ -104,6 +104,7 @@ export class NextRun {
         this.#used = true;
         return told("time_limit", { message: tooLong(checkMs), seen: [] });
       }
+      if (!(error instanceof PageHung)) process.stderr.write(`A page took its browser down: ${error.message}\n`);
       return error instanceof PageHung ? told("time_limit", { message: HUNG, seen: [] }) : told("runtime_error", { message: CRASHED, seen: [] });
     } finally {
       over = true;

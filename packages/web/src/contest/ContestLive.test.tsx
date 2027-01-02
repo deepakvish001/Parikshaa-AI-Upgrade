@@ -278,6 +278,28 @@ describe("the lobby", () => {
     expect(screen.queryByText(/A link went to/)).toBeNull();
   });
 
+  it("after a guardian's refusal asks for no address, and says who can let them ask again", async () => {
+    const guardian = { required: true, state: "refused" as const, channel: "email" as const, contactMasked: "m…@example.com", guardianName: "Meena", codeExpiresAt: null, sendsLeft: 4, triesLeft: 5, decidedAt: new Date().toISOString(), mayAsk: false };
+    const b = lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard", registration: { ...CHECKED, adultDeclared: false, birthYear: 2010, guardian } });
+    let view: object = { ...guardian, notice: null };
+    routes(b, { [`GET /practice/${SITE}/proctored-contests/${SLUG}/guardian`]: () => ({ body: view }) });
+    const first = renderApp();
+    expect(await screen.findByText(/Your parent or guardian did not agree.*write to the contest's organisers/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Their email")).toBeNull();
+    first.unmount();
+    // Let by staff: once more.
+    view = { ...view, mayAsk: true };
+    const second = renderApp();
+    expect(await screen.findByText(/let you ask once more/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Their email")).toBeInTheDocument();
+    second.unmount();
+    // A link that ran out needs nobody's leave.
+    view = { ...guardian, state: "pending", codeExpiresAt: new Date(Date.now() - 60_000).toISOString(), decidedAt: null, mayAsk: true, notice: null };
+    renderApp();
+    expect(await screen.findByText("The link expired before they answered. Send a new one.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Their email")).toBeInTheDocument();
+  });
+
   it("says when the lobby is not open yet", async () => {
     const now = Date.now();
     routes(lobbyBrief({ lobbyOpensAt: new Date(now + 3_600_000).toISOString(), startsAt: new Date(now + 5_400_000).toISOString() }));

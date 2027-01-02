@@ -298,16 +298,18 @@ export class LearnDiscussion {
     const target = await this.#target(site, learner, "problem", slug);
     const page = await this.#store.threads(site.orgId, target, learner.id, { sort: "new", after: null, limit: 100, preview: POST_LIMITS.replies });
     const posts = [...page.threads, ...page.replies];
-    const views = await this.#views(site.orgId, learner.id, posts, page.authors, target, site.title);
-    return [...views.values()].filter((v) => v.state === "up").sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((v) => this.#old(v));
+    const [views, settings] = await Promise.all([this.#views(site.orgId, learner.id, posts, page.authors, target, site.title), this.#base.settings(site.orgId)]);
+    const open = settings.features.publicProfile;
+    return [...views.values()].filter((v) => v.state === "up").sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((v) => this.#old(v, open));
   }
 
-  #old(v: Post) {
-    return { id: v.id, authorName: v.author.name, title: null, username: v.author.username, fromStaff: v.author.team, body: v.spoiler ? "This post has a solution. Open the new site to read it." : (v.body ?? ""), createdAt: v.createdAt };
+  /** `open`: the site has profiles' pages, so a name is a link to one. */
+  #old(v: Post, open: boolean) {
+    return { id: v.id, authorName: v.author.name, title: null, username: open ? v.author.username : null, fromStaff: v.author.team, body: v.spoiler ? "This post has a solution. Open the new site to read it." : (v.body ?? ""), createdAt: v.createdAt };
   }
 
   async postFlat(site: PracticeSite, learner: Learner, slug: string, body: string) {
-    return this.#old(await this.post(site, learner, "problem", slug, { body, spoiler: hasCodeBlock(body), parentId: null, clientKey: newId(), asProfile: false }));
+    return this.#old(await this.post(site, learner, "problem", slug, { body, spoiler: hasCodeBlock(body), parentId: null, clientKey: newId(), asProfile: false }), false);
   }
 
   // --- moderation ------------------------------------------------------------------------------------------------------------

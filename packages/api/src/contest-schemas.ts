@@ -344,6 +344,7 @@ const staffRegistration = z.object({
   adultDeclared: z.boolean(),
   birthYear: z.number().int().nullable(),
   guardian: guardianState.describe("Where a guardian's consent stands; none for an adult."),
+  guardianAskAgain: z.boolean().describe("Refused, and staff have let the learner ask once more; they have not asked yet."),
   eligibilityBasis: z.string(),
   registeredAt: iso,
   withdrawnAt: isoNullable,
@@ -843,6 +844,7 @@ const guardianView = z.object({
   sendsLeft: z.number().int(),
   triesLeft: z.number().int().describe("Wrong links opened against this request; at 0 it is locked, and the learner asks again."),
   decidedAt: isoNullable,
+  mayAsk: z.boolean().describe("The learner may ask a guardian now. False once one agreed, and after a refusal until the contest's staff let them ask again."),
 });
 
 const myRegistration = z.object({

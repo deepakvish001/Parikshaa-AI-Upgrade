@@ -227,14 +227,84 @@ describe("signing in", () => {
     expect(window.location.search).toBe("");
   });
 
-  it("goes from a confirmation link to signing in where nobody is signed in", async () => {
-    api.routes["POST /practice/demo/verify"] = () => ({ body: { ok: true } });
+  /** The link as the server follows it: for `mine` alone. */
+  const linkOf = (mine: string) => {
+    api.routes["POST /practice/demo/verify"] = () => {
+      const { auth } = api.calls.filter((c) => c.path === "/practice/demo/verify").at(-1)!;
+      return auth === `Bearer ${mine}` ? { body: { ok: true } } : { status: 403, body: { error: auth === null ? "sign_in_to_confirm" : "other_account" } };
+    };
+  };
+  const follows = () => api.calls.filter((c) => c.path === "/practice/demo/verify").map((c) => c.auth);
+  const signInHere = async () => {
+    await userEvent.type(await screen.findByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signIn) }));
+  };
+
+  it("asks for a sign-in where nobody is signed in, and confirms by itself after it", async () => {
+    linkOf("pl_new");
     at("?verify=l1.aaaaaaaaaaaa");
-    renderLearn();
-    expect(await screen.findByText(en(D.verifiedSignIn))).toBeInTheDocument();
+    const { container } = renderLearn();
+    expect(await screen.findByText(en(D.confirmSignIn))).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/signin`);
     // No menu outside the shell: the theme and the other way in are all there is.
     expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
+    // On this tab alone until then.
+    expect(JSON.stringify(localStorage)).not.toContain("l1.aaaaaaaaaaaa");
+    expect(JSON.stringify(sessionStorage)).toContain("l1.aaaaaaaaaaaa");
+    expect(await violations(container)).toEqual([]);
+    await signInHere();
+    expect(await screen.findByText(en(D.verified))).toBeInTheDocument();
+    expect(follows()).toEqual([null, "Bearer pl_new"]);
+    expect(JSON.stringify(sessionStorage)).not.toContain("l1.aaaaaaaaaaaa");
+  });
+
+  it("keeps the link through a load of the page (Google's way back), and asks nothing of it while nobody is signed in", async () => {
+    linkOf("pl_new");
+    at("?verify=l1.aaaaaaaaaaaa");
+    const first = renderLearn();
+    await screen.findByText(en(D.confirmSignIn));
+    first.unmount();
+    at("/forgot-password");
+    const second = renderLearn();
+    await screen.findAllByRole("heading");
+    expect(window.location.pathname).toBe(`/practice/${SITE}/forgot-password`);
+    expect(follows()).toEqual([null]);
+    second.unmount();
+    localStorage.setItem(SESSION, "pl_new");
+    at("");
+    renderLearn();
+    expect(await screen.findByText(en(D.verified))).toBeInTheDocument();
+  });
+
+  it("signed in to another account, says so and offers to sign out; signed in to its own, it confirms", async () => {
+    linkOf("pl_new");
+    api.routes["POST /practice/demo/signout"] = () => ({ body: { ok: true } });
+    localStorage.setItem(SESSION, "pl_other");
+    at("?verify=l1.aaaaaaaaaaaa");
+    renderLearn();
+    const said = (await screen.findByText(en(D.confirmOther))).closest("div")!;
+    await userEvent.click(within(said).getByRole("button", { name: en(D.signOut) }));
+    expect(await screen.findByText(en(D.confirmSignIn))).toBeInTheDocument();
+    expect(window.location.pathname).toBe(`/practice/${SITE}/signin`);
+    expect(localStorage.getItem(SESSION)).toBeNull();
+    await signInHere();
+    expect(await screen.findByText(en(D.verified))).toBeInTheDocument();
+  });
+
+  it("says that a link is not valid, and keeps one that was not answered", async () => {
+    localStorage.setItem(SESSION, "pl_good");
+    api.routes["POST /practice/demo/verify"] = () => ({ status: 503, body: { error: "unavailable" } });
+    at("?verify=l1.aaaaaaaaaaaa");
+    const first = renderLearn();
+    expect(await screen.findByText(en(D.confirmLater))).toBeInTheDocument();
+    expect(JSON.stringify(sessionStorage)).toContain("l1.aaaaaaaaaaaa");
+    first.unmount();
+    api.routes["POST /practice/demo/verify"] = () => ({ status: 422, body: { error: "invalid" } });
+    at("");
+    renderLearn();
+    expect(await screen.findByText(en(D.verifyFailed))).toBeInTheDocument();
+    expect(JSON.stringify(sessionStorage)).not.toContain("l1.aaaaaaaaaaaa");
   });
 
   it("signs out from the ⋯ menu: the server ends the session, this device forgets it", async () => {

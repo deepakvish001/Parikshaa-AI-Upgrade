@@ -1,10 +1,11 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { DEFAULT_COINS, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, NOTICE_KINDS, PEER_SOLUTION_STATES, PROMO_COUNTS, SCREEN_STATES, type LearnFeatureId, type NoticeKind } from "@parikshaa/core";
+import { DEFAULT_COINS, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, NOTICE_KINDS, PEER_SOLUTION_STATES, PROMO_COUNTS, SCREEN_STATES, type LearnFeatureId, type NoticeKind, type OrgId } from "@parikshaa/core";
 import { LearnSettingsChanged } from "@parikshaa/store";
 import { LEARN_CONFIG_CACHE_MS, type LearnSettings } from "./learn-settings.js";
 import type { PracticeService } from "./practice.js";
+import { CEILING_FIRST } from "./prep-plus.js";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import type { Actor, Permission } from "./staff-auth.js";
@@ -15,6 +16,8 @@ export interface LearnSettingsRouteDeps {
   readonly practice: PracticeService;
   readonly settings: LearnSettings;
   readonly service: ExamService;
+  /** Whether the site has said what learners' AI may spend in a month (Plus's settings). */
+  readonly tutorFunded: (orgId: OrgId) => Promise<boolean>;
   readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
 }
 
@@ -95,7 +98,7 @@ const saveBody = z.object({ config: z.unknown(), version: z.number().int().min(0
 
 /** Learn's settings (migration 0097): the open read every Learn makes, and the console's page. */
 export function registerLearnSettingsRoutes(routes: Routes, deps: LearnSettingsRouteDeps): void {
-  const { practice, settings, service, staff } = deps;
+  const { practice, settings, service, staff, tutorFunded } = deps;
 
   routes.get(
     "/practice/:site/learn-config",
@@ -133,7 +136,7 @@ export function registerLearnSettingsRoutes(routes: Routes, deps: LearnSettingsR
       schema: {
         tags: ADMIN,
         summary: "Set which screens Learn shows, and its streak and coin rules",
-        description: "An owner's (`org:manage`). The whole setting, with the `version` it was read at: 409 `stale` when someone saved since. Recorded in the audit log with what changed.",
+        description: "An owner's (`org:manage`). The whole setting, with the `version` it was read at: 409 `stale` when someone saved since; 422 to turn `projectAgent` on before the tutor's monthly ceiling is set (`/practice-admin/plus`). Recorded in the audit log with what changed.",
         security: STAFF,
         body: saveBody,
         response: { 200: staffView, ...refusals },
@@ -142,6 +145,9 @@ export function registerLearnSettingsRoutes(routes: Routes, deps: LearnSettingsR
     async (request, reply) => {
       const actor = await staff(request, reply, "org:manage");
       if (actor === null) return;
+      if ((request.body.config as { features?: { projectAgent?: unknown } } | null)?.features?.projectAgent === true && !(await tutorFunded(actor.orgId)) && !(await settings.view(actor.orgId)).config.features.projectAgent) {
+        return reply.code(422).send({ error: "invalid", message: CEILING_FIRST });
+      }
       try {
         const { view, changed } = await settings.save(actor.orgId, request.body.config, request.body.version, actor.name);
         await service.recordAudit(actor, "learn.settings_saved", "learn_settings", { version: view.version, changed });

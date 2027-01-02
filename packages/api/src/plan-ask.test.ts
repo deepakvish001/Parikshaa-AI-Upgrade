@@ -62,6 +62,7 @@ beforeEach(async () => {
   owner = await signIn(app, "owner@nit.test");
   await enrolTotp(app, owner, clock.now);
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT", welcome: "", open: true });
+  await ok("PUT", owner, "/practice-admin/plus", { tutorCeilingUsd: 25 });
   const lessons = [];
   for (let i = 0; i < 10; i++) lessons.push(await ok("POST", owner, "/practice-admin/lessons", { title: `Lesson ${i}`, body: "Text.", estMinutes: 60, published: true }));
   await ok("POST", owner, "/practice-admin/tracks", { title: "DSA", description: "", published: true, modules: [{ title: "Arrays", items: lessons.slice(0, 5).map((l) => ({ lessonId: l.id })) }, { title: "Trees", items: lessons.slice(5).map((l) => ({ lessonId: l.id })) }] });

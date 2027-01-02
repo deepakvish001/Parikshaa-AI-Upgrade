@@ -140,6 +140,9 @@ export class PracticeError extends Error {
       | "too_many_runs"
       | "contest_not_started"
       | "email_not_verified"
+      /** A confirmation link opened where nobody is signed in, or where another account is (practice-identity.ts): 403, and nothing is confirmed. */
+      | "sign_in_to_confirm"
+      | "other_account"
       /** The site is for adults, and this person has not said they are one (0172): 403. */
       | "adult_needed"
       | "plus_required"
@@ -673,7 +676,8 @@ export interface Person {
   readonly title: string | null;
   readonly username: string | null;
 }
-export type People = (orgId: OrgId, learnerIds: readonly string[]) => Promise<ReadonlyMap<string, Person>>;
+/** `open`: the site has the profile's page. Without one the username is a name alone, never a link. */
+export type People = (orgId: OrgId, learnerIds: readonly string[]) => Promise<ReadonlyMap<string, Person & { readonly open: boolean }>>;
 /** A problem's companies as a learner may see them, and how often those asked it in 180 days (Prep's reports). */
 export interface ProblemCompanyEntry {
   readonly companies: readonly { readonly slug: string; readonly name: string }[];
@@ -681,7 +685,6 @@ export interface ProblemCompanyEntry {
 }
 /** Each problem's companies, as a learner may see them (Prep's reports), by problem id. */
 export type ProblemCompanies = (site: PracticeSite, learner: Learner | null) => Promise<ReadonlyMap<string, ProblemCompanyEntry>>;
-const NOBODY: Person = { title: null, username: null };
 /** A post as the older pages list it. */
 export interface OldComment extends Person {
   readonly id: string;
@@ -1982,8 +1985,8 @@ export class PracticeService {
     const rows = scoreboard(contest, await this.#store.contestSubmissions(orgId, contest.id));
     const people = await this.#people(orgId, rows.map((r) => r.learnerId));
     return rows.map((r) => {
-      const person = people.get(r.learnerId) ?? NOBODY;
-      return { ...r, ...person, name: person.username ?? "Learner" };
+      const person = people.get(r.learnerId);
+      return { ...r, name: person?.username ?? "Learner", title: person?.title ?? null, username: person?.open === true ? person.username : null };
     });
   }
 

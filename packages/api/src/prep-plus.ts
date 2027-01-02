@@ -5,6 +5,7 @@ import {
   DEFAULT_PREP_SETTINGS,
   practiceLearner,
   practiceStaff,
+  tutorStop,
   type Learner,
   type PracticeSite,
   type PracticeStore,
@@ -51,6 +52,9 @@ import { RateLimiter } from "./rate-limit.js";
 
 /** The share of a price that is GST, when the price includes it at 18%. */
 export const taxIn = (pricePaise: number): number => Math.round(pricePaise - pricePaise / 1.18);
+
+/** What staff are told who turn the tutor or its helper in projects on before they said what it may spend. */
+export const CEILING_FIRST = "Set the most the tutor and its helper in projects may spend in a month first (Practice, Plus)";
 
 /** No coupon takes a price below a rupee: Razorpay takes nothing smaller. */
 export const MIN_PRICE_PAISE = 100;
@@ -220,6 +224,8 @@ export class PrepPlus {
       freeModules: settings.freeModules,
       monthlyCredits: settings.monthlyCredits,
       tutor: settings.tutorEnabled,
+      /** Staff said what it may spend: without that its AI does not answer. */
+      funded: settings.tutorCeilingUsd !== null,
       checkout: this.#gateway !== null,
       invoices: this.#supplier !== null,
       // Credits buy nothing while the AI is coming soon: a pack is not offered.
@@ -433,8 +439,18 @@ export class PrepPlus {
     if (!Number.isInteger(next.freeModules) || next.freeModules < 0 || next.freeModules > 60) throw new PracticeError("invalid", "Free modules are 0 to 60");
     if (!Number.isInteger(next.monthlyCredits) || next.monthlyCredits < 0 || next.monthlyCredits > 100_000) throw new PracticeError("invalid", "Monthly credits are 0 to 100,000");
     if (!Number.isInteger(next.trialDays) || next.trialDays < 0 || next.trialDays > 60) throw new PracticeError("invalid", "A free trial is 0 to 60 days");
+    const usd = next.tutorCeilingUsd;
+    if (usd !== null && !(usd >= 0.01 && usd <= 100_000)) throw new PracticeError("invalid", "The tutor's monthly ceiling is $0.01 to $100,000");
+    if (input.tutorEnabled === true && usd === null) throw new PracticeError("invalid", CEILING_FIRST);
     await this.#store.saveSettings(orgId, next);
-    return next;
+    return { ...next, tutorCeilingUsd: usd === null ? null : Math.round(usd * 1_000_000) / 1_000_000 };
+  }
+
+  /** The tutor's month as staff see it: what learners' AI spent, the organisation's budget, and why it does not answer, if it does not. */
+  async tutorMonth(orgId: OrgId) {
+    const at = new Date(this.#now());
+    const month = await this.#store.tutorMonth(orgId, new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 1)));
+    return { spentUsd: month.spent / 1_000_000, budgetUsd: month.budget === null ? null : month.budget / 1_000_000, stop: tutorStop(month) };
   }
 
   async staffProducts(orgId: OrgId): Promise<readonly PrepProduct[]> {

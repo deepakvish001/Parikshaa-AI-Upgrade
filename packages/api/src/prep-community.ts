@@ -156,16 +156,18 @@ export class PrepCommunity {
   readonly #plus: PrepPlus | null;
   readonly #now: () => number;
   readonly #publicUrl: string;
+  readonly #profilesOpen: (orgId: OrgId) => Promise<boolean>;
   #streakOf = async (orgId: OrgId, learnerId: string): Promise<{ readonly current: number; readonly longest: number }> =>
     streaks((await this.#practice.progress(practiceLearner(orgId, learnerId))).days, this.#today());
 
-  constructor(options: { practice: PracticeStore; prep: PrepStore; store: PrepCommunityStore; plus?: PrepPlus | null; now?: () => number; publicUrl?: string }) {
+  constructor(options: { practice: PracticeStore; prep: PrepStore; store: PrepCommunityStore; plus?: PrepPlus | null; now?: () => number; publicUrl?: string; /** Whether the site lets profiles open at all (Learn's feature `publicProfile`). Not given: none opens. */ profilesOpen?: (orgId: OrgId) => Promise<boolean> }) {
     this.#practice = options.practice;
     this.#prep = options.prep;
     this.#store = options.store;
     this.#plus = options.plus ?? null;
     this.#now = options.now ?? (() => Date.now());
     this.#publicUrl = (options.publicUrl ?? "").replace(/\/$/, "");
+    this.#profilesOpen = options.profilesOpen ?? (async () => false);
   }
 
   readonly clock = (): number => this.#now();
@@ -689,22 +691,25 @@ export class PrepCommunity {
     return { rating, title: titleOf(rating), contests: mine.length, history };
   }
 
-  /** What others may see of each learner who made their profile public: the username, and the title by their latest rating. Nobody else is in the answer. */
-  async people(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, { readonly title: string | null; readonly username: string | null }>> {
+  /**
+   * What others may see of each learner who made their profile public: the username, and the title by their latest rating;
+   * `open`, whether the site has the profile's page to link to. Nobody else is in the answer.
+   */
+  async people(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, { readonly title: string | null; readonly username: string | null; readonly open: boolean }>> {
     const ids = [...new Set(learnerIds)];
     if (ids.length === 0) return new Map();
     const usernames = await this.#store.publicUsernames(orgId, ids);
     if (usernames.size === 0) return new Map();
-    const latest = await this.#store.latestRatings(orgId, [...usernames.keys()]);
-    return new Map([...usernames].map(([id, username]) => [id, { title: latest.has(id) ? titleOf(latest.get(id)!) : null, username }]));
+    const [latest, open] = await Promise.all([this.#store.latestRatings(orgId, [...usernames.keys()]), this.#profilesOpen(orgId)]);
+    return new Map([...usernames].map(([id, username]) => [id, { title: latest.has(id) ? titleOf(latest.get(id)!) : null, username, open }]));
   }
 
   // --- profiles and cards -----------------------------------------------------------------
 
   /** A learner's own profile settings: private, with no username, until they choose. */
   async myProfile(site: PracticeSite, learner: Learner) {
-    const profile = await this.#store.profile(site.orgId, { learnerId: learner.id });
-    return { username: profile?.username ?? null, public: profile?.public ?? false, bio: profile?.bio ?? "" };
+    const [profile, allowed] = await Promise.all([this.#store.profile(site.orgId, { learnerId: learner.id }), this.#profilesOpen(site.orgId)]);
+    return { username: profile?.username ?? null, public: profile?.public ?? false, bio: profile?.bio ?? "", allowed };
   }
 
   async saveProfile(site: PracticeSite, learner: Learner, input: { username: string; public: boolean; bio?: string | undefined }) {
@@ -723,7 +728,7 @@ export class PrepCommunity {
       if (error instanceof UsernameTooSoon) throw new PracticeError("invalid", `A username changes once in ${USERNAME_CHANGE_DAYS} days. Yours can change again on ${dayWords(error.until)}`);
       throw error;
     }
-    return { username, public: input.public, bio };
+    return { username, public: input.public, bio, allowed: await this.#profilesOpen(site.orgId) };
   }
 
   /** When a learner's username may change next, and the name the migration took from them (0125). */
@@ -745,8 +750,9 @@ export class PrepCommunity {
     return `${this.#publicUrl}/practice/${site.slug}/u/${username}`;
   }
 
-  /** A public profile, as anyone may see it: name, title, rating, what was solved, achievements. Never the email. */
+  /** A public profile, as anyone may see it: name, title, rating, what was solved, achievements. Never the email. None where the site keeps profiles closed. */
   async publicProfile(site: PracticeSite, username: string) {
+    if (!(await this.#profilesOpen(site.orgId))) throw new PracticeError("not_found", "No such profile");
     const profile = await this.#store.profile(site.orgId, { username: username.toLowerCase() });
     if (profile === null || !profile.public) throw new PracticeError("not_found", "No such profile");
     const learner = await this.#practice.learnerById(site.orgId, profile.learnerId);
@@ -782,11 +788,11 @@ export class PrepCommunity {
   /**
    * An achievement card for the learner: an SVG image, only for an
    * achievement they have earned. Their public profile's address is on it
-   * when the profile is public.
+   * when the profile is public and the site has its page.
    */
   async card(site: PracticeSite, learner: Learner, achievement: string, format: CardFormat, lang: CardLanguage): Promise<string> {
     await this.#rateEnded(site.orgId);
-    const [standing, profile] = await Promise.all([this.contestsOf(site.orgId, learner.id, true), this.#store.profile(site.orgId, { learnerId: learner.id })]);
+    const [standing, profile, open] = await Promise.all([this.contestsOf(site.orgId, learner.id, true), this.#store.profile(site.orgId, { learnerId: learner.id }), this.#profilesOpen(site.orgId)]);
     const earned = (await this.#achievements(site, learner.id, standing.history)).find((a) => a.id === achievement);
     if (earned === undefined || !earned.earned) throw new PracticeError("not_found", "That achievement is not earned yet");
     return achievementCard({
@@ -797,7 +803,7 @@ export class PrepCommunity {
       site: site.title,
       title: standing.title,
       rating: standing.rating,
-      profileUrl: profile !== null && profile.public ? this.#profileUrl(site, profile.username) : null,
+      profileUrl: open && profile !== null && profile.public ? this.#profileUrl(site, profile.username) : null,
     });
   }
 

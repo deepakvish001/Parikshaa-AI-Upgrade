@@ -97,6 +97,7 @@ beforeEach(async () => {
   author = await signIn(app, "editor@nit.test");
   await enrolTotp(app, owner);
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT", welcome: "", open: true });
+  await ok("PUT", owner, "/practice-admin/plus", { tutorCeilingUsd: 25 });
 });
 afterEach(async () => {
   await app.close();

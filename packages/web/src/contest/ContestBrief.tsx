@@ -429,8 +429,9 @@ function Registered({ brief, now }: { readonly brief: Brief; readonly now: numbe
       </p>
       {reg.guardian?.required === true ? (
         <p className="ct-callout ct-tone-coin" role="status">
-          Under 18: in the lobby you ask a parent or guardian, who agrees on a page of their own. The contest opens for you
-          only after they agree.
+          {reg.guardian.state === "refused" && reg.guardian.mayAsk === false
+            ? "Your parent or guardian did not agree, so the contest does not open for you. To ask again, write to the contest's organisers."
+            : "Under 18: in the lobby you ask a parent or guardian, who agrees on a page of their own. The contest opens for you only after they agree."}
         </p>
       ) : null}
       <p className="ct-small">

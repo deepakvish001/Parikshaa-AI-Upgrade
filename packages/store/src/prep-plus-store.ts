@@ -36,11 +36,25 @@ export interface PrepSettings {
   readonly freeModules: number;
   readonly monthlyCredits: number;
   readonly tutorEnabled: boolean;
+  /** The most the tutor and its helper in projects spend in a month, in US dollars (0175). Null: none set, and they do not answer. */
+  readonly tutorCeilingUsd: number | null;
   /** Days of Plus a learner may try free, once; 0 for no trial. */
   readonly trialDays: number;
 }
 
-export const DEFAULT_PREP_SETTINGS: PrepSettings = { plusEnabled: false, freeModules: 1, monthlyCredits: 100, tutorEnabled: true, trialDays: 0 };
+export const DEFAULT_PREP_SETTINGS: PrepSettings = { plusEnabled: false, freeModules: 1, monthlyCredits: 100, tutorEnabled: true, tutorCeilingUsd: null, trialDays: 0 };
+
+/** A month's model spend as learners' AI is held to it, in micro-dollars: its own, under its own ceiling, and everybody's, under the organisation's budget. */
+export interface TutorMonth {
+  readonly ceiling: number | null;
+  readonly spent: number;
+  readonly budget: number | null;
+  readonly spentInAll: number;
+}
+/** Why learners' AI may not spend now: no ceiling set, its own reached, or the organisation's whole budget. Null: it may. */
+export type TutorStop = "unset" | "ceiling" | "budget";
+export const tutorStop = (m: TutorMonth): TutorStop | null =>
+  m.ceiling === null ? "unset" : m.spent >= m.ceiling ? "ceiling" : m.budget !== null && m.spentInAll >= m.budget ? "budget" : null;
 
 export interface PrepProduct {
   readonly id: string;
@@ -318,23 +332,23 @@ export class PrepPlusStore {
 
   async settings(scope: PracticeScope): Promise<PrepSettings> {
     return scoped(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<{ plus_enabled: boolean; free_modules: number; monthly_credits: number; tutor_enabled: boolean; trial_days: number }>(
-        `SELECT plus_enabled, free_modules, monthly_credits, tutor_enabled, trial_days FROM prep_settings WHERE org_id = $1`,
+      const rows = await tx.query<{ plus_enabled: boolean; free_modules: number; monthly_credits: number; tutor_enabled: boolean; tutor_ceiling_micro_usd: string | null; trial_days: number }>(
+        `SELECT plus_enabled, free_modules, monthly_credits, tutor_enabled, tutor_ceiling_micro_usd, trial_days FROM prep_settings WHERE org_id = $1`,
         [scope.orgId],
       );
       const r = rows[0];
       return r === undefined
         ? DEFAULT_PREP_SETTINGS
-        : { plusEnabled: r.plus_enabled, freeModules: Number(r.free_modules), monthlyCredits: Number(r.monthly_credits), tutorEnabled: r.tutor_enabled, trialDays: Number(r.trial_days) };
+        : { plusEnabled: r.plus_enabled, freeModules: Number(r.free_modules), monthlyCredits: Number(r.monthly_credits), tutorEnabled: r.tutor_enabled, tutorCeilingUsd: r.tutor_ceiling_micro_usd === null ? null : Number(r.tutor_ceiling_micro_usd) / 1_000_000, trialDays: Number(r.trial_days) };
     });
   }
 
   async saveSettings(orgId: OrgId, settings: PrepSettings): Promise<void> {
     await scoped(this.#sql, practiceStaff(orgId), (tx) =>
       tx.query(
-        `INSERT INTO prep_settings (org_id, plus_enabled, free_modules, monthly_credits, tutor_enabled, trial_days, updated_at) VALUES ($1, $2, $3, $4, $5, $6, now())
-         ON CONFLICT (org_id) DO UPDATE SET plus_enabled = $2, free_modules = $3, monthly_credits = $4, tutor_enabled = $5, trial_days = $6, updated_at = now()`,
-        [orgId, settings.plusEnabled, settings.freeModules, settings.monthlyCredits, settings.tutorEnabled, settings.trialDays],
+        `INSERT INTO prep_settings (org_id, plus_enabled, free_modules, monthly_credits, tutor_enabled, trial_days, tutor_ceiling_micro_usd, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, now())
+         ON CONFLICT (org_id) DO UPDATE SET plus_enabled = $2, free_modules = $3, monthly_credits = $4, tutor_enabled = $5, trial_days = $6, tutor_ceiling_micro_usd = $7, updated_at = now()`,
+        [orgId, settings.plusEnabled, settings.freeModules, settings.monthlyCredits, settings.tutorEnabled, settings.trialDays, settings.tutorCeilingUsd === null ? null : Math.round(settings.tutorCeilingUsd * 1_000_000)],
       ),
     );
   }
@@ -840,17 +854,21 @@ export class PrepPlusStore {
     );
   }
 
-  /** Whether the organisation's model spend this month is under its cap, if it has one. */
-  async withinBudget(orgId: OrgId, monthStart: Date): Promise<boolean> {
+  /**
+   * The month's model spend, learners' (every call recorded above, as `tutor`) beside everybody's, and the two ceilings it
+   * is held to: `tutorStop` says whether learners' AI may spend more.
+   */
+  async tutorMonth(orgId: OrgId, monthStart: Date): Promise<TutorMonth> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const rows = await tx.query<{ cap: string | null; spent: string | null }>(
-        `SELECT o.monthly_spend_cap_micro_usd AS cap,
-                (SELECT coalesce(sum(cost_micro_usd), 0) FROM model_usage WHERE org_id = $1 AND at >= $2) AS spent
-           FROM organisations o WHERE o.id = $1`,
+      const [r] = await tx.query<{ ceiling: string | null; budget: string | null; spent: string; all: string }>(
+        `SELECT (SELECT tutor_ceiling_micro_usd FROM prep_settings WHERE org_id = $1) AS ceiling,
+                (SELECT monthly_spend_cap_micro_usd FROM organisations WHERE id = $1) AS budget,
+                coalesce(sum(cost_micro_usd) FILTER (WHERE route = 'tutor'), 0) AS spent, coalesce(sum(cost_micro_usd), 0) AS all
+           FROM model_usage WHERE org_id = $1 AND at >= $2`,
         [orgId, monthStart],
       );
-      const r = rows[0];
-      return r === undefined || r.cap === null || Number(r.spent) < Number(r.cap);
+      const num = (v: string | null) => (v === null ? null : Number(v));
+      return { ceiling: num(r!.ceiling), budget: num(r!.budget), spent: Number(r!.spent), spentInAll: Number(r!.all) };
     });
   }
 }

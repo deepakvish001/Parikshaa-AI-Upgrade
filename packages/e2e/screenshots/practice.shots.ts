@@ -327,7 +327,7 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
     201,
   )) as { id: string };
   await ok(request.post(`/api/practice-admin/experiences/${story.id}/decision`, { headers: staff, data: { status: "published" } }));
-  await ok(request.put("/api/practice-admin/plus", { headers: staff, data: { plusEnabled: true, tutorEnabled: true, freeModules: 1, monthlyCredits: 20 } }));
+  await ok(request.put("/api/practice-admin/plus", { headers: staff, data: { plusEnabled: true, tutorEnabled: true, tutorCeilingUsd: 25, freeModules: 1, monthlyCredits: 20 } }));
   await ok(request.post("/api/practice-admin/plus/products", { headers: staff, data: { title: "Plus · 3 months", kind: "plus", days: 90, pricePaise: 49_900 } }), 201);
   await ok(request.post("/api/practice-admin/store/items", { headers: staff, data: { title: "Plus for a week", description: "Every track and the tutor, for seven days.", kind: "plus", plusDays: 7, priceCoins: 60 } }), 201);
   await ok(request.post("/api/practice-admin/store/items", { headers: staff, data: { title: "Arena T-shirt", description: "Delivered on campus.", kind: "physical", priceCoins: 500, stock: 40 } }), 201);

@@ -540,7 +540,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
         tags: PRACTICE,
         summary: "Ask a guardian's consent",
         description:
-          "A one-time link goes to the guardian's email; they read their notice and agree or refuse on its page. A request still pending is replaced. 409 not_needed for an adult's registration; 422 guardian_contact_is_learner when the contact is the learner's own email, or another learner's on the site.",
+          "A one-time link goes to the guardian's email; they read their notice and agree or refuse on its page. A request still pending is replaced. 409 not_needed for an adult's registration; 409 guardian_refused after a refusal, until the contest's staff let the learner ask once more; 422 guardian_contact_is_learner when the contact is the learner's own email, or another learner's on the site.",
         security: LEARNER,
         params: C.learnerContestParams,
         body: C.guardianAskBody,

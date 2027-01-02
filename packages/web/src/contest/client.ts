@@ -102,6 +102,8 @@ export interface GuardianView {
   /** Wrong links opened against the request; at 0 it is locked, and the learner asks again. */
   readonly triesLeft: number;
   readonly decidedAt: string | null;
+  /** They may ask a guardian now; absent from an older server. */
+  readonly mayAsk?: boolean;
 }
 
 export interface GuardianNotice {

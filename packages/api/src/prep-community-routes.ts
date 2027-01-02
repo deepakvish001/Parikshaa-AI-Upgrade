@@ -557,7 +557,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
     public: z.boolean().describe("Shown at /practice/<site>/u/<username>, and linked from the learner's name, only when true."),
     bio: z.string().max(200).optional(),
   });
-  const myProfile = z.object({ username: z.string().nullable(), public: z.boolean(), bio: z.string() });
+  const myProfile = z.object({ username: z.string().nullable(), public: z.boolean(), bio: z.string(), allowed: z.boolean().describe("The site lets profiles open (Learn's feature `publicProfile`). False: nobody else can open it, `public` or not.") });
 
   routes.get(
     "/practice/:site/profile",
@@ -585,7 +585,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       schema: {
         tags: PREP,
         summary: "A learner's public profile",
-        description: "Name, title, rating, contests, problems solved by difficulty, streak and achievements. Never the email. Not found unless the learner made it public.",
+        description: "Name, title, rating, contests, problems solved by difficulty, streak and achievements. Never the email. Not found unless the learner made it public and the site lets profiles open (Learn's feature `publicProfile`).",
         security: OPEN,
         params: siteParams.extend({ username: z.string().min(1).max(40) }),
         response: {
@@ -619,7 +619,7 @@ export function registerPrepCommunityRoutes(routes: Routes, deps: PrepCommunityR
       schema: {
         tags: PREP,
         summary: "A card for an achievement I have earned, to share: an SVG image",
-        description: "story is 1080×1920 (a WhatsApp status or a story), square is 1080×1080. The public profile's address is on it when the profile is public.",
+        description: "story is 1080×1920 (a WhatsApp status or a story), square is 1080×1080. The public profile's address is on it when the profile is public and the site lets profiles open.",
         security: LEARNER,
         params: siteParams.extend({ id: z.string().min(1).max(40) }),
         querystring: z.object({ format: z.enum(["story", "square"]).default("story"), lang: z.enum(["en", "hi"]).default("en") }),

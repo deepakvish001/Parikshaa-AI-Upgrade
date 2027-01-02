@@ -15,7 +15,10 @@ import type { StaffSecrets } from "./staff-secrets.js";
  *
  * A verification link is derived, not stored — an HMAC over the learner and
  * the address it was sent to — so it stops working if the address changes,
- * and a copy of the database verifies nobody. Google is an OpenID Connect
+ * and a copy of the database verifies nobody. It confirms the account only
+ * for whoever is signed in to it: the address and the account are then one
+ * person's. Someone whose address another person gave sets a password of
+ * their own instead (learner-reset.ts), which confirms it too. Google is an OpenID Connect
  * provider like any other (see `oidc.ts`); an address it vouches for is
  * verified, and signing in with it for the first time makes the account.
  */
@@ -96,8 +99,11 @@ export class PracticeIdentity {
     return true;
   }
 
-  /** Follow a link. Any failure reads the same: the link is not valid. */
-  async verify(site: PracticeSite, token: string): Promise<void> {
+  /**
+   * Follow a link, as `who` is signed in. A link that is not valid reads the same whatever is wrong with it; a valid one
+   * confirms nothing until its own account is signed in to.
+   */
+  async verify(site: PracticeSite, token: string, who: Learner | null): Promise<void> {
     const dot = token.lastIndexOf(".");
     const learner = dot <= 0 ? null : await this.#store.learnerById(site.orgId, token.slice(0, dot));
     const given = Buffer.from(token.slice(dot + 1));
@@ -105,6 +111,8 @@ export class PracticeIdentity {
     if (learner === null || expected === null || given.length !== expected.length || !timingSafeEqual(given, expected)) {
       throw new PracticeError("invalid", "This link is not valid. Ask for a new one from your account.");
     }
+    if (who === null) throw new PracticeError("sign_in_to_confirm", "Sign in to confirm your address");
+    if (who.id !== learner.id) throw new PracticeError("other_account", "This link confirms another account's address. Sign out, then sign in to that one");
     await this.#store.markVerified(site.orgId, learner.id, learner.email);
     await this.#onVerified(site.orgId, learner);
   }

@@ -8,6 +8,7 @@ import {
   ContestStore,
   DisplayNameTaken,
   GuardianConsentRequired,
+  GuardianRefused,
   Judging,
   StaleContest,
   type ContestSettings,
@@ -291,13 +292,23 @@ describe("ContestStore: registrations", () => {
     expect(tries).toEqual(["wrong", "wrong", "wrong", "wrong", "locked"]);
     expect(await contests.tryGuardianCode(staffScope(A), "g-2", "4".repeat(64), { version: 1, hash: HASH }, at)).toBe("locked");
     expect(await contests.refuseGuardian(staffScope(A), "g-2", at)).toBe(true);
-    expect((await contests.guardian(staffScope(A), "r-l-3"))?.state).toBe("refused");
+    expect(await contests.guardian(staffScope(A), "r-l-3")).toMatchObject({ state: "refused", askAgainAt: null });
+    // The refusal stands until staff let them ask once more; a later one stands again.
+    const another = (id: string) => contests.askGuardian(staffScope(A), { id, registrationId: "r-l-3", learnerId: "l-3", channel: "email", contact: "other@mail.in", guardianName: "O", codeHash: "6".repeat(64), codeExpiresAt: new Date(at.getTime() + 3600_000) }, at);
+    await expect(another("g-3")).rejects.toBeInstanceOf(GuardianRefused);
+    expect(await contests.guardianById(staffScope(A), "g-3")).toBeNull();
+    expect(await contests.allowGuardianAgain(staffScope(A), "r-l-3", "u-rev", at)).toBe("g-2");
+    expect(await contests.allowGuardianAgain(staffScope(A), "r-l-3", "u-rev", at)).toBeNull();
+    expect(await another("g-3")).toMatchObject({ state: "pending", askAgainAt: null });
+    expect(await contests.refuseGuardian(staffScope(A), "g-3", at)).toBe(true);
+    await expect(another("g-4")).rejects.toBeInstanceOf(GuardianRefused);
+    expect(await contests.allowGuardianAgain(staffScope(A), "r-l-3", "u-rev", at)).toBe("g-3");
 
     expect(await contests.disqualify(staffScope(A), "r-l-1", "u-rev", "Someone else sat it", at)).toBe(true);
     expect(await contests.disqualify(staffScope(A), "r-l-1", "u-rev", "Again", at)).toBe(false);
     expect((await contests.registration(staffScope(A), "ct-1", "l-1"))?.state).toBe("disqualified");
 
-    expect(await contests.forgetLearner(staffScope(A), "l-3", at)).toBe(2);
+    expect(await contests.forgetLearner(staffScope(A), "l-3", at)).toBe(3);
     expect((await contests.registration(staffScope(A), "ct-1", "l-3"))?.displayName).toBe("Deleted rl3");
     expect(await contests.guardian(staffScope(A), "r-l-3")).toMatchObject({ contact: "", guardianName: "" });
 
@@ -309,8 +320,8 @@ describe("ContestStore: registrations", () => {
     await again(1);
     await again(2);
     expect([await contests.checkGuardianCode(staffScope(A), "g-3-1", "6".repeat(64), at), await contests.checkGuardianCode(staffScope(A), "g-3-2", "6".repeat(64), at)]).toEqual(["wrong", "ok"]);
-    // Ten links in a day for one learner, however many requests they make of them: three by now.
-    for (let n = 3; n <= 9; n++) expect(await again(n), `ask ${n}`).not.toBeNull();
+    // Ten links in a day for one learner, however many requests they make of them: four by now.
+    for (let n = 3; n <= 8; n++) expect(await again(n), `ask ${n}`).not.toBeNull();
     expect(await again(10)).toBeNull();
     expect((await contests.guardian(staffScope(A), "r-l-3"))?.state).toBe("pending");
     expect(await again(11, "p11@mail.in", week)).not.toBeNull();

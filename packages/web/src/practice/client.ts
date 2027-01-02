@@ -507,6 +507,42 @@ export function watchSession(site: string, token: string | null): () => void {
   return () => window.removeEventListener("storage", on);
 }
 
+const linkKey = (site: string) => `parikshaa.practice.${site}.confirm`;
+/** As long as this page is open, where the tab can keep nothing. */
+let linkHere: string | null = null;
+/** An email confirmation link's token (`?verify=`), until its own account is signed in to here: on this tab alone, never longer. */
+export function keepLink(site: string, token: string | null): void {
+  linkHere = token;
+  try {
+    if (token === null) sessionStorage.removeItem(linkKey(site));
+    else sessionStorage.setItem(linkKey(site), token);
+  } catch {
+    // Kept above.
+  }
+}
+function keptLink(site: string): string | null {
+  try {
+    return sessionStorage.getItem(linkKey(site)) ?? linkHere;
+  } catch {
+    return linkHere;
+  }
+}
+
+/** What following the link came to: confirmed; signed in to nobody's account, or another one, so it waits; no link at all; or not answered now. */
+export type LinkOutcome = "confirmed" | "sign_in" | "other" | "bad" | "later";
+/** Follows the link this tab keeps, as the learner signed in now. Null: it keeps none. */
+export async function followLink(site: string, client: PracticeClient): Promise<LinkOutcome | null> {
+  const link = keptLink(site);
+  if (link === null) return null;
+  let said: LinkOutcome = "confirmed";
+  await client.verify(link).catch((error: unknown) => {
+    const { code, status } = error instanceof ApiError ? error : { code: "", status: 0 };
+    said = code === "sign_in_to_confirm" ? "sign_in" : code === "other_account" ? "other" : status === 422 || status === 400 ? "bad" : "later";
+  });
+  if (said === "confirmed" || said === "bad") keepLink(site, null);
+  return said;
+}
+
 const leftKey = (site: string) => `parikshaa.practice.${site}.left`;
 /** How long a sign-in with Google may take: the server's own limit for it is shorter. */
 const AWAY_MS = 15 * 60_000;
@@ -1880,6 +1916,8 @@ export interface MyProfile {
   readonly username: string | null;
   readonly public: boolean;
   readonly bio: string;
+  /** The site lets profiles open; absent from an older server. */
+  readonly allowed?: boolean;
 }
 
 export interface PublicProfile {

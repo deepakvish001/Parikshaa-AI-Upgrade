@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { describe, expect, it } from "vitest";
+import { browserMb } from "./browser.js";
 import { memoryOf, OwnMemory, processesOf, watchMemory } from "./memory.js";
 
 const region = (range: string, mode: string, path: string, rss: number, anonymous: number) => `${range} ${mode} 00000000 00:1c 77 ${path}\nSize: ${rss} kB\nRss: ${rss} kB\nPss: ${rss} kB\nAnonymous: ${anonymous} kB\nVmFlags: rd\n`;
@@ -34,6 +35,12 @@ describe("what a process holds of its own", () => {
     for (let i = 0; i < maps.length; i += 7) own.add(maps.slice(i, i + 7));
     expect(own.kb.get(7)).toBe(6_378);
   });
+});
+
+it("a page has as much of the browser's memory whichever browser opens it: the whole one holds some 290 MB more by itself", () => {
+  const shell = ["/usr/bin/chromium-headless-shell", "/opt/pw-browsers/headless_shell_as_downloaded/chrome-headless-shell"].map(browserMb);
+  expect(shell).toEqual([640, 640]);
+  expect(["/usr/bin/google-chrome", "/usr/bin/chromium"].map(browserMb)).toEqual([930, 930]);
 });
 
 describe.runIf(process.getuid?.() === 0)("the watch", { timeout: 30_000 }, () => {

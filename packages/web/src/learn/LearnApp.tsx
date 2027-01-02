@@ -8,6 +8,7 @@ import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { Broken } from "../Broken.tsx";
 import { useLook } from "../look.ts";
+import { followLink } from "../practice/client.ts";
 import { roundProblemOf } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, FAMILY_SCREEN, familyOf, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
@@ -276,7 +277,7 @@ function FocusWorkspace({ slug, from, launch, ai, setAi }: { readonly slug: stri
 function Shell({ site, forced, older }: { readonly site: string; readonly forced: LearnConfig | null; readonly older: boolean }) {
   const { lang, t } = useLearnLang();
   const [theme, setTheme] = useLearnTheme();
-  const { signedIn, arrived, client } = useLearnData();
+  const { signedIn, arrived, client, forget } = useLearnData();
   const queryClient = useQueryClient();
   const read = useLearnConfig(forced === null);
   // The site's `reading.hinglish`, read once for the whole page: off, every content read asks for English and no switch shows (TP1 L3).
@@ -299,22 +300,35 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
     setPath(window.location.pathname);
   }, [route, asked, site, settled]);
   const [notice, setNotice] = useState<Notice | null>(() => (arrived.signinError !== null && !signedIn ? { tone: "error", text: t(D.googleFailed) } : null));
-  // A confirmation link: followed once, and the outcome said.
+  // A confirmation link: followed as it is opened, and the outcome said. It confirms the account signed in to, so where
+  // nobody is (the mail on a phone) it waits on this tab, and is followed again once somebody signs in.
+  const linkOpened = useRef(arrived.verify !== null);
   useEffect(() => {
-    if (arrived.verify === null) return;
-    client
-      .verify(arrived.verify)
-      .then(() => {
-        // Opened where they are not signed in (the mail on a phone): to signing in, and on to Learn from there.
-        if (!signedIn) go("signin", true);
-        setNotice({ tone: "ok", text: t(signedIn ? D.verified : D.verifiedSignIn) });
-        // The learner's address is confirmed now: what this page read of them before is not true any more.
-        return queryClient.invalidateQueries({ queryKey: learnKey(site, "me") });
-      })
-      .catch(() => setNotice({ tone: "error", text: t(D.verifyFailed) }));
-    // Once, on arrival.
+    if (!linkOpened.current && !signedIn) return;
+    let here = true;
+    const toSignIn = () => {
+      go("signin", true);
+      setNotice({ tone: "info", text: t(D.confirmSignIn) });
+    };
+    void followLink(site, client).then((said) => {
+      if (!here || said === null) return;
+      linkOpened.current = false;
+      if (said === "sign_in") {
+        // A session kept here that the server does not know is none.
+        if (signedIn) forget();
+        return toSignIn();
+      }
+      if (said === "other") return setNotice({ tone: "info", text: t(D.confirmOther), signOut: toSignIn });
+      setNotice(said === "confirmed" ? { tone: "ok", text: t(D.verified) } : { tone: "error", text: t(said === "bad" ? D.verifyFailed : D.confirmLater) });
+      // The learner's address is confirmed now: what this page read of them before is not true any more.
+      if (said === "confirmed") void queryClient.invalidateQueries({ queryKey: learnKey(site, "me") });
+    });
+    return () => {
+      here = false;
+    };
+    // By the session alone: another learner is another client.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [client]);
   const phone = useMedia(PHONE_QUERY);
   const narrow = useMedia(NARROW_QUERY);
   // The side bar small (icons over their names) or whole. A wide screen's choice is kept on this device; a narrow one starts small.
@@ -1064,10 +1078,17 @@ function MoreMenu({ me: own = false }: { readonly me?: boolean }) {
 /** A line above the page: what a link or a step just did. */
 function NoticeLine({ notice, onDismiss }: { readonly notice: Notice | null; readonly onDismiss: () => void }) {
   const { t } = useLearn();
+  const { leave, dialog } = useSignOut(notice?.signOut);
   if (notice === null) return null;
   return (
     <div className={`ln-notice ln-notice-${notice.tone}`} role={notice.tone === "error" ? "alert" : "status"}>
       <span className="ln-grow">{notice.text}</span>
+      {notice.signOut === undefined ? null : (
+        <button type="button" className="ln-btn ln-btn-sm" onClick={leave}>
+          {t(D.signOut)}
+        </button>
+      )}
+      {dialog}
       <button type="button" className="ln-icon-btn ln-sm" onClick={onDismiss} aria-label={t(D.dismiss)} title={t(D.dismiss)}>
         <X aria-hidden="true" />
       </button>

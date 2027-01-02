@@ -125,7 +125,7 @@ export function GuardianStep({ slug, onDone }: { readonly slug: string; readonly
   const queryClient = useQueryClient();
   const id = useId();
   const key = contestKey(site, "guardian", slug);
-  const state = useQuery({ queryKey: key, queryFn: () => client.guardian(slug), refetchInterval: (q) => (q.state.data?.state === "pending" ? 5000 : false) });
+  const state = useQuery({ queryKey: key, queryFn: () => client.guardian(slug), refetchInterval: (q) => (q.state.data?.state === "pending" ? 5000 : q.state.data?.mayAsk === false && q.state.data.state === "refused" ? 15_000 : false) });
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const ask = useMutation({ mutationFn: () => client.askGuardian(slug, { channel: "email", contact: contact.trim(), guardianName: name.trim() }), onSuccess: (next) => queryClient.setQueryData(key, next) });
@@ -141,7 +141,11 @@ export function GuardianStep({ slug, onDone }: { readonly slug: string; readonly
   const view = state.data;
   // A request by phone, from before links went by email alone: no text message was ever sent, so it is asked again.
   const byPhone = view?.state === "pending" && view.channel === "phone";
-  const asking = view === undefined || byPhone || view.state === "none" || view.state === "refused" || view.state === "expired" || view.state === "revoked";
+  // A link nobody answered in time: the learner asks again by themselves, this address or another.
+  const ranOut = view?.state === "pending" && !byPhone && view.codeExpiresAt !== null && Date.parse(view.codeExpiresAt) <= Date.now();
+  const refused = view?.state === "refused";
+  const mayAsk = view?.mayAsk !== false;
+  const asking = view === undefined || byPhone || ranOut || view.state === "none" || (refused && mayAsk) || view.state === "expired" || view.state === "revoked";
   return (
     <>
       <StepHead title="A parent's or guardian's consent">
@@ -149,10 +153,17 @@ export function GuardianStep({ slug, onDone }: { readonly slug: string; readonly
         them a link.
       </StepHead>
       {state.isError ? <Problem>Could not load where the consent stands. Try again in a moment.</Problem> : null}
-      {view?.state === "refused" ? <p className="ct-callout">They did not agree. You can ask them again, or ask someone else who is your guardian.</p> : null}
-      {view?.state === "expired" ? <p className="ct-callout">The link expired before they answered. Send a new one.</p> : null}
+      {!refused ? null : mayAsk ? (
+        <p className="ct-callout">They did not agree. The contest's organisers let you ask once more: a parent or someone else who is your guardian.</p>
+      ) : (
+        <p className="ct-callout" role="status">
+          Your parent or guardian did not agree, so the contest does not open for you. To ask again, write to the contest's organisers: once they let you, this page
+          takes a new address.
+        </p>
+      )}
+      {view?.state === "expired" || ranOut ? <p className="ct-callout">The link expired before they answered. Send a new one.</p> : null}
       {byPhone ? <p className="ct-callout">The link goes by email now. Give your guardian's email address.</p> : null}
-      {view?.state === "pending" && !byPhone ? (
+      {view?.state === "pending" && !byPhone && !ranOut ? (
         <div className="ct-stack" role="status">
           <p>
             A link went to <b>{view.contactMasked ?? "your guardian"}</b>
@@ -177,7 +188,7 @@ export function GuardianStep({ slug, onDone }: { readonly slug: string; readonly
             <input id={`${id}-contact`} required type="email" value={contact} onChange={(e) => setContact(e.target.value)} />
             <span className="ct-help">Not your own: the link is for them alone.</span>
           </div>
-          {ask.isError ? <Problem>{codeOf(ask.error) === "guardian_contact_is_learner" ? "That is your own email, or another learner's. Give your guardian's." : "Sending did not work. Try again in a moment."}</Problem> : null}
+          {ask.isError ? <Problem>{codeOf(ask.error) === "guardian_contact_is_learner" ? "That is your own email, or another learner's. Give your guardian's." : codeOf(ask.error) === "guardian_refused" ? "Your parent or guardian did not agree. Write to the contest's organisers to ask again." : codeOf(ask.error) === "too_many_guardian_links" ? "Too many links were sent today. Ask again tomorrow, or write to the contest's organisers." : "Sending did not work. Try again in a moment."}</Problem> : null}
           <button type="submit" className="ct-btn ct-btn-pri" disabled={ask.isPending}>
             Send them the link
           </button>

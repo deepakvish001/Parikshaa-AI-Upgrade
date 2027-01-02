@@ -66,6 +66,7 @@ async function callEverything(api: ContestApi): Promise<void> {
     () => api.postpone(c, 30, "The judge is being moved"),
     () => api.registrations(c, { page: 2, state: "registered" }),
     () => api.disqualify(c, "r1", "Two accounts"),
+    () => api.letGuardianBeAsked(c, "r1"),
     () => api.live(c, { filter: "attention", sort: "attention" }),
     () => api.announce(c, "Problem C's sample 2 is fixed."),
     () => api.warn(c, "a1", "Keep your eyes on your screen.", "eyes"),

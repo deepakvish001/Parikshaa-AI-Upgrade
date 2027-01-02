@@ -407,10 +407,11 @@ export class LearnProjects implements LaneService {
     };
   }
 
-  /** Whether Sahayak is in a project's workspace here: the server is opened for it, the site wants it, and the project allows it. */
+  /** Whether Sahayak is in a project's workspace here: the server is opened for it, the site wants it and has said what it may spend, and the project allows it. */
   async sahayak(orgId: OrgId, item: Pick<Project2Item, "ai">): Promise<boolean> {
     if ((this.base.projectAgent ?? null) === null || item.ai === "off" || !(await this.base.settings(orgId)).features.projectAgent) return false;
-    return (await this.base.plus.settings(orgId)).tutorEnabled;
+    const { tutorEnabled, tutorCeilingUsd } = await this.base.plus.settings(orgId);
+    return tutorEnabled && tutorCeilingUsd !== null;
   }
 
   // --- after it ----------------------------------------------------------------------------------------------------------------------

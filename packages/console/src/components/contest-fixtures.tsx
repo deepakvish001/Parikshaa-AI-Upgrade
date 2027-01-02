@@ -451,6 +451,7 @@ export function fakeApi(overrides: Partial<Record<keyof ContestApi, (...args: ne
     postpone: async () => c,
     registrations: async () => registrations,
     disqualify: async () => undefined,
+    letGuardianBeAsked: async () => undefined,
     live: async () => wall,
     announce: async () => ({ id: "n1", message: "x", authorName: "Inv", at: wall.now }),
     warn: async () => candidate().warnings[0],

@@ -2,7 +2,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { Readable, Writable } from "node:stream";
 import { sandboxed, type Slot } from "@parikshaa/runner";
-import { BrowserGone, Cdp } from "./cdp.js";
+import { BrowserNotStarted, Cdp } from "./cdp.js";
 import { watchMemory } from "./memory.js";
 
 /**
@@ -98,9 +98,10 @@ export interface Browser {
 
 /**
  * Megabytes a browser's processes may make their own (memory.ts): the heap of a page has a limit of its own, what it keeps
- * beside it (buffers, pictures, canvases) has this one.
+ * beside it (buffers, pictures, canvases) has this one. A page has some 450 MB of it, whichever browser opens it: with a
+ * small page, under gVisor, the headless shell of the images holds 190 MB, and the whole browser (CI's Chrome) 480.
  */
-export const BROWSER_MB = 640;
+export const browserMb = (path: string): number => (/headless[-_]shell/.test(path) ? 640 : 930);
 /** How often a browser that is to end is told so again, and after how long the rest of its group is ended with it. */
 const AGAIN_MS = 1_000;
 const WHOLE_MS = 15_000;
@@ -119,9 +120,14 @@ export async function startBrowser(options: { readonly dir: string; readonly slo
     stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"],
   });
   let said = "";
+  let asked = false;
   child.stderr!.on("data", (chunk: Buffer) => (said = (said + chunk.toString("utf8")).slice(-4000)));
   const ended = new Promise<void>((resolve) => {
-    child.once("close", () => resolve());
+    child.once("close", (code, signal) => {
+      // Nobody asked it to: how it ended is for the judge's log, as a check's verdict only says that it did.
+      if (!asked) process.stderr.write(`A browser ended by itself (${signal ?? `code ${code}`}): ${said.trim().slice(-400) || "it said nothing"}\n`);
+      resolve();
+    });
     child.once("error", (error) => {
       said += `\n${error.message}`;
       resolve();
@@ -130,11 +136,16 @@ export async function startBrowser(options: { readonly dir: string; readonly slo
   const cdp = new Cdp(child.stdio[3] as Writable, child.stdio[4] as Readable, () => cpuSecondsOf(options.slot !== null ? { uid: options.slot.uid } : { group: child.pid ?? -1 }));
   const first = () => spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
   // Ended so, it is gone for whoever waits for a page: that check's verdict. Maps that cannot be read say nothing against a page.
-  const unwatch = options.slot === null ? () => undefined : watchMemory(options.slot, BROWSER_MB, first, "nothing");
+  const most = browserMb(options.path);
+  const unwatch = options.slot === null ? () => undefined : watchMemory(options.slot, most, () => {
+          process.stderr.write(`A browser held more than ${most} MB, and was ended\n`);
+          first();
+        }, "nothing");
   void ended.then(unwatch);
   void ended.then(() => cdp.close(`The browser stopped: ${said.trim().split("\n").slice(-3).join(" | ") || "it said nothing"}`));
 
   const stop = async () => {
+    asked = true;
     cdp.close("The browser was stopped");
     if (child.pid !== undefined) {
       // As the runner ends a slot's run: the first process of the namespace, so unshare reaps it (execute.ts). A browser that
@@ -159,7 +170,7 @@ export async function startBrowser(options: { readonly dir: string; readonly slo
     await cdp.send("Browser.getVersion", {}, { timeoutMs: 20_000 });
   } catch (error) {
     await stop();
-    throw new BrowserGone(`Chromium did not start: ${said.trim().slice(-600) || (error as Error).message}`);
+    throw new BrowserNotStarted(said.trim().slice(-600) || (error as Error).message);
   }
   return { cdp, stop };
 }

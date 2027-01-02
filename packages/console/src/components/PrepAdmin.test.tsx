@@ -138,6 +138,27 @@ describe("lessons", () => {
     await waitFor(() => expect(screen.queryByRole("form", { name: "Quiz for What an array is" })).toBeNull());
   });
 
+  it("tells an editor, before the save, that a lesson learners see is a publisher's to change, and its quiz", async () => {
+    const client = { ...stub(), practiceProblems: vi.fn(async () => []), lessonQuiz: vi.fn(async () => []), setLessonQuiz: vi.fn() };
+    const user = userEvent.setup();
+    const { unmount } = show(<Lessons client={client as unknown as ConsoleClient} can={EDITOR} />);
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    const form = screen.getByRole("form", { name: "Edit What an array is" });
+    expect(within(form).getByText("Learners see this lesson now. Changing it needs: Content reviewer or Owner.")).toBeInTheDocument();
+    expect(within(form).getByRole("button", { name: /^Save lesson/ })).toBeDisabled();
+    await user.click(within(form).getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Quiz for What an array is" }));
+    const quiz = screen.getByRole("form", { name: "Quiz for What an array is" });
+    expect(within(quiz).getByText(/Changing it needs: Content reviewer or Owner/)).toBeInTheDocument();
+    expect(within(quiz).getByRole("button", { name: /^Save quiz/ })).toBeDisabled();
+    unmount();
+    // An owner without the second factor is told to turn it on.
+    show(<Lessons client={client as unknown as ConsoleClient} can={{ ...OWNER, publish: "two-step" }} />);
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    expect(screen.getByText(/^Learners see this lesson now\. .*two-step sign-in.* to change it\.$/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Save lesson/ })).toBeDisabled();
+  });
+
   it("lets a content editor write a draft, hidden until a reviewer shows it (P06)", async () => {
     const client = stub();
     const user = userEvent.setup();
@@ -257,6 +278,47 @@ describe("Plus", () => {
     await user.click(screen.getByRole("button", { name: "Give Plus" }));
     await waitFor(() => expect(client.grantPlus).toHaveBeenCalledWith("l1", 180));
     expect(await screen.findByText(/Given, until/)).toBeTruthy();
+  });
+});
+
+describe("the tutor's monthly ceiling", () => {
+  it("comes before the tutor is turned on, says what is spent, and warns when it leaves exams nothing", async () => {
+    let admin = { settings: { plusEnabled: false, freeModules: 1, monthlyCredits: 100, trialDays: 0, tutorEnabled: false, tutorCeilingUsd: null as number | null }, products: [], tutorMonth: { spentUsd: 0, budgetUsd: 20 as number | null, stop: "unset" as "unset" | "ceiling" | null } };
+    const client = {
+      plusAdmin: vi.fn(async () => admin),
+      savePlusSettings: vi.fn(async (patch: object) => {
+        admin = { ...admin, settings: { ...admin.settings, ...patch }, tutorMonth: { spentUsd: 3.2, budgetUsd: 20, stop: null } };
+        return admin.settings;
+      }),
+      plusOrders: vi.fn(async () => []),
+      practiceLearners: vi.fn(async () => []),
+    };
+    const user = userEvent.setup();
+    const { PlusAdmin } = await import("./PrepAdmin.tsx");
+    show(<PlusAdmin client={client as unknown as ConsoleClient} canManage />);
+    const tutor = await screen.findByLabelText(/The tutor \(Sahayak\) answers learners/);
+    expect(tutor).toBeDisabled();
+    expect(tutor).toHaveAccessibleDescription(/^None is set, so the tutor and its helper in projects answer nobody/);
+    const ceiling = screen.getByLabelText("Most the tutor may spend in a month, US$");
+    await user.type(ceiling, "25");
+    await user.click(screen.getByRole("button", { name: "Save ceiling" }));
+    await waitFor(() => expect(client.savePlusSettings).toHaveBeenCalledWith({ tutorCeilingUsd: 25 }));
+    expect(await screen.findByText("$3.20 of $25.00 spent this month.")).toBeInTheDocument();
+    expect(screen.getByText(/no less than the organisation's whole budget of \$20\.00/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/The tutor \(Sahayak\) answers learners/)).toBeEnabled();
+  });
+
+  it("says when it is spent, and is read only to those who do not manage the site", async () => {
+    const client = {
+      plusAdmin: vi.fn(async () => ({ settings: { plusEnabled: false, freeModules: 1, monthlyCredits: 100, trialDays: 0, tutorEnabled: true, tutorCeilingUsd: 5 }, products: [], tutorMonth: { spentUsd: 5.01, budgetUsd: null, stop: "ceiling" as const } })),
+      plusOrders: vi.fn(async () => []),
+      practiceLearners: vi.fn(async () => []),
+    };
+    const { PlusAdmin } = await import("./PrepAdmin.tsx");
+    show(<PlusAdmin client={client as unknown as ConsoleClient} canManage={false} />);
+    expect(await screen.findByText(/^\$5\.01 of \$5\.00 spent this month\. That is all of it/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Most the tutor may spend in a month, US$")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Save ceiling" })).toBeNull();
   });
 });
 

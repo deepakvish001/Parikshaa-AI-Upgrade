@@ -30,9 +30,10 @@ export class Mailbox {
 export function mailTo(port: number, email: string): readonly Mail[] {
   const file = mailboxOf(port);
   if (!existsSync(file)) return [];
+  // What stands after the last line's end is one the server is still writing.
   return readFileSync(file, "utf8")
     .split("\n")
-    .filter((line) => line !== "")
+    .slice(0, -1)
     .map((line) => JSON.parse(line) as Mail)
     .filter((mail) => mail.to === email);
 }

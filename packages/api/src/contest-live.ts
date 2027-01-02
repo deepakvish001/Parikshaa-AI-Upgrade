@@ -727,6 +727,8 @@ export class ContestLiveService {
         adultDeclared: registration.adultDeclared,
         birthYear: registration.birthYear,
         guardian: registration.guardian,
+        // Whoever has an attempt had a guardian agree, so no refusal waits.
+        guardianAskAgain: false,
         eligibilityBasis: registration.eligibilityBasis,
         registeredAt: registration.registeredAt,
         withdrawnAt: registration.withdrawnAt,

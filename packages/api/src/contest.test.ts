@@ -1,13 +1,13 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DEVICE_HEADER, attemptId as toAttemptId, candidateId, examId as toExamId, orgId, type CodeQuestion, type CodeTest, type Exam } from "@parikshaa/core";
 import { MAX_TESTS, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { MemoryBlobs, PracticeStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
 import type { ContestServices } from "./contest-wiring.js";
-import { weightedPoints } from "./contest.js";
+import { GUARDIAN_LINK_MS, weightedPoints } from "./contest.js";
 import { InviteCodes } from "./invite-codes.js";
 import type { ExamService } from "./service.js";
 import type { Actor } from "./staff-auth.js";
@@ -780,7 +780,9 @@ describe("a proctored contest, from its draft to its published results", () => {
     await ok("POST", `${SITE}/proctored-contests/weekly-3/guardian`, learnerE, { channel: "email", contact: "esha.parent@example.com", guardianName: "Ravi" }, 201);
     const link = /\/contest\/guardian\/([A-Za-z0-9._~-]+)/.exec(mailed.at(-1)!.text)![1]!;
     expect(await ok("POST", `${SITE}/guardian-consent/${link}/refuse`, null)).toMatchObject({ state: "refused" });
-    // Nor does another spelling of the learner's own mailbox, or two addresses in one.
+    // Nor, once staff let her ask again, does another spelling of her own mailbox, or two addresses in one.
+    const eshas = (await ok<{ registrations: { id: string; displayName: string }[] }>("GET", `/contests/${made.id}/registrations`, owner)).registrations.find((r) => r.displayName === "Esha")!;
+    await ok("POST", `/contests/${made.id}/registrations/${eshas.id}/guardian-again`, owner, undefined, 204);
     await refused("POST", `${SITE}/proctored-contests/weekly-3/guardian`, learnerE, { channel: "email", contact: "esha+mum@example.com", guardianName: "Mum" }, 422, "guardian_contact_is_learner");
     await refused("POST", `${SITE}/proctored-contests/weekly-3/guardian`, learnerE, { channel: "email", contact: "x,esha@example.com", guardianName: "Mum" }, 422, "invalid_contact");
     await refused("POST", registration, learnerE, { displayName: "Esha R", adult: true, rulesVersion }, 409, "age_locked");
@@ -835,6 +837,62 @@ describe("a proctored contest, from its draft to its published results", () => {
     );
     expect(names.length).toBeGreaterThan(0);
     for (const { display_name } of names) expect(display_name).toMatch(/^Deleted #/);
+  });
+
+  it("keeps a guardian's refusal until staff let the learner ask once more; a link that ran out needs no one's leave (§12.2)", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 4 * 86_400_000;
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const made = await ok<{ id: string }>("POST", "/contests", owner, { slug: "weekly-4", title: "Weekly 4", startsAt: iso(T), endsAt: iso(T + 2 * 60 * 60_000), preset: "standard", languages: ["python"] }, 201);
+    await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["A"], letter: "A", points: 100 }] });
+    await ok("POST", `/contests/${made.id}/schedule`, owner);
+    const farah = (await ok<{ token: string }>("POST", `${SITE}/signup`, null, { name: "Farah", email: "farah@example.com", password: "a long enough password" }, 201)).token;
+    await asOwner(`UPDATE learners SET email_verified_at = now() WHERE email = 'farah@example.com'`);
+    const at = `${SITE}/proctored-contests/weekly-4`;
+    const { rulesVersion } = await ok<{ rulesVersion: string }>("GET", at, farah);
+    await ok("POST", `${at}/registration`, farah, { displayName: "Farah", adult: false, birthYear: 2011, rulesVersion }, 201);
+    const ask = (contact: string) => ({ channel: "email", contact, guardianName: "Parent" });
+    const link = () => /\/contest\/guardian\/([A-Za-z0-9._~-]+)/.exec(mailed.at(-1)!.text)![1]!;
+    const registration = async () => (await ok<{ registrations: { id: string; guardian: string; guardianAskAgain: boolean }[] }>("GET", `/contests/${made.id}/registrations`, invigilator)).registrations[0]!;
+    const { id } = await registration();
+    const again = `/contests/${made.id}/registrations/${id}/guardian-again`;
+
+    // A link nobody answered in its two days: she asks another address by herself.
+    expect(await ok("POST", `${at}/guardian`, farah, ask("slow@example.com"), 201)).toMatchObject({ state: "pending", mayAsk: true });
+    await refused("POST", again, owner, undefined, 409, "nothing_refused");
+    now += GUARDIAN_LINK_MS + 60_000;
+    await refused("GET", `${SITE}/guardian-consent/${link()}`, null, undefined, 410, "link_expired");
+    await ok("POST", `${at}/guardian`, farah, ask("parent@example.com"), 201);
+    await ok("POST", `${SITE}/guardian-consent/${link()}/refuse`, null);
+
+    // Refused: no address is asked, and her page says so.
+    const sent = mailed.length;
+    await refused("POST", `${at}/guardian`, farah, ask("other@example.com"), 409, "guardian_refused");
+    expect(mailed.length).toBe(sent);
+    expect(await ok("GET", `${at}/guardian`, farah)).toMatchObject({ state: "refused", mayAsk: false });
+    expect(await registration()).toMatchObject({ guardian: "refused", guardianAskAgain: false });
+
+    // Those who may set a registration aside decide it, and it is on the record.
+    await refused("POST", again, invigilator, undefined, 403, "forbidden");
+    await refused("POST", again, farah, undefined, 401, "staff_auth_required");
+    await refused("POST", `/contests/${contestId}/registrations/${id}/guardian-again`, owner, undefined, 404, "not_found");
+    await ok("POST", again, owner, undefined, 204);
+    await refused("POST", again, owner, undefined, 409, "nothing_refused");
+    expect(await asOwner(`SELECT actor_id, detail->>'registrationId' AS registration FROM audit_log WHERE action = 'contest.guardian_ask_again' AND target = $1`, [made.id])).toEqual([{ actor_id: expect.any(String), registration: id }]);
+    expect(await ok("GET", `${at}/guardian`, farah)).toMatchObject({ state: "refused", mayAsk: true });
+    expect(await registration()).toMatchObject({ guardian: "refused", guardianAskAgain: true });
+
+    // Once more, and the next refusal stands again. (Three asks at once are all a learner has; these come ten minutes on.)
+    now += 10 * 60_000;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 10 * 60_000);
+    try {
+      expect(await ok("POST", `${at}/guardian`, farah, ask("other@example.com"), 201)).toMatchObject({ state: "pending" });
+      await ok("POST", `${SITE}/guardian-consent/${link()}/refuse`, null);
+      await refused("POST", `${at}/guardian`, farah, ask("third@example.com"), 409, "guardian_refused");
+    } finally {
+      clock.mockRestore();
+    }
+    expect(await registration()).toMatchObject({ guardian: "refused", guardianAskAgain: false });
   });
 
   it("runs a classroom contest: scheduled with no reference run, entered only with the invigilator's start PIN", async () => {

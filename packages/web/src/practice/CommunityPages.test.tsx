@@ -341,6 +341,15 @@ describe("rating", () => {
     expect(calls.find((c) => c.method === "PUT")!.body).toEqual({ username: "Asha_R", public: true, bio: "" });
   });
 
+  it("says that the site keeps profiles closed, and links to none", async () => {
+    routes["GET /practice/nit-practice/rating"] = () => ({ body: { board: [], me: { rating: null, title: "Unrated", contests: 0, history: [], achievements: [] } } });
+    routes["GET /practice/nit-practice/profile"] = () => ({ body: { username: "asha_r", public: true, bio: "", allowed: false } });
+    open("/practice/nit-practice/rating");
+    const form = await screen.findByRole("region", { name: "Your public profile" });
+    expect(within(form).getByText(/This site keeps profiles closed for now/)).toBeTruthy();
+    expect(within(form).queryByRole("link")).toBeNull();
+  });
+
   it("shows a public profile, and says so when there is none", async () => {
     routes["GET /practice/nit-practice/u/asha_r"] = () => ({
       body: {

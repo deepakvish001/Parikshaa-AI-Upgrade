@@ -91,6 +91,8 @@ export async function seedLearnDay(
   await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
   const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
   await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
+  // The tutor answers once staff have said what it may spend in a month.
+  await ok(request.put("/api/practice-admin/plus", { headers: staff, data: { tutorCeilingUsd: 25 } }));
   // One quiz question right keeps a day here, so the one answered below makes today's streak (five by default, 0101).
   await ok(request.put("/api/practice-admin/engagement/rules", { headers: staff, data: { rules: { lesson: true, revision: true, quizRight: 1, lateDayOff: true, minAccountDays: 14, addressKeepDays: 30, rewardsNote: "" }, version: 0 } }));
 
