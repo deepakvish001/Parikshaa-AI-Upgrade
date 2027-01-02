@@ -277,6 +277,33 @@ describe("peer solutions", () => {
     expect((await ok("GET", ravi.token, `${S}/problems/list-total/solutions`)).solutions).toEqual([]);
   });
 
+  it("stay hidden when their learner takes them down and lists them again, until staff show them", async () => {
+    await setConfig({ peerSolutions: "on" });
+    const asha = await signUp("Asha", "asha@example.com");
+    const ravi = await signUp("Ravi", "ravi@example.com");
+    await submit(ravi.id, total.id, "passed");
+    const [first, again] = [await submit(asha.id, total.id, "passed", "int main() { /* asha */ }"), await submit(asha.id, total.id, "passed", "int main() { /* asha */ }")];
+    const url = `${S}/problems/list-total/solutions`;
+    const shown = async () => (await ok("GET", ravi.token, url)).solutions.length;
+    const list = async (submissionId: string) => (await ok("POST", asha.token, url, { submissionId })).id as string;
+    const hide = (id: string, hidden: boolean) => ok("PUT", owner, `/practice-admin/solutions/${id}`, { hidden, ...(hidden ? { reason: "Copied from a public site." } : {}) }, 200);
+
+    const one = await list(first.id);
+    await hide(one, true);
+    // The same code from another submission of it.
+    await list(again.id);
+    expect(await shown()).toBe(0);
+    // Taken down here or among their shares, it is gone for its learner, and its link with it.
+    await ok("DELETE", asha.token, `${url}/${one}`, undefined, 204);
+    expect((await call("GET", null, `${S}/shares/${one}`)).statusCode).toBe(404);
+    const two = await list(first.id);
+    expect(two).not.toBe(one);
+    expect(await shown()).toBe(0);
+    await hide(two, false);
+    expect(await shown()).toBe(1);
+    await ok("DELETE", asha.token, `${url}/${two}`, undefined, 204);
+  });
+
   it("are refused while a contest that includes the problem runs, and past the day's share limit", async () => {
     expect(SHARES_PER_DAY).toBe(PREP_SHARES_PER_DAY);
     await setConfig({ peerSolutions: "on" });

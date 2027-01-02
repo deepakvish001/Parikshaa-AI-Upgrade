@@ -7,7 +7,7 @@ import type { LearnContests } from "./learn-contests.js";
 import { RateLimiter } from "./rate-limit.js";
 import { errorResponse } from "./schemas.js";
 import { LANE_ADMIN, LANE_LEARNER, LANE_OPEN, LANE_PRACTICE, LANE_STAFF, laneGuards, laneRefusals, laneSite, type LaneRouteDeps, type LaneRoutes } from "./learn-lane-base.js";
-import { LoginThrottle } from "./staff-auth.js";
+import { can, LoginThrottle } from "./staff-auth.js";
 
 const kind = z.enum(CONTEST_KINDS);
 const id = z.string().min(1).max(80);
@@ -289,7 +289,7 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
       schema: {
         tags: LANE_ADMIN,
         summary: "Save the contests' heading, rating rules and coins",
-        description: "409 `stale` when someone saved since `version`.",
+        description: "409 `stale` when someone saved since `version`. Changing `rankCoins` takes `org:manage` too.",
         security: LANE_STAFF,
         body: z.object({
           title: z.string().trim().min(1).max(60),
@@ -306,9 +306,13 @@ export function registerLearnContestsRoutes(routes: LaneRoutes, deps: LaneRouteD
       const actor = await staff(request, reply, "content:publish");
       if (actor === null) return;
       const { version, ...draft } = request.body;
+      // Coins buy Plus and coupons, so what the first places are paid is set by whoever sets the site's other coins.
+      if (JSON.stringify(draft.rankCoins) !== JSON.stringify((await lane.store.settings(actor.orgId)).rankCoins) && !can(actor, "org:manage")) {
+        return reply.code(403).send({ error: "forbidden", message: "The coins for the first places are the owner's to change. Save the rest without them" });
+      }
       try {
         const saved = await lane.saveSettings(actor.orgId, draft, version, actor.name);
-        await base.service.recordAudit(actor, "contest.learn_settings_saved", actor.orgId, { autoRate: saved.autoRate, minField: saved.minField, places: saved.rankCoins.length });
+        await base.service.recordAudit(actor, "contest.learn_settings_saved", actor.orgId, { autoRate: saved.autoRate, minField: saved.minField, rankCoins: saved.rankCoins.join(", ") });
         return reply.send(saved);
       } catch (error) {
         if (!(error instanceof ContestSettingsChanged)) throw error;

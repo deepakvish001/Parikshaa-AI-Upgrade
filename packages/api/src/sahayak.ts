@@ -6,6 +6,7 @@ import { z } from "zod";
 import { localizeProblem } from "./content-view.js";
 import { PracticeError } from "./practice.js";
 import type { PrepPlus } from "./prep-plus.js";
+import { RateLimiter } from "./rate-limit.js";
 
 /**
  * Sahayak, the tutor (ROADMAP §16): hints a step at a time, a review of the
@@ -260,9 +261,11 @@ export class Sahayak {
     if (paper !== null && (problemId === undefined || paper.has(problemId))) throw new PracticeError("in_timed_set", "Sahayak is closed while your timed set runs. Hand it in first, or wait for its time to end.");
   }
 
-  async #open(site: PracticeSite): Promise<Anthropic> {
+  async #open(site: PracticeSite, learner?: Learner): Promise<Anthropic> {
     // Every ask that calls the model comes through here: the last stop before a credit is taken.
     this.#notSoon();
+    // The month's free credits are a person's: an address shown to be theirs, as writing for others to read asks.
+    if (learner?.emailVerified === false) throw new PracticeError("email_not_verified", "Confirm your email address first: open the link we sent you.");
     const settings = await this.#plus.settings(site.orgId);
     if (!settings.tutorEnabled || this.#client === null) throw new PracticeError("unavailable", "The tutor is not available on this site");
     if (!(await this.#plus.store.withinBudget(site.orgId, monthStart(this.#now())))) {
@@ -325,12 +328,13 @@ export class Sahayak {
     request: string,
     shape?: Shape<unknown>,
   ): Promise<TutorAnswer> {
-    const client = await this.#open(site);
+    const client = await this.#open(site, learner);
     await this.#notInSet(site, learner);
     const key = `tutor:${entry.mode}:${crypto.randomUUID()}`;
     await this.#plus.spend(site, learner, cost, key);
     let answer: string;
     let data: Record<string, unknown> | null = null;
+    let answered = false;
     try {
       const response = await client.messages.create({
         model: this.#model,
@@ -342,6 +346,7 @@ export class Sahayak {
         ],
         messages: [{ role: "user", content: request }],
       });
+      answered = true;
       await this.#plus.store.recordUsage(site.orgId, measure("tutor", this.#model, response.usage), new Date(this.#now()));
       if (response.stop_reason === "refusal") throw new PracticeError("unavailable", "The tutor could not answer that. Your credits are back.");
       answer = response.content
@@ -360,12 +365,21 @@ export class Sahayak {
         answer = shape.render(parsed);
       }
     } catch (error) {
-      await this.#plus.refund(site, learner, cost, key);
-      if (error instanceof PracticeError) throw error;
-      throw new PracticeError("unavailable", "The tutor could not be reached. Your credits are back; try again in a minute.");
+      throw await this.#failed(site, learner, cost, key, answered, error);
     }
     const saved = await this.#plus.store.addTutor(site.orgId, learner.id, { ...entry, answer, credits: cost, model: this.#model, data }, new Date(this.#now()));
     return { id: saved.id, mode: saved.mode, hintLevel: saved.hintLevel, answer: saved.answer, credits: saved.credits, createdAt: saved.createdAt, data };
+  }
+
+  /** Answers of no use whose credits one learner gets back: each has cost the site what a good one does, so a few a day. */
+  readonly #backs = new RateLimiter({ perSecond: 3 / 86_400, burst: 3 }, () => this.#now());
+
+  /** An ask that came to nothing: its credits back, and what to tell the learner. `answered`: the model did answer. */
+  async #failed(site: PracticeSite, learner: Learner, cost: number, key: string, answered: boolean, error: unknown): Promise<PracticeError> {
+    const said = error instanceof PracticeError ? error : new PracticeError("unavailable", "The tutor could not be reached. Your credits are back; try again in a minute.");
+    if (answered && !this.#backs.take(learner.id).ok) return new PracticeError("too_many_runs", said.message.replace(/ Your credits are back.*$/, " This one took its credits: only a few a day that come to nothing are given back."));
+    await this.#plus.refund(site, learner, cost, key);
+    return said;
   }
 
   /**
@@ -388,10 +402,11 @@ export class Sahayak {
    * its spend recorded as one. The words are the learner's data and are kept nowhere: no name, no address goes with them.
    */
   async readPlan(site: PracticeSite, learner: Learner, input: { readonly system: string; readonly text: string; readonly schema: Record<string, unknown>; readonly accept: (answer: unknown) => boolean }): Promise<unknown> {
-    const client = await this.#open(site);
+    const client = await this.#open(site, learner);
     await this.#notInSet(site, learner);
     const key = `tutor:plan:${crypto.randomUUID()}`;
     await this.#plus.spend(site, learner, PLAN_READ_CREDITS, key);
+    let answered = false;
     try {
       const response = await client.messages.create({
         model: this.#model,
@@ -400,14 +415,13 @@ export class Sahayak {
         system: [{ type: "text", text: input.system, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: input.text }],
       });
+      answered = true;
       await this.#plus.store.recordUsage(site.orgId, measure("tutor", this.#model, response.usage), new Date(this.#now()));
       const answer = JSON.parse(response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("")) as unknown;
       if (response.stop_reason === "refusal" || !input.accept(answer)) throw new PracticeError("unavailable", "The tutor could not read that. Your credits are back.");
       return answer;
     } catch (error) {
-      await this.#plus.refund(site, learner, PLAN_READ_CREDITS, key);
-      if (error instanceof PracticeError) throw error;
-      throw new PracticeError("unavailable", "The tutor could not be reached. Your credits are back; try again in a minute.");
+      throw await this.#failed(site, learner, PLAN_READ_CREDITS, key, answered, error);
     }
   }
 

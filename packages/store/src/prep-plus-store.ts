@@ -419,13 +419,15 @@ export class PrepPlusStore {
     );
   }
 
-  async orders(scope: PracticeScope): Promise<readonly PrepOrder[]> {
+  async orders(scope: PracticeScope, id?: string): Promise<readonly PrepOrder[]> {
     if (scope.actor === "learner" && scope.learnerId === null) return [];
     return scoped(this.#sql, scope, async (tx) =>
       (
         await tx.query<OrderRow>(
-          `SELECT ${ORDER_COLUMNS} FROM prep_orders WHERE org_id = $1 AND ($2::text IS NULL OR learner_id = $2) ORDER BY created_at DESC LIMIT 500`,
-          [scope.orgId, scope.actor === "learner" ? own(scope) : null],
+          // 500 at most. A checkout nobody paid never takes the place of an order somebody did.
+          `SELECT * FROM (SELECT ${ORDER_COLUMNS} FROM prep_orders WHERE org_id = $1 AND ($2::text IS NULL OR learner_id = $2) AND ($3::text IS NULL OR id = $3)
+             ORDER BY (status = 'created'), created_at DESC LIMIT 500) o ORDER BY created_at DESC`,
+          [scope.orgId, scope.actor === "learner" ? own(scope) : null, id ?? null],
         )
       ).map(toOrder),
     );
@@ -446,7 +448,8 @@ export class PrepPlusStore {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const found = await tx.query<OrderRow>(`SELECT ${ORDER_COLUMNS} FROM prep_orders WHERE org_id = $1 AND gateway_order_id = $2 FOR UPDATE`, [orgId, gatewayOrderId]);
       if (found[0] === undefined) return null;
-      if (found[0].status === "paid") return { order: toOrder(found[0]), newlyPaid: false };
+      // Paid before, or paid and given back since: the same confirmation again changes neither.
+      if (found[0].status !== "created") return { order: toOrder(found[0]), newlyPaid: false };
       const rows = await tx.query<OrderRow>(
         `UPDATE prep_orders SET status = 'paid', payment_id = $3, paid_at = $4 WHERE org_id = $1 AND gateway_order_id = $2 RETURNING ${ORDER_COLUMNS}`,
         [orgId, gatewayOrderId, paymentId, at],

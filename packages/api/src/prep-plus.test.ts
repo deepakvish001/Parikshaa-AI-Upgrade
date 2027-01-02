@@ -119,8 +119,11 @@ afterEach(async () => {
   await db.close();
 });
 
-async function signUp(email = "asha@example.com", name = "Asha") {
-  return (await ok("POST", null, `${S}/signup`, { name, email, password: PASSWORD })).token as string;
+/** A learner who has opened the link mailed to them, unless `confirmed` is false. */
+async function signUp(email = "asha@example.com", name = "Asha", confirmed = true) {
+  const { token } = (await ok("POST", null, `${S}/signup`, { name, email, password: PASSWORD })) as { token: string };
+  if (confirmed) await db.exec(`RESET ROLE; UPDATE learners SET email_verified_at = now() WHERE email = '${email}'; SET ROLE parikshaa_app`);
+  return token;
 }
 
 async function paidTrack() {
@@ -390,6 +393,11 @@ describe("trials, refunds and the DSA Pass", () => {
     expect((await call("POST", author, `/practice-admin/plus/orders/${order.id}/refund`, { reason: "Asked within a week" })).statusCode).toBe(403);
     expect((await call("POST", owner, `/practice-admin/plus/orders/${order.id}/refund`, { reason: "no" })).statusCode).toBe(422);
     expect((await call("POST", owner, `/practice-admin/plus/orders/nothing/refund`, { reason: "Asked within a week" })).statusCode).toBe(404);
+    // However many checkouts were opened since and never paid, the paid order is there to be found.
+    await db.exec(`RESET ROLE; INSERT INTO prep_orders (org_id, id, learner_id, product_id, title, days, credits, amount_paise, tax_paise, gateway_order_id, list_paise, buyer_name, buyer_state, pass, created_at)
+      SELECT org_id, 'open-' || n, learner_id, product_id, title, days, credits, amount_paise, tax_paise, 'order_open' || n, list_paise, buyer_name, buyer_state, pass, now() + interval '1 day' FROM prep_orders, generate_series(1, 510) n WHERE id = '${order.id}'; SET ROLE parikshaa_app`);
+    const listed = (await ok("GET", owner, "/practice-admin/plus/orders")).orders as { id: string; status: string }[];
+    expect([listed.length, listed.at(-1)]).toEqual([500, expect.objectContaining({ id: order.id, status: "paid" })]);
     // Razorpay refusing changes nothing here.
     razorpay.refuseRefunds = true;
     expect((await call("POST", owner, `/practice-admin/plus/orders/${order.id}/refund`, { reason: "Asked within a week" })).statusCode).toBe(503);
@@ -408,6 +416,9 @@ describe("trials, refunds and the DSA Pass", () => {
     const credits = await ok("GET", asha, `${S}/credits`);
     expect(credits.balance).toBe(0);
     expect(credits.history[0]).toMatchObject({ delta: -1000, reason: "order_refund" });
+    // The same confirmation sent again does not make it paid again.
+    expect((await purchase.confirm()).statusCode).toBe(200);
+    await db.exec("RESET ROLE; DELETE FROM prep_orders WHERE id LIKE 'open-%'; SET ROLE parikshaa_app");
     const refunded = (await ok("GET", asha, `${S}/orders`)).orders[0];
     expect(refunded).toMatchObject({ status: "refunded", invoice: "PKP/2627/000001", creditNote: "PKC/2627/000001", refundedAt: new Date(clock).toISOString() });
     const note = await ok("GET", asha, `${S}/invoices/${encodeURIComponent("PKC/2627/000001")}`);
@@ -634,6 +645,25 @@ describe("the tutor", () => {
     const broke = await call("POST", asha, `${S}/problems/${problems.mcq!.slug}/tutor/hint`, {});
     expect(broke.statusCode).toBe(402);
     expect(broke.json().error).toBe("no_credits");
+  });
+
+  it("gives back a few a day of the answers that came to nothing, and is for a confirmed address", async () => {
+    await ok("PUT", owner, "/practice-admin/plus", { monthlyCredits: 100 }, 200);
+    const hint = (token: string) => call("POST", token, `${S}/problems/${problems.mcq!.slug}/tutor/hint`, {});
+    const ravi = await signUp("ravi@example.com", "Ravi", false);
+    expect((await hint(ravi)).json().error).toBe("email_not_verified");
+    expect(model.requests).toHaveLength(0);
+
+    const asha = await signUp();
+    model.reply = () => ({ text: "", stop: "refusal" });
+    const said = [];
+    for (let i = 0; i < 4; i++) said.push((await hint(asha)).json().message as string);
+    expect(said.map((m) => m.includes("credits are back"))).toEqual([true, true, true, false]);
+    expect((await ok("GET", asha, `${S}/credits`)).balance).toBe(100 - TUTOR_CREDITS.hint1);
+    // One that never reached the model costs nobody anything.
+    model.fail = true;
+    await hint(asha);
+    expect((await ok("GET", asha, `${S}/credits`)).balance).toBe(100 - TUTOR_CREDITS.hint1);
   });
 
   it("is closed for a problem while a contest that includes it runs, and when turned off", async () => {

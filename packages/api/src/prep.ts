@@ -994,6 +994,7 @@ export class PrepService {
     const score = Object.values(results).filter(Boolean).length;
     const passed = isPass(score, asked.length);
     const first = !sprints || !(await this.#store.sprintQuizzes(scope, plan.id)).some((q) => q.sprint === sprint);
+    const before = passed && first ? await this.#store.passedQuestions(scope, QUIZ_PASS_PERCENT) : new Set<string>();
     await this.#store.addSprintQuiz(scope, plan.id, { sprint, score, total: asked.length, results }, new Date(this.#now()));
     // It names the ones got wrong, and may be taken again: which answer is right is known from here.
     await this.#store.answersShown(scope, asked.map((p) => p.id), new Date(this.#now()));
@@ -1013,9 +1014,9 @@ export class PrepService {
         revise++;
       }
     }
-    // The same questions pay once, whatever plan they come in: a plan can be made again, and its answers are known by then.
+    // The same questions pay once, whatever plan they come in and whichever of them: a plan can be made again, and its answers are known by then.
     const key = `quiz:set:${createHash("sha256").update(asked.map((p) => p.id).sort().join("|")).digest("hex").slice(0, 32)}`;
-    const reward = passed && first ? await this.#pay(site, learner, "quiz", (await this.#rules(site)).coins.quiz, key) : NONE;
+    const reward = passed && first && asked.some((p) => !before.has(p.id)) ? await this.#pay(site, learner, "quiz", (await this.#rules(site)).coins.quiz, key) : NONE;
     const shown = await Promise.all(asked.map(async (own) => ({ slug: own.slug, right: results[own.id]!, ...(await this.#checked(site, own, want)) })));
     return { score, total: asked.length, passed, wrong: wrong.map((p) => p.slug), revise, reward, results: shown };
   }
