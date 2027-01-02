@@ -157,6 +157,30 @@ describe("the starter landing page", () => {
   });
 });
 
+describe("a link to the site, where it is shared", () => {
+  const meta = (html: string, name: string) => new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`).exec(html)?.[1];
+
+  it("shows Parikshaa's card, a file the web app serves at the size it says", () => {
+    const own = { ...f, siteTitle: "Parikshaa" };
+    for (const html of [landingHtml(own, DEFAULT_PAGES.landing, live), pricingHtml(own, DEFAULT_PAGES.pricing, [], "free")]) {
+      expect(meta(html, "og:image")).toBe("https://x.test/share/parikshaa.jpg");
+      expect(meta(html, "twitter:card")).toBe("summary_large_image");
+      const jpeg = readFileSync(new URL("../../web/public/share/parikshaa.jpg", import.meta.url));
+      // The frame header: its marker, length and depth, then the height and the width.
+      const at = jpeg.indexOf(Buffer.from([0xff, 0xc0])) + 5;
+      expect([meta(html, "og:image:width"), meta(html, "og:image:height")]).toEqual([String(jpeg.readUInt16BE(at + 2)), String(jpeg.readUInt16BE(at))]);
+      // WhatsApp leaves out a picture much larger than this.
+      expect(jpeg.length).toBeLessThan(300_000);
+    }
+  });
+
+  it("shows the icon on a site under another name, which the card does not carry", () => {
+    const html = landingHtml(f, DEFAULT_PAGES.landing, live);
+    expect(meta(html, "og:image")).toBe("https://x.test/icons/icon-512.png");
+    expect(meta(html, "twitter:card")).toBe("summary");
+  });
+});
+
 describe("the look, v7 (DESIGN-SYSTEM §0)", () => {
   const art = join(__dirname, "../../web/public");
   it("asks only for drawings the web app has, each with its size", () => {

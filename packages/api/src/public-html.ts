@@ -60,7 +60,7 @@ export interface Head {
   readonly script?: string;
   /** One that waits for the page to be read. */
   readonly late?: string;
-  /** A picture made for this page alone (a learner's card), in place of the site's icon. */
+  /** A picture made for this page alone (a learner's card), in place of the site's. */
   readonly image?: { readonly url: string; readonly width: number; readonly height: number; readonly alt: string };
   /** The rules of one page's own parts, which no other page carries. */
   readonly css?: string;
@@ -75,6 +75,9 @@ const ld = (data: object) => `<script type="application/ld+json">${JSON.stringif
 /** Where a button staff wrote goes: one of Learn's screens, or the address as it is (publicLinkOk checked it). */
 export const learnHref = (slug: string, to: string) => (to.startsWith("/") || to.startsWith("https://") ? to : `/practice/${slug}/${to}`);
 
+/** What a link shows where it is shared, when its page has no picture of its own: Parikshaa's card (scripts/brand-kit.mjs). */
+const SHARE_CARD = { path: "/share/parikshaa.jpg", width: 1200, height: 630, alt: "Parikshaa: First line to final round." };
+
 /** The closing words of the landing page, which its foot says large; other pages' feet have their links and the name. */
 interface Closing {
   readonly title: string;
@@ -87,6 +90,8 @@ export function shell(f: PublicFrame, head: Head, main: string, closing: Closing
   const title = head.title === f.siteTitle ? head.title : `${head.title} | ${f.siteTitle}`;
   const h = closing === null ? "h2" : "h3";
   const own = NAME.test(f.siteTitle);
+  // The card carries Parikshaa's name, so a site under another name keeps the icon.
+  const image = head.image ?? (own ? { ...SHARE_CARD, url: `${f.origin}${SHARE_CARD.path}` } : undefined);
   // The home page is drawn once its header and its first section are read whole, which is when the second begins: a slow
   // machine drew what it had, and the rest then moved it (measured 30 Dec 2026). A browser that does not know `expect`
   // draws as it always did.
@@ -95,7 +100,7 @@ export function shell(f: PublicFrame, head: Head, main: string, closing: Closing
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title><meta name="description" content="${e(head.description)}">${f.noindex ? '<meta name="robots" content="noindex, nofollow">' : head.noindex === true ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="canonical" href="${e(url)}">
-<meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(head.image?.url ?? `${f.origin}/icons/icon-512.png`)}">${head.image === undefined ? "" : `<meta property="og:image:width" content="${head.image.width}"><meta property="og:image:height" content="${head.image.height}"><meta property="og:image:alt" content="${e(head.image.alt)}">`}<meta property="og:locale" content="en_IN"><meta name="twitter:card" content="${head.image === undefined ? "summary" : "summary_large_image"}">${
+<meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(image?.url ?? `${f.origin}/icons/icon-512.png`)}">${image === undefined ? "" : `<meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}"><meta property="og:image:alt" content="${e(image.alt)}">`}<meta property="og:locale" content="en_IN"><meta name="twitter:card" content="${image === undefined ? "summary" : "summary_large_image"}">${
     head.times === undefined ? "" : `<meta property="article:published_time" content="${e(head.times.published)}"><meta property="article:modified_time" content="${e(head.times.modified)}">`
   }
 <link rel="icon" href="/icons/icon-192.png">${second === undefined ? "" : `<link rel="expect" href="#${second}" blocking="render">`}${closing === null ? "" : `<script type="application/json" id="faces">${CARRIED}</script>`}<script src="/theme.js"></script>${head.script === undefined ? "" : `<script src="${e(head.script)}"></script>`}${closing === null ? `<link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin>` : ""}<style>${PUBLIC_CSS}${head.css ?? ""}</style><script type="module" src="/home.js"></script>${head.late === undefined ? "" : `<script type="module" src="${e(head.late)}"></script>`}${(head.jsonLd ?? []).map(ld).join("")}</head>

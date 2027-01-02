@@ -17,6 +17,7 @@ file: [`scripts/brand-kit.mjs`](../../scripts/brand-kit.mjs). Shabd live site ke
 | YouTube ka banner | `youtube/banner-2560x1440.png` | Phone par sirf beech ka 1235 × 338 dikhta hai; naam aur line wahin hain |
 | YouTube video ka watermark | `youtube/video-watermark-150.png` | |
 | Website ka favicon | `favicon/` | `favicon.ico`, `favicon.svg`, iPhone ka `apple-touch-180`, Android ke `192`, `512`, `maskable` |
+| Site ka link share karne par dikhne wala card | `link-card-1200x630.jpg` | Site khud lagati hai (`packages/web/public/share/parikshaa.jpg`); kahin upload nahi karna |
 | Kahin bhi logo | `logo/` | `on-dark` kaale par, `on-light` safed par, `black` / `white` ek rang; SVG print aur designer ke liye |
 
 ## Post: har post paanch size me

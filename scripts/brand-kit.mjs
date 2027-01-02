@@ -115,6 +115,9 @@ const SHAPES = [
 ];
 const posts = Object.entries(POSTS).flatMap(([id, post]) => SHAPES.map(([file, shape, w, h]) => ({ path: `posts/${id}/${file}.jpg`, shape, w, h, dsf: 1, ...post })));
 
+/** What a link to the site shows where it is shared (api public-html.ts): the web app serves this same file. */
+const LINK_CARD = { path: "link-card-1200x630.jpg", shape: "wide", w: 1200, h: 630, dsf: 1, ...POSTS["1-intro"], also: "packages/web/public/share/parikshaa.jpg" };
+
 const WORDS = [/\b(def|return|print)\b/g, "#c9a6ff"];
 const coloured = (code) =>
   code
@@ -238,8 +241,8 @@ const ico = (images) => {
   return Buffer.concat([head, ...images.map((m) => m.data)]);
 };
 
-const save = (path, data) => {
-  const to = join(OUT, path);
+const save = (path, data, root = OUT) => {
+  const to = join(root, path);
   mkdirSync(dirname(to), { recursive: true });
   writeFileSync(to, data);
 };
@@ -261,14 +264,16 @@ try {
     save("favicon/favicon.svg", `${ICON}\n`);
     for (const [n, s] of [...names, ...marks]) save(`logo/${n}.svg`, `${s}\n`);
   }
-  const jobs = [...covers, ...posts].filter(wanted);
+  const jobs = [...covers, LINK_CARD, ...posts].filter(wanted);
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       for (let c = jobs.shift(); c !== undefined; c = jobs.shift()) {
         const p = await browser.newPage({ viewport: { width: c.w, height: c.h }, deviceScaleFactor: c.dsf });
         await p.setContent(page(c));
         await p.evaluate(draw, c.dsf);
-        save(c.path, await p.screenshot(c.path.endsWith(".jpg") ? { type: "jpeg", quality: 92 } : {}));
+        const data = await p.screenshot(c.path.endsWith(".jpg") ? { type: "jpeg", quality: 92 } : {});
+        save(c.path, data);
+        if (c.also !== undefined) save(c.also, data, ROOT);
         await p.close();
       }
     }),
