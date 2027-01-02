@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import type { ServerStep } from "@parikshaa/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { sandboxStage } from "../../dist/index.js";
 import { PAGE, PAGE_RUN, PAGE_STEPS, stillWell, gvisor, TOKEN, WANTED, run, server, OK, lines } from "./hostile.js";
 
 /** What a hostile program may try to see or reach, by the table of docs/learn/WEB-STUDIO.md, part three. */
@@ -174,6 +175,35 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     const got = await run(server(keep), [OK, OK]);
     // Not there before it is made, in either check: the first number is whether an earlier one's was found.
     for (const t of got) for (const mark of ["SHM", "MSG"]) expect(lines(t, mark)[0]).toMatch(/^(SHM|MSG) False/);
+  });
+
+  it("finds its folder as it was put away, whatever it did to it since", async () => {
+    const stage = await sandboxStage({ workRoot: "/tmp", slot: { uid: 62000, gid: 62000 } });
+    const sh = async (script: string): Promise<string> => {
+      const { child } = stage.spawn(["sh", "-c", script], { PATH: "/usr/local/bin:/usr/bin:/bin" });
+      let out = "";
+      for (const stream of [child.stdout, child.stderr]) stream?.on("data", (c: Buffer) => (out += c.toString("utf8")));
+      child.stdin?.end();
+      await new Promise((resolve) => child.once("close", resolve));
+      return out;
+    };
+    try {
+      await stage.fresh({ "a.js": "as it was", "lib/b.js": "two" }, []);
+      await sh("mkdir -p .next/cache; echo made > .next/made; echo c > .next/cache/c; ln -s /etc/passwd link; mkfifo pipe");
+      await stage.keep(".next/cache");
+      await stage.again();
+      const there = "cat a.js lib/b.js .next/made; find . | sort | tr '\\n' ' '; readlink link";
+      const first = await sh(there);
+      expect(first).toBe("as it wastwomade\n. ./.next ./.next/made ./a.js ./lib ./lib/b.js ./link ./node_modules /etc/passwd\n");
+      const tried = await sh("echo x > a.js; echo x > note; echo x > .next/note; rm -r lib; cd /tmp; for at in kept/x kept/project/x x; do echo x > $at && echo WROTE $at; done; ls kept && echo SAW; chmod 777 kept && echo OPENED; rm -rf kept");
+      expect(tried).not.toMatch(/WROTE|SAW|OPENED/);
+      await stage.again();
+      expect(await sh(there)).toBe(first);
+      await stage.fresh({ "c.js": "another" }, []);
+      expect(await sh("find . | sort | tr '\\n' ' '")).toBe(". ./c.js ./node_modules ");
+    } finally {
+      await stage.close();
+    }
   });
 
   it("stops at a restart whether it wants to or not, and its files stay", async () => {

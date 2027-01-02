@@ -1,9 +1,10 @@
-import { spawn, spawnSync, type ChildProcess, type SpawnOptions } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SERVER_REQUEST_MS, type ServerSent } from "@parikshaa/core";
 import { sandboxed, SlotUnclean, type SandboxOptions, type Slot } from "@parikshaa/runner";
 import { control } from "@parikshaa/mongo-lite";
+import { processesOf, watchMemory } from "../memory.js";
 import { eachLine, type Called } from "./call.js";
 import { DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type Stage } from "./stage.js";
 
@@ -34,15 +35,18 @@ const USUAL_PORTS = [3000, 8080, 5000, 8000, 4000, 3001] as const;
 /** Outside the project's folder, and the database's uid alone may read it. */
 const SEED = "/tmp/seed.json";
 const DIR = "/tmp/project";
-/** What the disk holds, in all; what one file may; what the program and all it starts may make their own of memory (`memoryOf`). */
+/** What `keep` put away: root's own folder, closed to every other uid, with the project's in it. */
+const KEPT = "/tmp/kept";
+/** What the disk holds, in all; what one file may; what the program and all it starts may make their own of memory (memory.ts). */
 const DISK_MB = 64;
 const FILE_BYTES = 16 * 1024 * 1024;
 export const MEMORY_MB = 192;
 /** Of that, the heap of one Node process. */
 const HEAP_MB = 128;
 const PROCESS = { files: 256, processes: 64, fileBytes: FILE_BYTES, cpuSeconds: 10 } as const;
-/** How often a program's memory is looked at. */
-const WATCH_MS = 100;
+/** The database's: its heap, Node's own beside it, and the bytes documents hold outside the heap. */
+const DATABASE_HEAP_MB = 160;
+export const DATABASE_MB = 320;
 /** What a helper or the caller has beyond the time the learner's own program may take. */
 const SLACK_MS = 10_000;
 
@@ -101,8 +105,9 @@ const FRESH = [
   "import json, os, shutil, sys",
   "job = json.load(sys.stdin)",
   "at, uid, gid = job['dir'], job['uid'], job['gid']",
-  "if os.path.lexists(at):",
-  "    shutil.rmtree(at)",
+  `for old in (at, '${KEPT}'):`,
+  "    if os.path.lexists(old):",
+  "        shutil.rmtree(old)",
   "os.mkdir(at, 0o755)",
   "os.chown(at, uid, gid)",
   "os.setgroups([])",
@@ -120,6 +125,37 @@ const FRESH = [
   "    shutil.copytree(job['copy'][0], os.path.join(at, job['copy'][1]), copy_function=shutil.copyfile)",
   "for name, folder in job['links'].items():",
   "    os.symlink(folder, os.path.join(at, 'node_modules', name))",
+  "os.write(1, b'done')",
+].join("\n");
+
+/** What a helper has to be to touch what the learner's programs made: root would follow a link of theirs anywhere. */
+const AS_LEARNER = ["uid, gid = int(sys.argv[1]), int(sys.argv[2])", "def learner():", "    os.setgroups([])", "    os.setresgid(gid, gid, gid)", "    os.setresuid(uid, uid, uid)"];
+/** The project's folder put away whole, by its name alone, and then without what need not be kept. */
+const KEEP = [
+  "import os, shutil, sys",
+  ...AS_LEARNER,
+  `os.mkdir('${KEPT}', 0o700)`,
+  `os.rename('${DIR}', '${KEPT}/project')`,
+  `os.chdir('${KEPT}/project')`,
+  "learner()",
+  "shutil.rmtree(sys.argv[3], ignore_errors=True)",
+  "os.write(1, b'done')",
+].join("\n");
+/** A copy of it in its old place, made by the learner's uid, which has it open and cannot open it again by name. */
+const AGAIN = [
+  "import os, shutil, stat, sys",
+  ...AS_LEARNER,
+  `if os.path.lexists('${DIR}'):`,
+  `    shutil.rmtree('${DIR}')`,
+  `os.mkdir('${DIR}', 0o755)`,
+  `os.chown('${DIR}', uid, gid)`,
+  `os.chdir('${KEPT}/project')`,
+  "learner()",
+  // A pipe would be waited for without end.
+  "def put(a, b):",
+  "    if stat.S_ISREG(os.lstat(a).st_mode):",
+  "        shutil.copyfile(a, b)",
+  `shutil.copytree('.', '${DIR}', symlinks=True, copy_function=put, dirs_exist_ok=True)`,
   "os.write(1, b'done')",
 ].join("\n");
 
@@ -192,84 +228,6 @@ const ENV = { PATH: "/usr/local/bin:/usr/bin:/bin", HOME: "/tmp", LANG: "C.UTF-8
  * kernel's SIGHUP on the whole group when its parent ends: on the judge too.
  */
 const APART = { detached: true, stdio: ["pipe", "pipe", "pipe"] } satisfies SpawnOptions;
-
-/** The living processes of a uid, with the pages each holds. From the judge's own /proc, which shows those of the namespaces too. */
-function processesOf(uid: number): { readonly pid: number; readonly pages: number }[] {
-  const out: { pid: number; pages: number }[] = [];
-  for (const pid of readdirSync("/proc")) {
-    if (!/^\d+$/.test(pid)) continue;
-    try {
-      if (statSync(`/proc/${pid}`).uid !== uid) continue;
-      // After the name, which may hold spaces and brackets: the state, and as the 22nd the pages held.
-      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
-      const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-      if (fields[0] !== "Z" && fields[0] !== "X") out.push({ pid: Number(pid), pages: Number(fields[21]) });
-    } catch {
-      // It ended meanwhile.
-    }
-  }
-  return out;
-}
-/**
- * What of a process's memory is its own, in KB, from its smaps: all but the files of the image it has mapped to read, Node's
- * own program above all (some 110 MB, one copy for every process, which gVisor counts to each). What it can write, what
- * stands under `/tmp` and what it shares without a file is counted.
- */
-function ownKb(smaps: string): number {
-  let kb = 0;
-  let counts = true;
-  for (const line of smaps.split("\n")) {
-    const head = /^[0-9a-f]+-[0-9a-f]+ (\S{4}) \S+ \S+ \d+ *(.*)$/.exec(line);
-    if (head !== null) counts = head[1]!.includes("w") || !head[2]!.startsWith("/") || /^\/(?:tmp|dev|proc)\/| \(deleted\)$/.test(head[2]!);
-    else if (counts && line.startsWith("Rss:")) kb += Number.parseInt(line.slice(4), 10);
-  }
-  return kb;
-}
-/** The longest a look at the maps may take, and the most it may read: a program can make its own list very long. */
-const MAPS = { timeout: 2_000, maxBuffer: 64 * 1024 * 1024 } as const;
-/**
- * The smaps of a uid's processes, each by its number. The kernel shows one to its own uid, or to a root that may trace every
- * process (SYS_PTRACE), which the judge's container may not. So a helper of ours reads them as that uid. It stands outside
- * the program's namespaces, which can neither see it nor signal it. One that could not be read is not in the answer.
- */
-function smapsOf(uid: number, gid: number, pids: readonly number[]): Map<number, string> {
-  // `-v` names each file it could open, on a line that no line of a smaps can look like: those begin with an address or a word and a colon.
-  const { stdout, error, signal: ended } = spawnSync("head", ["-v", "-c", String(MAPS.maxBuffer), ...pids.map((pid) => `/proc/${pid}/smaps`)], { ...MAPS, cwd: "/", env: ENV, uid, gid, encoding: "latin1", killSignal: "SIGKILL" });
-  // Cut short, the last would look smaller than it is.
-  if (error !== undefined || ended !== null) return new Map();
-  const parts = stdout.split(/^==> \/proc\/(\d+)\/smaps <==$/m);
-  const out = new Map<number, string>();
-  for (let i = 1; i < parts.length; i += 2) out.set(Number(parts[i]), parts[i + 1]!);
-  return out;
-}
-const MB = 4096 / 1024 / 1024;
-/** What a uid's processes have made their own of memory, in MB. */
-export function memoryOf({ uid, gid }: Slot): number {
-  const held = processesOf(uid);
-  if (held.length === 0) return 0;
-  const maps = smapsOf(uid, gid, held.map((p) => p.pid));
-  const living = new Set(processesOf(uid).map((p) => p.pid));
-  // One that ended meanwhile holds nothing. One that lives and could not be read is counted whole.
-  return held.reduce((n, { pid, pages }) => {
-    const smaps = maps.get(pid) ?? "";
-    return n + (smaps.includes("Rss:") ? ownKb(smaps) / 1024 : living.has(pid) ? pages * MB : 0);
-  }, 0);
-}
-/**
- * Whether they are over a limit, asked many times a second: the exact count is dear, so it is taken again only when what they
- * hold in all has grown enough since the last one to pass the limit.
- */
-function overMemory(slot: Slot, limitMb: number): () => boolean {
-  let last = { held: 0, own: 0 };
-  return () => {
-    const held = processesOf(slot.uid).reduce((n, p) => n + p.pages, 0) * MB;
-    // From the least since then: what an ended process gave back must not hide what another takes.
-    last.held = Math.min(last.held, held);
-    if (last.own + held - last.held <= limitMb) return false;
-    last = { held, own: memoryOf(slot) };
-    return last.own > limitMb;
-  };
-}
 
 const signal = (pid: number, name: NodeJS.Signals) => {
   try {
@@ -429,26 +387,34 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
       const made = await finish(asRoot(["python3", "-I", "-S", "-c", FRESH]), JSON.stringify({ dir: DIR, uid: slot.uid, gid: slot.gid, files, links: packageLinks(packages), modules: room?.modules, copy: room?.copy }), SLACK_MS);
       if (made.out.toString("utf8") !== "done") throw new Error(`The project's folder could not be made: ${made.err.trim().slice(-300)}`);
     },
+    async keep(but) {
+      await end(slot);
+      const put = await finish(asRoot(["python3", "-I", "-S", "-c", KEEP, String(slot.uid), String(slot.gid), but]), "", SLACK_MS);
+      if (put.out.toString("utf8") !== "done") throw new Error(`The project's folder could not be put away: ${put.err.trim().slice(-300)}`);
+    },
+    async again() {
+      await end(slot);
+      const made = await finish(asRoot(["python3", "-I", "-S", "-c", AGAIN, String(slot.uid), String(slot.gid)]), "", SLACK_MS);
+      if (made.out.toString("utf8") !== "done") throw new Error(`The project's folder could not be laid out again: ${made.err.trim().slice(-300)}`);
+    },
     async read(path) {
       const { code, out } = await finish(as(slot, ["python3", "-I", "-S", "-c", READ, `${DIR}/${path}`], { ...PROCESS, processes: PROCESS.processes + 8 }), "", SERVER_REQUEST_MS);
       return code === 0 ? out.toString("utf8") : null;
     },
     spawn(argv, env) {
       const [program, ...rest] = argv;
-      // Python has no heap of its own to bound: what it takes is watched as every program's is (`overMemory`).
+      // Python has no heap of its own to bound: what it takes is watched as every program's is (`watchMemory`).
       const command = as(slot, program === process.execPath ? [program, `--max-old-space-size=${room?.heapMb ?? HEAP_MB}`, ...rest] : argv, own, FIRST);
       const child = spawn(command[0]!, command.slice(1), { cwd: "/", env: { ...env }, ...APART });
       programs.add(child);
       child.once("close", () => programs.delete(child));
       let over: "memory" | null = null;
       const kill = () => endWhole(child);
-      const isOver = overMemory(slot, memoryMb);
-      const watch = setInterval(() => {
-        if (!isOver()) return;
+      const unwatch = watchMemory(slot, memoryMb, () => {
         over = "memory";
         kill();
-      }, WATCH_MS);
-      child.once("exit", () => clearInterval(watch)).once("error", () => clearInterval(watch));
+      });
+      child.once("exit", unwatch).once("error", unwatch);
       return { child, stop: () => {
         const first = firstOf(child);
         if (first > 0) signal(first, "SIGTERM");
@@ -471,9 +437,11 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
       if (sown.out.toString("utf8") !== "done") throw new Error(`The seed could not be written: ${sown.err.trim().slice(-300)}`);
       const main = fileURLToPath(new URL("./main.js", import.meta.resolve("@parikshaa/mongo-lite")));
       // Told what to find by the pipe alone; the learner's program may only speak to its port.
-      const command = as(keeper, [process.execPath, "--max-old-space-size=160", main, "--port", String(DATABASE_PORT), "--db", DATABASE, "--seed", SEED, "--control"], { files: 256, processes: 64, fileBytes: 0, cpuSeconds: 20 });
-      database = spawn(command[0]!, command.slice(1), { cwd: "/", env: ENV, ...APART });
-      return control(database, DATABASE);
+      const command = as(keeper, [process.execPath, `--max-old-space-size=${DATABASE_HEAP_MB}`, main, "--port", String(DATABASE_PORT), "--db", DATABASE, "--seed", SEED, "--control"], { files: 256, processes: 64, fileBytes: 0, cpuSeconds: 20 });
+      const child = (database = spawn(command[0]!, command.slice(1), { cwd: "/", env: ENV, ...APART }));
+      const unwatch = watchMemory(keeper, DATABASE_MB, () => endWhole(child));
+      child.once("exit", unwatch).once("error", unwatch);
+      return control(child, DATABASE);
     },
     close,
   };

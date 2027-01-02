@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { needsBuild, webFileKind, type WebFiles } from "@parikshaa/core";
-import { runDirectory, sandboxed, sweep, type SandboxOptions } from "@parikshaa/runner";
+import { runDirectory, sandboxed, stopper, sweep, type SandboxOptions } from "@parikshaa/runner";
 import { reactModules, usesReact, type ReactKit } from "@parikshaa/studio-kit";
 
 /** What a browser is given of a project: its files as modules, and React's where it imports it. */
@@ -78,16 +78,14 @@ function run(files: WebFiles, dir: string, { slot }: SandboxOptions): Promise<st
     let out = "";
     let err = "";
     let stopped: "output" | "clock" | null = null;
+    const end = stopper(child, slot);
     const stop = (why: "output" | "clock") => {
+      // Once: what the child had written keeps coming for a while.
+      if (stopped === null) end();
       stopped ??= why;
-      try {
-        if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
-      } catch {
-        // Already gone.
-      }
     };
     const timer = setTimeout(() => stop("clock"), BUILD_MS);
-    child.stdout.on("data", (chunk: Buffer) => (out += chunk.toString("utf8")).length > MAX_OUT && stop("output"));
+    child.stdout.on("data", (chunk: Buffer) => stopped === null && (out += chunk.toString("utf8")).length > MAX_OUT && stop("output"));
     child.stderr.on("data", (chunk: Buffer) => (err = (err + chunk.toString("utf8")).slice(-2000)));
     child.stdin.on("error", () => undefined);
     child.stdin.end(JSON.stringify({ files }));

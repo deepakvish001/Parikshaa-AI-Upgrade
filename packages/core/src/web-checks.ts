@@ -277,8 +277,8 @@ const show = (t: WebTarget): string => {
 const cut = (s: string): string => (s.length > 120 ? `${s.slice(0, 117)}…` : s);
 const px = (n: number): string => `${Math.round(n)}px`;
 const squash = (s: string): string => s.replace(/\s+/g, " ").trim();
-/** Values the browser may space or case in its own way. */
-const css = (s: string): string => s.toLowerCase().replace(/["']/g, "").replace(/\s*,\s*/g, ", ").replace(/\s+/g, " ").trim();
+/** Values the browser may space or case in its own way. Spaces first, so that a long run of them is read once. */
+const css = (s: string): string => s.toLowerCase().replace(/["']/g, "").replace(/\s+/g, " ").replace(/ ?, ?/g, ", ").trim();
 
 type Bad = WebWords | null;
 const bad = (en: string, hg: string): WebWords => ({ en, hg });
@@ -358,11 +358,23 @@ function placed(step: Extract<WebExpectation, { expect: "placed" }>, a: WebRect,
   return bad(`${show(step.on)} should be ${en} ${show(step.to)}.`, `${show(step.on)} ko ${show(step.to)} ${hg} hona chahiye.`);
 }
 
+/** A text with a space for each stretch from `open` to the `close` after it. One that is never closed stays, and is looked for once. */
+function without(text: string, open: string, close: string): string {
+  let out = "";
+  let from = 0;
+  for (;;) {
+    const at = text.indexOf(open, from);
+    const end = at < 0 ? -1 : text.indexOf(close, at + open.length);
+    if (end < 0) return out + text.slice(from);
+    out += `${text.slice(from, at)} `;
+    from = end + close.length;
+  }
+}
 /** A file without its comments; strings are left as they are. */
 const uncommented = (path: string, text: string): string => {
   const kind = webFileKind(path);
-  if (kind === "html" || kind === "svg") return text.replace(/<!--[\s\S]*?-->/g, " ");
-  const block = text.replace(/\/\*[\s\S]*?\*\//g, " ");
+  if (kind === "html" || kind === "svg") return without(text, "<!--", "-->");
+  const block = without(text, "/*", "*/");
   return ["js", "jsx", "ts", "tsx"].includes(kind) ? block.replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1") : block;
 };
 

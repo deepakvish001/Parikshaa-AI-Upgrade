@@ -174,6 +174,42 @@ describe("doing a server's check", () => {
     expect((await run([{ do: "run" }, { expect: "output", is: "a\nb" }, { expect: "output", from: "stderr", is: "" }], h)).ok).toBe(true);
     expect((await run([{ do: "run" }, { expect: "exit", is: 0 }], h)).message?.en).toContain("got a crash");
   });
+
+  it("reads an answer of 1 MB in a moment, whatever it is made of", { timeout: 5_000 }, async () => {
+    const MB = 1_000_000;
+    const said = async (step: object, body: string) => (await run([get, step], host(() => ({ body })))).message?.en;
+    const is = { expect: "body", is: "a" };
+    expect(await said(is, `${" ".repeat(MB)}x`)).toContain('GET / body: expected "a", got');
+    expect(await said(is, `${"\n".repeat(MB)}x`)).toContain("line 1");
+    expect(await said(is, `a${" ".repeat(MB)}${"\n".repeat(MB)}`)).toBeUndefined();
+    const json = { expect: "json", is: 1 };
+    expect(await said(json, `<html><pre>${"<".repeat(MB)}</pre>`)).toContain("a web page, not JSON");
+    expect(await said(json, `<html>${"<pre>".repeat(MB / 5)}`)).toBe("GET / answered with a web page, not JSON.");
+    expect(await said(json, `<html>${"<pre>".repeat(MB / 5)}<title>Oops</title>`)).toBe('GET / answered with a web page, not JSON: "Oops".');
+  });
+
+  it("puts a saved value of any size in once, and refuses a step that would grow past 1 MB", async () => {
+    const big = "é".repeat(700_000);
+    const h = () => host((_r, n) => (n === 1 ? { body: big } : json({})));
+    const save = { ...get, save: { x: "body" } };
+    const once = h();
+    expect((await run([save, { do: "request", method: "POST", path: "/", body: "{{x}}" }, status], once)).ok).toBe(true);
+    expect(once.sent[1]!.body).toBe(big);
+    for (const step of [{ body: "{{x}}{{x}}" }, { json: ["{{x}}", "{{x}}"] }, { form: { a: "{{x}}", b: "{{x}}" } }, { headers: { a: "{{x}}{{x}}" } }]) {
+      const many = h();
+      const made = await run([save, { do: "request", method: "POST", path: "/", ...step }, status], many);
+      expect(made).toMatchObject({ ok: false, step: 1, message: { en: expect.stringContaining("over 1 MB") } });
+      expect(many.sent).toHaveLength(1);
+    }
+  });
+
+  it("keeps the start of a long answer to show, not the whole of every one", async () => {
+    const made = await run([get, { expect: "body", has: "the end" }], host(() => ({ body: `start${"x".repeat(900_000)}the end` })));
+    expect(made.ok).toBe(true);
+    const [first] = made.seen as readonly { readonly answer?: ServerAnswer }[];
+    expect(first!.answer!.body.length).toBe(20_000);
+    expect(first!.answer!.body).toMatch(/^startx/);
+  });
 });
 
 describe("a setup that runs", () => {

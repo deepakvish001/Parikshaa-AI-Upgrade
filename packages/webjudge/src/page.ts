@@ -116,6 +116,13 @@ const SITE_CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; 
 /** Said once React has taken the page over: before that a click or a key is lost. Asked in the page's own world, so only waited for, never believed. */
 const TAKEN_OVER = `(() => { const d = document.documentElement; return document.readyState === "complete" && (!document.querySelector('script[src*="/_next/static/"]') || Object.keys(d).some((k) => k.startsWith("__reactProps$"))); })()`;
 const TAKEN_OVER_MS = 5_000;
+/**
+ * What the requests of one page may hold of the judge at a time. So many are asked of its site at once, the others wait their
+ * turn; past the rest a request is refused, as one no server would take.
+ */
+const REQUESTS = { atOnce: 16, waiting: 1_000, address: 64 * 1024, body: 2 * 1024 * 1024, bodies: 8 * 1024 * 1024 } as const;
+/** The letters of all the different scripts a page may be sent: each is kept, and a whole site's are a tenth of this. */
+const SCRIPTS = 16 * 1024 * 1024;
 
 export async function openPage(cdp: Cdp, project: Project, entry: string, size: { readonly width: number; readonly height: number }, site?: Site): Promise<OpenPage> {
   const files = site === undefined ? served(project, entry) : {};
@@ -147,7 +154,11 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   let opened = false;
   let why = "";
   const leaves = (how: WebLeaving["how"], url: string) => (left ??= { how, to: url.startsWith(`${origin}/`) ? (site === undefined ? url.slice(origin.length + 1, origin.length + 81) || entry : url.slice(origin.length, origin.length + 80)) : url.slice(0, 80) });
-  const scripts: string[] = [];
+  const scripts = new Set<string>();
+  let scriptSize = 0;
+  const waiting: (() => void)[] = [];
+  let asking = 0;
+  let bodies = 0;
   /** A request of a site's page: the server's answer, or none. */
   const answered = async (requestId: string, request: { url: string; method: string; headers: Record<string, string>; postDataEntries?: { bytes?: string }[] }) => {
     const refuse = (errorReason: string) => cdp.tell("Fetch.failRequest", { requestId, errorReason }, session);
@@ -158,10 +169,32 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       return refuse("BlockedByClient");
     }
     if (at.origin !== origin) return refuse("BlockedByClient");
-    const body = Buffer.concat((request.postDataEntries ?? []).map((e) => Buffer.from(e.bytes ?? "", "base64")));
-    const answer = await site!.ask({ method: request.method, path: `${at.pathname}${at.search}`, headers: request.headers, ...(body.length === 0 ? {} : { body: body.toString("base64") }) }).catch(() => null);
+    const sent = (request.postDataEntries ?? []).reduce((n, e) => n + (e.bytes ?? "").length, 0) * 0.75;
+    if (request.url.length > REQUESTS.address || sent > REQUESTS.body || bodies + sent > REQUESTS.bodies || waiting.length >= REQUESTS.waiting) return refuse("BlockedByClient");
+    bodies += sent;
+    // The one before hands its place over, so none that comes later takes it.
+    if (asking < REQUESTS.atOnce) asking += 1;
+    else await new Promise<void>((resolve) => waiting.push(resolve));
+    let answer: SiteAnswer | null;
+    try {
+      const body = Buffer.concat((request.postDataEntries ?? []).map((e) => Buffer.from(e.bytes ?? "", "base64")));
+      answer = await site!.ask({ method: request.method, path: `${at.pathname}${at.search}`, headers: request.headers, ...(body.length === 0 ? {} : { body: body.toString("base64") }) }).catch(() => null);
+    } finally {
+      bodies -= sent;
+      const next = waiting.shift();
+      if (next === undefined) asking -= 1;
+      else next();
+    }
     if (answer === null) return refuse("ConnectionClosed");
-    if (answer.headers.some(([n, v]) => n.toLowerCase() === "content-type" && /javascript/i.test(v))) scripts.push(Buffer.from(answer.body, "base64").toString("utf8"));
+    if (answer.headers.some(([n, v]) => n.toLowerCase() === "content-type" && /javascript/i.test(v))) {
+      const text = Buffer.from(answer.body, "base64").toString("utf8");
+      if (!scripts.has(text)) {
+        // Not sent either: what a page was given is all here, for a check that says what must not be in it.
+        if (scriptSize + text.length > SCRIPTS) return refuse("BlockedByClient");
+        scriptSize += text.length;
+        scripts.add(text);
+      }
+    }
     cdp.tell(
       "Fetch.fulfillRequest",
       {
@@ -285,6 +318,8 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   ];
   const close = async () => {
     for (const off of offs) off();
+    // What still waits is asked no more: the site may be the next check's by then.
+    waiting.length = 0;
     await cdp.send("Target.disposeBrowserContext", { browserContextId }, { timeoutMs: 2_000 }).catch(() => undefined);
   };
 
@@ -496,5 +531,5 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     const to = (entries as { id: number; url: string }[])[(currentIndex as number) - 1];
     if (to !== undefined && to.url.startsWith(origin)) await send("Page.navigateToHistoryEntry", { entryId: to.id });
   };
-  return { probe: aim, act, resize, back, scripts: () => scripts.join("\n"), open: (path) => go(new URL(path, origin).href), address: () => (here.startsWith(origin) ? here.slice(origin.length) : here), errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
+  return { probe: aim, act, resize, back, scripts: () => [...scripts].join("\n"), open: (path) => go(new URL(path, origin).href), address: () => (here.startsWith(origin) ? here.slice(origin.length) : here), errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
 }

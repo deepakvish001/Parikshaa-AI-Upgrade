@@ -1,10 +1,10 @@
 import { decodeNextSettings, decodeWebFiles, readNextCheck, runNextCheck, type NextHost, type NextSettings, type ServerOutcome, type WebFiles } from "@parikshaa/core";
 import { StopTracker, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
-import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
+import { BrowserGone, CdpTimeout, inTime, PageHung, TooLate } from "./cdp.js";
 import { NEXT_ORIGIN, NextSite, type NextOptions } from "./next.js";
 import type { OpenPage } from "./page.js";
 import { shown } from "./server/judge.js";
-import { CRASHED, HUNG, SiteBrowser } from "./site.js";
+import { CRASHED, HUNG, SiteBrowser, tooLong } from "./site.js";
 import type { Stage } from "./server/stage.js";
 
 /**
@@ -19,6 +19,8 @@ import type { Stage } from "./server/stage.js";
 const WALL_MS = 90_000;
 /** A server draws a page anew where a plain page has it already, so what is expected is given longer to come. */
 const SETTLE_MS = 3_000;
+/** The most one check may take in all, the site's start apart (`CHECK_MS`, judge.ts). */
+const CHECK_MS = 45_000;
 
 /** One project, built and served. */
 export class NextRun {
@@ -43,7 +45,8 @@ export class NextRun {
 
   async checks(tests: RunRequest["tests"], rule: RunRequest["stop"]): Promise<{ readonly tests: TestResult[]; readonly stop: StopTracker }> {
     const done: { readonly index: number; readonly result: TestResult }[] = [];
-    const stop = new StopTracker({ ...rule, wallMs: Math.min(rule?.wallMs ?? WALL_MS, WALL_MS) }, () => performance.now(), { testMs: 3_000 });
+    const wallMs = Math.min(rule?.wallMs ?? WALL_MS, WALL_MS);
+    const stop = new StopTracker({ ...rule, wallMs }, () => performance.now(), { testMs: 3_000 });
     // Those marked `fresh` last: each start of the server is a second under gVisor, and one between two others would cost two.
     const fresh = (index: number): boolean => readNextCheck(tests[index]!.input)?.fresh === true;
     const order = [...tests.keys()];
@@ -51,14 +54,14 @@ export class NextRun {
       const step = stop.next(at);
       if (step === "stop") break;
       if (step === "skip") continue;
-      const result = await this.#check(tests[index]!);
+      const result = await this.#check(tests[index]!, Math.min(CHECK_MS, wallMs));
       done.push({ index, result });
       stop.record(at, result.status);
     }
     return { tests: done.sort((a, b) => a.index - b.index).map((d) => d.result), stop };
   }
 
-  async #check(test: RunRequest["tests"][number]): Promise<TestResult> {
+  async #check(test: RunRequest["tests"][number], checkMs: number): Promise<TestResult> {
     const check = readNextCheck(test.input);
     const began = performance.now();
     const site = this.#site;
@@ -74,27 +77,36 @@ export class NextRun {
     }
     this.#used = check.fresh === true;
     let page: OpenPage | null = null;
+    /** Once its time is up nothing more of a check happens: what it still waits for never comes. */
+    let over = false;
+    const unlessOver = <T>(what: () => Promise<T>): Promise<T> => (over ? new Promise<never>(() => undefined) : what());
     const host: NextHost = {
-      page: async () =>
-        (page ??= await this.#browser.open(check, { origin: NEXT_ORIGIN, path: check.path ?? "/", ask: site.ask })),
-      send: (requests) => site.send(requests),
-      restart: () => {
-        this.#used = true;
-        return site.restart();
-      },
+      page: () => unlessOver(async () => (page ??= await this.#browser.open(check, { origin: NEXT_ORIGIN, path: check.path ?? "/", ask: site.ask }))),
+      send: (requests) => unlessOver(() => site.send(requests)),
+      restart: () =>
+        unlessOver(() => {
+          this.#used = true;
+          return site.restart();
+        }),
       ended: () => site.ended,
       log: () => site.log,
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     };
     try {
-      const outcome = await runNextCheck(check, host, this.#files, SETTLE_MS);
+      const outcome = await inTime(checkMs, runNextCheck(check, host, this.#files, SETTLE_MS));
       return told(outcome.ok ? "passed" : "wrong_answer", outcome);
     } catch (error) {
       if (error instanceof CdpTimeout || !(error instanceof BrowserGone)) throw error;
       page = null;
       await this.#browser.end();
+      if (error instanceof TooLate) {
+        // What it was waiting for may still be going on in the site.
+        this.#used = true;
+        return told("time_limit", { message: tooLong(checkMs), seen: [] });
+      }
       return error instanceof PageHung ? told("time_limit", { message: HUNG, seen: [] }) : told("runtime_error", { message: CRASHED, seen: [] });
     } finally {
+      over = true;
       await (page as OpenPage | null)?.close();
     }
   }

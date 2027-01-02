@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -68,6 +69,18 @@ export default function Tea({ price }: { price: number }) {
       const got = await judge({ "index.html": page("a.ts"), "a.ts": spin }, check({ expect: "fits" }));
       expect(got.compiled).toBe(false);
       expect(Date.now() - began).toBeLessThan(30_000);
+      expect(await readdir(workRoot)).toEqual([]);
+    });
+
+    // As in its container, where the judge is the first process and nobody takes away what an ended parent leaves.
+    it.runIf(slot !== null)("is stopped when it says too much, and the slot is free again at once", async () => {
+      // The name is written twice a member: some 12 MB from a file of 40 KB.
+      const files = { "index.html": page("a.ts"), "a.ts": `enum ${"N".repeat(2_000)} { ${Array.from({ length: 3_000 }, (_, i) => `a${i}`).join(", ")} }\nexport {};\n` };
+      const script = `import { buildProject } from ${JSON.stringify(new URL("../dist/build.js", import.meta.url).href)};
+        const made = await buildProject(${JSON.stringify(files)}, ${JSON.stringify({ workRoot, slot })}).catch((e) => ({ thrown: String(e) }));
+        process.stdout.write(JSON.stringify([process.pid, made]));`;
+      const { stdout, stderr } = spawnSync("unshare", ["--pid", "--fork", "--mount-proc", process.execPath, "--input-type=module", "-e", script], { encoding: "utf8", timeout: 50_000 });
+      expect(JSON.parse(stdout || JSON.stringify(stderr))).toEqual([1, { errors: expect.stringContaining("too long to build") }]);
       expect(await readdir(workRoot)).toEqual([]);
     });
 

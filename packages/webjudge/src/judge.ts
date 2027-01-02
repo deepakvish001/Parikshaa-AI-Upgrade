@@ -2,9 +2,10 @@ import { decodeRun, decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFi
 import { runDirectory, StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
 import { buildProject } from "./build.js";
-import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
+import { BrowserGone, CdpTimeout, inTime, PageHung, TooLate } from "./cdp.js";
 import { openPage } from "./page.js";
 import { judgeServer } from "./server/judge.js";
+import { CRASHED, HUNG, tooLong } from "./site.js";
 import type { Stage } from "./server/stage.js";
 
 /**
@@ -19,13 +20,11 @@ import type { Stage } from "./server/stage.js";
 /** The most one submission may take, unless its stop rule says less. */
 export const WALL_MS = 60_000;
 
+/** The most one check may take in all, past what one slow answer of a busy judge's browser may (`PATIENCE_S`): a page that answers each question late must not hold the queue. */
+const CHECK_MS = 40_000;
+
 /** The page a project opens on: `index.html`, else its first page. */
 export const entryOf = (files: WebFiles): string | undefined => (Object.hasOwn(files, "index.html") ? "index.html" : Object.keys(files).find((p) => webFileKind(p) === "html"));
-
-const HUNG = {
-  en: "The page stopped answering: look for a loop that never ends.",
-  hg: "Page ne jawab dena band kar diya: aisa loop dekho jo kabhi khatam nahi hota.",
-};
 
 /** What a project says it runs: a page's says nothing, and nor does what cannot be read. */
 const runsOf = (source: string): ServerRuns | undefined => {
@@ -61,7 +60,9 @@ export function webJudge(chromium: () => string, server?: (options: SandboxOptio
     if ("errors" in built) return { compiled: false, compileOutput: built.errors };
 
     const tests: TestResult[] = [];
-    const stop = new StopTracker({ ...request.stop, wallMs: Math.min(request.stop?.wallMs ?? WALL_MS, WALL_MS) }, () => performance.now(), { testMs: 3_000 });
+    const wallMs = Math.min(request.stop?.wallMs ?? WALL_MS, WALL_MS);
+    const checkMs = Math.min(CHECK_MS, wallMs);
+    const stop = new StopTracker({ ...request.stop, wallMs }, () => performance.now(), { testMs: 3_000 });
     let browser: Browser | null = null;
     let own: Awaited<ReturnType<typeof runDirectory>> | null = null;
     const end = async () => {
@@ -91,20 +92,23 @@ export function webJudge(chromium: () => string, server?: (options: SandboxOptio
         else {
           // A browser that does not start is the judge's fault: it is thrown, and the learner is told to try again.
           const { cdp } = await start();
-          try {
+          const look = async () => {
             const page = await openPage(cdp, built.project, entry, { width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
             try {
-              const outcome = await runWebCheck(check, page, files);
-              found = outcome.ok ? result("passed") : result("wrong_answer", JSON.stringify({ message: outcome.message, step: outcome.step }));
+              return await runWebCheck(check, page, files);
             } finally {
               await page.close();
             }
+          };
+          try {
+            const outcome = await inTime(checkMs, look());
+            found = outcome.ok ? result("passed") : result("wrong_answer", JSON.stringify({ message: outcome.message, step: outcome.step }));
           } catch (error) {
             // The judge itself was too slow, or a fault of its own: no verdict on the learner's page.
             if (error instanceof CdpTimeout || !(error instanceof BrowserGone)) throw error;
-            const hung = error instanceof PageHung;
-            // Hung, or its page took the browser down with it (memory): a new browser for what is left.
-            found = hung ? result("time_limit", JSON.stringify({ message: HUNG })) : result("runtime_error", JSON.stringify({ message: { en: "The page crashed the browser.", hg: "Page ne browser ko crash kar diya." } }));
+            const late = error instanceof TooLate ? tooLong(checkMs) : error instanceof PageHung ? HUNG : null;
+            // Hung, late, or its page took the browser down with it (memory): a new browser for what is left.
+            found = late !== null ? result("time_limit", JSON.stringify({ message: late })) : result("runtime_error", JSON.stringify({ message: CRASHED }));
             await end();
           }
         }

@@ -133,6 +133,20 @@ describe("a check as data", () => {
     expect(await says({ expect: "source", file: "s.css", lacks: "float" }, found([]))).toBe("ok");
   });
 
+  it("compares a style and a file of any length in a moment", { timeout: 5_000 }, async () => {
+    const on = { css: "p" };
+    const style = (is: string, got: string) => says({ expect: "style", on, prop: "font-family", is }, found([seen()], [got]));
+    expect(await style("Arial", `"${" ".repeat(1_000_000)}x"`)).toContain("expected Arial, got");
+    expect(await style("arial,serif", ' "Arial"  ,   Serif ')).toBe("ok");
+    expect(await style("a, , b", "a , ,b")).toBe("ok");
+    for (const [file, open, close] of [["a.html", "<!--", "-->"], ["a.css", "/*", "*/"]] as const) {
+      const lacks = async (text: string) => (await runWebCheck(check({ expect: "source", file, lacks: "float" }), host(), { [file]: text }, 0)).ok;
+      expect(await lacks(open.repeat(200_000))).toBe(true);
+      expect(await lacks(`a ${open} float ${close} b ${open}${close}`)).toBe(true);
+      expect(await lacks(`a ${open} ${close} float ${open} x`)).toBe(false);
+    }
+  });
+
   it("sends a probe that can stand in a script and holds nothing of the check", () => {
     expect(webProbeSource()).not.toMatch(/<\/script/i);
     // Whole by itself: made anew from its text, it runs far enough to find there is no document here.
