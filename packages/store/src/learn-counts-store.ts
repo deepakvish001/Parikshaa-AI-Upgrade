@@ -22,6 +22,20 @@ export interface LearnCounts {
   readonly lessons: number;
 }
 
+/** A module of a track, with its published problems. */
+export interface CountedModule extends Record<string, unknown> {
+  readonly track: string;
+  readonly title: string;
+  readonly problems: number;
+}
+/** A track's first problem of a level. */
+export interface CountedSample extends Record<string, unknown> {
+  readonly track: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly difficulty: "easy" | "medium" | "hard";
+}
+
 export class LearnCountsStore {
   readonly #sql: SqlExecutor;
 
@@ -54,6 +68,27 @@ export class LearnCountsStore {
       ),
     );
     return new Map(rows.map((r) => [r.tag, r.n]));
+  }
+
+  /**
+   * The published problems of published tracks, module by module in their order (a family's are of every kind, as on its
+   * page; another track's are code), and of each track its first problem of each level, one to write before one to choose.
+   * For the home page, which names what each kind of problem has.
+   */
+  async trackProblems(orgId: OrgId, tracks: readonly string[]): Promise<{ readonly modules: readonly CountedModule[]; readonly samples: readonly CountedSample[] }> {
+    if (tracks.length === 0) return { modules: [], samples: [] };
+    const from = `FROM prep_tracks t
+       JOIN prep_modules m ON m.org_id = t.org_id AND m.track_id = t.id
+       JOIN prep_items i ON i.org_id = m.org_id AND i.module_id = m.id
+       JOIN practice_problems p ON p.org_id = i.org_id AND p.id = i.problem_id
+      WHERE t.org_id = $1 AND t.slug = ANY($2::text[]) AND t.published AND p.published AND (${CODE_PROBLEM_SQL("p")} OR ${familySql("p.slug")} IN ('fde', 'lld', 'hld'))`;
+    return learnScoped(this.#sql, { orgId, actor: "staff" }, async (tx) => ({
+      modules: await tx.query<CountedModule>(`SELECT t.slug AS track, m.title, count(DISTINCT p.id)::int AS problems ${from} GROUP BY t.slug, m.id, m.title, m.position ORDER BY t.slug, m.position`, [orgId, tracks]),
+      samples: await tx.query<CountedSample>(
+        `SELECT DISTINCT ON (t.slug, p.difficulty) t.slug AS track, p.slug, p.title, p.difficulty ${from} ORDER BY t.slug, p.difficulty, ${CODE_PROBLEM_SQL("p")} DESC, m.position, i.position, p.id`,
+        [orgId, tracks],
+      ),
+    }));
   }
 
   // ---- TP1 L5a ----

@@ -66,4 +66,33 @@ describe("LearnCountsStore", () => {
     expect(all.find((t) => t.tag === "arrays")).toEqual({ tag: "arrays", problems: 1, solvedSince: 1 });
     expect(await new LearnCountsStore(sql).topicCounts(B, new Date("2026-11-16T00:00:00Z"))).toEqual([{ tag: "trees", problems: 1, solvedSince: 1 }]);
   });
+
+  it("counts a track's problems module by module, and finds its first of each level: no draft, no other track, no other organisation", async () => {
+    await db.exec("RESET ROLE");
+    await sql.exec(`
+      INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, published) VALUES
+        ('org-a', 'd-1', 'lld-choose', 'Choose one', '{"kind": "mcq"}', 'easy', '{}', true),
+        ('org-a', 'd-2', 'lld-tank', 'Water tank', '{"kind": "code"}', 'easy', '{}', true),
+        ('org-a', 'd-3', 'lld-train', 'Train seats', '{"kind": "code"}', 'hard', '{}', true),
+        ('org-a', 'd-4', 'lld-draft', 'Draft', '{"kind": "code"}', 'medium', '{}', false);
+      INSERT INTO prep_tracks (org_id, id, slug, title, published) VALUES ('org-a', 't-l', 'lld-d0', 'OOP', true), ('org-a', 't-s', 'sql', 'SQL', true), ('org-a', 't-off', 'hld-h0', 'Off', false);
+      INSERT INTO prep_modules (org_id, id, track_id, title, position) VALUES ('org-a', 'm-2', 't-l', 'Second', 1), ('org-a', 'm-1', 't-l', 'First', 0), ('org-a', 'm-s', 't-s', 'Select', 0), ('org-a', 'm-off', 't-off', 'Off', 0);
+      INSERT INTO prep_items (org_id, id, module_id, position, problem_id) VALUES
+        ('org-a', 'i-1', 'm-1', 0, 'd-1'), ('org-a', 'i-2', 'm-1', 1, 'd-2'), ('org-a', 'i-4', 'm-1', 2, 'd-4'), ('org-a', 'i-3', 'm-2', 0, 'd-3'),
+        ('org-a', 'i-5', 'm-s', 0, 'p-3'), ('org-a', 'i-6', 'm-s', 1, 'p-2'), ('org-a', 'i-7', 'm-off', 0, 'p-1');
+    `);
+    await db.exec("SET ROLE parikshaa_app");
+    const counts = new LearnCountsStore(sql);
+    const { modules, samples } = await counts.trackProblems(A, ["lld-d0", "sql", "hld-h0", "nowhere"]);
+    expect(modules).toEqual([
+      // The family's choice question counts, as on its page; the other track's (p-2) does not.
+      { track: "lld-d0", title: "First", problems: 2 },
+      { track: "lld-d0", title: "Second", problems: 1 },
+      { track: "sql", title: "Select", problems: 1 },
+    ]);
+    // One to write comes before one to choose.
+    expect(samples.map((s) => [s.track, s.difficulty, s.slug])).toEqual([["lld-d0", "easy", "lld-tank"], ["lld-d0", "hard", "lld-train"], ["sql", "hard", "lis"]]);
+    expect(await counts.trackProblems(B, ["lld-d0", "sql"])).toEqual({ modules: [], samples: [] });
+    expect(await counts.trackProblems(A, [])).toEqual({ modules: [], samples: [] });
+  });
 });

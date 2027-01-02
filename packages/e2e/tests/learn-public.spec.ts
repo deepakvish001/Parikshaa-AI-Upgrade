@@ -238,7 +238,7 @@ test("the operator's command puts the starter landing up and takes it off, and l
   // All parts of Learn on, so every word of the starter is drawn.
   const read = (await (await request.get("/api/practice-admin/learn-config", { headers: site.headers })).json()) as { config: { screens: { id: string; state: string }[]; features: Record<string, boolean> }; version: number };
   expect(read.config.features["landing"]).toBe(true);
-  const parts = ["courses", "practice", "ml", "study-plans", "aptitude", "sheet", "roadmap", "revision", "contests", "plan", "blog"];
+  const parts = ["courses", "practice", "ml", "study-plans", "aptitude", "sheet", "roadmap", "revision", "contests", "plan", "blog", "build", "interview", "labs", "ai-track", "battles"];
   const config = { ...read.config, screens: read.config.screens.map((s) => (parts.includes(s.id) ? { ...s, state: "on" } : s)) };
   expect((await request.put("/api/practice-admin/learn-config", { headers: site.headers, data: { config, version: read.version } })).status()).toBe(200);
   await expect.poll(async () => (await (await request.get(at)).text()).includes("Plan it"), { timeout: 45_000 }).toBe(true);
@@ -246,8 +246,8 @@ test("the operator's command puts the starter landing up and takes it off, and l
     const context = await chose(browser, colorScheme);
     const page = await context.newPage();
     await page.goto(at);
-    await expect(page.getByRole("heading", { level: 1, name: "First line to final round." })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "The offer. The World Finals. Go get both." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Log kya kahenge? “Selected.”" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Unhe kehne do. Tum code karo." })).toBeVisible();
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), colorScheme).toBe(colorScheme === "light" ? "rgb(243, 245, 249)" : "rgb(0, 0, 0)");
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -255,7 +255,7 @@ test("the operator's command puts the starter landing up and takes it off, and l
     }
     // Four doors in the bar at the top, on one line, whatever else is open; the rest is at the foot.
     const bar = page.getByRole("navigation", { name: "Main" }).getByRole("link");
-    await expect(bar).toHaveText(["DSA Problems", "Courses", "Study Plans", "Contests"]);
+    await expect(bar).toHaveText(["Problems", "Courses", "Projects", "Mock Interview"]);
     expect(new Set(await bar.evaluateAll((links) => links.map((a) => Math.round(a.getBoundingClientRect().top)))).size).toBe(1);
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Articles" })).toBeVisible();
     await context.close();
@@ -294,6 +294,13 @@ async function moves(browser: Browser, at: string): Promise<void> {
   await expect(page.getByRole("button", { name: "Exam week" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "As planned" }).click();
   await expect(page.locator("#lastday")).toHaveText("Last day: day 16");
+  // The line the AI got wrong: a right one says so, the wrong one answers with what the code does.
+  await page.getByRole("button", { name: /return best/ }).click();
+  await expect(page.locator("#bugsay")).toContainText("That line is fine");
+  await page.getByRole("button", { name: /let best = 0/ }).click();
+  await expect(page.locator("#bugsay")).toContainText("This code answers 0; the hottest day was -4");
+  await page.locator("#battle").scrollIntoViewIfNeeded();
+  await expect(page.locator("#battle .you b")).not.toHaveText("0", { timeout: 10_000 });
   await page.getByRole("button", { name: "Light or dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();

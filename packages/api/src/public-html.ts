@@ -3,7 +3,7 @@ import type { BlogCard, PublicButton, PublicItem, PublicPage, PublicSection, Pub
 import { DEMO_SAMPLES } from "./learn-public-defaults.js";
 import { languageOf, numbered } from "./public-code.js";
 import { CARRIED, TEXT_FONT } from "./public-fonts.js";
-import { contestBlock, coursesBlock, goalForm, heroDots, heroShapes, homeSection, movesBlock, numbersBlock, pauseButton, planBlock, roundsBlock, sahayakBlock, stagesBlock, subjectsBlock, type HomeLive } from "./public-home.js";
+import { aiBlock, battlesBlock, contestBlock, coursesBlock, goalForm, heroDots, heroShapes, homeSection, labsBlock, movesBlock, numbersBlock, pauseButton, planBlock, projectsBlock, roundsBlock, sahayakBlock, stagesBlock, subjectsBlock, tracksBlock, type HomeLive } from "./public-home.js";
 import { icon, type IconName } from "./public-icons.js";
 import { escapeHtml as e, markdownHtml, plainText, topLevel } from "./public-markdown.js";
 import { sceneHtml } from "./public-scene.js";
@@ -24,6 +24,8 @@ import { PERIODS, PUBLIC_CSS, TABS } from "./public-style.js";
  */
 
 export interface PublicNavLink {
+  /** How many of them the site has, where the page counted. */
+  readonly n?: number;
   readonly label: string;
   readonly href: string;
 }
@@ -60,7 +62,7 @@ export interface Head {
   readonly script?: string;
   /** One that waits for the page to be read. */
   readonly late?: string;
-  /** A picture made for this page alone (a learner's card), in place of the site's icon. */
+  /** A picture made for this page alone (a learner's card), in place of the site's. */
   readonly image?: { readonly url: string; readonly width: number; readonly height: number; readonly alt: string };
   /** The rules of one page's own parts, which no other page carries. */
   readonly css?: string;
@@ -75,6 +77,21 @@ const ld = (data: object) => `<script type="application/ld+json">${JSON.stringif
 /** Where a button staff wrote goes: one of Learn's screens, or the address as it is (publicLinkOk checked it). */
 export const learnHref = (slug: string, to: string) => (to.startsWith("/") || to.startsWith("https://") ? to : `/practice/${slug}/${to}`);
 
+/** What a link shows where it is shared, when its page has no picture of its own: Parikshaa's card (scripts/brand-kit.mjs). */
+const SHARE_CARD = { path: "/share/parikshaa.jpg", width: 1200, height: 630, alt: "Parikshaa: Log kya kahenge? “Selected.”" };
+
+/** The owner's own lines on the home page (2 Jan 2027), which are in Hinglish: said as such, a screen reader reads them right. */
+export const HINGLISH_LINES: readonly string[] = ["Log kya kahenge? “Selected.”", "Unhe kehne do. Tum code karo."];
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+/);
+/** Each sentence of a very large heading on a line of its own; a heading of one is as it is. */
+const linesOf = (text: string) => (sentences(text).length === 1 ? e(text) : sentences(text).map((line) => `<span class="ln1">${e(line)}</span>`).join(" "));
+/** Its class and language: `two` sets sentences short enough for a line each so that none of them breaks. */
+const big = (text: string, cls = "") => {
+  const lines = sentences(text);
+  const names = [cls, lines.length > 1 && lines.every((line) => line.length <= 17) ? "two" : ""].filter((c) => c !== "").join(" ");
+  return `${names === "" ? "" : ` class="${names}"`}${HINGLISH_LINES.includes(text) ? ' lang="hi-Latn"' : ""}`;
+};
+
 /** The closing words of the landing page, which its foot says large; other pages' feet have their links and the name. */
 interface Closing {
   readonly title: string;
@@ -87,6 +104,8 @@ export function shell(f: PublicFrame, head: Head, main: string, closing: Closing
   const title = head.title === f.siteTitle ? head.title : `${head.title} | ${f.siteTitle}`;
   const h = closing === null ? "h2" : "h3";
   const own = NAME.test(f.siteTitle);
+  // The card carries Parikshaa's name, so a site under another name keeps the icon.
+  const image = head.image ?? (own ? { ...SHARE_CARD, url: `${f.origin}${SHARE_CARD.path}` } : undefined);
   // The home page is drawn once its header and its first section are read whole, which is when the second begins: a slow
   // machine drew what it had, and the rest then moved it (measured 30 Dec 2026). A browser that does not know `expect`
   // draws as it always did.
@@ -95,7 +114,7 @@ export function shell(f: PublicFrame, head: Head, main: string, closing: Closing
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title><meta name="description" content="${e(head.description)}">${f.noindex ? '<meta name="robots" content="noindex, nofollow">' : head.noindex === true ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="canonical" href="${e(url)}">
-<meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(head.image?.url ?? `${f.origin}/icons/icon-512.png`)}">${head.image === undefined ? "" : `<meta property="og:image:width" content="${head.image.width}"><meta property="og:image:height" content="${head.image.height}"><meta property="og:image:alt" content="${e(head.image.alt)}">`}<meta property="og:locale" content="en_IN"><meta name="twitter:card" content="${head.image === undefined ? "summary" : "summary_large_image"}">${
+<meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(image?.url ?? `${f.origin}/icons/icon-512.png`)}">${image === undefined ? "" : `<meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}"><meta property="og:image:alt" content="${e(image.alt)}">`}<meta property="og:locale" content="en_IN"><meta name="twitter:card" content="${image === undefined ? "summary" : "summary_large_image"}">${
     head.times === undefined ? "" : `<meta property="article:published_time" content="${e(head.times.published)}"><meta property="article:modified_time" content="${e(head.times.modified)}">`
   }
 <link rel="icon" href="/icons/icon-192.png">${second === undefined ? "" : `<link rel="expect" href="#${second}" blocking="render">`}${closing === null ? "" : `<script type="application/json" id="faces">${CARRIED}</script>`}<script src="/theme.js"></script>${head.script === undefined ? "" : `<script src="${e(head.script)}"></script>`}${closing === null ? `<link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin>` : ""}<style>${PUBLIC_CSS}${head.css ?? ""}</style><script type="module" src="/home.js"></script>${head.late === undefined ? "" : `<script type="module" src="${e(head.late)}"></script>`}${(head.jsonLd ?? []).map(ld).join("")}</head>
@@ -105,10 +124,10 @@ export function shell(f: PublicFrame, head: Head, main: string, closing: Closing
     .join("")}</nav><div class="acts"><button type="button" class="ib js" data-theme-button aria-label="Light or dark">${icon("sun", "ic lt")}${icon("moon", "ic dk")}</button>${f.slug === "" ? "" : `<a class="in" href="/practice/${e(f.slug)}/signin">Sign in</a><a class="btn main sm" href="/practice/${e(f.slug)}/signup">Start free</a>`}</div></div></header>
 <main id="main">${main}</main>
 <footer><div class="w t2">${
-    closing === null ? "" : `<div><h2 class="big">${closing.title.split(/(?<=[.!?])\s+/).map((line) => `<span class="ln1">${e(line)}</span>`).join(" ")}</h2>${closing.body === "" ? "" : `<div class="lead">${markdownHtml(closing.body, 3)}</div>`}${closing.buttons}</div>`
+    closing === null ? "" : `<div><h2${big(closing.title, "big")}>${linesOf(closing.title)}</h2>${closing.body === "" ? "" : `<div class="lead">${markdownHtml(closing.body, 3)}</div>`}${closing.buttons}</div>`
   }<nav aria-label="Footer">${f.foot
     .filter((c) => c.links.length > 0)
-    .map((c) => `<div><${h}>${e(c.title)}</${h}><ul>${c.links.map((n) => `<li><a href="${e(n.href)}">${e(n.label)}</a></li>`).join("")}</ul></div>`)
+    .map((c) => `<div><${h}>${e(c.title)}</${h}><ul>${c.links.map((n) => `<li><a href="${e(n.href)}">${e(n.label)}${n.n === undefined ? "" : ` <small>${count(n.n)}</small>`}</a></li>`).join("")}</ul></div>`)
     .join("")}</nav></div>${own ? `<div class="wdw"><canvas data-dots="name" data-place="name" aria-hidden="true"></canvas>${pauseButton}</div>` : ""}<div class="end"><div class="w"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a><span>© ${new Date().getFullYear()} ${e(f.siteTitle)}</span></div></div></footer></body></html>`;
 }
 
@@ -280,10 +299,14 @@ const storyCards = (all: readonly HallCard[], max: number, level: number) => {
 
 export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive): string {
   let first = true;
+  /** The page has one thing to press above all, at its top and its foot: a section's own button is a plain one. */
+  const quiet = (s: PublicSection) => buttons(f, s.buttons).replace('class="btn main"', 'class="btn"');
+  /** A section that is there only with what it draws. */
+  const own = (s: PublicSection, level: 1 | 2, block: string | null) => (block === null ? null : homeSection(s, level, block, quiet(s)));
   const draw: Partial<Record<PublicSectionId, (s: PublicSection, level: 1 | 2) => string | null>> = {
     // The words over the dots; the form plans from what is typed, while My Prep is on.
     hero: (s, level) =>
-      `${heroDots}<div class="w hbi"><div class="hbl"><h${level}>${e(s.title.en)}</h${level}>${s.body.en === "" ? "" : `<p class="lead1">${inlineOf(s.body)}</p>`}${f.opens("plan") ? goalForm(f.slug) : buttons(f, s.buttons)}</div>${heroShapes}</div>`,
+      `${heroDots}<div class="w hbi"><div class="hbl"><h${level}${big(s.title.en)}>${linesOf(s.title.en)}</h${level}>${s.body.en === "" ? "" : `<p class="lead1">${inlineOf(s.body)}</p>`}${f.opens("plan") ? goalForm(f.slug) : buttons(f, s.buttons)}</div>${heroShapes}</div>`,
     numbers: (s, level) => {
       const block = numbersBlock(live.home);
       return block === null ? null : `<h${level} class="vh">${e(s.title.en)}</h${level}>${block}`;
@@ -292,10 +315,14 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
       const block = f.opens("plan") ? planBlock(live.home, level + 1) : null;
       return block === null ? null : homeSection(s, level, block, buttons(f, s.buttons));
     },
-    moves: (s, level) => (f.opens("plan") ? homeSection(s, level, movesBlock()) : null),
+    moves: (s, level) => (f.opens("plan") ? homeSection(s, level, movesBlock(), buttons(f, s.buttons)) : null),
+    tracks: (s, level) => own(s, level, tracksBlock(live.home, level + 1)),
+    projects: (s, level) => own(s, level, projectsBlock(live.home, level + 1)),
+    labs: (s, level) => own(s, level, labsBlock(live.home, level + 1)),
+    ai: (s, level) => own(s, level, aiBlock(live.home, level + 1)),
+    battles: (s, level) => own(s, level, battlesBlock(live.home)),
     courses: (s, level) => {
-      const block = f.opens("courses") ? coursesBlock(live.home, level + 1) : null;
-      return block === null ? null : homeSection(s, level, block, buttons(f, s.buttons));
+      return own(s, level, f.opens("courses") ? coursesBlock(live.home, level + 1) : null);
     },
     sahayak: (s, level) => homeSection(s, level, sahayakBlock(live.home, level + 1), buttons(f, s.buttons)),
     rounds: (s, level) => {
@@ -413,8 +440,12 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     .join("");
   const cta = page.sections.find((s) => s.on && s.id === "cta");
   const seo = seoOf(page, f.siteTitle);
+  // At the foot, what the page counted stands beside the link to it.
+  const home = live.home;
+  const counted = new Map<string, number>([...home.tracks.map((t) => [t.href, t.total] as const), ...(home.projects === null ? [] : [[home.projects.href, home.projects.total] as const]), ...(home.labs === null ? [] : [[learnHref(f.slug, "labs"), home.labs.total] as const])]);
+  const foot = f.foot.map((c) => ({ ...c, links: c.links.map((l) => (counted.has(l.href) ? { ...l, n: counted.get(l.href)! } : l)) }));
   return shell(
-    f,
+    { ...f, foot },
     {
       ...seo,
       ...(f.examHref === null ? {} : { script: "/exam-return.js" }),

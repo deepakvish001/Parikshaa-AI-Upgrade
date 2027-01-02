@@ -9,9 +9,9 @@
  */
 export const N = 6453;
 export const SHAPES = {
-  code: ["Write the first line", "A short lesson, then problems on it."],
-  tree: ["Learn DSA in order", "One idea at a time."],
-  cup: ["Reach the final round", "The offer, and the ICPC World Finals."],
+  code: ["Code it", "Problems that start at printing one line."],
+  tree: ["Design it", "Classes, then whole systems."],
+  cup: ["Win it", "Company rounds and battles, on a clock."],
   tick: ["See it Accepted", "The best word on the screen."],
 };
 

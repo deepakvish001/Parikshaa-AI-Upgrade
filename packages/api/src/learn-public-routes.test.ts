@@ -147,7 +147,7 @@ describe("the landing page", () => {
     expect(page.statusCode).toBe(200);
     expect(page.headers["content-type"]).toBe("text/html; charset=utf-8");
     expect(page.headers["cache-control"]).toBe("public, max-age=0, s-maxage=60");
-    expect(page.payload).toContain("<h1>First line to\u00a0final\u00a0round.</h1>");
+    expect(page.payload).toContain('<span class="ln1">Log kya kahenge?</span>');
     expect(page.payload.match(/<h1/g)).toHaveLength(1);
     expect(page.payload).not.toContain('<script>alert("x")');
     expect(page.payload).toContain('<link rel="canonical" href="https://exam.test/">');
@@ -160,9 +160,9 @@ describe("the landing page", () => {
     expect((await call("GET", null, "/", undefined, { "if-none-match": page.headers["etag"] as string })).statusCode).toBe(304);
     // Hinglish has no address of its own: on a page the query changes nothing, and at the root it is not the page's.
     expect((await html(`/site/${SITE}?lang=hg`)).payload).toBe((await html(`/site/${SITE}`)).payload);
-    expect((await html("/?lang=hg")).payload).not.toContain("<h1>First line");
+    expect((await html("/?lang=hg")).payload).not.toContain("Log kya kahenge");
     // A link to an exam is the exam app's, whatever is on.
-    expect((await html("/?invite=a.b.c")).payload).not.toContain("<h1>First line");
+    expect((await html("/?invite=a.b.c")).payload).not.toContain("Log kya kahenge");
     expect(["/", "/?utm_source=x"].map(landsHere)).toEqual([true, true]);
     expect(["/?invite=1", "/?demo", "/?lang=hg"].map(landsHere)).toEqual([false, false, false]);
     // The same page from Vercel's root; and the other site cannot take the address.
@@ -189,6 +189,41 @@ describe("the landing page", () => {
     expect(await seen()).toEqual([404, false]);
     await turnOn([], ["landing"]);
     expect(await seen()).toEqual([200, true]);
+    await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: false, version });
+    await turnOn(["blog"], ["landing"]);
+  });
+
+  it("names each kind of problem, the projects and the labs the site has, counted from it, each while its screen is on", async () => {
+    await scoped(`INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, published) VALUES
+      ($1, 'hp-1', 'lld-tank', 'Water <tank>', '{"kind": "code"}', 'easy', '{}', true), ($1, 'hp-2', 'lld-train', 'Train seats', '{"kind": "code"}', 'hard', '{}', true),
+      ($1, 'hp-3', 'daily-bills', 'Daily bills', '{"kind": "code"}', 'easy', '{}', true)`, [org]);
+    await scoped(`INSERT INTO prep_tracks (org_id, id, slug, title, published) VALUES ($1, 'ht-1', 'lld-d0', 'x', true), ($1, 'ht-2', 'lld-d3', 'x', true), ($1, 'ht-3', 'sql', 'SQL', true)`, [org]);
+    await scoped(`INSERT INTO prep_modules (org_id, id, track_id, title, position) VALUES ($1, 'hm-1', 'ht-1', 'One', 0), ($1, 'hm-2', 'ht-2', 'Two', 0), ($1, 'hm-3', 'ht-3', 'First SELECT', 0)`, [org]);
+    await scoped(`INSERT INTO prep_items (org_id, id, module_id, position, problem_id) VALUES ($1, 'hi-1', 'hm-1', 0, 'hp-1'), ($1, 'hi-2', 'hm-2', 0, 'hp-2'), ($1, 'hi-3', 'hm-3', 0, 'hp-3')`, [org]);
+    await scoped(`INSERT INTO learn_projects (org_id, id, version, position, title, summary, kind, difficulty, minutes, languages, published) VALUES
+      ($1, 'prj-seat-hold', 1, 1, 'Seat Hold', 'Hold a seat.', 'build', 'medium', 45, '{python}', true), ($1, 'prj-till', 1, 2, 'Till', 'Mend it.', 'fix', 'easy', 60, '{python}', true)`, [org]);
+    await scoped(`INSERT INTO learn_labs (org_id, id, version, position, title, summary, subject, level, minutes, activities, published) VALUES ($1, 'lab-mandi-prices', 1, 1, 'Mandi prices', 'x', 'pandas', 'L1', 40, '{a}', true)`, [org]);
+    const screens = ["lld", "hld", "sql", "build", "labs", "ai-track", "battles", "interview"] as const;
+    await turnOn(screens, ["landing", "projects"]);
+    const { version: was } = await ok("GET", owner, "/practice-admin/public/pages/landing");
+    const { version } = await ok("PUT", owner, "/practice-admin/public/pages/landing", { draft: landing(), version: was });
+    await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: true, version });
+    const section = (page: string, id: string) => page.split(`<section id="${id}"`)[1]?.split("</section>")[0] ?? "";
+    const page = (await html("/site-root")).payload;
+    // System design is on and has no problem here: it is not named.
+    expect([...section(page, "tracks").matchAll(/id="tb-(\w+)"[^>]*><b>([^<]+)<\/b><span>(\d+)</g)].map((m) => m.slice(1))).toEqual([["lld", "Low-level design", "2"], ["sql", "SQL", "1"]]);
+    expect(section(page, "tracks")).toContain('aria-label="SOLID, 1 problem"');
+    expect(section(page, "tracks")).toContain(`<a href="${S}/problems/lld-tank">Water &lt;tank&gt;</a><span class="lv easy">`);
+    expect(section(page, "projects")).toContain(`href="${S}/build/seat-hold"`);
+    expect(section(page, "projects")).toContain(`href="${S}/build/till"`);
+    expect(section(page, "labs")).toContain(`href="${S}/labs/mandi-prices"`);
+    expect(section(page, "numbers")).toContain("<dt>data labs in a notebook</dt><dd>1</dd>");
+    for (const id of ["ai", "battles"]) expect(section(page, id), id).not.toBe("");
+    expect(page.split("<footer>")[1]).toContain(`<a href="${S}/lld">Low-level design <small>2</small></a>`);
+
+    await turnOn([], ["landing", "projects"], screens);
+    const off = (await html("/site-root")).payload;
+    for (const id of ["tracks", "projects", "labs", "ai", "battles", "rounds"]) expect(section(off, id), id).toBe("");
     await ok("POST", owner, "/practice-admin/public/pages/landing/live", { live: false, version });
     await turnOn(["blog"], ["landing"]);
   });
