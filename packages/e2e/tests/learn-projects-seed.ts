@@ -19,6 +19,8 @@ export async function seedProjects(request: APIRequestContext, site: string, { s
   const staff = (await ok(request, "post", "/auth/login", { email: owner.email, password: owner.password }))["token"] as string;
   await turnOnTwoStep(request, staff, owner.password);
   await ok(request, "put", "/practice-admin/site", { slug: site, title: "Nalanda Practice", welcome: "", open: true }, staff);
+  // Its helper is turned on once staff have said what it may spend in a month.
+  if (sahayak) await ok(request, "put", "/practice-admin/plus", { tutorCeilingUsd: 25 }, staff);
   const { config, version } = (await (await request.get("/api/practice-admin/learn-config", { headers: { authorization: `Bearer ${staff}` } })).json()) as Record<string, any>;
   const screens = config.screens.map((s: { id: string }) => (["build", "practice"].includes(s.id) ? { ...s, state: "on" } : s));
   await ok(request, "put", "/practice-admin/learn-config", { version, config: { ...config, launch: false, screens, features: { ...config.features, projects: true, projectAgent: sahayak } } }, staff);

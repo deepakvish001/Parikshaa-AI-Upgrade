@@ -281,6 +281,47 @@ describe("Plus", () => {
   });
 });
 
+describe("the tutor's monthly ceiling", () => {
+  it("comes before the tutor is turned on, says what is spent, and warns when it leaves exams nothing", async () => {
+    let admin = { settings: { plusEnabled: false, freeModules: 1, monthlyCredits: 100, trialDays: 0, tutorEnabled: false, tutorCeilingUsd: null as number | null }, products: [], tutorMonth: { spentUsd: 0, budgetUsd: 20 as number | null, stop: "unset" as "unset" | "ceiling" | null } };
+    const client = {
+      plusAdmin: vi.fn(async () => admin),
+      savePlusSettings: vi.fn(async (patch: object) => {
+        admin = { ...admin, settings: { ...admin.settings, ...patch }, tutorMonth: { spentUsd: 3.2, budgetUsd: 20, stop: null } };
+        return admin.settings;
+      }),
+      plusOrders: vi.fn(async () => []),
+      practiceLearners: vi.fn(async () => []),
+    };
+    const user = userEvent.setup();
+    const { PlusAdmin } = await import("./PrepAdmin.tsx");
+    show(<PlusAdmin client={client as unknown as ConsoleClient} canManage />);
+    const tutor = await screen.findByLabelText(/The tutor \(Sahayak\) answers learners/);
+    expect(tutor).toBeDisabled();
+    expect(tutor).toHaveAccessibleDescription(/^None is set, so the tutor and its helper in projects answer nobody/);
+    const ceiling = screen.getByLabelText("Most the tutor may spend in a month, US$");
+    await user.type(ceiling, "25");
+    await user.click(screen.getByRole("button", { name: "Save ceiling" }));
+    await waitFor(() => expect(client.savePlusSettings).toHaveBeenCalledWith({ tutorCeilingUsd: 25 }));
+    expect(await screen.findByText("$3.20 of $25.00 spent this month.")).toBeInTheDocument();
+    expect(screen.getByText(/no less than the organisation's whole budget of \$20\.00/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/The tutor \(Sahayak\) answers learners/)).toBeEnabled();
+  });
+
+  it("says when it is spent, and is read only to those who do not manage the site", async () => {
+    const client = {
+      plusAdmin: vi.fn(async () => ({ settings: { plusEnabled: false, freeModules: 1, monthlyCredits: 100, trialDays: 0, tutorEnabled: true, tutorCeilingUsd: 5 }, products: [], tutorMonth: { spentUsd: 5.01, budgetUsd: null, stop: "ceiling" as const } })),
+      plusOrders: vi.fn(async () => []),
+      practiceLearners: vi.fn(async () => []),
+    };
+    const { PlusAdmin } = await import("./PrepAdmin.tsx");
+    show(<PlusAdmin client={client as unknown as ConsoleClient} canManage={false} />);
+    expect(await screen.findByText(/^\$5\.01 of \$5\.00 spent this month\. That is all of it/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Most the tutor may spend in a month, US$")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Save ceiling" })).toBeNull();
+  });
+});
+
 describe("Sahayak evals", () => {
   it("shows each check beside its target, and says when no run has been made", async () => {
     const metric = (id: string, label: string, target: number | null, percent: number | null) => ({ id, label, target, percent, met: percent === null || target === null ? null : percent >= target });

@@ -116,6 +116,7 @@ beforeAll(async () => {
   owner = await signIn(app, "owner@nit.test");
   await enrolTotp(app, owner, now);
   await ok("PUT", "/practice-admin/site", owner, { slug: "nit-practice", title: "NIT", welcome: "", open: true });
+  await ok("PUT", "/practice-admin/plus", owner, { tutorCeilingUsd: 25 });
   for (const name of ["Asha", "Bala"]) {
     const made = await ok("POST", `${S}/signup`, null, { name, email: `${name.toLowerCase()}@example.com`, password: "a long enough password" });
     token[name] = made.token;
@@ -318,6 +319,12 @@ describe("where it stops", () => {
     await answered(run);
     expect(sent).toHaveLength(1);
     await cap("NULL");
+    // Its own ceiling stops it as the organisation's budget does.
+    await ok("PUT", "/practice-admin/plus", owner, { tutorCeilingUsd: 0.01 });
+    await db.exec(`RESET ROLE; UPDATE model_usage SET cost_micro_usd = 10000 WHERE route = 'tutor'; SET ROLE parikshaa_app`);
+    expect(await talk(run)).toMatchObject({ shut: "month" });
+    await ok("PUT", "/practice-admin/plus", owner, { tutorCeilingUsd: 25 });
+    expect(await talk(run)).toMatchObject({ shut: null });
     const address = (at: string) => db.exec(`RESET ROLE; UPDATE learners SET email_verified_at = ${at}; SET ROLE parikshaa_app`);
     await address("NULL");
     await refused(403, "email_not_verified", "POST", at(run, "/ask"), token["Asha"]!, { text: "More", saves: run.saves });

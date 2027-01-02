@@ -1785,7 +1785,10 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (prep !== undefined) registerPrepRoutes(routes, { practice: options.practice, prep, service, staff, bearer });
       if (options.prepPlus !== undefined) registerPrepPlusRoutes(routes, { practice: options.practice, ...options.prepPlus, service, staff, bearer });
       if (options.prepEngage !== undefined) registerPrepEngageRoutes(routes, { practice: options.practice, engage: options.prepEngage, staff, bearer });
-      if (options.learnSettings !== undefined) registerLearnSettingsRoutes(routes, { practice: options.practice, settings: options.learnSettings, service, staff });
+      if (options.learnSettings !== undefined) registerLearnSettingsRoutes(routes, {
+          practice: options.practice, settings: options.learnSettings, service, staff,
+          tutorFunded: async (orgId) => options.prepPlus === undefined || (await options.prepPlus.plus.settings(orgId)).tutorCeilingUsd !== null,
+        });
       if (options.learnAnnouncements !== undefined) registerLearnAnnouncementRoutes(routes, { practice: options.practice, announcements: options.learnAnnouncements, service, staff, bearer });
       // TP1 (migrations 0099, 0100).
       if (options.learnCatalog !== undefined) registerLearnCatalogRoutes(routes, { practice: options.practice, catalog: options.learnCatalog, staff, bearer });

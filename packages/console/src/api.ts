@@ -1665,7 +1665,7 @@ export class ConsoleClient {
   }
   // ---- end L5b ----
 
-  plusAdmin(): Promise<{ readonly settings: PlusSettings; readonly products: readonly PlusProduct[] }> {
+  plusAdmin(): Promise<{ readonly settings: PlusSettings; readonly products: readonly PlusProduct[]; readonly tutorMonth?: TutorMonth }> {
     return this.#request("/practice-admin/plus");
   }
 
@@ -2943,8 +2943,17 @@ export interface PlusSettings {
   readonly freeModules: number;
   readonly monthlyCredits: number;
   readonly tutorEnabled: boolean;
+  /** The most the tutor and its helper in projects spend in a month, US dollars; null: none set, and neither answers. Absent from an older server. */
+  readonly tutorCeilingUsd?: number | null;
   /** Days of free Plus each learner may start once; 0 for no trial. */
   readonly trialDays: number;
+}
+
+/** What learners' AI spent this month, in US dollars, and why it answers nobody now, if it does not. */
+export interface TutorMonth {
+  readonly spentUsd: number;
+  readonly budgetUsd: number | null;
+  readonly stop: "unset" | "ceiling" | "budget" | null;
 }
 
 export interface PlusProduct {

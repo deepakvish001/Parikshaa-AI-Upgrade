@@ -53967,7 +53967,7 @@
                         "soon",
                         "off"
                       ],
-                      "description": "Sahayak's AI. soon: a paid-plan feature not open yet, so every ask of it is refused with 403 coming_soon and nothing is spent (the author's own first hint is still given), and no credits pack is sold; on: open; off: this site has turned the tutor off."
+                      "description": "Sahayak's AI. soon: a paid-plan feature not open yet, so every ask of it is refused with 403 coming_soon and nothing is spent (the author's own first hint is still given), and no credits pack is sold; on: open; off: this site has turned the tutor off, or not said what it may spend."
                     }
                   },
                   "required": [
@@ -59835,7 +59835,15 @@
                           "maximum": 9007199254740991
                         },
                         "tutorEnabled": {
-                          "type": "boolean"
+                          "type": "boolean",
+                          "description": "422 to turn it on with no `tutorCeilingUsd` set."
+                        },
+                        "tutorCeilingUsd": {
+                          "description": "The most the tutor and its helper in projects spend in a calendar month, in US dollars, within the organisation's whole budget. Null: none set yet, and neither answers.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
                         },
                         "trialDays": {
                           "type": "integer",
@@ -59849,6 +59857,7 @@
                         "freeModules",
                         "monthlyCredits",
                         "tutorEnabled",
+                        "tutorCeilingUsd",
                         "trialDays"
                       ],
                       "additionalProperties": false
@@ -59904,11 +59913,50 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "tutorMonth": {
+                      "type": "object",
+                      "properties": {
+                        "spentUsd": {
+                          "type": "number"
+                        },
+                        "budgetUsd": {
+                          "description": "The organisation's whole budget for the month; null, none.",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "stop": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "unset",
+                                "ceiling",
+                                "budget"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Why learners' AI answers nobody now: no ceiling set, its own reached, or the whole budget. Null: it may."
+                        }
+                      },
+                      "required": [
+                        "spentUsd",
+                        "budgetUsd",
+                        "stop"
+                      ],
+                      "additionalProperties": false,
+                      "description": "What the tutor and its helper in projects spent this calendar month."
                     }
                   },
                   "required": [
                     "settings",
-                    "products"
+                    "products",
+                    "tutorMonth"
                   ],
                   "additionalProperties": false
                 }
@@ -60150,7 +60198,11 @@
                     "maximum": 9007199254740991
                   },
                   "tutorEnabled": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "422 to turn it on with no `tutorCeilingUsd` set."
+                  },
+                  "tutorCeilingUsd": {
+                    "type": "number"
                   },
                   "trialDays": {
                     "type": "integer",
@@ -60190,7 +60242,15 @@
                       "maximum": 9007199254740991
                     },
                     "tutorEnabled": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "422 to turn it on with no `tutorCeilingUsd` set."
+                    },
+                    "tutorCeilingUsd": {
+                      "description": "The most the tutor and its helper in projects spend in a calendar month, in US dollars, within the organisation's whole budget. Null: none set yet, and neither answers.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
                     },
                     "trialDays": {
                       "type": "integer",
@@ -60204,6 +60264,7 @@
                     "freeModules",
                     "monthlyCredits",
                     "tutorEnabled",
+                    "tutorCeilingUsd",
                     "trialDays"
                   ],
                   "additionalProperties": false
@@ -66282,7 +66343,7 @@
         "tags": [
           "Practice (staff)"
         ],
-        "description": "An owner's (`org:manage`). The whole setting, with the `version` it was read at: 409 `stale` when someone saved since. Recorded in the audit log with what changed.",
+        "description": "An owner's (`org:manage`). The whole setting, with the `version` it was read at: 409 `stale` when someone saved since; 422 to turn `projectAgent` on before the tutor's monthly ceiling is set (`/practice-admin/plus`). Recorded in the audit log with what changed.",
         "requestBody": {
           "required": true,
           "content": {

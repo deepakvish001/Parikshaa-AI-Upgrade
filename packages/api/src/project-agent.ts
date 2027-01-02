@@ -19,7 +19,7 @@ import {
   type WebFiles,
 } from "@parikshaa/core";
 import { RunnerUnavailable } from "@parikshaa/runner";
-import type { Learner, PracticeSite, ProjectAsk, ProjectAskChange, ProjectAskLimits, ProjectAskRefusal, ProjectRun, ProjectRunRefusal } from "@parikshaa/store";
+import { tutorStop, type Learner, type PracticeSite, type ProjectAsk, type ProjectAskChange, type ProjectAskLimits, type ProjectAskRefusal, type ProjectRun, type ProjectRunRefusal } from "@parikshaa/store";
 import { measure } from "@parikshaa/viva";
 import { z } from "zod";
 import type { Project2Item } from "./content/types.js";
@@ -292,9 +292,9 @@ export class ProjectAgent {
     return (await this.#withinMonth(site.orgId)) ? null : "month";
   }
 
-  #withinMonth(orgId: OrgId): Promise<boolean> {
+  async #withinMonth(orgId: OrgId): Promise<boolean> {
     const at = this.#at();
-    return this.#base.plus.store.withinBudget(orgId, new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 1)));
+    return tutorStop(await this.#base.plus.store.tutorMonth(orgId, new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 1)))) === null;
   }
 
   async #talk(site: PracticeSite, learner: Learner, run: ProjectRun, item: Project2Item): Promise<ProjectTalk> {

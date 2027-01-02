@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, BookOpen, Plus, Route, Trash2 } from "lucide-react";
-import { ConsoleError, type ConsoleClient, type PlusProduct, type PrepLesson, type PrepTrack } from "../api.ts";
+import { ConsoleError, type ConsoleClient, type PlusProduct, type PrepLesson, type PrepTrack, type TutorMonth } from "../api.ts";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
 import { CONFIRMED_EMAIL, Gate, liveNote, NEEDS, saveStep, showingNote, TWO_STEP, waitsOnTwoStep, type ContentCan } from "./content-kit.tsx";
 
@@ -598,6 +598,54 @@ export function TutorEvals({ client }: { client: ConsoleClient }) {
   );
 }
 
+const dollars = (usd: number) => `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** What the tutor and its helper in projects may spend in a month, what they have spent, and why they answer nobody, when they do not. */
+function TutorCeiling({ ceiling, month, canManage, saving, onSave }: { ceiling: number | null; month: TutorMonth | undefined; canManage: boolean; saving: boolean; onSave: (usd: number) => void }) {
+  const [typed, setTyped] = useState(ceiling === null ? "" : String(ceiling));
+  const usd = Number(typed);
+  const budget = month?.budgetUsd ?? null;
+  return (
+    <div role="group" aria-label="The tutor's monthly ceiling">
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSave(usd);
+        }}
+      >
+        <label>
+          Most the tutor may spend in a month, US$
+          <input type="number" min={0.01} max={100000} step={0.01} required value={typed} disabled={!canManage} aria-describedby="tutor-ceiling-help" onChange={(e) => setTyped(e.target.value)} />
+        </label>
+        {canManage ? (
+          <button type="submit" className="secondary" disabled={saving || typed.trim() === "" || usd === ceiling}>
+            Save ceiling
+          </button>
+        ) : null}
+      </form>
+      <p className="notice" id="tutor-ceiling-help">
+        {ceiling === null
+          ? "None is set, so the tutor and its helper in projects answer nobody. Set one first, then turn them on. An author's own first hint is still given."
+          : month === undefined
+            ? ""
+            : `${dollars(month.spentUsd)} of ${dollars(ceiling)} spent this month. ${
+                month.stop === "ceiling"
+                  ? "That is all of it: learners get no answers until next month, or a higher ceiling."
+                  : month.stop === "budget"
+                    ? "The organisation's whole budget for the month is spent, so learners get no answers until next month, or a higher budget."
+                    : ""
+              }`}
+      </p>
+      {ceiling !== null && budget !== null && ceiling >= budget ? (
+        <p className="notice" role="status">
+          This is no less than the organisation's whole budget of {dollars(budget)}: learners' questions could use up what exams need. Set it lower, or the budget higher.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function PlusAdmin({ client, canManage }: { client: ConsoleClient; canManage: boolean }) {
   const queryClient = useQueryClient();
   const admin = useQuery({ queryKey: ["prep", "plus"], queryFn: () => client.plusAdmin() });
@@ -631,6 +679,7 @@ export function PlusAdmin({ client, canManage }: { client: ConsoleClient; canMan
 
   if (admin.data === undefined) return <p className="notice">Loading…</p>;
   const s = admin.data.settings;
+  const unfunded = s.tutorCeilingUsd === null;
   return (
     <>
       <section className="card prep-card" aria-label="Plus and the tutor">
@@ -639,17 +688,18 @@ export function PlusAdmin({ client, canManage }: { client: ConsoleClient; canMan
         </div>
         <p className="notice">
           With Plus off, everything on the site is free. With it on, the problem set and each track's first modules stay free; the rest of the lessons and a study plan
-          need Plus, which learners buy here or you give them. The tutor answers in credits; every learner gets the monthly credits, and its spend counts in this
-          organisation's monthly model budget.
+          need Plus, which learners buy here or you give them. The tutor answers in credits; every learner gets the monthly credits. Its spend, with its helper's in
+          projects, stops at a ceiling of its own, so that grading in exams keeps the rest of this organisation's monthly model budget.
         </p>
         <label className="check">
           <input type="checkbox" checked={s.plusEnabled} disabled={!canManage || settings.isPending} onChange={(e) => settings.mutate({ plusEnabled: e.target.checked })} /> Sell
           Plus on this site
         </label>
         <label className="check">
-          <input type="checkbox" checked={s.tutorEnabled} disabled={!canManage || settings.isPending} onChange={(e) => settings.mutate({ tutorEnabled: e.target.checked })} />{" "}
+          <input type="checkbox" checked={s.tutorEnabled} disabled={!canManage || settings.isPending || (unfunded && !s.tutorEnabled)} {...(unfunded ? { "aria-describedby": "tutor-ceiling-help" } : {})} onChange={(e) => settings.mutate({ tutorEnabled: e.target.checked })} />{" "}
           The tutor (Sahayak) answers learners
         </label>
+        {s.tutorCeilingUsd === undefined ? null : <TutorCeiling key={String(s.tutorCeilingUsd)} ceiling={s.tutorCeilingUsd} month={admin.data.tutorMonth} canManage={canManage} saving={settings.isPending} onSave={(tutorCeilingUsd) => settings.mutate({ tutorCeilingUsd })} />}
         <div className="row">
           <label>
             Free modules in each track

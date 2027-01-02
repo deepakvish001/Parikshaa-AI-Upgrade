@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { sampleTests, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
-import { practiceLearner, practiceStaff, type Learner, type PracticeProblem, type PracticeSite, type PracticeStore, type PrepStore, type TutorEntry } from "@parikshaa/store";
+import { practiceLearner, practiceStaff, tutorStop, type Learner, type PracticeProblem, type PracticeSite, type PracticeStore, type PrepStore, type TutorEntry } from "@parikshaa/store";
 import { measure } from "@parikshaa/viva";
 import { z } from "zod";
 import { localizeProblem } from "./content-view.js";
@@ -270,7 +270,9 @@ export class Sahayak {
     this.#notSoon();
     const settings = await this.#plus.settings(site.orgId);
     if (!settings.tutorEnabled || this.#client === null) throw new PracticeError("unavailable", "The tutor is not available on this site");
-    if (!(await this.#plus.store.withinBudget(site.orgId, monthStart(this.#now())))) {
+    const stop = tutorStop(await this.#plus.store.tutorMonth(site.orgId, monthStart(this.#now())));
+    if (stop === "unset") throw new PracticeError("unavailable", "The tutor is not available on this site");
+    if (stop !== null) {
       throw new PracticeError("unavailable", "The tutor has done all it can for this site this month. It will be back next month.");
     }
     // The month's free credits are a person's: an address shown to be theirs, as writing for others to read asks.

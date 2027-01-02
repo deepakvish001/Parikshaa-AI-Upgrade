@@ -5,12 +5,14 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { orgId } from "@parikshaa/core";
 import type { CodeRunner } from "@parikshaa/runner";
 import { DEFAULT_PREP_SETTINGS, pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
 import type { PrivacyService } from "./privacy.js";
 import { sahayakEvalReport } from "./prep-plus-routes.js";
 import { scoresOf } from "./testing/sahayak-eval/record-scores.js";
 import type { FakeRazorpay } from "./razorpay.js";
+import type { ExamService } from "./service.js";
 import { COMING_SOON_MESSAGE, TUTOR_COMING_SOON, TUTOR_CREDITS } from "./sahayak.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -29,6 +31,7 @@ let db: PGlite;
 let sql: SqlExecutor;
 let app: FastifyInstance;
 let razorpay: FakeRazorpay;
+let service: ExamService;
 let privacy: PrivacyService;
 let owner: string;
 let author: string;
@@ -85,7 +88,7 @@ beforeEach(async () => {
   db = await freshDatabase();
   sql = pgliteExecutor(db);
   let identity;
-  ({ app, identity, razorpay, privacy } = await wire(sql, { client, runner, now: () => clock }));
+  ({ app, identity, razorpay, privacy, service } = await wire(sql, { client, runner, now: () => clock }));
   const org = await addOrganisation(identity, "org-a", "NIT Trichy");
   await addStaff(identity, org, "owner@nit.test", "owner", "Ravi Kumar");
   await addStaff(identity, org, "author@nit.test", "author");
@@ -112,6 +115,7 @@ beforeEach(async () => {
     difficulty: "medium",
   });
   problems.code = await ok("POST", owner, "/practice-admin/problems", { bankQuestionId: code.id });
+  await ok("PUT", owner, "/practice-admin/plus", { tutorCeilingUsd: 25 }, 200);
 });
 
 afterEach(async () => {
@@ -836,6 +840,57 @@ describe("the tutor", () => {
     expect(spent.json().message).toMatch(/this month/);
     // And nothing was charged for the refusal.
     expect((await ok("GET", asha, `${S}/credits`)).balance).toBe(90);
+    expect((await ok("GET", owner, "/practice-admin/plus")).tutorMonth).toMatchObject({ budgetUsd: 0.000001, stop: "budget" });
+  });
+
+  it("stops for the month at a ceiling of its own, and leaves the organisation's budget to exams", async () => {
+    const asha = await signUp();
+    const hint = () => call("POST", asha, `${S}/problems/${problems.mcq!.slug}/tutor/hint`, {});
+    const month = async () => (await ok("GET", owner, "/practice-admin/plus")).tutorMonth;
+    await db.exec(`RESET ROLE; UPDATE organisations SET monthly_spend_cap_micro_usd = 50000000 WHERE id = 'org-a'; SET ROLE parikshaa_app`);
+    // What grading spent is not the tutor's.
+    const spend = (route: string, micro: number) =>
+      db.exec(`RESET ROLE; INSERT INTO model_usage (id, org_id, route, model, speed, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, cost_micro_usd, at)
+        VALUES ('${route}-${micro}', 'org-a', '${route}', 'm', 'standard', 0, 0, 0, 0, 0, ${micro}, '${new Date(clock).toISOString()}'); SET ROLE parikshaa_app`);
+    await spend("grade", 30_000_000);
+    expect(await month()).toMatchObject({ spentUsd: 0, budgetUsd: 50, stop: null });
+    expect((await hint()).statusCode).toBe(200);
+    await spend("tutor", 10_000_000);
+    await ok("PUT", owner, "/practice-admin/plus", { tutorCeilingUsd: 10 }, 200);
+    const before = model.requests.length;
+    const stopped = await hint();
+    expect(stopped.statusCode).toBe(503);
+    expect(stopped.json().message).toMatch(/this month/);
+    expect(model.requests).toHaveLength(before);
+    expect(await month()).toMatchObject({ stop: "ceiling" });
+    // Grading goes on: the organisation has budget left.
+    expect(await service.withinSpend(orgId("org-a"))).toBe(true);
+    // A higher ceiling, and it answers again; last month's spend is last month's.
+    await ok("PUT", owner, "/practice-admin/plus", { tutorCeilingUsd: 10.5 }, 200);
+    expect((await hint()).statusCode).toBe(200);
+  });
+
+  it("answers nobody until staff say what it may spend, and is not turned on before that", async () => {
+    await db.exec(`RESET ROLE; UPDATE prep_settings SET tutor_ceiling_micro_usd = NULL, tutor_enabled = false; SET ROLE parikshaa_app`);
+    const first = await call("PUT", owner, "/practice-admin/plus", { tutorEnabled: true });
+    expect(first.statusCode).toBe(422);
+    expect(first.json().message).toMatch(/^Set the most the tutor/);
+    for (const usd of [0, -1, 100_001]) expect((await call("PUT", owner, "/practice-admin/plus", { tutorCeilingUsd: usd })).statusCode, String(usd)).toBe(422);
+    expect((await call("PUT", author, "/practice-admin/plus", { tutorCeilingUsd: 5 })).statusCode).toBe(403);
+    // A site whose switch was on before there was a ceiling (the default): still nobody is answered, and staff read why.
+    await db.exec(`RESET ROLE; UPDATE prep_settings SET tutor_enabled = true; SET ROLE parikshaa_app`);
+    const asha = await signUp();
+    expect((await call("POST", asha, `${S}/problems/${problems.mcq!.slug}/tutor/hint`, {})).statusCode).toBe(503);
+    expect(model.requests).toHaveLength(0);
+    expect((await ok("GET", null, `${S}/plus`)).ai).toBe("off");
+    expect(await ok("GET", owner, "/practice-admin/plus")).toMatchObject({ settings: { tutorEnabled: true, tutorCeilingUsd: null }, tutorMonth: { stop: "unset" } });
+    // Its helper in projects asks the same.
+    const { config, version } = await ok("GET", owner, "/practice-admin/learn-config");
+    const on = { version, config: { ...config, features: { ...config.features, projectAgent: true } } };
+    expect((await call("PUT", owner, "/practice-admin/learn-config", on)).statusCode).toBe(422);
+    expect(await ok("PUT", owner, "/practice-admin/plus", { tutorEnabled: true, tutorCeilingUsd: 12.34 }, 200)).toMatchObject({ tutorEnabled: true, tutorCeilingUsd: 12.34 });
+    await ok("PUT", owner, "/practice-admin/learn-config", on, 200);
+    expect((await call("POST", asha, `${S}/problems/${problems.mcq!.slug}/tutor/hint`, {})).statusCode).toBe(200);
   });
 });
 
