@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pgliteExecutor } from "@parikshaa/store";
 import { specDocument } from "./openapi.js";
 import { freshDatabase, wire } from "./testing/harness.js";
@@ -376,5 +377,21 @@ describe("GET /openapi.json", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual(JSON.parse(await readFile(COMMITTED, "utf8")));
+  });
+
+  it("puts it together once, packed for who takes it so, and sends nothing to who has it", async () => {
+    const write = vi.spyOn(JSON, "stringify");
+    const big = () => write.mock.results.filter((r) => typeof r.value === "string" && r.value.length > 1_000_000).length;
+    const packed = await app.inject({ method: "GET", url: "/openapi.json", headers: { "accept-encoding": "br, gzip" } });
+    expect(packed.headers["content-encoding"]).toBe("gzip");
+    const plain = await app.inject({ method: "GET", url: "/openapi.json" });
+    expect(gunzipSync(packed.rawPayload).toString()).toBe(plain.payload);
+    const again = await app.inject({ method: "GET", url: "/openapi.json", headers: { "if-none-match": String(plain.headers["etag"]) } });
+    expect([again.statusCode, again.payload]).toEqual([304, ""]);
+    expect(big()).toBe(1);
+    write.mockRestore();
+    let last = 200;
+    for (let i = 0; i < 40 && last !== 429; i++) last = (await app.inject({ method: "GET", url: "/openapi.json", headers: { "if-none-match": String(plain.headers["etag"]) } })).statusCode;
+    expect(last).toBe(429);
   });
 });

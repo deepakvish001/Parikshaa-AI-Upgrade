@@ -1,3 +1,4 @@
+import { newestText } from "./learn-export-text.js";
 import { BATTLE_LANGUAGES, BATTLE_RATING, type BattleEnd, type BattleKind, type BattleLevel, type BattlePace, type OrgId } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
@@ -546,7 +547,7 @@ export const LEARN_BATTLES_DATA: LearnerDataPart = {
     );
     if (battles.length === 0) return null;
     const tries = await tx.query<SubmissionSql & { battle_id: string }>(
-      `SELECT s.battle_id, ${SUBMISSION.split(", ").map((c) => `s.${c}`).join(", ")} FROM prep_battle_submissions s JOIN prep_battle_players p ON p.org_id = s.org_id AND p.battle_id = s.battle_id AND p.side = s.side
+      `SELECT s.battle_id, ${SUBMISSION.split(", ").map((c) => (c === "answer" ? `${newestText("s.answer", "s.created_at DESC")} AS answer` : `s.${c}`)).join(", ")} FROM prep_battle_submissions s JOIN prep_battle_players p ON p.org_id = s.org_id AND p.battle_id = s.battle_id AND p.side = s.side
         WHERE s.org_id = $1 AND p.learner_id = $2 ORDER BY s.created_at LIMIT 20000`,
       [orgId, learnerId],
     );

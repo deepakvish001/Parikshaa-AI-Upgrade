@@ -2078,6 +2078,9 @@ export class PracticeService {
     const slug = input.slug.trim().toLowerCase();
     if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)) throw new PracticeError("invalid", "An address is 3 to 40 lowercase letters, digits and dashes");
     if (input.title.trim() === "" || input.title.length > 120) throw new PracticeError("invalid", "A title is 1 to 120 characters");
+    // The server's own front page is the site at this address (learn-public.ts): left, another organisation could take it.
+    const front = process.env["ROOT_SITE"];
+    if (front !== undefined && front !== "" && slug !== front && (await this.#store.siteOf(orgId))?.slug === front) throw new PracticeError("invalid", "The front page opens this site at its address, so the address stays. Set ROOT_SITE to another first");
     try {
       return await this.#store.saveSite({ orgId, slug, title: input.title.trim(), welcome: input.welcome, open: input.open });
     } catch (error) {

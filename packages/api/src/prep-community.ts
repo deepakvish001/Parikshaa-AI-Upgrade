@@ -1,4 +1,4 @@
-import { familyOf, USERNAME_CHANGE_DAYS, usernameReserved, type OrgId } from "@parikshaa/core";
+import { familyOf, USERNAME_CHANGE_DAYS, usernameReserved, type OrgId, type ProfileSectionId } from "@parikshaa/core";
 import {
   CommunitySlugTaken,
   RATINGS_MAX,
@@ -753,18 +753,21 @@ export class PrepCommunity {
       const d = difficulty.get(s.problemId);
       if (d !== undefined) solved[d] += 1;
     }
-    const streak = await this.#streakOf(site.orgId, learner.id);
+    const [streak, kept, achievements] = await Promise.all([this.#streakOf(site.orgId, learner.id), this.#store.keptBack(site.orgId, learner.id), this.#achievements(site, learner.id, standing.history, true)]);
+    // What they keep back on Learn's own page of them is kept back here too: said as nothing.
+    const shown = (section: ProfileSectionId) => !kept.includes(section);
+    const contests = shown("contests");
     return {
       username: profile.username,
       name: learner.name,
       bio: profile.bio,
       joinedAt: learner.createdAt,
-      title: standing.title,
-      rating: standing.rating,
-      contests: standing.history.slice(-10).reverse(),
-      solved,
-      streak: { current: streak.current, longest: streak.longest },
-      achievements: (await this.#achievements(site, learner.id, standing.history, true)).filter((a) => a.earned).map((a) => a.id),
+      title: contests ? standing.title : titleOf(null),
+      rating: contests ? standing.rating : null,
+      contests: contests ? standing.history.slice(-10).reverse() : [],
+      solved: shown("progress") ? solved : { easy: 0, medium: 0, hard: 0 },
+      streak: shown("consistency") ? { current: streak.current, longest: streak.longest } : { current: 0, longest: 0 },
+      achievements: shown("badges") ? achievements.filter((a) => a.earned).map((a) => a.id) : [],
       url: this.#profileUrl(site, profile.username),
     };
   }
@@ -794,14 +797,14 @@ export class PrepCommunity {
   /** `visitor`: for others to see, so an anonymous write-up counts for nothing: it would say who wrote it. */
   async #achievements(site: PracticeSite, learnerId: string, history: readonly { rank: number; field: number; after: number }[], visitor = false): Promise<Achievement[]> {
     const scope = practiceLearner(site.orgId, learnerId);
-    const [progress, experiences] = await Promise.all([this.#practice.progress(scope), this.#store.experiences(scope, { status: "published" })]);
+    const [progress, experiences] = await Promise.all([this.#practice.progress(scope), this.#store.experiences(scope, { status: "published", learnerId })]);
     const problems = await this.#practice.problemBriefsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
     const solved = progress.solved.length;
     const hard = new Set(problems.filter((p) => p.difficulty === "hard").map((p) => p.id));
     const { longest } = await this.#streakOf(site.orgId, learnerId);
     const best = Math.max(0, ...history.map((h) => h.after));
     const podium = history.some((h) => h.rank <= 3 && h.field >= 3) ? 1 : 0;
-    const wrote = experiences.filter((e) => e.learnerId === learnerId && !(visitor && e.authorName === "Anonymous")).length;
+    const wrote = experiences.filter((e) => !(visitor && e.authorName === "Anonymous")).length;
     const badge = (id: string, have: number, need: number): Achievement => ({ id, have: Math.min(have, need), need, earned: have >= need });
     return [
       badge("first_solve", solved, 1),

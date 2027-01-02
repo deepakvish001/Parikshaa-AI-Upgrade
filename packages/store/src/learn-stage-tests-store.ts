@@ -1,3 +1,4 @@
+import { newestText } from "./learn-export-text.js";
 import { z } from "zod";
 import type { OrgId, Question, StageTestKind, TextLanguage } from "@parikshaa/core";
 import type { Difficulty } from "./question-bank.js";
@@ -483,7 +484,7 @@ export const LEARN_STAGE_TESTS_DATA: LearnerDataPart = {
     );
     if (attempts.length === 0) return null;
     const given = await tx.query<SubmissionSql & { attempt_id: string }>(
-      `SELECT attempt_id, id, problem_id, language, answer, status, passed, total, time_ms, memory_kb, created_at FROM prep_checkpoint_submissions WHERE org_id = $1 AND learner_id = $2 ORDER BY created_at LIMIT 20000`,
+      `SELECT attempt_id, id, problem_id, language, ${newestText("answer", "created_at DESC")} AS answer, status, passed, total, time_ms, memory_kb, created_at FROM prep_checkpoint_submissions WHERE org_id = $1 AND learner_id = $2 ORDER BY created_at LIMIT 20000`,
       [orgId, learnerId],
     );
     return attempts.map((a) => ({

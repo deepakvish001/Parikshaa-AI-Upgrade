@@ -509,6 +509,13 @@ describe("profiles and cards", () => {
       url: "https://exam.test/practice/nit-practice/u/asha_r",
     });
     expect(shown.payload).not.toContain("asha@example.com");
+    // What she keeps back on Learn's own page is not told here either.
+    const keep = (sections: readonly string[]) => db.exec(`RESET ROLE; INSERT INTO learn_profiles (org_id, learner_id, body) SELECT org_id, id, '{"keptBack": ${JSON.stringify(sections)}}' FROM learners WHERE email = 'asha@example.com'
+      ON CONFLICT (org_id, learner_id) DO UPDATE SET body = excluded.body; SET ROLE parikshaa_app`);
+    await keep(["contests", "progress", "consistency", "badges"]);
+    expect(await ok("GET", null, `${S}/u/asha_r`)).toMatchObject({ name: "Asha", title: "Unrated", rating: null, contests: [], solved: { easy: 0, medium: 0, hard: 0 }, streak: { current: 0, longest: 0 }, achievements: [] });
+    await keep([]);
+    expect(await ok("GET", null, `${S}/u/asha_r`)).toMatchObject({ achievements: ["first_solve"] });
     // Private again: gone.
     await ok("PUT", asha, `${S}/profile`, { username: "asha_r", public: false }, 200);
     expect((await call("GET", null, `${S}/u/asha_r`)).statusCode).toBe(404);

@@ -118,6 +118,7 @@ describe("experiences", () => {
     expect([shown.length, shown[0]!.id]).toEqual([399, "e900"]);
     expect(await store.experiences(practiceStaff(A))).toHaveLength(900);
     expect((await store.experiences(practiceLearner(A, null), { ids: ["e2", "e3"] })).map((e) => e.id)).toEqual(["e2"]);
+    expect(await store.experiences(practiceLearner(A, null), { learnerId: "someone else" })).toEqual([]);
   });
 
   it("wait for staff a few at a time, also when they are sent together", async () => {

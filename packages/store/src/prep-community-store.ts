@@ -451,6 +451,12 @@ export class PrepCommunityStore {
     });
   }
 
+  /** The sections of their profile a learner keeps back, as Learn's own page has them (learn_profiles); none for one who never saw it. */
+  async keptBack(orgId: OrgId, learnerId: string): Promise<readonly string[]> {
+    const [r] = await scoped(this.#sql, practiceStaff(orgId), (tx) => tx.query<{ kept: unknown }>(`SELECT body->'keptBack' AS kept FROM learn_profiles WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]));
+    return Array.isArray(r?.kept) ? r.kept.filter((id): id is string => typeof id === "string") : [];
+  }
+
   /** The usernames of these learners, those with a public profile: to link a name to its profile. */
   async publicUsernames(orgId: OrgId, learnerIds: readonly string[]): Promise<ReadonlyMap<string, string>> {
     if (learnerIds.length === 0) return new Map();
@@ -557,7 +563,7 @@ export class PrepCommunityStore {
    * Published ones for everyone; a learner also sees their own, whatever their state; staff see all. Newest first, a
    * thousand at most, and for anyone but staff no more than `EXPERIENCES_CHARS` of their words.
    */
-  async experiences(scope: PracticeScope, filter: { companyId?: string; status?: Experience["status"]; ids?: readonly string[] } = {}): Promise<readonly Experience[]> {
+  async experiences(scope: PracticeScope, filter: { companyId?: string; status?: Experience["status"]; ids?: readonly string[]; learnerId?: string } = {}): Promise<readonly Experience[]> {
     const newest = `ORDER BY coalesce(e.published_at, e.created_at) DESC, e.id`;
     const found = await scoped(this.#sql, scope, async (tx) =>
       (
@@ -565,11 +571,11 @@ export class PrepCommunityStore {
           `SELECT ${EXPERIENCE_COLUMNS} FROM prep_experiences e
              JOIN (SELECT e.id, sum(length(e.rounds::text) + length(e.tips)) OVER (${newest} ROWS UNBOUNDED PRECEDING) AS so_far
                      FROM (SELECT * FROM prep_experiences e
-                            WHERE e.org_id = $1 AND ($2::text IS NULL OR e.company_id = $2) AND ($3::text IS NULL OR e.status = $3) AND ($4::text[] IS NULL OR e.id = ANY($4))
+                            WHERE e.org_id = $1 AND ($2::text IS NULL OR e.company_id = $2) AND ($3::text IS NULL OR e.status = $3) AND ($4::text[] IS NULL OR e.id = ANY($4)) AND ($5::text IS NULL OR e.learner_id = $5)
                             ${newest} LIMIT 1000) e) w ON w.id = e.id
             WHERE e.org_id = $1${scope.actor === "staff" ? "" : ` AND w.so_far <= ${EXPERIENCES_CHARS}`}
             ${newest}`,
-          [scope.orgId, filter.companyId ?? null, filter.status ?? null, filter.ids === undefined ? null : [...filter.ids]],
+          [scope.orgId, filter.companyId ?? null, filter.status ?? null, filter.ids === undefined ? null : [...filter.ids], filter.learnerId ?? null],
         )
       ).map(toExperience),
     );

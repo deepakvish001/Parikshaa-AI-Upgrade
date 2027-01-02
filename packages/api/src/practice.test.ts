@@ -126,6 +126,17 @@ describe("a practice site", () => {
     expect(taken.statusCode).toBe(409);
   });
 
+  it("keeps its address while the server's front page is at it", async () => {
+    await openSite("front");
+    vi.stubEnv("ROOT_SITE", "front");
+    const save = (slug: string, title = "NIT Practice") => call("PUT", owner, "/practice-admin/site", { slug, title, welcome: "", open: true });
+    expect((await save("elsewhere")).statusCode).toBe(422);
+    expect((await save("front", "NIT")).statusCode).toBe(200);
+    vi.stubEnv("ROOT_SITE", "");
+    expect((await save("elsewhere")).statusCode).toBe(200);
+    vi.unstubAllEnvs();
+  });
+
   it("is run by its owner: an author cannot open it, a viewer cannot publish", async () => {
     expect((await call("PUT", author, "/practice-admin/site", { slug: "nit-practice", title: "x", welcome: "", open: true })).statusCode).toBe(403);
     expect((await call("POST", viewer, "/practice-admin/problems", { bankQuestionId: bank.mcq })).statusCode).toBe(403);
