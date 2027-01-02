@@ -1,6 +1,7 @@
+import { deflateSync } from "node:zlib";
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { MAX_RESUME_BYTES, MAX_RESUME_CHARS, ResumeRefused, readResume, sniffResume } from "./resume.js";
+import { MAX_RESUME_BYTES, MAX_RESUME_CHARS, RESUMES_AT_ONCE, RESUMES_WAITING, ResumeRefused, readResume, sniffResume } from "./resume.js";
 
 /**
  * Reading resumes (docs/HIRE-V2.md §10 S1, F26; H1b): PDF and .docx, told
@@ -19,7 +20,7 @@ const docx = (paragraphs: readonly string[], types = WORD_TYPES, extra: Record<s
   });
 
 /** A small, valid PDF with one line of text on each page; optionally under a password. */
-function pdf(pages: readonly string[], options: { readonly password?: boolean } = {}): Uint8Array {
+function pdf(pages: readonly string[], options: { readonly password?: boolean; readonly packed?: { readonly filter: string; readonly stream: string; readonly times?: number } } = {}): Uint8Array {
   const objects: string[] = [];
   objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
   objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
@@ -33,7 +34,15 @@ function pdf(pages: readonly string[], options: { readonly password?: boolean } 
     objects[page] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${content} 0 R >>`;
     objects[content] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
   }
-  objects[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${pages.length} >>`;
+  // One page more, whose text is this packed stream, shown as often as `times`.
+  if (options.packed !== undefined) {
+    const { filter, stream, times = 1 } = options.packed;
+    kids.push(`${id} 0 R`);
+    objects[id] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents [${`${id + 1} 0 R `.repeat(times)}] >>`;
+    objects[id + 1] = `<< /Filter ${filter} /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+    id += 2;
+  }
+  objects[2] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${kids.length} >>`;
   let encrypt = "";
   if (options.password === true) {
     const hex = (byte: string, bytes: number) => `<${byte.repeat(bytes)}>`;
@@ -125,6 +134,38 @@ describe("reading a resume", () => {
     expect(read.pages).toBe(5000);
     expect(read.text.split("\n")).toEqual(pages.slice(0, 10));
   });
+
+  it("stops a PDF that unpacks without end, however it is packed", async () => {
+    const pack = (bytes: Uint8Array) => deflateSync(bytes, { level: 9 });
+    const latin = (bytes: Uint8Array) => Buffer.from(bytes).toString("latin1");
+    const said = Buffer.from("BT /F1 12 Tf 72 720 Td (Asha Rao) Tj ET\n");
+    expect((await readResume(pdf([], { packed: { filter: "/FlateDecode", stream: latin(pack(said)) } }))).text).toBe("Asha Rao");
+    const large = pack(Buffer.concat([said, Buffer.alloc(400_000_000, 0x20)]));
+    const small = pack(Buffer.concat([said, Buffer.alloc(10_000_000, 0x20)]));
+    for (const packed of [
+      { filter: "/FlateDecode", stream: latin(large) },
+      { filter: "[/FlateDecode /FlateDecode]", stream: latin(pack(large)) },
+      { filter: "/FlateDecode", stream: latin(small), times: 1_000 },
+    ]) {
+      expect(await refusal(readResume(pdf([], { packed }), { timeoutMs: 25_000 })), packed.filter).toBe("too_large");
+    }
+  }, 60_000);
+
+  it("reads a Word file whose paragraphs never close in time, and one within another as before", async () => {
+    const word = (body: string) => zipSync({ "[Content_Types].xml": strToU8(WORD_TYPES), "word/document.xml": strToU8(`<w:document><w:body>${body}</w:body></w:document>`) });
+    expect(await refusal(readResume(word("<w:p>".repeat(900_000)), { timeoutMs: 8_000 }))).toBe("unreadable");
+    const box = word('<w:p w:a="1"><w:r><w:t xml:space="preserve">Asha </w:t><w:tab/><w:t>Rao</w:t><w:br/><w:p/><w:t>Pune</w:t></w:r></w:p><w:p/><w:p><w:t>Go</w:t></w:p>');
+    expect((await readResume(box)).text).toBe("Asha Rao\nPune\n\nGo");
+  });
+
+  it("reads a few at a time, and refuses more than may wait", async () => {
+    const file = docx(["Asha Rao"]);
+    const all = await Promise.all(Array.from({ length: RESUMES_AT_ONCE + RESUMES_WAITING + 3 }, () => refusal(readResume(file, { timeoutMs: 60_000 }))));
+    expect(all.filter((code) => code === "busy")).toHaveLength(3);
+    expect(all.filter((code) => code === "none")).toHaveLength(RESUMES_AT_ONCE + RESUMES_WAITING);
+    // And its turns are free again.
+    expect(await refusal(readResume(file))).toBe("none");
+  }, 120_000);
 
   it("refuses a PDF with a password", async () => {
     expect(await refusal(readResume(pdf(["Secret"], { password: true })))).toBe("encrypted");

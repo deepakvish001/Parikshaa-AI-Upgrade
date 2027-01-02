@@ -96,20 +96,84 @@ function docxText(bytes: Uint8Array, maxChars: number): string {
   }
   if (/macroEnabled/i.test(types)) throw new Refused("unsupported", "Word files with macros (.docm) are not taken. Save it as .docx or PDF");
 
+  // One pass over the tags with what stands between them, as docx-import.ts reads a paper: a paragraph never closed is
+  // not looked for to the end again from each place it could start.
   let text = "";
-  for (const [, body = ""] of document.matchAll(/<w:p\b[^>]*?(?:\/>|>([\s\S]*?)<\/w:p>)/g)) {
-    let line = "";
-    for (const [token, content] of body.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\s*\/>|<w:br\b[^>]*\/>/g)) {
-      line += token.startsWith("<w:tab") ? "\t" : token.startsWith("<w:br") ? "\n" : decode(content ?? "");
+  let line: string | null = null;
+  let inText = false;
+  for (const [token] of document.matchAll(/<[^<>]*>|[^<]+/g)) {
+    if (!token.startsWith("<")) {
+      if (line !== null && inText) line += decode(token);
+      continue;
     }
+    const name = /^<(\/?[\w:.-]*)/.exec(token)![1]!;
+    const empty = token.endsWith("/>");
+    if (line === null) {
+      if (name !== "w:p") continue;
+      if (empty) text += "\n";
+      else line = "";
+      inText = false;
+      continue;
+    }
+    if (name === "w:t") inText = !empty;
+    else if (name === "/w:t") inText = false;
+    else if (name === "w:tab" && empty && /^<w:tab\s*\/>$/.test(token)) line += "\t";
+    else if (name === "w:br" && empty) line += "\n";
+    if (name !== "/w:p") continue;
     text += `${line}\n`;
+    line = null;
     if (text.length > maxChars) break;
   }
   return text;
 }
 
+/**
+ * What a PDF may unpack to while it is read: its pages, fonts and lists, each as often as it is asked for. A page of
+ * text is some tens of KB, and a resume's fonts a few MB.
+ */
+const PDF_MEMORY = 256 * 1024 * 1024;
+
+/**
+ * Counts the memory PDF.js asks for, and ends this worker, with its answer given, once it is past the limit. The heap
+ * limit the worker starts with does not count such buffers, and PDF.js goes on after an error of its own, so it is
+ * counted here where they are made: each `Uint8Array` of a length, and what a `DecompressionStream` gives back.
+ */
+function limitMemory(): void {
+  let used = 0;
+  const spend = (bytes: number) => {
+    used += bytes;
+    if (used <= PDF_MEMORY) return;
+    parentPort?.postMessage({ ok: false, code: "too_large", message: "This PDF unpacks to more than a resume has. Save it again as a simpler PDF or .docx" } satisfies Outcome);
+    process.exit();
+  };
+  globalThis.Uint8Array = new Proxy(Uint8Array, {
+    construct(target, args, made) {
+      if (typeof args[0] === "number") spend(args[0]);
+      return Reflect.construct(target, args, made) as object;
+    },
+  });
+  const Unpacking = DecompressionStream;
+  globalThis.DecompressionStream = class {
+    readonly readable: ReadableStream;
+    readonly writable: WritableStream;
+    constructor(format: ConstructorParameters<typeof Unpacking>[0]) {
+      const inner = new Unpacking(format);
+      this.writable = inner.writable;
+      this.readable = inner.readable.pipeThrough(
+        new TransformStream({
+          transform(chunk: Uint8Array, out) {
+            spend(chunk.byteLength);
+            out.enqueue(chunk);
+          },
+        }),
+      );
+    }
+  } as typeof DecompressionStream;
+}
+
 /** The text of the first pages of a PDF. One that needs a password, or is encrypted at all, is refused. */
 async function pdfText(bytes: Uint8Array, maxPages: number, maxChars: number): Promise<{ text: string; pages: number }> {
+  limitMemory();
   let doc: Awaited<ReturnType<typeof getDocumentProxy>>;
   try {
     // unpdf's build of PDF.js has no eval path to turn off (S1's isEvalSupported): fonts are never compiled to code.
@@ -137,11 +201,12 @@ async function pdfText(bytes: Uint8Array, maxPages: number, maxChars: number): P
 
 async function run(job: Job): Promise<Outcome> {
   try {
+    // Blank space in it is folded after, so more goes back than is kept (resume.ts tidy); never a file's every byte.
     if (job.type === "pdf") {
       const { text, pages } = await pdfText(job.bytes, job.maxPages, job.maxChars);
-      return { ok: true, text, pages };
+      return { ok: true, text: text.slice(0, job.maxChars * 10), pages };
     }
-    return { ok: true, text: docxText(job.bytes, job.maxChars), pages: null };
+    return { ok: true, text: docxText(job.bytes, job.maxChars).slice(0, job.maxChars * 10), pages: null };
   } catch (error) {
     if (error instanceof Refused) return { ok: false, code: error.code, message: error.message };
     return { ok: false, code: "unreadable", message: "This file could not be read. Save it again as PDF or .docx" };

@@ -15,10 +15,13 @@ export const MAX_RESUME_BYTES = 2 * 1024 * 1024;
 /** What is read of it: the first ten pages, and at most 60,000 characters. */
 export const MAX_RESUME_PAGES = 10;
 export const MAX_RESUME_CHARS = 60_000;
+/** Resumes read at once in this process, each in a worker of its own, and how many more may wait for their turn. */
+export const RESUMES_AT_ONCE = 2;
+export const RESUMES_WAITING = 60;
 
 export class ResumeRefused extends Error {
   constructor(
-    readonly code: "unsupported" | "too_large" | "encrypted" | "unreadable" | "timeout",
+    readonly code: "unsupported" | "too_large" | "encrypted" | "unreadable" | "timeout" | "busy",
     message: string,
   ) {
     super(message);
@@ -61,12 +64,34 @@ function tidy(text: string): string {
     .slice(0, MAX_RESUME_CHARS);
 }
 
+let reading = 0;
+const waiting: (() => void)[] = [];
+
+/** `read` when its turn comes, one of `RESUMES_AT_ONCE`; refused at once when as many as may wait do already. */
+async function inTurn<T>(read: () => Promise<T>): Promise<T> {
+  if (reading < RESUMES_AT_ONCE) reading++;
+  else if (waiting.length >= RESUMES_WAITING) throw new ResumeRefused("busy", "Many resumes are being read just now. Try again in a minute");
+  else await new Promise<void>((turn) => waiting.push(turn));
+  try {
+    return await read();
+  } finally {
+    // The turn goes on to the next, or is free.
+    const next = waiting.shift();
+    if (next === undefined) reading--;
+    else next();
+  }
+}
+
 export async function readResume(bytes: Uint8Array, options: { readonly timeoutMs?: number } = {}): Promise<ResumeText> {
   if (bytes.length === 0) throw new ResumeRefused("unsupported", "The file is empty");
   if (bytes.length > MAX_RESUME_BYTES) throw new ResumeRefused("too_large", "A resume may be at most 2 MB");
   const type = sniffResume(bytes);
   if (type === null) throw new ResumeRefused("unsupported", "Only PDF and Word (.docx) files are taken");
 
+  return inTurn(() => readInWorker(bytes, type, options.timeoutMs ?? 10_000));
+}
+
+async function readInWorker(bytes: Uint8Array, type: ResumeType, timeoutMs: number): Promise<ResumeText> {
   const worker = new Worker(WORKER, {
     workerData: { bytes, type, maxPages: MAX_RESUME_PAGES, maxChars: MAX_RESUME_CHARS },
     resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 },
@@ -76,7 +101,7 @@ export async function readResume(bytes: Uint8Array, options: { readonly timeoutM
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const outcome = await new Promise<Outcome>((resolve, reject) => {
-      timer = setTimeout(() => reject(new ResumeRefused("timeout", "This file took too long to read. Save it again as a simpler PDF or .docx")), options.timeoutMs ?? 10_000);
+      timer = setTimeout(() => reject(new ResumeRefused("timeout", "This file took too long to read. Save it again as a simpler PDF or .docx")), timeoutMs);
       worker.once("message", (message: Outcome) => resolve(message));
       worker.once("error", (error) =>
         reject(
