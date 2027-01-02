@@ -237,7 +237,7 @@ test.describe("an editorial whose code's colours come late", () => {
         await route.continue();
       });
       await page.setViewportSize({ width, height });
-      await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
+      await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`, { waitUntil: "domcontentloaded" }); // Its load may wait for the file that is held.
       const article = page.getByRole("article");
       await expect(article.getByRole("tab")).toHaveText(["C++", "Java", "Python"]);
       await expect.poll(() => held.length).toBeGreaterThan(0);
