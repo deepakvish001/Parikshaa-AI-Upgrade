@@ -104,12 +104,36 @@ describe("companies and reports", () => {
 });
 
 describe("experiences", () => {
+  it("are counted for a company, and listed up to a length of words, the newest first", async () => {
+    const [acme, zeta] = [await company(), await company("zeta")];
+    const asha = await learner();
+    const long = "x".repeat(10_000);
+    await sql.transaction((tx) => tx.query(
+      `INSERT INTO prep_experiences (org_id, id, learner_id, company_id, role, interviewed, verdict, rounds, tips, author_name, status, published_at)
+       SELECT 'org-a', 'e' || n, $1, $2, 'SDE', '2026-08', 'offer', '[]', $3, 'Asha', CASE WHEN n % 2 = 0 THEN 'published' ELSE 'pending' END, '2026-09-05T00:00:00Z'::timestamptz + n * interval '1 second' FROM generate_series(1, 900) n`,
+      [asha.id, acme.id, long],
+    ), { ...asLearner(""), "parikshaa.actor": "staff" });
+    expect([...(await store.companyCounts(A, "2026-08-01"))]).toEqual(expect.arrayContaining([[acme.id, { problems: 0, experiences: 450 }], [zeta.id, { problems: 0, experiences: 0 }]]));
+    const shown = await store.experiences(practiceLearner(A, null));
+    expect([shown.length, shown[0]!.id]).toEqual([399, "e900"]);
+    expect(await store.experiences(practiceStaff(A))).toHaveLength(900);
+    expect((await store.experiences(practiceLearner(A, null), { ids: ["e2", "e3"] })).map((e) => e.id)).toEqual(["e2"]);
+  });
+
+  it("wait for staff a few at a time, also when they are sent together", async () => {
+    const acme = await company();
+    const asha = await learner();
+    const draft = { companyId: acme.id, role: "SDE 1", interviewed: "2026-08", verdict: "offer" as const, rounds: [], tips: "", authorName: "Asha" };
+    const sent = await Promise.all(Array.from({ length: 6 }, () => store.addExperience(practiceLearner(A, asha.id), draft, 2)));
+    expect(sent.filter((e) => e !== null)).toHaveLength(2);
+  });
+
   it("are written pending, read by their author, and published for everyone by staff", async () => {
     const acme = await company();
     const asha = await learner();
     const ravi = await learner(A, "ravi@example.com");
     const draft = { companyId: acme.id, role: "SDE 1", interviewed: "2026-08", verdict: "offer" as const, rounds: [{ kind: "DSA", asked: "Two sum", problemSlugs: ["two-sum"] }], tips: "", authorName: "Asha" };
-    const mine = await store.addExperience(practiceLearner(A, asha.id), draft);
+    const mine = (await store.addExperience(practiceLearner(A, asha.id), draft, 5))!;
     expect(mine.status).toBe("pending");
     expect(await store.experiences(practiceLearner(A, ravi.id))).toEqual([]);
     expect(await store.experiences(practiceLearner(A, asha.id))).toHaveLength(1);
@@ -117,7 +141,7 @@ describe("experiences", () => {
     // A learner cannot publish their own, nor write one in someone else's name.
     const changed = await sql.transaction((tx) => tx.query(`UPDATE prep_experiences SET status = 'published' RETURNING id`), asLearner(asha.id));
     expect(changed).toEqual([]);
-    await expect(store.addExperience(practiceLearner(A, asha.id), { ...draft, companyId: "nope" })).rejects.toThrow();
+    await expect(store.addExperience(practiceLearner(A, asha.id), { ...draft, companyId: "nope" }, 5)).rejects.toThrow();
     await expect(
       sql.transaction(
         (tx) =>
@@ -140,7 +164,7 @@ describe("experiences", () => {
     const acme = await company();
     const asha = await learner();
     const ravi = await learner(A, "ravi@example.com");
-    const e = await store.addExperience(practiceLearner(A, asha.id), { companyId: acme.id, role: "SDE", interviewed: "2026-08", verdict: "reject", rounds: [], tips: "", authorName: "A" });
+    const e = (await store.addExperience(practiceLearner(A, asha.id), { companyId: acme.id, role: "SDE", interviewed: "2026-08", verdict: "reject", rounds: [], tips: "", authorName: "A" }, 5))!;
     await store.decideExperience(A, e.id, "published", "s", new Date());
     await store.vote(practiceLearner(A, ravi.id), e.id, true);
     await store.vote(practiceLearner(A, ravi.id), e.id, true);
@@ -155,7 +179,7 @@ describe("community v2", () => {
   it("holds a published experience at three flags, one a learner, until staff keep or remove it", async () => {
     const acme = await company();
     const author = await learner(A, "author@example.com");
-    const e = await store.addExperience(practiceLearner(A, author.id), { companyId: acme.id, role: "SDE", interviewed: "2026-08", verdict: "offer", rounds: [], tips: "", authorName: "A" });
+    const e = (await store.addExperience(practiceLearner(A, author.id), { companyId: acme.id, role: "SDE", interviewed: "2026-08", verdict: "offer", rounds: [], tips: "", authorName: "A" }, 5))!;
     const flaggers = await Promise.all(["a@x.com", "b@x.com", "c@x.com"].map((m) => learner(A, m)));
     const at = new Date("2026-09-05T00:00:00Z");
     // Not published yet: nothing to flag.
@@ -190,9 +214,9 @@ describe("community v2", () => {
 
   it("publishes a story staff approve, and keeps a pending one to its author", async () => {
     const [asha, ravi] = [await learner(A), await learner(A, "ravi@example.com")];
-    const story = await store.addStory(A, asha.id, { company: "Acme", role: "SDE 1", story: "Two hundred problems, one at a time, and the plan on the weekends.", authorName: "Asha" });
+    const story = (await store.addStory(A, asha.id, { company: "Acme", role: "SDE 1", story: "Two hundred problems, one at a time, and the plan on the weekends.", authorName: "Asha" }, 1))!;
     expect(story.status).toBe("pending");
-    expect(await store.pendingStories(A, asha.id)).toBe(1);
+    expect(await store.addStory(A, asha.id, { company: "Acme", role: "SDE 1", story: story.story, authorName: "Asha" }, 1)).toBeNull();
     expect((await store.stories(practiceLearner(A, ravi.id))).map((s) => s.id)).toEqual([]);
     expect((await store.stories(practiceLearner(A, asha.id))).map((s) => s.id)).toEqual([story.id]);
     expect((await store.decideStory(A, story.id, "published", "staff-1", new Date("2026-09-05T00:00:00Z")))!.publishedAt).toBe("2026-09-05T00:00:00.000Z");
@@ -325,9 +349,9 @@ describe("a deleted account", () => {
     const acme = await company();
     const asha = await learner();
     const ravi = await learner(A, "ravi@example.com");
-    const e = await store.addExperience(practiceLearner(A, asha.id), { companyId: acme.id, role: "SDE", interviewed: "2026-08", verdict: "offer", rounds: [], tips: "", authorName: "Asha" });
+    const e = (await store.addExperience(practiceLearner(A, asha.id), { companyId: acme.id, role: "SDE", interviewed: "2026-08", verdict: "offer", rounds: [], tips: "", authorName: "Asha" }, 5))!;
     await store.decideExperience(A, e.id, "published", "s", new Date());
-    const other = await store.addExperience(practiceLearner(A, ravi.id), { companyId: acme.id, role: "SDE", interviewed: "2026-08", verdict: "offer", rounds: [], tips: "", authorName: "Ravi" });
+    const other = (await store.addExperience(practiceLearner(A, ravi.id), { companyId: acme.id, role: "SDE", interviewed: "2026-08", verdict: "offer", rounds: [], tips: "", authorName: "Ravi" }, 5))!;
     await store.decideExperience(A, other.id, "published", "s", new Date());
     await store.vote(practiceLearner(A, asha.id), other.id, true);
     await prep.saveNote(practiceLearner(A, asha.id), { refKind: "topic", refId: "graphs", title: "My weak spot", body: "BFS vs DFS" });

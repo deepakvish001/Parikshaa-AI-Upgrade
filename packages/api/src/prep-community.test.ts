@@ -1,10 +1,11 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { pgliteExecutor } from "@parikshaa/store";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { pgliteExecutor, PrepCommunityStore } from "@parikshaa/store";
 import { achievementCard } from "./achievement-card.js";
 import { prizeOrder, rateContest, titleOf } from "./prep-community.js";
+import { OPEN_READS } from "./prep-community-routes.js";
 import type { FakeRazorpay } from "./razorpay.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -393,6 +394,17 @@ describe("the coin store", () => {
   });
 });
 
+describe("the open pages", () => {
+  it("are read so often from one address, and a learner apart from it", async () => {
+    const asha = await signUp("asha@example.com", "Asha");
+    let last = 200;
+    for (let i = 0; i <= OPEN_READS.burst && last === 200; i++) last = (await call("GET", null, `${S}/rating`)).statusCode;
+    expect(last).toBe(429);
+    for (const path of ["companies", "experiences", "stories", "u/asha"]) expect((await call("GET", null, `${S}/${path}`)).statusCode, path).toBe(429);
+    expect((await call("GET", asha, `${S}/companies`)).statusCode).toBe(200);
+  });
+});
+
 describe("ratings", () => {
   it("rate a contest once it has ended, give titles and achievements, and do not rate it twice", async () => {
     // Submissions are stamped by the database, at the real now: the contest runs around it.
@@ -426,6 +438,13 @@ describe("ratings", () => {
 
     const again = await ok("GET", null, `${S}/rating`);
     expect(again).toEqual({ board: [], closed: true, me: null });
+    // Once it is rated, nobody's visit reads more than their own rows of everyone's ratings.
+    const reads = vi.spyOn(PrepCommunityStore.prototype, "ratings");
+    await ok("GET", null, `${S}/rating`);
+    expect(reads).not.toHaveBeenCalled();
+    await ok("GET", asha, `${S}/rating`);
+    expect(reads.mock.calls.map(([, filter]) => filter)).toEqual([{ learnerId: expect.any(String) }]);
+    reads.mockRestore();
 
     // The top ten who solved something get coins for their rank, once.
     const rankCoins = async (token: string) =>
@@ -558,6 +577,10 @@ describe("community v2", () => {
     expect((await call("POST", viewer, `/practice-admin/experiences/${id}/flags`, { keep: true })).statusCode).toBe(403);
     expect((await call("POST", owner, `/practice-admin/experiences/${id}/flags`, { keep: true })).statusCode).toBe(204);
     expect((await ok("GET", d!, `${S}/experiences`)).experiences.map((e: { id: string }) => e.id)).toEqual([id]);
+    // So many in a day, each learner.
+    const many = [];
+    for (let i = 0; i < 11; i++) many.push((await call("POST", d!, `${S}/experiences/none-${i}/flag`, { reason: "fake" })).statusCode);
+    expect(many).toEqual([...Array<number>(10).fill(404), 429]);
     expect((await call("POST", owner, `/practice-admin/experiences/${id}/flags`, { keep: true })).statusCode).toBe(404);
   });
 

@@ -608,7 +608,7 @@ export class LearnBattles implements LaneService {
   async #solved(site: PracticeSite, learner: Learner, problem: PracticeProblem, judged: JudgedAnswer, at: Date): Promise<{ readonly first: boolean; readonly reward?: Reward } | null> {
     try {
       const scope = practiceLearner(site.orgId, learner.id);
-      const first = !(await this.#practice.submissions(scope, { problemId: problem.id, limit: 500 })).some((s) => s.status === "passed");
+      const first = !(await this.#practice.submissions(scope, { problemId: problem.id, limit: 500, bare: true })).some((s) => s.status === "passed");
       await this.#practice.addSubmission(scope, { problemId: problem.id, contestId: null, ...judged.given }, at);
       return { first, reward: await this.base.prep.afterSubmit(site, learner, problem.slug, { status: "passed", firstSolve: first }) };
     } catch (error) {

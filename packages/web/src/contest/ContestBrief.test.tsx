@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { leaveForGoogle } from "../practice/client.ts";
 import { returnKey } from "./routes.ts";
 import { at, brief, fakeApi, NOTICE, REGISTERED, renderApp, SESSION_KEY, setWidth, SITE, SLUG, useTestClock, violations } from "./testing.tsx";
 
@@ -93,7 +94,31 @@ describe("a contest's brief", () => {
     expect(assign).toHaveBeenCalledWith(`/api/practice/${SITE}/auth/google`);
   });
 
+  it("signs nobody in with a session from a link this browser did not ask for", async () => {
+    sessionStorage.setItem(returnKey(SITE), `/practice/${SITE}/contest/${SLUG}`);
+    localStorage.setItem(SESSION_KEY, "pl_mine");
+    window.history.replaceState(null, "", `/practice/${SITE}#session=pl_theirs`);
+    const api = fakeApi({ [BRIEF]: () => ({ body: brief() }) });
+    renderApp();
+    expect(await screen.findByLabelText("Name on the scoreboard")).toBeInTheDocument();
+    expect(window.location.hash).toBe("");
+    expect(localStorage.getItem(SESSION_KEY)).toBe("pl_mine");
+    expect(api.calls.some((c) => c.auth === "Bearer pl_theirs")).toBe(false);
+  });
+
+  it("ends the session on the server too, and takes the learner's code off the device, on signing out", async () => {
+    localStorage.setItem(SESSION_KEY, "pl_mine");
+    localStorage.setItem("parikshaa.contest.a1.code.A", "print(1)");
+    const api = fakeApi({ [BRIEF]: () => ({ body: brief() }), [`POST /practice/${SITE}/signout`]: () => ({ body: { ok: true } }) });
+    window.history.replaceState(null, "", `/practice/${SITE}/contest/${SLUG}`);
+    renderApp();
+    await userEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(api.calls.find((c) => c.path.endsWith("/signout"))?.auth).toBe("Bearer pl_mine"));
+    expect([localStorage.getItem(SESSION_KEY), localStorage.getItem("parikshaa.contest.a1.code.A")]).toEqual([null, null]);
+  });
+
   it("comes back from Google's sign-in to this page, signed in where Learn keeps the session", async () => {
+    leaveForGoogle(SITE);
     sessionStorage.setItem(returnKey(SITE), `/practice/${SITE}/contest/${SLUG}`);
     window.history.replaceState(null, "", `/practice/${SITE}#session=pl_google`);
     const api = fakeApi({ [BRIEF]: () => ({ body: brief() }) });

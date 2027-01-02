@@ -10,6 +10,7 @@ import {
   runnable,
   sampleTests,
   scoreDeterministic,
+  pairsWithin,
   similarPairs,
   checkPredict,
   DEFAULT_LEARN_CONFIG,
@@ -120,6 +121,8 @@ export const EDITORIAL_AFTER_FAILURES = 3;
 export const PENALTY_MINUTES = 20;
 /** How long a contest's scoreboard is kept before it is read again. */
 const BOARD_KEEP_MS = 5_000;
+/** What one learner may submit in 24 hours: far more than practice or a contest asks, and no more than is kept for good. `bytes`: their text as it is stored. */
+const SUBMITS_A_DAY = { count: 1_000, bytes: 20_000_000 } as const;
 
 export class PracticeError extends Error {
   constructor(
@@ -734,7 +737,7 @@ export class PracticeService {
   readonly #webQueue: JudgeQueue | null;
   /** Whether learners' code can run: the queue has a runner for contest and practice, not only content's. */
   readonly #judging: boolean;
-  readonly #boards = new Map<string, { readonly key: string; readonly at: number; readonly board: (ScoreboardRow & Person)[] }>();
+  readonly #boards = new Map<string, { readonly key: string; readonly at: number; readonly board: Promise<(ScoreboardRow & Person)[]> }>();
   /** Every contest of a site, kept for a few seconds (`contestLocked`). */
   readonly #contestTimes = new Map<OrgId, { readonly at: number; readonly contests: Promise<readonly Contest[]> }>();
   #people: People = async () => new Map();
@@ -1299,7 +1302,7 @@ export class PracticeService {
     const opened = await this.#opened(site, slug, learner, undefined, undefined, false);
     if (opened.closed) return { kind: "contest_running" };
     if (opened.problem.question.kind !== "code") throw new PracticeError("invalid", "Only code is shared");
-    const submission = opened.mine.find((m) => m.id === submissionId);
+    const [submission] = await this.#store.submissions(practiceLearner(site.orgId, learner.id), { problemId: opened.problem.id, id: submissionId });
     if (submission === undefined || submission.status !== "passed" || submission.answer.trim() === "") return { kind: "not_passed" };
     const decoded = decodeCodeAnswer(submission.answer, opened.problem.question);
     const source = decoded.source;
@@ -1400,9 +1403,9 @@ export class PracticeService {
     return this.media === null ? Promise.resolve(NO_EMBEDS.media) : this.media.page(site.orgId, { kind: "problem", id: problem.id }, texts, access, learner?.id ?? null, lang, figures);
   }
 
-  /** The learner's submissions of a problem, newest first (500 at most); none for a visitor who has not signed in. */
+  /** How the learner's submissions of a problem went, newest first (500 at most), without their text; none for a visitor who has not signed in. */
   #mine(site: PracticeSite, learner: Learner | null, problem: PracticeProblem): Promise<readonly Submission[]> {
-    return this.#store.submissions(practiceLearner(site.orgId, learner?.id ?? null), { problemId: problem.id, limit: 500 });
+    return this.#store.submissions(practiceLearner(site.orgId, learner?.id ?? null), { problemId: problem.id, limit: 500, bare: true });
   }
 
   /** Whether the problem was opened from a contest that is running now. */
@@ -1735,7 +1738,9 @@ export class PracticeService {
     const running = contest !== null && stateOf(contest, receivedAt.getTime()) === "running" ? contest : null;
     this.#limit(this.#submits, learner.id);
     const scope = practiceLearner(site.orgId, learner.id);
-    const before = await this.#store.submissions(scope, { problemId: problem.id, limit: 500 });
+    const day = await this.#store.submittedSince(scope, new Date(receivedAt.getTime() - 86_400_000));
+    if (day.count >= SUBMITS_A_DAY.count || day.bytes >= SUBMITS_A_DAY.bytes) throw new PracticeError("limit_reached", "You have sent as many answers as one day takes. Submit again tomorrow");
+    const before = await this.#store.submissions(scope, { problemId: problem.id, limit: 500, bare: true });
     const solvedBefore = before.some((s) => s.status === "passed");
     const { verdict, given } = await this.#inTurn(learner.id, () => this.#judged(site.orgId, problem, answer, language, running === null ? "practice" : "contest"));
     const saved = await this.#store.addSubmission(scope, { problemId: problem.id, contestId: running?.id ?? null, ...given }, running === null ? undefined : receivedAt);
@@ -1943,15 +1948,22 @@ export class PracticeService {
     const key = `${contest.startsAt}|${contest.endsAt}|${contest.problemIds.join(",")}`;
     const kept = this.#boards.get(contest.id);
     if (kept !== undefined && kept.key === key && this.#now() - kept.at < BOARD_KEEP_MS) return kept.board;
-    const rows = scoreboard(contest, await this.#store.contestSubmissions(site.orgId, contest.id));
-    const people = await this.#people(site.orgId, rows.map((r) => r.learnerId));
-    const board = rows.map((r) => {
+    const board = this.#readBoard(site.orgId, contest);
+    if (this.#boards.size > 100) this.#boards.clear();
+    // Kept from here on, so whoever asks while it is read waits for the same one.
+    const mine = { key, at: this.#now(), board };
+    this.#boards.set(contest.id, mine);
+    board.catch(() => this.#boards.get(contest.id) === mine && this.#boards.delete(contest.id));
+    return board;
+  }
+
+  async #readBoard(orgId: OrgId, contest: Contest): Promise<(ScoreboardRow & Person)[]> {
+    const rows = scoreboard(contest, await this.#store.contestSubmissions(orgId, contest.id));
+    const people = await this.#people(orgId, rows.map((r) => r.learnerId));
+    return rows.map((r) => {
       const person = people.get(r.learnerId) ?? NOBODY;
       return { ...r, ...person, name: person.username ?? "Learner" };
     });
-    if (this.#boards.size > 100) this.#boards.clear();
-    this.#boards.set(contest.id, { key, at: this.#now(), board });
-    return board;
   }
 
   async contest(site: PracticeSite, slug: string, learner: Learner | null) {
@@ -2048,9 +2060,12 @@ export class PracticeService {
     return {
       problem: { id: problem.id, title: problem.title },
       compared: given.length,
-      pairs: similarPairs(
-        given.map((sub) => ({ key: sub.learnerId, language: sub.language!, source: sub.answer })),
-        problem.question.starter ?? null,
+      pairs: pairsWithin(
+        similarPairs(
+          given.map((sub) => ({ key: sub.learnerId, language: sub.language!, source: sub.answer })),
+          problem.question.starter ?? null,
+        ),
+        (learnerId) => byLearner.get(learnerId)!.answer.length,
       ).map((p) => ({ a: side(p.a), b: side(p.b), similarity: p.similarity, shared: p.shared })),
     };
   }

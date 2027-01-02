@@ -81,6 +81,19 @@ describe("an invitation link", () => {
     expect(fetch).toHaveBeenCalledWith("/api/invitations/redeem", expect.objectContaining({ body: JSON.stringify({ code: "org-a.inv-1.MAC" }) }));
   });
 
+  it("opens the next person's link on a computer where somebody else's test is still kept", async () => {
+    sessionStorage.setItem("parikshaa.invite", "org-a.inv-1.MAC");
+    sessionStorage.setItem("parikshaa.attempt-token", "eyJ.first");
+    window.history.replaceState(null, "", "/?invite=org-a.inv-2.MAC");
+    const fetch = vi.fn(async (url: string) => (url.endsWith("/invitations/redeem") ? json({ token: "eyJ.second", attemptId: "a2", resumed: false }) : json(state)));
+    vi.stubGlobal("fetch", fetch);
+    renderApp(<App />);
+    expect(await screen.findByRole("heading", { name: "Campus drive" })).toBeInTheDocument();
+    expect(fetch).toHaveBeenCalledWith("/api/invitations/redeem", expect.objectContaining({ body: JSON.stringify({ code: "org-a.inv-2.MAC" }) }));
+    expect(sessionStorage.getItem("parikshaa.attempt-token")).toBe("eyJ.second");
+    for (const [, init] of fetch.mock.calls as unknown as [string, RequestInit?][]) expect(JSON.stringify(init?.headers ?? {})).not.toContain("eyJ.first");
+  });
+
   it("shows the instructions and a system check first, and starts the clock only at Ready to begin", async () => {
     window.history.replaceState(null, "", "/?invite=org-a.inv-1.MAC");
     const fetch = vi.fn(async (url: string) => {

@@ -55,14 +55,28 @@ export const NOTEBOOK_DRAFT = "parikshaa.learn.notebook";
 /** A project run's files that are not saved yet (projects/run-files.ts). */
 export const RUN_DRAFT = "parikshaa.learn.project-run";
 
-/** All of a learner's own words and code go from this device: on signing out, and with the account. */
+/**
+ * All of a learner's own words and code go from this device: on signing out, and with the account. So does what a page
+ * of problems or a contest keeps under no one's id, and every copy of the learner's pages that the worker (public/sw.js)
+ * kept for a day offline.
+ */
 export function leaveDevice(site: string, learner: string | null): void {
   leaveDesks(site, learner);
   try {
-    for (const key of Object.keys(localStorage).filter((k) => [POST_DRAFT, RUN_DRAFT, NOTEBOOK_DRAFT].some((of) => k.startsWith(`${of}.${site}.`)))) localStorage.removeItem(key);
+    const theirs = [POST_DRAFT, RUN_DRAFT, NOTEBOOK_DRAFT].map((of) => `${of}.${site}.`).concat(["draft.", "web.", "queue", "focus"].map((of) => `parikshaa.practice.${site}.${of}`), "parikshaa.learn.search.recent");
+    for (const key of Object.keys(localStorage)) if (theirs.some((of) => key.startsWith(of)) || /^parikshaa\.contest\..+\.code\b/.test(key)) localStorage.removeItem(key);
   } catch {
     // No storage: nothing was kept.
   }
   // Their stage test may still run, on the server: the next learner here is not told of it.
   keepTest(site, null);
+  if ("caches" in globalThis) void forgetDay().catch(() => undefined);
+}
+
+async function forgetDay(): Promise<void> {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith("parikshaa-day-")) continue;
+    const day = await caches.open(name);
+    for (const kept of await day.keys()) if (!kept.url.endsWith("?who=anyone")) await day.delete(kept);
+  }
 }

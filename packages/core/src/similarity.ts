@@ -192,3 +192,13 @@ export function similarPairs(submissions: readonly CodeSubmission[], starter: st
   }
   return pairs.sort((p, q) => q.similarity - p.similarity || q.shared - p.shared);
 }
+
+/** Letters of code one report of pairs holds, at most. */
+const REPORT_CHARS = 8_000_000;
+
+/** The first of `pairs`, most alike first, whose two answers together stay within one report: many that are alike make a pair of every two. */
+export function pairsWithin(pairs: readonly SimilarPair[], lengthOf: (key: string) => number, chars = REPORT_CHARS): readonly SimilarPair[] {
+  let left = chars;
+  const over = pairs.findIndex((p) => (left -= lengthOf(p.a) + lengthOf(p.b)) < 0);
+  return over < 0 ? pairs : pairs.slice(0, over);
+}

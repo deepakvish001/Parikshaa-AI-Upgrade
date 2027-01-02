@@ -362,6 +362,9 @@ export class EmailTaken extends Error {
   }
 }
 
+/** Characters of submitted text one read returns, at most. */
+const SUBMISSIONS_CHARS = 8_000_000;
+
 const iso = (value: string | Date) => new Date(value).toISOString();
 
 /**
@@ -949,6 +952,14 @@ export class PracticeStore {
     );
   }
 
+  /** The titles of the problems at these addresses, of those the scope may read. */
+  async titlesAt(scope: PracticeScope, slugs: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    if (slugs.length === 0) return new Map();
+    return scoped(this.#sql, scope, async (tx) =>
+      new Map((await tx.query<{ slug: string; title: string }>(`SELECT slug, title FROM practice_problems WHERE org_id = $1 AND slug = ANY($2::text[])`, [scope.orgId, [...new Set(slugs)]])).map((r) => [r.slug, r.title])),
+    );
+  }
+
   /** Every problem's address, title and stem, in problems()' order, without the rest of its question (content's duplicate check). */
   async problemTexts(scope: PracticeScope): Promise<readonly ProblemText[]> {
     return scoped(this.#sql, scope, async (tx) =>
@@ -1339,20 +1350,38 @@ export class PracticeStore {
     });
   }
 
-  /** Submissions, newest first: a learner's own, or — for staff — anyone's they name. */
-  async submissions(scope: PracticeScope, filter: { learnerId?: string; problemId?: string; limit?: number } = {}): Promise<readonly Submission[]> {
+  /**
+   * Submissions, newest first: a learner's own, or — for staff — anyone's they name. 500 at most, and with their text no
+   * more than `SUBMISSIONS_CHARS` of it, the newest. `bare`: how each went alone, its `answer` empty.
+   */
+  async submissions(scope: PracticeScope, filter: { learnerId?: string; problemId?: string; id?: string; limit?: number; bare?: boolean } = {}): Promise<readonly Submission[]> {
     if (scope.actor === "learner" && scope.learnerId === null) return [];
+    const columns = (answer: string) => `id, learner_id, problem_id, contest_id, language, ${answer}, status, passed, total, time_ms, memory_kb, created_at`;
+    const newest = `SELECT ${columns(filter.bare === true ? "'' AS answer" : "answer")}
+             FROM practice_submissions
+            WHERE org_id = $1 AND ($2::text IS NULL OR learner_id = $2) AND ($3::text IS NULL OR problem_id = $3) AND ($5::text IS NULL OR id = $5)
+            ORDER BY created_at DESC LIMIT $4`;
     return scoped(this.#sql, scope, async (tx) =>
       (
         await tx.query<SubmissionRow>(
-          `SELECT id, learner_id, problem_id, contest_id, language, answer, status, passed, total, time_ms, memory_kb, created_at
-             FROM practice_submissions
-            WHERE org_id = $1 AND ($2::text IS NULL OR learner_id = $2) AND ($3::text IS NULL OR problem_id = $3)
-            ORDER BY created_at DESC LIMIT $4`,
-          [scope.orgId, whose(scope, filter.learnerId), filter.problemId ?? null, Math.min(filter.limit ?? 50, 500)],
+          filter.bare === true
+            ? newest
+            : `SELECT ${columns("answer")} FROM (SELECT n.*, sum(length(answer)) OVER (ORDER BY created_at DESC ROWS UNBOUNDED PRECEDING) AS so_far FROM (${newest}) n) s WHERE so_far <= ${SUBMISSIONS_CHARS} ORDER BY created_at DESC`,
+          [scope.orgId, whose(scope, filter.learnerId), filter.problemId ?? null, Math.min(filter.limit ?? 50, 500), filter.id ?? null],
         )
       ).map(toSubmission),
     );
+  }
+
+  /** How many submissions a learner has sent since `since`, and the room their text takes as it is stored. */
+  async submittedSince(scope: PracticeScope & { actor: "learner" }, since: Date): Promise<{ readonly count: number; readonly bytes: number }> {
+    return scoped(this.#sql, scope, async (tx) => {
+      const [row] = await tx.query<{ n: string; bytes: string }>(
+        `SELECT count(*) AS n, coalesce(sum(pg_column_size(answer)), 0) AS bytes FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND created_at >= $3`,
+        [scope.orgId, scope.learnerId, since],
+      );
+      return { count: Number(row!.n), bytes: Number(row!.bytes) };
+    });
   }
 
   /** A learner's progress: their own, or — for staff — the one they name. */

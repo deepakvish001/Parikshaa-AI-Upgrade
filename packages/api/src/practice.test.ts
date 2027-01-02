@@ -4,9 +4,9 @@ import { join } from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { execute, type CodeRunner } from "@parikshaa/runner";
-import { pgliteExecutor } from "@parikshaa/store";
+import { pgliteExecutor, PracticeStore } from "@parikshaa/store";
 import { scoreboard, streaks } from "./practice.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -280,6 +280,21 @@ describe("solving", () => {
     expect((await call("GET", ravi, `/practice/nit-practice/problems/${mcq.slug}/submissions`)).json().submissions).toEqual([]);
   });
 
+  it("reads no answer's text to open a problem, and takes so many answers a day", async () => {
+    await submit(token, mcq.slug, "0");
+    const reads = vi.spyOn(PracticeStore.prototype, "submissions");
+    expect((await call("GET", token, `/practice/nit-practice/problems/${mcq.slug}`)).json().status).toBe("attempted");
+    expect(reads.mock.calls.map(([, filter]) => filter?.bare)).toEqual([true]);
+    reads.mockRestore();
+
+    await db.exec(`RESET ROLE; INSERT INTO practice_submissions (org_id, id, learner_id, problem_id, answer, status, passed, total, created_at)
+      SELECT org_id, 'old-' || n, learner_id, problem_id, '0', 'wrong_answer', 0, 1, now() - interval '1 hour' FROM practice_submissions, generate_series(1, 999) n; SET ROLE parikshaa_app`);
+    const over = await submit(token, mcq.slug, "1");
+    expect([over.statusCode, over.json().error]).toEqual([409, "limit_reached"]);
+    await db.exec(`RESET ROLE; UPDATE practice_submissions SET created_at = now() - interval '25 hours' WHERE id LIKE 'old-%'; SET ROLE parikshaa_app`);
+    expect((await submit(token, mcq.slug, "1")).json().status).toBe("passed");
+  });
+
   it("runs code on the examples or the learner's own input, recording nothing", async () => {
     const onSamples = await call("POST", token, `/practice/nit-practice/problems/${sum.slug}/run`, { language: "python", source: PYTHON_SUM });
     expect(onSamples.statusCode, onSamples.payload).toBe(200);
@@ -407,6 +422,11 @@ describe("contests", () => {
     // Outside the contest, it does not count on the board.
     await submit(ravi, mcq.slug, "1");
 
+    // Whoever looks at once waits for one read of it.
+    const reads = vi.spyOn(PracticeStore.prototype, "contestSubmissions");
+    await Promise.all(Array.from({ length: 5 }, () => call("GET", null, `/practice/nit-practice/contests/${weekly.slug}`)));
+    expect(reads).toHaveBeenCalledTimes(1);
+    reads.mockRestore();
     const view = (await call("GET", asha, `/practice/nit-practice/contests/${weekly.slug}`)).json();
     expect(view.state).toBe("running");
     expect(view.problems.map((p: { label: string; slug: string; status: string }) => [p.label, p.slug, p.status])).toEqual([

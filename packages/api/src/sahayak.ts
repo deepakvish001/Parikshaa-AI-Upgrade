@@ -285,7 +285,7 @@ export class Sahayak {
     if (problem === null) throw new PracticeError("not_found", "No such problem");
     const [entries, submissions] = await Promise.all([
       this.#plus.store.tutorHistory(practiceLearner(site.orgId, learner.id), { problemId: problem.id }),
-      this.#practice.submissions(practiceLearner(site.orgId, learner.id), { problemId: problem.id, limit: 500 }),
+      this.#practice.submissions(practiceLearner(site.orgId, learner.id), { problemId: problem.id, limit: 500, bare: true }),
     ]);
     const rung = Math.max(0, ...entries.filter((e) => e.mode === "hint").map((e) => e.hintLevel ?? 0));
     const failures = submissions.filter((s) => s.status !== "passed").length;

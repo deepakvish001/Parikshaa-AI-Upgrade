@@ -166,6 +166,8 @@ export class PrepCommunity {
     this.#publicUrl = (options.publicUrl ?? "").replace(/\/$/, "");
   }
 
+  readonly clock = (): number => this.#now();
+
   #today(): string {
     return istDay(this.#now());
   }
@@ -308,21 +310,13 @@ export class PrepCommunity {
 
   async companies(site: PracticeSite) {
     const scope = practiceLearner(site.orgId, null);
-    const [companies, reports, experiences, logos] = await Promise.all([
-      this.#store.companies(scope),
-      this.#store.reports(scope),
-      this.#store.experiences(scope, { status: "published" }),
-      this.#store.logoVersions(scope),
-    ]);
-    // Counted as its filter on DSA Problems lists them. Only whether each reported problem is published: briefs (whole problems, with tests, were the 75 MB read).
-    const problems = await this.#practice.problemBriefsByIds(scope, reports.map((r) => r.problemId));
-    const published = new Set(problems.filter((p) => p.published).map((p) => p.id));
-    const since = addDays(this.#today(), -180);
+    // Counted as its filter on DSA Problems lists them, by the database: nothing of a report or a write-up is read for its number.
+    const [companies, counts, logos] = await Promise.all([this.#store.companies(scope), this.#store.companyCounts(site.orgId, addDays(this.#today(), -180)), this.#store.logoVersions(scope)]);
     return companies.map((c) => ({
       slug: c.slug,
       name: c.name,
-      problems: new Set(reports.filter((r) => r.companyId === c.id && r.reportedOn >= since && published.has(r.problemId)).map((r) => r.problemId)).size,
-      experiences: experiences.filter((e) => e.companyId === c.id).length,
+      problems: counts.get(c.id)?.problems ?? 0,
+      experiences: counts.get(c.id)?.experiences ?? 0,
       logo: this.#logoUrl(site, c.slug, logos.get(c.id)),
       // Staff's (prep_companies.region, 0100): the practice page's Global / India panel.
       region: c.region,
@@ -430,13 +424,13 @@ export class PrepCommunity {
   async experiences(site: PracticeSite, learner: Learner | null, companySlug?: string) {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     const company = companySlug === undefined ? undefined : await this.#company(site, companySlug);
-    const [list, voted, flagged, companies, titles] = await Promise.all([
+    const [list, voted, flagged, companies] = await Promise.all([
       this.#store.experiences(scope, company === undefined ? {} : { companyId: company.id }),
       this.#store.myVotes(scope),
       this.#store.myFlags(scope),
       this.#store.companies(scope),
-      this.#titles(site.orgId),
     ]);
+    const titles = await this.#titles(site.orgId, list);
     const names = new Map(companies.map((c) => [c.id, c]));
     // No name of one who told a contest that they are under 18.
     const young = await this.#store.under18(site.orgId, list.map((e) => e.learnerId));
@@ -446,10 +440,10 @@ export class PrepCommunity {
       .map((e) => ({ ...this.#view(e, names.get(e.companyId), learner, voted.has(e.id), titles), ...(young.has(e.learnerId) ? { author: "Anonymous" } : {}), flagged: flagged.has(e.id) }));
   }
 
-  /** Each published problem's title by its address, so a round names its problems in words. */
-  async #titles(orgId: OrgId): Promise<ReadonlyMap<string, string>> {
-    // Every published one's: a learner's scope reads no other. As briefs: no question is read for its title.
-    return new Map((await this.#practice.problemBriefs(practiceLearner(orgId, null))).map((p) => [p.slug, p.title]));
+  /** The titles of the published problems these write-ups name, by address, so a round names its problems in words. */
+  #titles(orgId: OrgId, of: readonly { readonly rounds: readonly ExperienceRound[] }[]): Promise<ReadonlyMap<string, string>> {
+    // A learner's scope reads no other than the published ones.
+    return this.#practice.titlesAt(practiceLearner(orgId, null), of.flatMap((e) => e.rounds.flatMap((r) => r.problemSlugs)));
   }
 
   #view(e: Experience, company: Company | undefined, learner: Learner | null, voted: boolean, titles: ReadonlyMap<string, string>) {
@@ -476,11 +470,9 @@ export class PrepCommunity {
     input: { company: string; role: string; interviewed: string; verdict: Experience["verdict"]; rounds: readonly ExperienceRound[]; tips: string; anonymous: boolean },
   ) {
     const company = await this.#company(site, input.company);
-    const waiting = (await this.#store.experiences(practiceLearner(site.orgId, learner.id), { status: "pending" })).filter((e) => e.learnerId === learner.id);
-    if (waiting.length >= MAX_PENDING) throw new PracticeError("too_many_runs", `You have ${MAX_PENDING} write-ups waiting to be read. Send more once those are.`);
     if (!MONTH.test(input.interviewed) || input.interviewed > this.#today().slice(0, 7)) throw new PracticeError("invalid", "When was the interview? A month, not in the future.");
     if (input.rounds.length === 0) throw new PracticeError("invalid", "Say what at least one round was like");
-    const published = await this.#titles(site.orgId);
+    const published = await this.#titles(site.orgId, [input]);
     const unknown = input.rounds.flatMap((r) => r.problemSlugs).filter((s) => !published.has(s));
     if (unknown.length > 0) throw new PracticeError("invalid", `Not a problem on this site: ${unknown.join(", ")}`);
     const saved = await this.#store.addExperience(practiceLearner(site.orgId, learner.id), {
@@ -491,7 +483,8 @@ export class PrepCommunity {
       rounds: input.rounds.map((r) => ({ kind: r.kind.trim(), asked: r.asked.trim(), problemSlugs: [...new Set(r.problemSlugs)] })),
       tips: input.tips.trim(),
       authorName: input.anonymous ? "Anonymous" : learner.name,
-    });
+    }, MAX_PENDING);
+    if (saved === null) throw new PracticeError("too_many_runs", `You have ${MAX_PENDING} write-ups waiting to be read. Send more once those are.`);
     return this.#view(saved, company, learner, false, published);
   }
 
@@ -501,6 +494,7 @@ export class PrepCommunity {
     if (text.length > 500) throw new PracticeError("invalid", "A note is at most 500 characters");
     // Three flags take a write-up down until staff look: each is a person's, by an address shown to be theirs.
     if (!learner.emailVerified) throw new PracticeError("email_not_verified", "Verify your email address first: open the link we sent you.");
+    if (!this.#flags.take(learner.id).ok) throw new PracticeError("too_many_runs", "You have flagged a lot today. Flag more tomorrow");
     const result = await this.#store.flagExperience(site.orgId, id, learner.id, { reason, note: text }, new Date(this.#now()));
     if (!result.added) {
       if ((await this.#store.myFlags(practiceLearner(site.orgId, learner.id))).has(id)) throw new PracticeError("limit_reached", "You have flagged this already");
@@ -534,14 +528,14 @@ export class PrepCommunity {
     const story = input.story.trim();
     if (company.length < 1 || company.length > 120 || role.length < 1 || role.length > 120) throw new PracticeError("invalid", "Name the company and the role, each in 1 to 120 characters");
     if (story.length < 50 || story.length > 3000) throw new PracticeError("invalid", "Tell the story in 50 to 3,000 characters");
-    if ((await this.#store.pendingStories(site.orgId, learner.id)) >= MAX_PENDING_STORIES) throw new PracticeError("too_many_runs", `You have ${MAX_PENDING_STORIES} stories waiting to be read. Send more once those are.`);
-    const saved = await this.#store.addStory(site.orgId, learner.id, { company, role, story, authorName: input.anonymous ? "Anonymous" : learner.name });
+    const saved = await this.#store.addStory(site.orgId, learner.id, { company, role, story, authorName: input.anonymous ? "Anonymous" : learner.name }, MAX_PENDING_STORIES);
+    if (saved === null) throw new PracticeError("too_many_runs", `You have ${MAX_PENDING_STORIES} stories waiting to be read. Send more once those are.`);
     return { id: saved.id, company, role, story, author: saved.authorName, status: saved.status, mine: true, at: saved.createdAt };
   }
 
   async vote(site: PracticeSite, learner: Learner, id: string, on: boolean): Promise<void> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const found = (await this.#store.experiences(scope, { status: "published" })).find((e) => e.id === id);
+    const [found] = await this.#store.experiences(scope, { status: "published", ids: [id] });
     if (found === undefined) throw new PracticeError("not_found", "No such experience");
     if (found.learnerId === learner.id) throw new PracticeError("invalid", "Your own experience is not yours to vote for");
     await this.#store.vote(scope, id, on);
@@ -549,6 +543,8 @@ export class PrepCommunity {
 
   // --- the store -------------------------------------------------------------------------------------
 
+  /** A learner flags what is wrong in a day's reading; three flags hold a write-up, so nobody's go to everything at once. */
+  readonly #flags = new RateLimiter({ perSecond: 10 / 86_400, burst: 10 });
   /** A purchase, or its taking back, writes a handful of rows. */
   readonly #buys = new RateLimiter({ perSecond: 0.1, burst: 10 });
 
@@ -605,24 +601,41 @@ export class PrepCommunity {
 
   /** Rate every practice contest that is due, before a proctored one takes its place in the same rating (learn-contests.ts). */
   settleRatings(orgId: OrgId): Promise<void> {
-    return this.#rateEnded(orgId);
+    return this.#rateDue(orgId);
+  }
+
+  /** A rating under way for a site, which everyone who asks meanwhile waits for. */
+  readonly #rating = new Map<OrgId, Promise<void>>();
+  /** Contests over for an hour that nobody entered: there is nothing of theirs to rate, now or later. */
+  readonly #unentered = new Set<string>();
+
+  #rateEnded(orgId: OrgId): Promise<void> {
+    const running = this.#rating.get(orgId);
+    if (running !== undefined) return running;
+    const mine = this.#rateDue(orgId).finally(() => this.#rating.delete(orgId));
+    this.#rating.set(orgId, mine);
+    return mine;
   }
 
   /** Rate every contest that has ended and is not rated yet, in the order they ended. */
-  async #rateEnded(orgId: OrgId): Promise<void> {
+  async #rateDue(orgId: OrgId): Promise<void> {
     const scope = practiceStaff(orgId);
     const now = this.#now();
-    const [contests, ratings] = await Promise.all([this.#practice.contests(scope), this.#store.ratings(scope)]);
-    const rated = new Set(ratings.map((r) => r.contestId));
-    const pending = contests.filter((c) => Date.parse(c.endsAt) <= now && !rated.has(c.id)).sort((a, b) => a.endsAt.localeCompare(b.endsAt));
+    const ended = (await this.#practice.contests(scope)).filter((c) => Date.parse(c.endsAt) <= now && !this.#unentered.has(`${c.id}|${c.endsAt}`));
+    const rated = await this.#store.ratedIn(orgId, ended.map((c) => c.id));
+    const pending = ended.filter((c) => !rated.has(c.id)).sort((a, b) => a.endsAt.localeCompare(b.endsAt));
     if (pending.length === 0) return;
+    const ratings = await this.#store.ratings(scope);
     const current = new Map<string, number>();
     for (const r of ratings) current.set(r.learnerId, r.after);
     let seen = ratings.length;
     for (const contest of pending) {
       const submissions = await this.#practice.contestSubmissions(orgId, contest.id);
       const board = scoreboard(contest, submissions);
-      if (board.length === 0) continue;
+      if (board.length === 0) {
+        if (Date.parse(contest.endsAt) <= now - 3_600_000) this.#unentered.add(`${contest.id}|${contest.endsAt}`);
+        continue;
+      }
       // Coins before the rating: both are once a contest, and paying first means a crash in between never skips them.
       const winners = prizeOrder(contest, board, submissions).slice(0, CONTEST_RANK_COINS.length);
       for (const [i, row] of winners.entries()) {
@@ -634,26 +647,26 @@ export class PrepCommunity {
         for (const c of changes) current.set(c.learnerId, c.after);
       } else {
         // Someone else rated it at the same time: start again from what they wrote.
-        return this.#rateEnded(orgId);
+        return this.#rateDue(orgId);
       }
     }
   }
 
   /** The learner's own rating, history, title and achievements. The table of everyone's is closed: it named learners who were never asked. */
   async rating(site: PracticeSite, learner: Learner | null) {
-    await this.#rateEnded(site.orgId);
     const closedBoard = { board: [], closed: true };
     if (learner === null) return { ...closedBoard, me: null };
-    const scope = practiceStaff(site.orgId);
-    const [ratings, contests] = await Promise.all([this.#store.ratings(scope), this.#practice.contests(scope)]);
-    const me = this.#standing(learner.id, ratings, contests);
+    await this.#rateEnded(site.orgId);
+    const me = await this.contestsOf(site.orgId, learner.id);
     return { ...closedBoard, me: { ...me, achievements: await this.#achievements(site, learner.id, me.history) } };
   }
 
-  /** A learner's rating, title and contest history, from every contest's ratings. */
-  #standing(learnerId: string, ratings: readonly { contestId: string; learnerId: string; rank: number; before: number; after: number; ratedAt: string; proctored?: { readonly title: string; readonly slug: string } }[], contests: readonly { id: string; title: string; slug: string }[]) {
+  /** A learner's rating, title and contest history. */
+  async contestsOf(orgId: OrgId, learnerId: string) {
+    const scope = practiceStaff(orgId);
+    const [mine, contests] = await Promise.all([this.#store.ratings(scope, { learnerId }), this.#practice.contests(scope)]);
+    const field = await this.#store.ratedIn(orgId, mine.map((r) => r.contestId));
     const byContest = new Map(contests.map((c) => [c.id, c]));
-    const mine = ratings.filter((r) => r.learnerId === learnerId);
     const rating = mine.at(-1)?.after ?? null;
     const history = mine.map((r) => ({
       contest: byContest.get(r.contestId)?.title ?? r.proctored?.title ?? "",
@@ -661,7 +674,7 @@ export class PrepCommunity {
       kind: r.proctored === undefined ? ("practice" as const) : ("proctored" as const),
       slug: byContest.get(r.contestId)?.slug ?? r.proctored?.slug ?? "",
       rank: r.rank,
-      field: ratings.filter((x) => x.contestId === r.contestId).length,
+      field: field.get(r.contestId) ?? 0,
       before: r.before,
       after: r.after,
       at: r.ratedAt,
@@ -715,13 +728,6 @@ export class PrepCommunity {
     return orgId === undefined ? this.#store.usernameOwner(username) : this.#store.usernameHere(orgId, username);
   }
 
-  /** A learner's contests and rating, for a page of theirs. */
-  async contestsOf(orgId: OrgId, learnerId: string) {
-    const scope = practiceStaff(orgId);
-    const [ratings, contests] = await Promise.all([this.#store.ratings(scope), this.#practice.contests(scope)]);
-    return this.#standing(learnerId, ratings, contests);
-  }
-
   /** Where every page's streak comes from (TP2's ledger, learn-streak.ts); without it, the last 400 days' answers. */
   useStreaks(shown: (orgId: OrgId, learnerId: string) => Promise<{ readonly current: number; readonly longest: number }>): void {
     this.#streakOf = shown;
@@ -739,14 +745,8 @@ export class PrepCommunity {
     const learner = await this.#practice.learnerById(site.orgId, profile.learnerId);
     if (learner === null) throw new PracticeError("not_found", "No such profile");
     await this.#rateEnded(site.orgId);
-    const scope = practiceStaff(site.orgId);
-    const [ratings, contests, progress] = await Promise.all([
-      this.#store.ratings(scope),
-      this.#practice.contests(scope),
-      this.#practice.progress(practiceLearner(site.orgId, learner.id)),
-    ]);
+    const [standing, progress] = await Promise.all([this.contestsOf(site.orgId, learner.id), this.#practice.progress(practiceLearner(site.orgId, learner.id))]);
     const problems = await this.#practice.problemBriefsByIds(practiceLearner(site.orgId, null), progress.solved.map((s) => s.problemId));
-    const standing = this.#standing(learner.id, ratings, contests);
     const difficulty = new Map(problems.map((p) => [p.id, p.difficulty]));
     const solved = { easy: 0, medium: 0, hard: 0 };
     for (const s of progress.solved) {
@@ -776,9 +776,7 @@ export class PrepCommunity {
    */
   async card(site: PracticeSite, learner: Learner, achievement: string, format: CardFormat, lang: CardLanguage): Promise<string> {
     await this.#rateEnded(site.orgId);
-    const scope = practiceStaff(site.orgId);
-    const [ratings, contests, profile] = await Promise.all([this.#store.ratings(scope), this.#practice.contests(scope), this.#store.profile(site.orgId, { learnerId: learner.id })]);
-    const standing = this.#standing(learner.id, ratings, contests);
+    const [standing, profile] = await Promise.all([this.contestsOf(site.orgId, learner.id), this.#store.profile(site.orgId, { learnerId: learner.id })]);
     const earned = (await this.#achievements(site, learner.id, standing.history)).find((a) => a.id === achievement);
     if (earned === undefined || !earned.earned) throw new PracticeError("not_found", "That achievement is not earned yet");
     return achievementCard({
@@ -867,7 +865,8 @@ export class PrepCommunity {
 
   async staffExperiences(orgId: OrgId, status?: Experience["status"]) {
     const scope = practiceStaff(orgId);
-    const [list, companies, titles] = await Promise.all([this.#store.experiences(scope, status === undefined ? {} : { status }), this.#store.companies(scope), this.#titles(orgId)]);
+    const [list, companies] = await Promise.all([this.#store.experiences(scope, status === undefined ? {} : { status }), this.#store.companies(scope)]);
+    const titles = await this.#titles(orgId, list);
     const names = new Map(companies.map((c) => [c.id, c]));
     return list.map((e) => ({ ...this.#view(e, names.get(e.companyId), null, false, titles), learnerId: e.learnerId }));
   }
@@ -893,7 +892,9 @@ export class PrepCommunity {
 
   /** Write-ups learners have flagged, with the reasons, for staff to keep or remove. */
   async flagQueue(orgId: OrgId) {
-    const [queue, list, companies, titles] = await Promise.all([this.#store.flagQueue(orgId), this.#store.experiences(practiceStaff(orgId)), this.#store.companies(practiceStaff(orgId)), this.#titles(orgId)]);
+    const queue = await this.#store.flagQueue(orgId);
+    const [list, companies] = await Promise.all([this.#store.experiences(practiceStaff(orgId), { ids: queue.map((q) => q.experienceId) }), this.#store.companies(practiceStaff(orgId))]);
+    const titles = await this.#titles(orgId, list);
     const byId = new Map(list.map((e) => [e.id, e]));
     const names = new Map(companies.map((c) => [c.id, c]));
     return queue.flatMap((q) => {

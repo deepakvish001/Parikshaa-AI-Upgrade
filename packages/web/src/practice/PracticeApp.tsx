@@ -18,7 +18,7 @@ import {
   loadToken,
   PracticeClient,
   saveRef,
-  cameFromGoogle, leaveForGoogle, saveToken,
+  cameFromGoogle, leaveForGoogle, saveToken, watchSession,
   type Contest,
   type ContestSummary,
   type Difficulty,
@@ -36,6 +36,7 @@ import { isLearnPage, isPracticeContestPage } from "./contest-path.ts";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
 import { navWord } from "./prep-nav.ts";
 import { endPush } from "./push.ts";
+import { leaveDevice } from "../learn/ide-desk.ts";
 import { FORGOT, resetOffer } from "../learn/reset-link.ts";
 
 // The prep pages come in a chunk of their own, when one is first opened.
@@ -298,6 +299,7 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
   }, []);
   const resend = useMutation({ mutationFn: () => client.resendVerification() });
 
+  useEffect(() => watchSession(site, token), [site, token]);
   // A session that ended elsewhere is forgotten here too.
   useEffect(() => {
     if (token !== null && me.isSuccess && me.data === null) {
@@ -320,7 +322,9 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
     await client.signOut().catch(() => undefined);
     void endPush();
     saveToken(site, null);
+    leaveDevice(site, me.data?.id ?? null);
     setToken(null);
+    queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey.length > 2 });
     await queryClient.invalidateQueries({ queryKey: ["practice", site] });
     nav.go("/problems");
   };

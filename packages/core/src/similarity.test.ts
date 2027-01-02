@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fingerprintsOf, similarPairs, tokensOf } from "./similarity.js";
+import { fingerprintsOf, pairsWithin, similarPairs, tokensOf } from "./similarity.js";
 
 /** ROADMAP §4: how alike two candidates' code is, measured the way MOSS does. */
 
@@ -107,5 +107,13 @@ describe("the tokens of any text", () => {
     for (const piece of ["/*", '\\"', "\\`", "\n", "<", "'\"", '"""\\'])
       for (const language of ["cpp", "java", "javascript", "python"]) tokensOf(`#define ${piece.repeat(Math.floor(250_000 / piece.length))}x`, language);
     expect(performance.now() - start).toBeLessThan(5_000);
+  });
+});
+
+describe("a report of pairs", () => {
+  it("holds the most alike first, as many as its text has room for", () => {
+    const pairs = [["a", "b"], ["a", "c"], ["b", "c"]].map(([a, b], i) => ({ a: a!, b: b!, similarity: 1 - i / 10, shared: 9 }));
+    expect(pairsWithin(pairs, () => 100)).toEqual(pairs);
+    expect(pairsWithin(pairs, () => 100, 450)).toEqual(pairs.slice(0, 2));
   });
 });
