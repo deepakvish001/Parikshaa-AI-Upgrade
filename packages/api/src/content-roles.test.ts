@@ -304,10 +304,39 @@ describe("the content routes and the older Learn writes", () => {
   it("let the owner show a lesson an editor wrote", async () => {
     const id = ((await call("POST", tokens["content_editor"]!, "/practice-admin/lessons", LESSON)).json() as { id: string }).id;
     expect((await call("PUT", tokens["owner"]!, `/practice-admin/lessons/${id}`, { ...LESSON, published: true })).statusCode).toBe(200);
-    // Editing it while it is shown, visibility unchanged, is still an edit.
-    expect((await call("PUT", tokens["content_editor"]!, `/practice-admin/lessons/${id}`, { ...LESSON, body: "Again.", published: true })).statusCode).toBe(200);
-    // Hiding it is a reviewer's step.
-    expect((await call("PUT", tokens["content_editor"]!, `/practice-admin/lessons/${id}`, { ...LESSON, published: false })).statusCode).toBe(403);
+    // Learners see it now: its text, its quiz and hiding it are a publisher's.
+    const editor = tokens["content_editor"]!;
+    for (const [url, body] of [
+      [`/practice-admin/lessons/${id}`, { ...LESSON, body: "Again.", published: true }],
+      [`/practice-admin/lessons/${id}`, { ...LESSON, published: false }],
+      [`/practice-admin/lessons/${id}/quiz`, { problemIds: [] }],
+    ] as const) {
+      const refused = await call("PUT", editor, url, body);
+      expect(refused.statusCode, JSON.stringify(body)).toBe(403);
+      expect(refused.json()).toEqual({ error: "forbidden", message: "This account does not have content:publish" });
+    }
+    const kept = ((await call("GET", editor, "/practice-admin/lessons")).json() as { lessons: { id: string; body: string; published: boolean }[] }).lessons.find((l) => l.id === id);
+    expect(kept).toMatchObject({ body: LESSON.body, published: true });
+    expect((await call("PUT", tokens["owner"]!, `/practice-admin/lessons/${id}`, { ...LESSON, body: "Again.", published: true })).statusCode).toBe(200);
+    expect((await call("PUT", tokens["owner"]!, `/practice-admin/lessons/${id}/quiz`, { problemIds: [] })).statusCode).toBe(200);
+    // Hidden again, it is the editor's to change.
+    expect((await call("PUT", tokens["owner"]!, `/practice-admin/lessons/${id}`, { ...LESSON, published: false })).statusCode).toBe(200);
+    expect((await call("PUT", editor, `/practice-admin/lessons/${id}`, { ...LESSON, body: "Once more." })).statusCode).toBe(200);
+    expect((await call("PUT", editor, `/practice-admin/lessons/${id}/quiz`, { problemIds: [] })).statusCode).toBe(200);
+  });
+
+  it("ask the owner for two-step sign-in to change a lesson learners see, or its quiz", async () => {
+    const shown = ((await call("POST", tokens["owner"]!, "/practice-admin/lessons", { ...LESSON, title: "Shown", published: true })).json() as { id: string }).id;
+    expect((await call("POST", tokens["owner"]!, "/staff", { email: "second@acme.test", name: "Second", role: "owner", password: "a long enough password" })).statusCode).toBe(201);
+    const second = await signIn(app, "second@acme.test", "a long enough password");
+    for (const [url, body] of [
+      [`/practice-admin/lessons/${shown}`, { ...LESSON, title: "Shown", body: "Again.", published: true }],
+      [`/practice-admin/lessons/${shown}/quiz`, { problemIds: [] }],
+    ] as const) {
+      const refused = await call("PUT", second, url, body);
+      expect(refused.statusCode, url).toBe(403);
+      expect(refused.json(), url).toEqual({ error: "two_factor_required", message: TWO_FACTOR_MESSAGE });
+    }
   });
 
   it("refuse every key on publishing, and on the older pages (D31)", async () => {
@@ -386,9 +415,10 @@ describe("the content routes and the older Learn writes", () => {
     const q = await call("POST", owner, "/bank", { question: { kind: "mcq", stem: "Secret draft question?", maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 1 }, difficulty: "easy" });
     const made = await call("POST", owner, "/practice-admin/problems", { bankQuestionId: (q.json() as { id: string }).id, published: false, editorial: "The answer is b." });
     const hidden = made.json() as { id: string; slug: string };
-    const lesson = (await call("POST", owner, "/practice-admin/lessons", { ...LESSON, title: "Arrays", published: true })).json() as { id: string; slug: string };
+    const lesson = (await call("POST", owner, "/practice-admin/lessons", { ...LESSON, title: "Arrays" })).json() as { id: string; slug: string };
     // An editor may draft a quiz with a problem not shown yet: drafting is theirs.
     expect((await call("PUT", editor, `/practice-admin/lessons/${lesson.id}/quiz`, { problemIds: [hidden.id] })).statusCode).toBe(200);
+    expect((await call("PUT", owner, `/practice-admin/lessons/${lesson.id}`, { ...LESSON, title: "Arrays", published: true })).statusCode).toBe(200);
     const signedUp = await app.inject({ method: "POST", url: "/practice/acme-practice/signup", payload: { name: "Asha", email: "asha@example.com", password: LEARNER_SECRET } });
     expect(signedUp.statusCode).toBe(201);
     const learner = (signedUp.json() as { token: string }).token;

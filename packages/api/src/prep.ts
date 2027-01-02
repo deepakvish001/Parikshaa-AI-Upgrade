@@ -1757,7 +1757,7 @@ export class PrepService {
     return this.#store.lessons(practiceStaff(orgId));
   }
 
-  /** Whether a lesson is shown to learners now; null when there is none. A route asks before it lets a save show or hide one (VS6). */
+  /** Whether a lesson is shown to learners now; null when there is none. A route asks before it lets a save show, hide or change one (VS6). */
   async lessonShown(orgId: OrgId, id: string): Promise<boolean | null> {
     return this.#store.lessonPublished(practiceStaff(orgId), id);
   }

@@ -99,3 +99,14 @@ export function showingNote(publish: Allowed): string | null {
   if (publish === "email") return `${CONFIRMED_EMAIL} to change what learners see.`;
   return waitsOnTwoStep(publish) ? `${TWO_STEP} to change what learners see.` : `Showing or hiding it needs: ${NEEDS.publish}.`;
 }
+
+/** What a save needs: a publisher too, once learners see what it changes. */
+export const saveStep = (can: ContentCan, shown: boolean): { readonly allowed: Allowed; readonly needs: string } =>
+  shown && can.edit === "yes" ? { allowed: can.publish, needs: NEEDS.publish } : { allowed: can.edit, needs: NEEDS.edit };
+
+/** Said at the head of a form that changes what learners see now, to someone who may not; null when they may. */
+export function liveNote(publish: Allowed): string | null {
+  if (publish === "yes") return null;
+  if (publish === "email") return `Learners see this lesson now. ${CONFIRMED_EMAIL} to change it.`;
+  return waitsOnTwoStep(publish) ? `Learners see this lesson now. ${TWO_STEP} to change it.` : `Learners see this lesson now. Changing it needs: ${NEEDS.publish}.`;
+}

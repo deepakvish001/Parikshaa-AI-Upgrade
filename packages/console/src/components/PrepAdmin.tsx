@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, BookOpen, Plus, Route, Trash2 } from "lucide-react";
 import { ConsoleError, type ConsoleClient, type PlusProduct, type PrepLesson, type PrepTrack } from "../api.ts";
 import { EmptyState, SkeletonRows } from "./kit.tsx";
-import { CONFIRMED_EMAIL, Gate, NEEDS, showingNote, TWO_STEP, waitsOnTwoStep, type Allowed, type ContentCan } from "./content-kit.tsx";
+import { CONFIRMED_EMAIL, Gate, liveNote, NEEDS, saveStep, showingNote, TWO_STEP, waitsOnTwoStep, type ContentCan } from "./content-kit.tsx";
 
 /**
  * Prep content (ROADMAP §16): the tracks a practice site's learners follow,
@@ -252,9 +252,9 @@ export function Lessons({ client, can }: { client: ConsoleClient; can: ContentCa
   const [quizOf, setQuizOf] = useState<PrepLesson | null>(null);
   return (
     <>
-      {quizOf !== null ? <LessonQuizForm key={quizOf.id} client={client} lesson={quizOf} onDone={() => setQuizOf(null)} /> : null}
+      {quizOf !== null ? <LessonQuizForm key={quizOf.id} client={client} lesson={quizOf} can={can} onDone={() => setQuizOf(null)} /> : null}
       {editing !== null ? (
-        <LessonForm client={client} lesson={editing === "new" ? null : editing} publish={can.publish} onDone={() => setEditing(null)} />
+        <LessonForm client={client} lesson={editing === "new" ? null : editing} can={can} onDone={() => setEditing(null)} />
       ) : (
         <div className="row">
           <Gate allowed={can.edit} needs={NEEDS.edit} onClick={() => setEditing("new")}>
@@ -312,7 +312,8 @@ export function Lessons({ client, can }: { client: ConsoleClient; can: ContentCa
   );
 }
 
-function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient; lesson: PrepLesson | null; publish: Allowed; onDone: () => void }) {
+function LessonForm({ client, lesson, can, onDone }: { client: ConsoleClient; lesson: PrepLesson | null; can: ContentCan; onDone: () => void }) {
+  const { publish } = can;
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(lesson?.title ?? "");
   const [body, setBody] = useState(lesson?.body ?? "");
@@ -321,6 +322,7 @@ function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient
   // A new lesson is shown at once only by someone who may publish; anyone else saves a draft (P06).
   const [published, setPublished] = useState(lesson?.published ?? publish === "yes");
   const why = showingNote(publish);
+  const live = lesson?.published === true ? liveNote(publish) : null;
   const save = useMutation({
     mutationFn: () => client.saveLesson(lesson?.id ?? null, { title: title.trim(), body, videoUrl: videoUrl.trim(), estMinutes, published }),
     onSuccess: () => {
@@ -340,6 +342,7 @@ function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient
       <div className="bar">
         <strong>{lesson === null ? "New lesson" : `Edit ${lesson.title}`}</strong>
       </div>
+      {live === null ? null : <p className="notice">{live}</p>}
       <label>
         Title
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} required />
@@ -379,9 +382,9 @@ function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient
         </p>
       ) : null}
       <div className="row">
-        <button type="submit" disabled={save.isPending}>
+        <Gate {...saveStep(can, published || lesson?.published === true)} type="submit" disabled={save.isPending}>
           Save lesson
-        </button>
+        </Gate>
         <button type="button" className="quiet" onClick={onDone}>
           Cancel
         </button>
@@ -395,7 +398,7 @@ function LessonForm({ client, lesson, publish, onDone }: { client: ConsoleClient
  * end of the lesson and checked at once. What a learner gets wrong goes to
  * their revision.
  */
-function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; lesson: PrepLesson; onDone: () => void }) {
+function LessonQuizForm({ client, lesson, can, onDone }: { client: ConsoleClient; lesson: PrepLesson; can: ContentCan; onDone: () => void }) {
   const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
   const current = useQuery({ queryKey: ["prep", "lesson-quiz", lesson.id], queryFn: () => client.lessonQuiz(lesson.id) });
   const [chosen, setChosen] = useState<readonly string[] | null>(null);
@@ -404,6 +407,7 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
     mutationFn: () => client.setLessonQuiz(lesson.id, picked),
     onSuccess: onDone,
   });
+  const live = lesson.published ? liveNote(can.publish) : null;
   const askable = (problems.data ?? []).filter((p) => p.reserved !== true && (p.question.kind === "mcq" || p.question.kind === "numeric"));
   const toggle = (id: string) => setChosen(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
   return (
@@ -419,6 +423,7 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
         <strong>Quiz for {lesson.title}</strong>
         <span className="notice">{picked.length} of 10 at most</span>
       </div>
+      {live === null ? null : <p className="notice">{live}</p>}
       <p className="notice">
         Multiple-choice and number problems only: they are checked the moment a learner hands the quiz in. A wrong answer goes to the learner's revision. A hidden
         problem stays in the quiz but is not asked until it is shown to learners.
@@ -445,9 +450,9 @@ function LessonQuizForm({ client, lesson, onDone }: { client: ConsoleClient; les
         </p>
       ) : null}
       <div className="row">
-        <button type="submit" disabled={save.isPending || current.isPending}>
+        <Gate {...saveStep(can, lesson.published)} type="submit" disabled={save.isPending || current.isPending}>
           Save quiz
-        </button>
+        </Gate>
         <button type="button" className="quiet" onClick={onDone}>
           Cancel
         </button>

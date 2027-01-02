@@ -138,6 +138,27 @@ describe("lessons", () => {
     await waitFor(() => expect(screen.queryByRole("form", { name: "Quiz for What an array is" })).toBeNull());
   });
 
+  it("tells an editor, before the save, that a lesson learners see is a publisher's to change, and its quiz", async () => {
+    const client = { ...stub(), practiceProblems: vi.fn(async () => []), lessonQuiz: vi.fn(async () => []), setLessonQuiz: vi.fn() };
+    const user = userEvent.setup();
+    const { unmount } = show(<Lessons client={client as unknown as ConsoleClient} can={EDITOR} />);
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    const form = screen.getByRole("form", { name: "Edit What an array is" });
+    expect(within(form).getByText("Learners see this lesson now. Changing it needs: Content reviewer or Owner.")).toBeInTheDocument();
+    expect(within(form).getByRole("button", { name: /^Save lesson/ })).toBeDisabled();
+    await user.click(within(form).getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Quiz for What an array is" }));
+    const quiz = screen.getByRole("form", { name: "Quiz for What an array is" });
+    expect(within(quiz).getByText(/Changing it needs: Content reviewer or Owner/)).toBeInTheDocument();
+    expect(within(quiz).getByRole("button", { name: /^Save quiz/ })).toBeDisabled();
+    unmount();
+    // An owner without the second factor is told to turn it on.
+    show(<Lessons client={client as unknown as ConsoleClient} can={{ ...OWNER, publish: "two-step" }} />);
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    expect(screen.getByText(/^Learners see this lesson now\. .*two-step sign-in.* to change it\.$/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Save lesson/ })).toBeDisabled();
+  });
+
   it("lets a content editor write a draft, hidden until a reviewer shows it (P06)", async () => {
     const client = stub();
     const user = userEvent.setup();

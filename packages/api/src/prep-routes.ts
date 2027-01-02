@@ -1133,13 +1133,13 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
 
   routes.put(
     "/practice-admin/lessons/:id",
-    { schema: { tags: ADMIN, summary: "Edit a lesson", security: STAFF, params: idParams, body: lessonBody, response: { 200: staffLesson, ...refusals } } },
+    { schema: { tags: ADMIN, summary: "Edit a lesson", description: "`content:edit` while learners do not see it; `content:publish` too once they do, and to show it.", security: STAFF, params: idParams, body: lessonBody, response: { 200: staffLesson, ...refusals } } },
     async (request, reply) => {
       const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
       if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
-      // Showing or hiding it is publishing (VS6); saving its visibility unchanged is not.
-      const no = request.body.published === ((await prep.lessonShown(actor.orgId, request.params.id)) ?? false) ? null : refusalOf(actor, "content:publish");
+      // Learners see a change to a shown lesson at once, so it is publishing, as showing and hiding it are (VS6).
+      const no = request.body.published || (await prep.lessonShown(actor.orgId, request.params.id)) === true ? refusalOf(actor, "content:publish") : null;
       if (no !== null) return reply.code(403).send(no);
       const lesson = await prep.saveLesson(actor.orgId, request.params.id, stripUndefined(request.body));
       await service.recordAudit(actor, "prep.lesson_changed", lesson.id);
@@ -1163,7 +1163,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       schema: {
         tags: ADMIN,
         summary: "Set a lesson's quiz",
-        description: "Up to ten of the site's multiple-choice or number problems; they may be unpublished, asked only here.",
+        description: "Up to ten of the site's multiple-choice or number problems; they may be unpublished, asked only here. `content:edit` while learners do not see the lesson, `content:publish` too once they do.",
         security: STAFF,
         params: idParams,
         body: z.object({ problemIds: z.array(z.string().min(1)).max(20) }),
@@ -1174,6 +1174,9 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       const actor = await staff(request, reply, "content:edit");
       if (actor === null) return;
       if (actor.kind !== "user") return reply.code(403).send(KEYS_UPLOAD_INSTEAD);
+      // A shown lesson's quiz is asked as it is saved: publishing, as its text is.
+      const no = (await prep.lessonShown(actor.orgId, request.params.id)) === true ? refusalOf(actor, "content:publish") : null;
+      if (no !== null) return reply.code(403).send(no);
       const problemIds = await prep.setLessonQuiz(actor.orgId, request.params.id, request.body.problemIds);
       await service.recordAudit(actor, "prep.lesson_quiz", request.params.id, { questions: problemIds.length });
       return reply.send({ problemIds });
