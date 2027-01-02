@@ -120,18 +120,25 @@ describe("a process's status", () => {
 });
 
 describe("a report's text", () => {
-  it("holds no more memory than its own length, cut or a part of what was printed", () => {
+  it("holds no more memory than its own length, cut or a part of what was printed", async () => {
     setFlagsFromString("--expose-gc");
     const gc = runInNewContext("gc") as () => void;
-    gc();
-    const before = process.memoryUsage().heapUsed;
+    const held = async () => {
+      // A buffer's own memory is given back a turn after it is let go of.
+      for (let i = 0; i < 3; i++) {
+        gc();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const { heapUsed, external } = process.memoryUsage();
+      return heapUsed + external;
+    };
+    const before = await held();
     const kept: string[] = [];
     for (let i = 0; i < 60; i++) {
       const printed = Buffer.alloc(1 << 20, 97 + (i % 26)).toString("latin1");
       kept.push(truncate(printed), truncate(printed.slice(100, 400)));
     }
-    gc();
-    expect(process.memoryUsage().heapUsed - before).toBeLessThan(10 << 20);
+    expect((await held()) - before).toBeLessThan(10 << 20);
     expect(kept[0]).toHaveLength(4096 + "\n… (1044480 more characters)".length);
     expect(truncate("क😀".repeat(3), 5)).toBe("क😀क\ud83d\n… (4 more characters)");
   });
