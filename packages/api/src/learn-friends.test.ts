@@ -183,11 +183,18 @@ describe("friends", () => {
     pushed.length = 0;
     after(200);
     expect(await ask(b, a)).toEqual({ state: "asked" });
-    expect([(await page(a)).asks, pushed]).toEqual([[], []]);
+    await settled();
+    expect([(await page(a)).asks, (await bell(a)).asks, pushed]).toEqual([[], 0, []]);
+    // Every page of theirs says the same: asked.
+    expect((await ok("GET", `${F}/${code[a]}`, token[b]!)).state).toBe("asked");
+    expect((await page(b)).asked).toMatchObject([{ person: code[a] }]);
+    expect((await ok("GET", `${F}/${code[b]}`, token[a]!)).state).toBe("blocked");
     await refused(409, "not_friends", "POST", `${F}/${code[b]}`, token[a]!);
     await refused(409, "not_friends", "GET", `${F}/${code[a]}/messages`, token[b]!);
+    // Let back in, the one who blocked finds the request that waited.
     await ok("DELETE", `${F}/${code[b]}/block`, token[a]!);
-    expect(await ask(a, b)).toEqual({ state: "asked" });
+    expect((await page(a)).asks).toMatchObject([{ person: code[b] }]);
+    expect(await ask(a, b)).toEqual({ state: "friends" });
   });
 
   it("a request goes to the browsers of somebody who is away, not of somebody who is here", async () => {
@@ -270,15 +277,31 @@ describe("messages", () => {
     // Theirs waits, unread, until the end.
     expect((await write(c, a, "Use a heap")).statusCode).toBe(201);
     await refused(409, "in_battle", "GET", `${F}/${code[c]}/messages`, token[a]!);
+    expect((await page(a)).friends.find((f) => f.person === code[c])).toMatchObject({ unread: 1, last: null });
+    expect((await page(a)).friends.find((f) => f.person === code[b])).toMatchObject({ last: { text: "Good luck", mine: true } });
     await ok("POST", `${B}/${mine.id}/quit`, token[a]!);
     expect((await talk(a, c)).messages.at(-1)!.text).toBe("Use a heap");
     const kept = lanes.base.practice.liveContestProblems;
     lanes.base.practice.liveContestProblems = async () => new Set(["p"]);
     try {
       expect((await write(a, b, "Q3?")).json()).toMatchObject({ error: "chat_closed" });
+      expect((await page(a)).friends.map((f) => f.last)).toEqual([null, null]);
     } finally {
       lanes.base.practice.liveContestProblems = kept;
     }
+  });
+
+  it("stay closed for one who told a contest that they are under 18, whenever they said so", async () => {
+    const [a, b] = await friends();
+    await write(a, b, "Hi");
+    // As registering for a contest keeps it; the contest's own rows do not matter here.
+    await db.exec(`RESET ROLE; SET session_replication_role = replica;
+      INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis) VALUES ('org-a', 'r-${b}', 'ct-none', '${learnerId[b]}', '${b}', false, 2011, '${"a".repeat(64)}', 'open');
+      SET session_replication_role = origin; SET ROLE parikshaa_app`);
+    await refused(403, "chat_closed", "PUT", `${B}/chat`, token[b]!, { adult: true, noticeVersion: 1 });
+    expect((await write(a, b, "Still there?")).json()).toMatchObject({ error: "chat_closed" });
+    expect((await write(b, a, "Yes")).json()).toMatchObject({ error: "chat_agree" });
+    expect((await page(a)).friends[0]).toMatchObject({ chat: false });
   });
 
   it("are plain text of at most 500 letters", () => {
@@ -311,9 +334,13 @@ describe("a battle offered to a friend", () => {
     expect((await bell(b)).invite).toBeNull();
     expect((await ok("GET", `${B}/${mine.id}/offered`, token[a]!)).to.declined).toBe(true);
     await ok("POST", `${B}/${mine.id}/cancel`, token[a]!);
-    await start(a, { kind: "friend", to: code[b] });
+    expect(await ok("GET", `${B}/${mine.id}/offered`, token[a]!)).toEqual({ to: null });
+    const next = await start(a, { kind: "friend", to: code[b] });
     after(100);
     expect((await bell(b)).invite).toBeNull();
+    // Who is here is for friends: the challenge tells no more once they are not.
+    await ok("DELETE", `${F}/${code[a]}`, token[b]!);
+    expect(await ok("GET", `${B}/${next.id}/offered`, token[a]!)).toEqual({ to: null });
     const c = await learner("Chitra");
     await refused(409, "not_friends", "POST", B, token[a]!, { kind: "friend", level: "easy", minutes: 10, to: code[c] });
   });

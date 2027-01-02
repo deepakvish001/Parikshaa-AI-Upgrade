@@ -293,6 +293,27 @@ describe("coupons and invoices", () => {
     expect(report.find((c) => c.code === "DIWALI")).toMatchObject({ uses: 0, revenuePaise: 0 });
   });
 
+  it("stops one who tries code after code, and nobody who has a good one", async () => {
+    const { plan } = await plans();
+    await ok("POST", owner, "/practice-admin/plus/coupons", { code: "GOODONE", kind: "percent", value: 20 });
+    const [asha, ravi] = [await signUp(), await signUp("ravi@example.com", "Ravi")];
+    const quote = (who: string | null, coupon?: string) => call("POST", who, `${S}/plus/quote`, { productId: plan.id, ...(coupon === undefined ? {} : { coupon }) });
+    for (let n = 0; n < 25; n++) expect((await quote(asha, "GOODONE")).statusCode).toBe(200);
+    // The page asks about one code for every plan: that is one code.
+    for (let n = 0; n < 25; n++) expect((await quote(asha, "GUESS0")).statusCode).toBe(422);
+    const tries = await Promise.all(Array.from({ length: 30 }, (_, n) => quote(asha, `GUESS${n}`)));
+    expect(tries.filter((r) => r.statusCode === 422)).toHaveLength(20);
+    expect(tries.filter((r) => r.statusCode === 429)).toHaveLength(10);
+    expect((await call("POST", asha, `${S}/plus/checkout`, { productId: plan.id, coupon: "GOODONE" })).statusCode).toBe(429);
+    // Without a code, and for the others on the same network, nothing is closed.
+    expect((await quote(asha)).statusCode).toBe(200);
+    expect([(await quote(ravi, "GOODONE")).statusCode, (await quote(null, "GOODONE")).statusCode]).toEqual([200, 200]);
+    // A visitor without an account has the network's count, which is a large one.
+    let left = 0;
+    while ((await quote(null, `OTHER${left}`)).statusCode === 422) left += 1;
+    expect(left).toBe(280);
+  }, 60_000);
+
   it("holds a coupon from the order on: orders opened before any is paid do not each have it", async () => {
     const { plan, pack } = await plans();
     await ok("POST", owner, "/practice-admin/plus/coupons", { code: "ONCE", kind: "percent", value: 50, maxUses: 1 });
@@ -364,10 +385,25 @@ describe("trials, refunds and the DSA Pass", () => {
 
     expect((await ok("GET", null, `${S}/plus`)).trialDays).toBe(0);
     expect((await ok("GET", asha, `${S}/plus`)).trialDays).toBe(30);
+    // An account alone is not a person: their address first.
+    const unconfirmed = await call("POST", asha, `${S}/plus/trial`);
+    expect([unconfirmed.statusCode, unconfirmed.json().error]).toEqual([403, "email_not_verified"]);
+    const confirm = () => db.exec(`RESET ROLE; UPDATE learners SET email_verified_at = now(); SET ROLE parikshaa_app`);
+    await confirm();
     expect(await ok("POST", asha, `${S}/plus/trial`)).toEqual({ active: true, until: "2026-11-04T04:00:00.000Z" });
     expect((await ok("GET", asha, `${S}/lessons/heaps`)).locked).toBe(false);
     expect((await ok("GET", asha, `${S}/plus`)).trialDays).toBe(0);
     expect((await call("POST", asha, `${S}/plus/trial`)).statusCode).toBe(409);
+    // Nor again with another spelling of the same mailbox; another mailbox has its own.
+    const [same, other] = [await signUp("Asha+2@example.com"), await signUp("as.ha@example.com")];
+    await confirm();
+    expect((await ok("GET", same, `${S}/plus`)).trialDays).toBe(0);
+    expect((await call("POST", same, `${S}/plus/trial`)).json()).toMatchObject({ error: "limit_reached", message: "You have had your free trial" });
+    await ok("POST", other, `${S}/plus/trial`);
+    const [gmail, sameGmail] = [await signUp("m.ee.na@gmail.com"), await signUp("Meena+x@googlemail.com")];
+    await confirm();
+    await ok("POST", gmail, `${S}/plus/trial`);
+    expect((await call("POST", sameGmail, `${S}/plus/trial`)).statusCode).toBe(409);
     // Once over, it is not had again.
     clock += 31 * DAY;
     const after = await ok("POST", null, `${S}/signin`, { email: "asha@example.com", password: PASSWORD }, 200);

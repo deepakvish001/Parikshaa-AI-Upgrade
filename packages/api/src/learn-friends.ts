@@ -34,8 +34,8 @@ import type { PushMessage } from "./push.js";
  *
  * - **Nobody is named by an account.** A person is their battle name and a code; no id, name or address of theirs goes out.
  * - **Friends only.** Nothing can be sent to somebody who has not said yes, and a block undoes that and hides each from
- *   the other. Who blocked whom is never said: a request simply waits.
- * - **Writing is for adults.** Each says once that they are 18 or older (`agree`); a message is plain text, kept 90 days.
+ *   the other. Who blocked whom is never said: a request simply waits, and its asker sees it wait.
+ * - **Writing is for adults.** Each says once that they are 18 or older (`agree`), which one who told a contest otherwise cannot; a message is plain text, kept 90 days.
  *   A message can be reported; a moderator reads that message alone, and may stop its writer.
  * - **In a battle** a learner writes only to the one they play, so nobody hands them the answer; in a timed test, and
  *   while a proctored contest runs, to nobody.
@@ -112,12 +112,14 @@ export class LearnFriends implements LaneService {
     const friends = ties.filter((t) => t.since !== null).map((t) => t.other);
     const [shown, heads] = await Promise.all([this.#shown(orgId, [...new Set([learner.id, ...ties.map((t) => t.other), ...blocks.mine])]), chat ? this.store.heads(orgId, learner.id, friends) : new Map()]);
     const plain = (id: string): FriendPerson => ((p) => ({ person: p.person, name: p.name, rating: p.rating }))(shown.get(id)!);
-    const waiting = (mine: boolean) => ties.filter((t) => t.since === null && t.mine === mine).map((t) => plain(t.other));
+    const waiting = (mine: boolean) => ties.filter((t) => t.since === null && t.mine === mine && !blocks.mine.has(t.other)).map((t) => plain(t.other));
+    // Messages that are closed to me now are closed here too: that there are some is said, not what they say.
+    const shut = chat && friends.length > 0 ? await this.#shut(site, learner) : () => null;
     return {
       me: plain(learner.id),
       // Whoever wrote last first, then who is here.
       friends: friends
-        .map((id) => this.#friend(shown.get(id)!, me, chat, heads.get(id)))
+        .map((id) => this.#friend(shown.get(id)!, me, chat, shut(id) === null ? heads.get(id) : { last: null, unread: heads.get(id)?.unread ?? 0 }))
         .sort((x, y) => Number(y.unread > 0) - Number(x.unread > 0) || Number(y.online) - Number(x.online) || Date.parse(y.last?.at ?? "1970-01-01") - Date.parse(x.last?.at ?? "1970-01-01") || x.name.localeCompare(y.name)),
       asks: waiting(false),
       asked: waiting(true),
@@ -165,11 +167,9 @@ export class LearnFriends implements LaneService {
     if (said === "full") throw new PracticeError("too_many_friends", `You have ${FRIEND_LIMITS.friends} friends, which is as many as fit`);
     if (said === "theirs_full") throw new PracticeError("too_many_friends", "They have as many friends as fit");
     if (said === "waiting") throw new PracticeError("too_many_friends", `${FRIEND_LIMITS.asksOut} of your requests still wait. Take one back first`);
-    if (said === "blocked") {
-      // One I blocked must be let back first; that they blocked me is not said.
-      if ((await this.store.blocks(orgId, learner.id)).mine.has(them.learnerId)) throw new PracticeError("not_friends", "You blocked them. Unblock them first");
-      return { state: "asked" };
-    }
+    if (said === "blocked") throw new PracticeError("not_friends", "You blocked them. Unblock them first");
+    // They blocked me: not said, and they are told nothing.
+    if (said === "unseen") return { state: "asked" };
     if (before === undefined || (said === "friends" && before.since === null)) {
       const name = (await this.#battles.nameOf(orgId, learner.id)).name;
       this.#tell(site, them, said === "friends" ? `${name} said yes: you are friends now` : `${name} wants to be friends`, "battles/friends", `friends:${me.code}`);
@@ -213,12 +213,12 @@ export class LearnFriends implements LaneService {
     if (!(await this.store.decline(site.orgId, battleId, learner.id, this.#at()))) throw new PracticeError("not_found", "There is no such challenge");
   }
 
-  /** Whom my battle that waits was offered to, and whether they said not now. */
+  /** Whom my battle that waits was offered to, and whether they said not now. Null when it waits no more, or we are not friends any more: who is here is for friends. */
   async offered(site: PracticeSite, learner: Learner, battleId: string): Promise<{ readonly to: { readonly name: string; readonly online: boolean; readonly declined: boolean } | null }> {
     const battle = await this.#battles.store.battle(site.orgId, battleId);
     if (battle === null || !battle.players.some((p) => p.learnerId === learner.id)) throw new PracticeError("not_found", "There is no such battle");
     const to = await this.store.offered(site.orgId, battleId);
-    if (to === null) return { to: null };
+    if (to === null || !(await this.store.ties(site.orgId, learner.id)).some((t) => t.other === to.learnerId && t.since !== null)) return { to: null };
     const shown = (await this.#shown(site.orgId, [to.learnerId])).get(to.learnerId)!;
     return { to: { name: shown.name, online: shown.row.seenAt !== null && this.base.now() - Date.parse(shown.row.seenAt) <= FRIEND_ONLINE_S * 1000, declined: to.declined } };
   }
@@ -253,15 +253,21 @@ export class LearnFriends implements LaneService {
     if (!(await this.#chatOn(site.orgId))) throw closed();
     if (version !== CHAT_NOTICE_VERSION) throw new PracticeError("changed_elsewhere", "These words have changed. Read them again");
     await this.#me(site.orgId, learner.id);
-    await this.store.agree(site.orgId, learner.id, version, this.#at());
+    if (!(await this.store.agree(site.orgId, learner.id, version, this.#at()))) throw new PracticeError("chat_closed", "You told a contest that you are under 18, so messages stay closed");
   }
 
   /** Nobody writes while a proctored contest runs, nor in a timed test of their own; and while my battle runs, only to the one I play. */
   async #free(site: PracticeSite, learner: Learner, other: string): Promise<void> {
-    if (await this.#battles.closed(site.orgId)) throw new PracticeError("chat_closed", "Messages are closed while a contest runs. They open again when it is over");
-    if (await this.#testing(site, learner)) throw new PracticeError("in_battle", "Your timed test is running. Messages open when it is over");
+    const refusal = (await this.#shut(site, learner))(other);
+    if (refusal !== null) throw refusal;
+  }
+
+  /** The same rule asked once for many: why messages with a learner are closed to me now, or null. */
+  async #shut(site: PracticeSite, learner: Learner): Promise<(other: string) => PracticeError | null> {
+    if (await this.#battles.closed(site.orgId)) return () => new PracticeError("chat_closed", "Messages are closed while a contest runs. They open again when it is over");
+    if (await this.#testing(site, learner)) return () => new PracticeError("in_battle", "Your timed test is running. Messages open when it is over");
     const battle = await this.#battles.running(site.orgId, learner.id);
-    if (battle !== null && !battle.players.some((p) => p.learnerId === other)) throw new PracticeError("in_battle", "Your battle is running. Messages from others open when it is over");
+    return (other) => (battle !== null && !battle.players.some((p) => p.learnerId === other) ? new PracticeError("in_battle", "Your battle is running. Messages from others open when it is over") : null);
   }
 
   /** What a friend and I wrote; reading it marks theirs as read. */

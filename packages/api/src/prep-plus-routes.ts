@@ -10,7 +10,7 @@ import type { Sahayak } from "./sahayak.js";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import { RateLimiter } from "./rate-limit.js";
-import type { Actor, Permission } from "./staff-auth.js";
+import { LoginThrottle, type Actor, type Permission } from "./staff-auth.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
@@ -202,6 +202,32 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
     }
     return { site, learner };
   };
+  /**
+   * Runs what a coupon's code is tried with. Codes refused are counted, before they are looked up: for the learner who
+   * tries them, and for their network, which a whole college may share and which is given many more. One code counts
+   * once, as the page asks about it for every plan.
+   */
+  const wrongCoupons = { learner: new LoginThrottle({ limit: 20 }), network: new LoginThrottle({ limit: 300 }), seen: new LoginThrottle({ limit: 1 }) };
+  const tryCoupon = async <T>(request: FastifyRequest, learner: Learner | null, code: string | undefined, fn: () => Promise<T>): Promise<T> => {
+    if (code === undefined || code.trim() === "") return fn();
+    const counts: [LoginThrottle, string][] = [[wrongCoupons.network, request.ip], ...(learner === null ? [] : [[wrongCoupons.learner, learner.id] as [LoginThrottle, string]])];
+    if (counts.some(([count, who]) => count.blocked(who, "coupon"))) throw new PracticeError("too_many_runs", "Too many coupon codes that are not valid. Try again in fifteen minutes");
+    const from = learner?.id ?? request.ip;
+    if (!wrongCoupons.seen.take(from, code)) return fn();
+    for (const [count, who] of counts) count.failed(who, "coupon");
+    let refused = false;
+    try {
+      return await fn();
+    } catch (error) {
+      refused = error instanceof PracticeError && error.code === "coupon_invalid";
+      throw error;
+    } finally {
+      if (!refused) {
+        wrongCoupons.seen.giveBack(from, code);
+        for (const [count, who] of counts) count.giveBack(who, "coupon");
+      }
+    }
+  };
   const limit = (learner: Learner) => {
     if (!asking.take(learner.id).ok) throw new PracticeError("too_many_runs", "That is a lot of questions for one sitting. Try again in a little while.");
   };
@@ -245,7 +271,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       const who = await signedIn(request, reply);
       if (who === null) return;
       const { productId, ...extra } = request.body;
-      return reply.code(201).send(await plus.checkout(who.site, who.learner, productId, extra));
+      return reply.code(201).send(await tryCoupon(request, who.learner, extra.coupon, () => plus.checkout(who.site, who.learner, productId, extra)));
     },
   );
 
@@ -255,7 +281,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "Start my free trial of Plus",
-        description: "Once per learner, for as many days as the site gives; refused to one who holds Plus.",
+        description: "Once for each mailbox, for as many days as the site gives; refused to one who holds Plus. 403 `email_not_verified` until the address is confirmed.",
         security: LEARNER,
         params: siteParams,
         response: { 201: z.object({ active: z.boolean(), until: z.string().nullable() }), ...refusals },
@@ -276,7 +302,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
         tags: PREP,
         summary: "A plan's price with a coupon, before buying",
         description:
-          "Checks the coupon as checkout will: active, not past its date, for this plan, with uses left, and not used by this learner before. A credits pack while Sahayak's AI is coming soon: 403 coming_soon.",
+          "Checks the coupon as checkout will: active, not past its date, for this plan, with uses left, and not used by this learner before. Twenty different codes refused in fifteen minutes answer 429. A credits pack while Sahayak's AI is coming soon: 403 coming_soon.",
         security: OPEN,
         params: siteParams,
         body: z.object({ productId: z.string().min(1).max(80), coupon: couponCode }),
@@ -285,7 +311,9 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await plus.quote(site, await practice.learner(site, bearer(request) ?? undefined), request.body.productId, request.body.coupon));
+      const learner = await practice.learner(site, bearer(request) ?? undefined);
+      const { productId, coupon } = request.body;
+      return reply.send(await tryCoupon(request, learner, coupon, () => plus.quote(site, learner, productId, coupon)));
     },
   );
 
