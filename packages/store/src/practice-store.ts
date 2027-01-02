@@ -672,6 +672,26 @@ export class PracticeStore {
     return rows[0] === undefined ? null : toLearner(rows[0]);
   }
 
+  /** The account this Google account signs in to (0173), whatever its address is now. */
+  async learnerByGoogle(orgId: OrgId, subject: string): Promise<LearnerWithSecret | null> {
+    const rows = await this.#sql.query<LearnerRow>(`SELECT ${LEARNER_COLUMNS} FROM learners WHERE org_id = $1 AND google_sub = $2 AND erased_at IS NULL`, [orgId, subject]);
+    return rows[0] === undefined ? null : toLearner(rows[0]);
+  }
+
+  /** Ties an account to the Google account that signed in to it. False when it is tied to another one. */
+  async tieGoogle(orgId: OrgId, id: string, subject: string): Promise<boolean> {
+    try {
+      const rows = await this.#sql.query<{ id: string }>(
+        `UPDATE learners SET google_sub = $3 WHERE org_id = $1 AND id = $2 AND erased_at IS NULL AND (google_sub IS NULL OR google_sub = $3) RETURNING id`,
+        [orgId, id, subject],
+      );
+      return rows.length === 1;
+    } catch (error) {
+      if (isUnique(error)) return false;
+      throw error;
+    }
+  }
+
   /**
    * `passwordHash`: the one the sign-in was checked against. False, and no session, when it is no longer the account's:
    * a password changed or reset while the sign-in was checked ends every session, so it must not leave this one behind
@@ -802,7 +822,7 @@ export class PracticeStore {
   async eraseLearner(orgId: OrgId, learnerId: string): Promise<void> {
     await this.#sql.transaction(async (tx) => {
       await tx.query(
-        `UPDATE learners SET name = 'Deleted account', email = id || '@erased.invalid', password_hash = '!', adult_at = NULL, erased_at = now()
+        `UPDATE learners SET name = 'Deleted account', email = id || '@erased.invalid', password_hash = '!', adult_at = NULL, google_sub = NULL, erased_at = now()
           WHERE org_id = $1 AND id = $2 AND erased_at IS NULL`,
         [orgId, learnerId],
       );

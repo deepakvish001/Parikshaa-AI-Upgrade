@@ -105,7 +105,7 @@ beforeEach(async () => {
           .setProtectedHeader({ alg: "RS256", kid: "g1" })
           .setIssuer(issuer)
           .setAudience("google-client.apps.googleusercontent.com")
-          .setSubject("1234567890")
+          .setSubject((claims["sub"] as string | undefined) ?? "1234567890")
           .setIssuedAt()
           .setExpirationTime("5m")
           .sign(privateKey);
@@ -366,6 +366,18 @@ describe("signing in with Google", () => {
     } finally {
       PracticeStore.prototype.learnerByEmail = byEmail;
     }
+  });
+
+  it("knows a Google account by Google's number, not by an address that may pass to somebody else", async () => {
+    await enableGoogle();
+    const idOf = async (location: string) => (await call("GET", decodeURIComponent(location.split("#session=")[1]!), "/practice/nit-practice/me")).json().id as string;
+    const first = await idOf(await roundTrip());
+    // Another Google account that has her address now is not let in to her account.
+    claims = { ...claims, sub: "another-google-account" };
+    expect(await roundTrip()).toBe("/practice/nit-practice?signin_error=sign_in_failed");
+    // She is, when her address at Google has changed.
+    claims = { ...claims, sub: "1234567890", email: "meera.iyer@gmail.test" };
+    expect(await idOf(await roundTrip())).toBe(first);
   });
 
   it("refuses an address Google does not vouch for", async () => {
